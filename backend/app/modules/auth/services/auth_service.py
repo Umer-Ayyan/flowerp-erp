@@ -1,0 +1,186 @@
+from datetime import datetime, timezone, timedelta
+from typing import Optional
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from fastapi import Request
+import hashlib
+import uuid
+
+from app.core.security import create_access_token, create_refresh_token, verify_token, verify_password, get_password_hash
+from app.core.config import settings
+from app.modules.auth.models.user import User, UserSession, UserStatus
+from app.modules.auth.models.organization import Organization
+from app.modules.auth.schemas.auth import LoginRequest, TokenResponse
+from app.shared.exceptions import UnauthorizedError, ForbiddenError
+
+
+class AuthService:
+    def __init__(self, db: AsyncSession):
+        self.db = db
+
+    async def login(self, data: LoginRequest, request: Request = None) -> TokenResponse:
+        org = await self.db.execute(
+            select(Organization).where(
+                Organization.slug == data.organization_slug,
+                Organization.is_deleted == False,
+            )
+        )
+        organization = org.scalar_one_or_none()
+        if not organization:
+            raise UnauthorizedError("Invalid credentials")
+
+        result = await self.db.execute(
+            select(User).where(
+                User.email == data.email,
+                User.organization_id == organization.id,
+                User.is_deleted == False,
+            )
+        )
+        user = result.scalar_one_or_none()
+
+        if not user or not verify_password(data.password, user.hashed_password):
+            if user:
+                user.failed_login_attempts += 1
+                if user.failed_login_attempts >= 5:
+                    user.status = UserStatus.LOCKED
+                await self.db.commit()
+            raise UnauthorizedError("Invalid credentials")
+
+        if user.status == UserStatus.LOCKED:
+            raise ForbiddenError("Account is locked. Contact administrator.")
+        if user.status == UserStatus.INACTIVE:
+            raise ForbiddenError("Account is inactive.")
+
+        user.failed_login_attempts = 0
+        user.last_login_at = datetime.now(timezone.utc)
+        await self.db.commit()
+
+        extra_claims = {
+            "org_id": str(organization.id),
+            "org_slug": organization.slug,
+        }
+
+        access_token = create_access_token(str(user.id), extra_claims)
+        refresh_token = create_refresh_token(str(user.id))
+
+        refresh_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
+        session = UserSession(
+            user_id=user.id,
+            organization_id=organization.id,
+            refresh_token_hash=refresh_hash,
+            ip_address=request.client.host if request else None,
+            user_agent=request.headers.get("user-agent") if request else None,
+            expires_at=datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
+        )
+        self.db.add(session)
+        await self.db.commit()
+
+        await self.db.refresh(user, ["user_roles"])
+        for ur in user.user_roles:
+            await self.db.refresh(ur, ["role"])
+            if ur.role:
+                await self.db.refresh(ur.role, ["permissions"])
+
+        from app.modules.auth.schemas.user import UserResponse
+        return TokenResponse(
+            access_token=access_token,
+            refresh_token=refresh_token,
+            expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+            user=UserResponse.model_validate(user),
+        )
+
+    async def refresh(self, refresh_token: str) -> TokenResponse:
+        payload = verify_token(refresh_token, token_type="refresh")
+        if not payload:
+            raise UnauthorizedError("Invalid or expired refresh token")
+
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
+        result = await self.db.execute(
+            select(UserSession).where(
+                UserSession.refresh_token_hash == token_hash,
+                UserSession.is_revoked == False,
+                UserSession.expires_at > datetime.now(timezone.utc),
+            )
+        )
+        session = result.scalar_one_or_none()
+        if not session:
+            raise UnauthorizedError("Session expired or revoked")
+
+        user_result = await self.db.execute(
+            select(User).where(User.id == session.user_id, User.is_deleted == False)
+        )
+        user = user_result.scalar_one_or_none()
+        if not user or user.status not in [UserStatus.ACTIVE]:
+            raise UnauthorizedError("User not found or inactive")
+
+        org_result = await self.db.execute(
+            select(Organization).where(Organization.id == session.organization_id)
+        )
+        organization = org_result.scalar_one_or_none()
+
+        extra_claims = {
+            "org_id": str(organization.id),
+            "org_slug": organization.slug,
+        }
+
+        new_access_token = create_access_token(str(user.id), extra_claims)
+        new_refresh_token = create_refresh_token(str(user.id))
+
+        session.is_revoked = True
+        new_hash = hashlib.sha256(new_refresh_token.encode()).hexdigest()
+        new_session = UserSession(
+            user_id=user.id,
+            organization_id=organization.id,
+            refresh_token_hash=new_hash,
+            ip_address=session.ip_address,
+            user_agent=session.user_agent,
+            expires_at=datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
+        )
+        self.db.add(new_session)
+        await self.db.commit()
+
+        await self.db.refresh(user, ["user_roles"])
+        from app.modules.auth.schemas.user import UserResponse
+        return TokenResponse(
+            access_token=new_access_token,
+            refresh_token=new_refresh_token,
+            expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+            user=UserResponse.model_validate(user),
+        )
+
+    async def logout(self, refresh_token: str) -> None:
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
+        result = await self.db.execute(
+            select(UserSession).where(UserSession.refresh_token_hash == token_hash)
+        )
+        session = result.scalar_one_or_none()
+        if session:
+            session.is_revoked = True
+            await self.db.commit()
+
+    async def get_current_user(self, token: str) -> User:
+        payload = verify_token(token)
+        if not payload:
+            raise UnauthorizedError("Invalid or expired token")
+
+        user_id = payload.get("sub")
+        org_id = payload.get("org_id")
+
+        result = await self.db.execute(
+            select(User).where(
+                User.id == uuid.UUID(user_id),
+                User.organization_id == uuid.UUID(org_id),
+                User.is_deleted == False,
+            )
+        )
+        user = result.scalar_one_or_none()
+        if not user:
+            raise UnauthorizedError("User not found")
+
+        await self.db.refresh(user, ["user_roles"])
+        for ur in user.user_roles:
+            await self.db.refresh(ur, ["role"])
+            if ur.role:
+                await self.db.refresh(ur.role, ["permissions"])
+
+        return user

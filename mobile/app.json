@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "FlowERP",
+    "slug": "flowerp-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "flowerp",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1e40af"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.flowerp.mobile",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Camera is used to scan barcodes for order picking",
+        "NSLocationWhenInUseUsageDescription": "Location is used to confirm delivery location"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1e40af"
+      },
+      "package": "com.flowerp.mobile",
+      "permissions": ["CAMERA", "ACCESS_FINE_LOCATION"]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-camera", { "cameraPermission": "Allow FlowERP to access camera for barcode scanning" }],
+      ["expo-location", { "locationWhenInUsePermission": "Allow FlowERP to use your location for delivery confirmation" }]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

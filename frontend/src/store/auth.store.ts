@@ -1,0 +1,70 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import Cookies from "js-cookie";
+import { api } from "@/lib/api";
+
+interface User {
+  id: string;
+  email: string;
+  full_name: string;
+  first_name: string;
+  last_name: string;
+  avatar_url: string | null;
+  organization_id: string;
+  permissions: string[];
+  is_superuser: boolean;
+}
+
+interface AuthState {
+  user: User | null;
+  isAuthenticated: boolean;
+  login: (email: string, password: string, orgSlug: string) => Promise<void>;
+  logout: () => Promise<void>;
+  hasPermission: (permission: string) => boolean;
+}
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set, get) => ({
+      user: null,
+      isAuthenticated: false,
+
+      login: async (email, password, orgSlug) => {
+        const { data } = await api.post("/auth/login", {
+          email,
+          password,
+          organization_slug: orgSlug,
+        });
+
+        Cookies.set("access_token", data.access_token, { expires: 1, secure: true });
+        Cookies.set("refresh_token", data.refresh_token, { expires: 30, secure: true });
+        Cookies.set("org_slug", orgSlug, { expires: 30 });
+
+        set({ user: data.user, isAuthenticated: true });
+      },
+
+      logout: async () => {
+        const refreshToken = Cookies.get("refresh_token");
+        if (refreshToken) {
+          await api.post("/auth/logout", { refresh_token: refreshToken }).catch(() => {});
+        }
+        Cookies.remove("access_token");
+        Cookies.remove("refresh_token");
+        Cookies.remove("org_slug");
+        set({ user: null, isAuthenticated: false });
+        window.location.href = "/login";
+      },
+
+      hasPermission: (permission: string) => {
+        const { user } = get();
+        if (!user) return false;
+        if (user.is_superuser) return true;
+        return user.permissions.includes(permission);
+      },
+    }),
+    {
+      name: "auth-storage",
+      partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated }),
+    }
+  )
+);
