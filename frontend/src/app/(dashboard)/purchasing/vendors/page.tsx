@@ -1,69 +1,111 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { DataTable } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
-import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Plus, Search } from 'lucide-react';
+import { Modal } from '@/components/ui/Modal';
+import { FormField, Input } from '@/components/ui/FormField';
+import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+
+const emptyForm = { name: '', email: '', phone: '', contact_person: '', city: '', payment_terms: '30', tax_number: '' };
 
 export default function VendorsPage() {
-  const router = useRouter();
+  const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [modal, setModal] = useState<'create' | 'edit' | null>(null);
+  const [selected, setSelected] = useState<any>(null);
+  const [form, setForm] = useState({ ...emptyForm });
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['vendors', page, search],
-    queryFn: async () => {
-      const res = await api.get(`/purchasing/vendors?page=${page}&page_size=20&search=${search}`);
-      return res.data;
-    },
+    queryFn: () => api.get(`/purchasing/vendors?page=${page}&page_size=20&search=${search}`).then(r => r.data),
   });
 
+  const save = useMutation({
+    mutationFn: (p: any) => modal === 'create' ? api.post('/purchasing/vendors', p) : api.put(`/purchasing/vendors/${selected.id}`, p),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['vendors'] }); toast.success(modal === 'create' ? 'Vendor added' : 'Vendor updated'); closeModal(); },
+    onError: (e: any) => toast.error(e?.response?.data?.detail || 'Failed'),
+  });
+
+  const remove = useMutation({
+    mutationFn: (id: string) => api.delete(`/purchasing/vendors/${id}`),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['vendors'] }); toast.success('Deleted'); setDeleteId(null); },
+    onError: () => toast.error('Failed to delete'),
+  });
+
+  const openCreate = () => { setForm({ ...emptyForm }); setModal('create'); };
+  const openEdit = (r: any) => { setSelected(r); setForm({ name: r.name, email: r.email || '', phone: r.phone || '', contact_person: r.contact_person || '', city: r.city || '', payment_terms: String(r.payment_terms || 30), tax_number: r.tax_number || '' }); setModal('edit'); };
+  const closeModal = () => { setModal(null); setSelected(null); };
+  const f = (k: string) => (e: any) => setForm(p => ({ ...p, [k]: e.target.value }));
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    save.mutate({ ...form, payment_terms: parseInt(form.payment_terms) });
+  };
+
   const columns = [
-    { key: 'name', header: 'Vendor Name', render: (row: any) => (
-      <span className="font-medium text-slate-900">{row.name}</span>
+    { key: 'name', header: 'Vendor', render: (r: any) => <div><p className="font-medium">{r.name}</p><p className="text-xs text-gray-400">{r.contact_person || ''}</p></div> },
+    { key: 'phone', header: 'Phone', render: (r: any) => r.phone || '—' },
+    { key: 'email', header: 'Email', render: (r: any) => r.email || '—' },
+    { key: 'city', header: 'City', render: (r: any) => r.city || '—' },
+    { key: 'payment_terms', header: 'Terms', render: (r: any) => `${r.payment_terms || 30} days` },
+    { key: 'actions', header: '', render: (r: any) => (
+      <div className="flex gap-2 justify-end" onClick={(e: any) => e.stopPropagation()}>
+        <button onClick={() => openEdit(r)} className="p-1.5 hover:bg-blue-50 text-blue-600 rounded-lg"><Pencil className="h-4 w-4" /></button>
+        <button onClick={() => setDeleteId(r.id)} className="p-1.5 hover:bg-red-50 text-red-500 rounded-lg"><Trash2 className="h-4 w-4" /></button>
+      </div>
     )},
-    { key: 'email', header: 'Email', render: (row: any) => row.email || '-' },
-    { key: 'phone', header: 'Phone', render: (row: any) => row.phone || '-' },
-    { key: 'city', header: 'City', render: (row: any) => row.city || '-' },
-    { key: 'payment_terms_days', header: 'Payment Terms', render: (row: any) => `${row.payment_terms_days || 30} days` },
-    { key: 'is_active', header: 'Status', render: (row: any) => <StatusBadge status={row.is_active ? 'ACTIVE' : 'INACTIVE'} /> },
   ];
 
   return (
-    <div>
-      <PageHeader
-        title="Vendors"
-        subtitle="Manage your supplier list"
-        actions={
-          <button
-            onClick={() => router.push('/purchasing/vendors/new')}
-            className="flex items-center gap-2 bg-blue-800 text-white px-4 py-2 rounded-lg hover:bg-blue-900 transition-colors text-sm font-medium"
-          >
-            <Plus className="w-4 h-4" /> Add Vendor
-          </button>
-        }
-      />
-      <div className="mb-4 relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <input
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          placeholder="Search vendors..."
-          className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+    <div className="space-y-4">
+      <PageHeader title="Vendors" subtitle={`${data?.total || 0} vendors`}
+        actions={<button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm font-medium"><Plus className="h-4 w-4" /> Add Vendor</button>} />
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} placeholder="Search vendors..."
+          className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
-      <DataTable
-        columns={columns}
-        data={data?.items || []}
-        isLoading={isLoading}
-        onRowClick={(row) => router.push(`/purchasing/vendors/${(row as any).id}`)}
-      />
+      <DataTable columns={columns} data={data?.items || []} isLoading={isLoading} />
       <Pagination page={page} totalPages={data?.pages || 1} total={data?.total} onPageChange={setPage} />
+
+      <Modal open={!!modal} onClose={closeModal} title={modal === 'create' ? 'Add Vendor' : 'Edit Vendor'} size="md">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <FormField label="Vendor Name" required><Input value={form.name} onChange={f('name')} required placeholder="Company name" /></FormField>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Contact Person"><Input value={form.contact_person} onChange={f('contact_person')} placeholder="Person name" /></FormField>
+            <FormField label="Phone"><Input value={form.phone} onChange={f('phone')} placeholder="03xx-xxxxxxx" /></FormField>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Email"><Input type="email" value={form.email} onChange={f('email')} placeholder="vendor@example.com" /></FormField>
+            <FormField label="City"><Input value={form.city} onChange={f('city')} placeholder="Karachi" /></FormField>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Payment Terms (days)"><Input type="number" value={form.payment_terms} onChange={f('payment_terms')} /></FormField>
+            <FormField label="NTN / Tax Number"><Input value={form.tax_number} onChange={f('tax_number')} placeholder="NTN" /></FormField>
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <button type="button" onClick={closeModal} className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+            <button type="submit" disabled={save.isPending} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+              {save.isPending ? 'Saving...' : modal === 'create' ? 'Add Vendor' : 'Save'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Vendor" size="sm">
+        <p className="text-gray-600 mb-6">Delete this vendor? This cannot be undone.</p>
+        <div className="flex justify-end gap-3">
+          <button onClick={() => setDeleteId(null)} className="px-4 py-2 text-sm border border-gray-300 hover:bg-gray-50 rounded-lg">Cancel</button>
+          <button onClick={() => remove.mutate(deleteId!)} disabled={remove.isPending} className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">Delete</button>
+        </div>
+      </Modal>
     </div>
   );
 }

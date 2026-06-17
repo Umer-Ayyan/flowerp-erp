@@ -1,82 +1,202 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { DataTable } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { Modal } from '@/components/ui/Modal';
+import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
 import { formatCurrency } from '@/lib/utils';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
+import toast from 'react-hot-toast';
+
+const UNITS = ['PCS', 'KG', 'LTR', 'MTR', 'BOX', 'CTN', 'DZN'];
+
+const emptyForm = {
+  name: '', sku: '', description: '', sale_price: '', cost_price: '',
+  tax_rate: '17', track_stock: true, is_active: true, unit_of_measure: 'PCS',
+  reorder_point: '0', category_id: '',
+};
 
 export default function ProductsPage() {
-  const router = useRouter();
+  const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [modal, setModal] = useState<'create' | 'edit' | null>(null);
+  const [selected, setSelected] = useState<any>(null);
+  const [form, setForm] = useState({ ...emptyForm });
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['products', page, search],
-    queryFn: async () => {
-      const res = await api.get(`/inventory/products?page=${page}&page_size=20&search=${search}`);
-      return res.data;
-    },
+    queryFn: () => api.get(`/inventory/products?page=${page}&page_size=20&search=${search}`).then(r => r.data),
   });
 
+  const { data: categories } = useQuery({
+    queryKey: ['product-categories'],
+    queryFn: () => api.get('/inventory/categories').then(r => r.data),
+  });
+
+  const save = useMutation({
+    mutationFn: (payload: any) =>
+      modal === 'create'
+        ? api.post('/inventory/products', payload)
+        : api.put(`/inventory/products/${selected.id}`, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['products'] });
+      toast.success(modal === 'create' ? 'Product created' : 'Product updated');
+      closeModal();
+    },
+    onError: (e: any) => toast.error(e?.response?.data?.detail || 'Failed to save'),
+  });
+
+  const remove = useMutation({
+    mutationFn: (id: string) => api.delete(`/inventory/products/${id}`),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['products'] }); toast.success('Product deleted'); setDeleteId(null); },
+    onError: () => toast.error('Failed to delete'),
+  });
+
+  const openCreate = () => { setForm({ ...emptyForm }); setModal('create'); };
+  const openEdit = (row: any) => {
+    setSelected(row);
+    setForm({
+      name: row.name, sku: row.sku, description: row.description || '',
+      sale_price: String(row.sale_price), cost_price: String(row.cost_price),
+      tax_rate: String(row.tax_rate), track_stock: row.track_stock,
+      is_active: row.is_active, unit_of_measure: row.unit_of_measure || 'PCS',
+      reorder_point: String(row.reorder_point || 0), category_id: row.category_id || '',
+    });
+    setModal('edit');
+  };
+  const closeModal = () => { setModal(null); setSelected(null); };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    save.mutate({
+      ...form,
+      sale_price: parseFloat(form.sale_price),
+      cost_price: parseFloat(form.cost_price),
+      tax_rate: parseFloat(form.tax_rate),
+      reorder_point: parseInt(form.reorder_point),
+    });
+  };
+
+  const f = (k: string) => (e: any) => setForm(p => ({ ...p, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
+
+  const categoryOptions = (categories?.items || categories || []).map((c: any) => ({ value: c.id, label: c.name }));
+
   const columns = [
-    { key: 'sku', header: 'SKU', render: (row: any) => <span className="font-mono text-xs">{row.sku}</span> },
-    { key: 'name', header: 'Product Name', render: (row: any) => (
+    { key: 'sku', header: 'SKU', render: (r: any) => <span className="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{r.sku}</span> },
+    { key: 'name', header: 'Product', render: (r: any) => (
       <div>
-        <p className="font-medium text-slate-900">{row.name}</p>
-        {row.category?.name && <p className="text-xs text-slate-400">{row.category.name}</p>}
+        <p className="font-medium text-gray-900">{r.name}</p>
+        <p className="text-xs text-gray-400">{r.category?.name || '—'}</p>
       </div>
     )},
-    { key: 'sale_price', header: 'Sale Price', render: (row: any) => formatCurrency(row.sale_price) },
-    { key: 'cost_price', header: 'Cost Price', render: (row: any) => formatCurrency(row.cost_price) },
-    { key: 'tax_rate', header: 'Tax Rate', render: (row: any) => `${row.tax_rate}%` },
-    { key: 'track_stock', header: 'Track Stock', render: (row: any) => (
-      <StatusBadge status={row.track_stock ? 'ACTIVE' : 'INACTIVE'} />
-    )},
-    { key: 'is_active', header: 'Status', render: (row: any) => (
-      <StatusBadge status={row.is_active ? 'ACTIVE' : 'INACTIVE'} />
+    { key: 'sale_price', header: 'Sale Price', render: (r: any) => <span className="font-semibold">{formatCurrency(r.sale_price)}</span> },
+    { key: 'cost_price', header: 'Cost Price', render: (r: any) => formatCurrency(r.cost_price) },
+    { key: 'unit_of_measure', header: 'Unit' },
+    { key: 'status', header: 'Status', render: (r: any) => <StatusBadge status={r.is_active ? 'ACTIVE' : 'INACTIVE'} /> },
+    { key: 'actions', header: '', render: (r: any) => (
+      <div className="flex gap-2 justify-end" onClick={e => e.stopPropagation()}>
+        <button onClick={() => openEdit(r)} className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600 transition-colors"><Pencil className="h-4 w-4" /></button>
+        <button onClick={() => setDeleteId(r.id)} className="p-1.5 rounded-lg hover:bg-red-50 text-red-500 transition-colors"><Trash2 className="h-4 w-4" /></button>
+      </div>
     )},
   ];
 
   return (
-    <div>
+    <div className="space-y-4">
       <PageHeader
         title="Products"
-        subtitle="Manage your product catalog"
+        subtitle={`${data?.total || 0} products in catalog`}
         actions={
-          <button
-            onClick={() => router.push('/inventory/products/new')}
-            className="flex items-center gap-2 bg-blue-800 text-white px-4 py-2 rounded-lg hover:bg-blue-900 transition-colors text-sm font-medium"
-          >
-            <Plus className="w-4 h-4" /> Add Product
+          <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
+            <Plus className="h-4 w-4" /> Add Product
           </button>
         }
       />
 
-      <div className="mb-4">
-        <div className="relative max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            placeholder="Search products..."
-            className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
+          placeholder="Search products..." className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
       </div>
 
-      <DataTable
-        columns={columns}
-        data={data?.items || []}
-        isLoading={isLoading}
-        onRowClick={(row) => router.push(`/inventory/products/${(row as any).id}`)}
-      />
+      <DataTable columns={columns} data={data?.items || []} isLoading={isLoading} />
       <Pagination page={page} totalPages={data?.pages || 1} total={data?.total} onPageChange={setPage} />
+
+      {/* Create / Edit Modal */}
+      <Modal open={!!modal} onClose={closeModal} title={modal === 'create' ? 'Add Product' : 'Edit Product'} size="lg">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Product Name" required>
+              <Input value={form.name} onChange={f('name')} required placeholder="e.g. Surf Excel 1kg" />
+            </FormField>
+            <FormField label="SKU" required>
+              <Input value={form.sku} onChange={f('sku')} required placeholder="e.g. SE-1KG" />
+            </FormField>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Sale Price (PKR)" required>
+              <Input type="number" step="0.01" value={form.sale_price} onChange={f('sale_price')} required placeholder="0.00" />
+            </FormField>
+            <FormField label="Cost Price (PKR)" required>
+              <Input type="number" step="0.01" value={form.cost_price} onChange={f('cost_price')} required placeholder="0.00" />
+            </FormField>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            <FormField label="Tax Rate %">
+              <Input type="number" step="0.01" value={form.tax_rate} onChange={f('tax_rate')} />
+            </FormField>
+            <FormField label="Unit of Measure">
+              <Select value={form.unit_of_measure} onChange={f('unit_of_measure')} options={UNITS.map(u => ({ value: u, label: u }))} />
+            </FormField>
+            <FormField label="Reorder Point">
+              <Input type="number" value={form.reorder_point} onChange={f('reorder_point')} />
+            </FormField>
+          </div>
+          {categoryOptions.length > 0 && (
+            <FormField label="Category">
+              <Select value={form.category_id} onChange={f('category_id')} options={categoryOptions} placeholder="Select category" />
+            </FormField>
+          )}
+          <FormField label="Description">
+            <Textarea value={form.description} onChange={f('description')} placeholder="Product description..." />
+          </FormField>
+          <div className="flex gap-6">
+            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input type="checkbox" checked={form.track_stock} onChange={f('track_stock')} className="rounded" />
+              Track Stock
+            </label>
+            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input type="checkbox" checked={form.is_active} onChange={f('is_active')} className="rounded" />
+              Active
+            </label>
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <button type="button" onClick={closeModal} className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+            <button type="submit" disabled={save.isPending} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+              {save.isPending ? 'Saving...' : modal === 'create' ? 'Create Product' : 'Save Changes'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Delete Confirm */}
+      <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Product" size="sm">
+        <p className="text-gray-600 mb-6">Are you sure you want to delete this product? This action cannot be undone.</p>
+        <div className="flex justify-end gap-3">
+          <button onClick={() => setDeleteId(null)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
+          <button onClick={() => remove.mutate(deleteId!)} disabled={remove.isPending}
+            className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
+            {remove.isPending ? 'Deleting...' : 'Delete'}
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }
