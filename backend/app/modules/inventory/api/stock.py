@@ -9,7 +9,7 @@ from app.modules.auth.api.deps import require_permissions
 from app.modules.auth.models.user import User
 from app.modules.inventory.services.stock_service import StockService
 from app.modules.inventory.schemas.stock import (
-    StockLevelResponse, StockAdjustmentCreate, StockMovementResponse,
+    StockLevelResponse, StockAdjustmentCreate, StockMovementResponse, StockTransferCreate,
 )
 
 router = APIRouter()
@@ -60,3 +60,72 @@ async def create_stock_adjustment(
     service = StockService(db, current_user.organization_id)
     adjustment = await service.create_adjustment(data, current_user.id)
     return {"id": str(adjustment.id), "number": adjustment.number}
+
+
+@router.get("/adjustments")
+async def list_adjustments(
+    limit: int = Query(50, le=200),
+    current_user: User = Depends(require_permissions(Permission.VIEW_INVENTORY)),
+    db: AsyncSession = Depends(get_db),
+):
+    from sqlalchemy import select
+    from app.modules.inventory.models.stock import StockAdjustment
+    result = await db.execute(
+        select(StockAdjustment)
+        .where(StockAdjustment.organization_id == current_user.organization_id)
+        .order_by(StockAdjustment.created_at.desc())
+        .limit(limit)
+    )
+    items = result.scalars().all()
+    return {"items": [{"id": str(i.id), "number": i.number, "adjustment_date": str(i.adjustment_date), "reason": i.reason, "notes": i.notes, "status": i.status} for i in items], "total": len(items)}
+
+
+@router.get("/transfers")
+async def list_transfers(
+    limit: int = Query(50, le=200),
+    current_user: User = Depends(require_permissions(Permission.VIEW_INVENTORY)),
+    db: AsyncSession = Depends(get_db),
+):
+    from sqlalchemy import select
+    from app.modules.inventory.models.stock import StockTransfer
+    result = await db.execute(
+        select(StockTransfer)
+        .where(StockTransfer.organization_id == current_user.organization_id)
+        .order_by(StockTransfer.created_at.desc())
+        .limit(limit)
+    )
+    items = result.scalars().all()
+    return {"items": [{"id": str(i.id), "number": i.number, "from_warehouse_id": str(i.from_warehouse_id), "to_warehouse_id": str(i.to_warehouse_id), "status": i.status, "notes": i.notes, "created_at": str(i.created_at)} for i in items], "total": len(items)}
+
+
+@router.post("/transfers", status_code=201)
+async def create_stock_transfer(
+    data: StockTransferCreate,
+    current_user: User = Depends(require_permissions(Permission.ADJUST_STOCK)),
+    db: AsyncSession = Depends(get_db),
+):
+    from app.modules.inventory.models.stock import StockTransfer, StockTransferItem, TransferStatus
+    from sqlalchemy import func, select
+    result = await db.execute(select(func.count()).select_from(StockTransfer).where(StockTransfer.organization_id == current_user.organization_id))
+    count = result.scalar() or 0
+    transfer = StockTransfer(
+        organization_id=current_user.organization_id,
+        number=f"TRF-{count + 1:04d}",
+        from_warehouse_id=data.from_warehouse_id,
+        to_warehouse_id=data.to_warehouse_id,
+        notes=data.notes,
+        status=TransferStatus.DRAFT,
+        created_by=current_user.id,
+    )
+    db.add(transfer)
+    await db.flush()
+    for item in data.items:
+        db.add(StockTransferItem(
+            organization_id=current_user.organization_id,
+            transfer_id=transfer.id,
+            product_id=item.product_id,
+            quantity_requested=item.quantity_requested,
+        ))
+    await db.commit()
+    await db.refresh(transfer)
+    return {"id": str(transfer.id), "number": transfer.number}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import api from "@/lib/api";
+import { api } from "@/lib/api";
 import { Plus, CalendarOff, CheckCircle, XCircle } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -32,7 +32,7 @@ export default function LeavesPage() {
 
   const { data, isLoading } = useQuery<{ items: LeaveRequest[] }>({
     queryKey: ["leaves", statusFilter],
-    queryFn: () => api.get(`/hr/leaves?limit=50${statusFilter !== "all" ? `&status=${statusFilter}` : ""}`).then((r) => r.data),
+    queryFn: () => api.get(`/hr/attendance/leaves?limit=50${statusFilter !== "all" ? `&status=${statusFilter}` : ""}`).then((r) => r.data),
   });
   const { data: employees } = useQuery<{ items: { id: string; first_name: string; last_name: string }[] }>({
     queryKey: ["employees-list"],
@@ -40,12 +40,12 @@ export default function LeavesPage() {
   });
 
   const createMut = useMutation({
-    mutationFn: (body: any) => api.post("/hr/leaves", body),
+    mutationFn: (body: any) => api.post("/hr/attendance/leaves", body),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["leaves"] }); setShowModal(false); toast.success("Leave request submitted"); setForm({ employee_id: "", leave_type: "Annual", start_date: "", end_date: "", reason: "" }); },
     onError: (e: any) => toast.error(e?.response?.data?.detail || "Failed to submit"),
   });
   const updateStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: string }) => api.patch(`/hr/leaves/${id}`, { status }),
+    mutationFn: ({ id, status }: { id: string; status: string }) => api.patch(`/hr/attendance/leaves/${id}`, { status }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["leaves"] }); toast.success("Status updated"); },
     onError: (e: any) => toast.error(e?.response?.data?.detail || "Failed to update"),
   });

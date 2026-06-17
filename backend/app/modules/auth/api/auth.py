@@ -1,5 +1,7 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+from pydantic import BaseModel
+from typing import Optional
 
 from app.core.database import get_db
 from app.modules.auth.schemas.auth import LoginRequest, TokenResponse, RefreshTokenRequest
@@ -7,8 +9,25 @@ from app.modules.auth.schemas.user import UserResponse
 from app.modules.auth.services.auth_service import AuthService
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
+from app.core.security.auth import verify_password, get_password_hash
 
 router = APIRouter()
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
+class OrgSettingsUpdate(BaseModel):
+    company_name: Optional[str] = None
+    company_address: Optional[str] = None
+    company_phone: Optional[str] = None
+    company_email: Optional[str] = None
+    tax_number: Optional[str] = None
+    currency: Optional[str] = None
+    fiscal_year_start: Optional[str] = None
+    timezone: Optional[str] = None
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -43,3 +62,72 @@ async def logout(
 @router.get("/me", response_model=UserResponse)
 async def get_me(current_user: User = Depends(get_current_user)):
     return UserResponse.model_validate(current_user)
+
+
+@router.post("/change-password")
+async def change_password(
+    data: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if not verify_password(data.current_password, current_user.password_hash):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    if len(data.new_password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
+    current_user.password_hash = get_password_hash(data.new_password)
+    await db.commit()
+    return {"message": "Password changed successfully"}
+
+
+@router.get("/organization/settings")
+async def get_org_settings(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    from sqlalchemy import select
+    from app.modules.auth.models.organization import Organization
+    result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    return {
+        "company_name": org.name,
+        "company_address": org.address or "",
+        "company_phone": org.phone or "",
+        "company_email": org.email or "",
+        "tax_number": org.tax_number or "",
+        "currency": org.currency or "PKR",
+        "fiscal_year_start": str(org.fiscal_year_start) if org.fiscal_year_start else "1",
+        "timezone": org.timezone or "Asia/Karachi",
+    }
+
+
+@router.put("/organization/settings")
+async def update_org_settings(
+    data: OrgSettingsUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    from sqlalchemy import select
+    from app.modules.auth.models.organization import Organization
+    result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    update_data = data.model_dump(exclude_none=True)
+    if "company_name" in update_data:
+        org.name = update_data.pop("company_name")
+    if "company_address" in update_data:
+        org.address = update_data.pop("company_address")
+    if "company_phone" in update_data:
+        org.phone = update_data.pop("company_phone")
+    if "company_email" in update_data:
+        org.email = update_data.pop("company_email")
+    if "tax_number" in update_data:
+        org.tax_number = update_data.pop("tax_number")
+    if "currency" in update_data:
+        org.currency = update_data.pop("currency")
+    if "timezone" in update_data:
+        org.timezone = update_data.pop("timezone")
+    await db.commit()
+    return {"message": "Settings updated successfully"}

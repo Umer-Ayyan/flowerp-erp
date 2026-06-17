@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import api from "@/lib/api";
+import { api } from "@/lib/api";
 import { Building2, Bell, Shield, Palette } from "lucide-react";
 import toast from "react-hot-toast";
 
