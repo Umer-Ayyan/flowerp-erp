@@ -131,3 +131,10 @@ async def update_org_settings(
         org.timezone = update_data.pop("timezone")
     await db.commit()
     return {"message": "Settings updated successfully"}
+
+
+@router.post("/demo")
+async def start_demo(db: AsyncSession = Depends(get_db)):
+    """Create a sandboxed demo session with pre-seeded FMCG data."""
+    from app.modules.auth.services.demo_service import create_demo_session
+    return await create_demo_session(db)
