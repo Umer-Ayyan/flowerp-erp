@@ -23,7 +23,14 @@ async def get_stock_levels(
 ):
     service = StockService(db, current_user.organization_id)
     levels = await service.list_stock_levels(warehouse_id)
-    return [StockLevelResponse.model_validate(s) for s in levels]
+    result = []
+    for s in levels:
+        d = StockLevelResponse.model_validate(s).model_dump()
+        d['product_name'] = s.product.name if s.product else None
+        d['product_sku']  = s.product.sku  if s.product else None
+        d['warehouse_name'] = s.warehouse.name if s.warehouse else None
+        result.append(d)
+    return result
 
 
 @router.get("/levels/{product_id}/{warehouse_id}", response_model=StockLevelResponse)
