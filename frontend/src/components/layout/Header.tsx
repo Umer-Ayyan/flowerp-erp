@@ -6,7 +6,7 @@ import { useAuthStore } from "@/store/auth.store";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { SearchModal } from "./SearchModal";
-import { NotificationPanel } from "./NotificationPanel";
+import { NotificationPanel, INITIAL_NOTIFICATIONS, type Notification } from "./NotificationPanel";
 
 const BREADCRUMBS: Record<string, string> = {
   dashboard: "Dashboard",
@@ -19,14 +19,18 @@ const BREADCRUMBS: Record<string, string> = {
   reports: "Reports", settings: "Settings",
 };
 
-const UNREAD_COUNT = 3;
-
 export function Header() {
   const { user, logout } = useAuthStore();
   const pathname = usePathname();
-  const [dropdownOpen, setDropdownOpen]       = useState(false);
-  const [searchOpen,   setSearchOpen]         = useState(false);
-  const [notifOpen,    setNotifOpen]          = useState(false);
+  const [dropdownOpen,   setDropdownOpen]   = useState(false);
+  const [searchOpen,     setSearchOpen]     = useState(false);
+  const [notifOpen,      setNotifOpen]      = useState(false);
+  const [notifications,  setNotifications]  = useState<Notification[]>(INITIAL_NOTIFICATIONS);
+
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  const markRead    = (id: number) => setNotifications(p => p.map(n => n.id === id ? { ...n, read: true } : n));
+  const markAllRead = ()           => setNotifications(p => p.map(n => ({ ...n, read: true })));
 
   const segments = pathname.split("/").filter(Boolean);
   const crumbs   = segments.map(s => BREADCRUMBS[s] || s);
@@ -94,13 +98,23 @@ export function Header() {
               className="relative p-2 text-violet-500 bg-violet-50 border border-violet-200 hover:bg-violet-100 hover:text-violet-700 rounded-xl transition-all duration-200"
             >
               <Bell className="h-4 w-4" />
-              {UNREAD_COUNT > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 rounded-full text-[9px] text-white font-bold flex items-center justify-center ring-2 ring-white">
-                  {UNREAD_COUNT}
-                </span>
+              {unreadCount > 0 && (
+                <motion.span
+                  key={unreadCount}
+                  initial={{ scale: 1.4 }} animate={{ scale: 1 }}
+                  className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 rounded-full text-[9px] text-white font-bold flex items-center justify-center ring-2 ring-white"
+                >
+                  {unreadCount}
+                </motion.span>
               )}
             </motion.button>
-            <NotificationPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
+            <NotificationPanel
+              open={notifOpen}
+              onClose={() => setNotifOpen(false)}
+              notifications={notifications}
+              onMarkRead={markRead}
+              onMarkAllRead={markAllRead}
+            />
           </div>
 
           {/* User menu */}

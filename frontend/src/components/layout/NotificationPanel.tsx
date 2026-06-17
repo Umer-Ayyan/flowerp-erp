@@ -3,21 +3,35 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Bell, ShoppingCart, Package, AlertTriangle, CheckCircle, X } from "lucide-react";
 
-const MOCK_NOTIFICATIONS = [
-  { id: 1, type: "order",   title: "New Sales Order",        body: "SO-2025-0042 placed by Ahmed Traders",   time: "2 min ago",  read: false, icon: ShoppingCart, color: "text-violet-600 bg-violet-50" },
-  { id: 2, type: "stock",   title: "Low Stock Alert",        body: "Surf Excel 1kg — only 5 units left",     time: "15 min ago", read: false, icon: AlertTriangle, color: "text-orange-500 bg-orange-50" },
-  { id: 3, type: "stock",   title: "Low Stock Alert",        body: "Ariel 500g — only 3 units remaining",    time: "1 hr ago",   read: false, icon: AlertTriangle, color: "text-orange-500 bg-orange-50" },
-  { id: 4, type: "grn",     title: "GRN Received",           body: "GRN-2025-0018 from Unilever confirmed",  time: "3 hr ago",   read: true,  icon: Package,       color: "text-emerald-600 bg-emerald-50" },
-  { id: 5, type: "invoice", title: "Invoice Paid",           body: "INV-2025-0031 — PKR 45,200 received",   time: "Yesterday",  read: true,  icon: CheckCircle,   color: "text-blue-600 bg-blue-50" },
+export interface Notification {
+  id: number;
+  type: string;
+  title: string;
+  body: string;
+  time: string;
+  read: boolean;
+  icon: any;
+  color: string;
+}
+
+export const INITIAL_NOTIFICATIONS: Notification[] = [
+  { id: 1, type: "order",   title: "New Sales Order",       body: "SO-2025-0042 placed by Ahmed Traders",  time: "2 min ago",  read: false, icon: ShoppingCart,  color: "text-violet-600 bg-violet-50"  },
+  { id: 2, type: "stock",   title: "Low Stock Alert",       body: "Surf Excel 1kg — only 5 units left",    time: "15 min ago", read: false, icon: AlertTriangle, color: "text-orange-500 bg-orange-50"  },
+  { id: 3, type: "stock",   title: "Low Stock Alert",       body: "Ariel 500g — only 3 units remaining",  time: "1 hr ago",   read: false, icon: AlertTriangle, color: "text-orange-500 bg-orange-50"  },
+  { id: 4, type: "grn",     title: "GRN Received",          body: "GRN-2025-0018 from Unilever confirmed", time: "3 hr ago",   read: true,  icon: Package,       color: "text-emerald-600 bg-emerald-50" },
+  { id: 5, type: "invoice", title: "Invoice Paid",          body: "INV-2025-0031 — PKR 45,200 received",  time: "Yesterday",  read: true,  icon: CheckCircle,   color: "text-blue-600 bg-blue-50"       },
 ];
 
 interface NotificationPanelProps {
   open: boolean;
   onClose: () => void;
+  notifications: Notification[];
+  onMarkAllRead: () => void;
+  onMarkRead: (id: number) => void;
 }
 
-export function NotificationPanel({ open, onClose }: NotificationPanelProps) {
-  const unread = MOCK_NOTIFICATIONS.filter(n => !n.read).length;
+export function NotificationPanel({ open, onClose, notifications, onMarkAllRead, onMarkRead }: NotificationPanelProps) {
+  const unread = notifications.filter(n => !n.read).length;
 
   return (
     <AnimatePresence>
@@ -48,7 +62,12 @@ export function NotificationPanel({ open, onClose }: NotificationPanelProps) {
 
             {/* List */}
             <div className="max-h-96 overflow-y-auto divide-y divide-gray-50">
-              {MOCK_NOTIFICATIONS.map((n, i) => {
+              {notifications.length === 0 ? (
+                <div className="py-10 text-center">
+                  <Bell className="h-8 w-8 text-gray-200 mx-auto mb-2" />
+                  <p className="text-sm text-gray-400">No notifications</p>
+                </div>
+              ) : notifications.map((n, i) => {
                 const Icon = n.icon;
                 return (
                   <motion.div
@@ -56,7 +75,8 @@ export function NotificationPanel({ open, onClose }: NotificationPanelProps) {
                     initial={{ opacity: 0, x: 10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.04 }}
-                    className={`flex gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors ${!n.read ? 'bg-violet-50/30' : ''}`}
+                    onClick={() => onMarkRead(n.id)}
+                    className={`flex gap-3 px-4 py-3 cursor-pointer transition-colors hover:bg-gray-50 ${!n.read ? 'bg-violet-50/40' : ''}`}
                   >
                     <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${n.color}`}>
                       <Icon className="h-4 w-4" />
@@ -75,11 +95,14 @@ export function NotificationPanel({ open, onClose }: NotificationPanelProps) {
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-2.5 border-t border-gray-100 text-center">
-              <button className="text-xs text-violet-600 font-semibold hover:text-violet-700 transition-colors">
-                Mark all as read
-              </button>
-            </div>
+            {unread > 0 && (
+              <div className="px-4 py-2.5 border-t border-gray-100 text-center">
+                <button onClick={onMarkAllRead}
+                  className="text-xs text-violet-600 font-semibold hover:text-violet-700 transition-colors">
+                  Mark all as read
+                </button>
+              </div>
+            )}
           </motion.div>
         </>
       )}
