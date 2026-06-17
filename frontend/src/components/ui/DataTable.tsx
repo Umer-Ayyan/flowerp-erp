@@ -19,6 +19,8 @@ interface DataTableProps<T> {
   emptyIcon?: ReactNode;
 }
 
+const skeletonWidths = ['w-3/4', 'w-1/2', 'w-2/3', 'w-4/5', 'w-1/3', 'w-3/5'];
+
 export function DataTable<T extends { id?: string }>({
   columns, data, isLoading, onRowClick, emptyMessage = 'No records found', emptyIcon,
 }: DataTableProps<T>) {
@@ -29,8 +31,11 @@ export function DataTable<T extends { id?: string }>({
           <thead>
             <tr className="border-b border-gray-100">
               {columns.map((col) => (
-                <th key={col.key} style={col.width ? { width: col.width } : undefined}
-                  className={`px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50/80 ${col.className || ''}`}>
+                <th
+                  key={col.key}
+                  style={col.width ? { width: col.width } : undefined}
+                  className={`px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider bg-gray-50/80 ${col.className || ''}`}
+                >
                   {col.header}
                 </th>
               ))}
@@ -38,11 +43,12 @@ export function DataTable<T extends { id?: string }>({
           </thead>
           <tbody className="divide-y divide-gray-50">
             {isLoading ? (
+              // ── Shimmer skeleton rows ──
               Array.from({ length: 6 }).map((_, i) => (
-                <tr key={i} className="animate-pulse">
-                  {columns.map((col) => (
+                <tr key={i}>
+                  {columns.map((col, j) => (
                     <td key={col.key} className="px-4 py-3.5">
-                      <div className={`h-3.5 bg-gray-100 rounded-full ${i % 3 === 0 ? 'w-3/4' : i % 3 === 1 ? 'w-1/2' : 'w-2/3'}`} />
+                      <div className={`h-3.5 skeleton ${skeletonWidths[(i + j) % skeletonWidths.length]}`} />
                     </td>
                   ))}
                 </tr>
@@ -59,9 +65,12 @@ export function DataTable<T extends { id?: string }>({
               </tr>
             ) : (
               data.map((row, idx) => (
-                <tr key={(row as any).id || idx}
-                  className={`hover:bg-blue-50/30 transition-colors ${onRowClick ? 'cursor-pointer' : ''}`}
-                  onClick={() => onRowClick?.(row)}>
+                <tr
+                  key={(row as any).id || idx}
+                  className={`hover:bg-blue-50/30 transition-colors animate-fade-up ${onRowClick ? 'cursor-pointer' : ''}`}
+                  style={{ animationDelay: `${idx * 30}ms`, animationFillMode: 'both' }}
+                  onClick={() => onRowClick?.(row)}
+                >
                   {columns.map((col) => (
                     <td key={col.key} className={`px-4 py-3.5 text-gray-700 ${col.className || ''}`}>
                       {col.render ? col.render(row) : (row as any)[col.key] ?? '—'}

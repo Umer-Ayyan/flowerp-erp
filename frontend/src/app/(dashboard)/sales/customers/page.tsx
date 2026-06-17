@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/Modal';
 import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Button } from '@/components/ui/Button';
 
 const emptyForm = { code: '', name: '', email: '', phone: '', contact_person: '', city: '', area: '', credit_limit: '0', payment_terms_days: '30', notes: '' };
 
@@ -66,7 +67,7 @@ export default function CustomersPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Customers" subtitle={`${data?.total || 0} customers`}
-        actions={<button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm font-medium"><Plus className="h-4 w-4" /> Add Customer</button>} />
+        actions={<Button onClick={openCreate} icon={<Plus className="h-4 w-4" />}>Add Customer</Button>} />
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
         <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} placeholder="Search customers..."
@@ -95,10 +96,10 @@ export default function CustomersPage() {
           </div>
           <FormField label="Notes"><Input value={form.notes} onChange={f('notes')} placeholder="Any additional info" /></FormField>
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={closeModal} className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-            <button type="submit" disabled={save.isPending} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
-              {save.isPending ? 'Saving...' : modal === 'create' ? 'Add Customer' : 'Save'}
-            </button>
+            <Button type="button" variant="secondary" onClick={closeModal}>Cancel</Button>
+            <Button type="submit" loading={save.isPending}>
+              {modal === 'create' ? 'Add Customer' : 'Save Changes'}
+            </Button>
           </div>
         </form>
       </Modal>
@@ -106,8 +107,8 @@ export default function CustomersPage() {
       <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Customer" size="sm">
         <p className="text-gray-600 mb-6">Delete this customer? This cannot be undone.</p>
         <div className="flex justify-end gap-3">
-          <button onClick={() => setDeleteId(null)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-          <button onClick={() => remove.mutate(deleteId!)} disabled={remove.isPending} className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">Delete</button>
+          <Button variant="secondary" onClick={() => setDeleteId(null)}>Cancel</Button>
+          <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate(deleteId!)}>Delete</Button>
         </div>
       </Modal>
     </div>
