@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import { motion } from 'framer-motion';
 
 interface Column<T> {
   key: string;
@@ -20,6 +21,15 @@ interface DataTableProps<T> {
 }
 
 const skeletonWidths = ['w-3/4', 'w-1/2', 'w-2/3', 'w-4/5', 'w-1/3', 'w-3/5'];
+
+const rowVariants = {
+  hidden: { opacity: 0, y: 6 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.04, duration: 0.25, ease: 'easeOut' },
+  }),
+};
 
 export function DataTable<T extends { id?: string }>({
   columns, data, isLoading, onRowClick, emptyMessage = 'No records found', emptyIcon,
@@ -43,7 +53,6 @@ export function DataTable<T extends { id?: string }>({
           </thead>
           <tbody className="divide-y divide-gray-50">
             {isLoading ? (
-              // ── Shimmer skeleton rows ──
               Array.from({ length: 6 }).map((_, i) => (
                 <tr key={i}>
                   {columns.map((col, j) => (
@@ -65,10 +74,13 @@ export function DataTable<T extends { id?: string }>({
               </tr>
             ) : (
               data.map((row, idx) => (
-                <tr
+                <motion.tr
                   key={(row as any).id || idx}
-                  className={`hover:bg-blue-50/30 transition-colors animate-fade-up ${onRowClick ? 'cursor-pointer' : ''}`}
-                  style={{ animationDelay: `${idx * 30}ms`, animationFillMode: 'both' }}
+                  custom={idx}
+                  variants={rowVariants}
+                  initial="hidden"
+                  animate="visible"
+                  className={`hover:bg-blue-50/30 transition-colors ${onRowClick ? 'cursor-pointer' : ''}`}
                   onClick={() => onRowClick?.(row)}
                 >
                   {columns.map((col) => (
@@ -76,7 +88,7 @@ export function DataTable<T extends { id?: string }>({
                       {col.render ? col.render(row) : (row as any)[col.key] ?? '—'}
                     </td>
                   ))}
-                </tr>
+                </motion.tr>
               ))
             )}
           </tbody>
