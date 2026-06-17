@@ -13,8 +13,10 @@ import { useAuthStore } from "@/store/auth.store";
 import toast from "react-hot-toast";
 import {
   Zap, ArrowRight, ArrowLeft, Eye, EyeOff,
-  Building2, User, Mail, Lock, Globe, Check, Sparkles
+  Building2, User, Mail, Lock, Globe, Check, Sparkles,
+  Ship, ShoppingCart, Factory, Store, UtensilsCrossed, Briefcase,
 } from "lucide-react";
+import { INDUSTRY_DESCRIPTIONS, type Industry } from "@/lib/modules";
 
 const schema = z.object({
   company_name: z.string().min(2, "Company name required"),
@@ -22,9 +24,9 @@ const schema = z.object({
     .min(3, "Min 3 characters")
     .max(50, "Max 50 characters")
     .regex(/^[a-z0-9][a-z0-9\-]+[a-z0-9]$/, "Lowercase letters, numbers and hyphens only"),
-  industry: z.string().default("General"),
-  country: z.string().default("United States"),
-  currency: z.string().default("USD"),
+  industry: z.string().default("general"),
+  country: z.string().default("Pakistan"),
+  currency: z.string().default("PKR"),
   first_name: z.string().min(1, "Required"),
   last_name: z.string().min(1, "Required"),
   email: z.string().email("Valid email required"),
@@ -38,7 +40,7 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 const TRIAL_PERKS = [
-  "All modules unlocked",
+  "Industry-specific modules",
   "Up to 5 users",
   "2 Warehouses",
   "No credit card required",
@@ -46,24 +48,40 @@ const TRIAL_PERKS = [
   "Cancel anytime",
 ];
 
-const CURRENCIES = ["USD","EUR","GBP","AED","SAR","PKR","INR","BDT","NGN","KES"];
-const INDUSTRIES = ["General","Retail & Distribution","Manufacturing","Wholesale","E-Commerce","Food & Beverage","Healthcare","Construction","Education","Other"];
+const CURRENCIES = ["PKR", "USD", "EUR", "GBP", "AED", "SAR", "INR", "BDT", "NGN", "KES"];
+
+interface IndustryOption {
+  key: Industry;
+  label: string;
+  icon: React.ElementType;
+  color: string;
+}
+
+const INDUSTRY_OPTIONS: IndustryOption[] = [
+  { key: "freight_forwarding", label: "Freight Forwarding", icon: Ship,             color: "#3b82f6" },
+  { key: "ecommerce",          label: "E-commerce",         icon: ShoppingCart,     color: "#f97316" },
+  { key: "manufacturing",      label: "Manufacturing",      icon: Factory,          color: "#10b981" },
+  { key: "retail",             label: "Retail / Wholesale", icon: Store,            color: "#a855f7" },
+  { key: "restaurant",         label: "Restaurant / F&B",   icon: UtensilsCrossed,  color: "#ef4444" },
+  { key: "general",            label: "General / Other",    icon: Briefcase,        color: "#6b7280" },
+];
 
 export default function RegisterPage() {
   const router = useRouter();
   const { setAuth } = useAuthStore();
-  const [step, setStep] = useState(1); // 1 = company, 2 = account
-  const [loading, setLoading] = useState(false);
-  const [showPass, setShowPass] = useState(false);
+  const [step, setStep]               = useState(1);
+  const [loading, setLoading]         = useState(false);
+  const [showPass, setShowPass]       = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
   const { register, handleSubmit, watch, setValue, trigger, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { industry: "General", country: "United States", currency: "USD" },
+    defaultValues: { industry: "general", country: "Pakistan", currency: "PKR" },
   });
 
+  const selectedIndustry = watch("industry") as Industry;
+
   // Auto-generate slug from company name
-  const companyName = watch("company_name");
   const autoSlug = (name: string) =>
     name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 
@@ -77,13 +95,13 @@ export default function RegisterPage() {
     try {
       const baseURL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
       const res = await axios.post(`${baseURL}/auth/register`, data);
-      const { access_token, refresh_token, user, org_slug, trial_days } = res.data;
+      const { access_token, refresh_token, user, org_slug, trial_days, enabled_modules, industry } = res.data;
 
       Cookies.set("access_token", access_token, { expires: 1, sameSite: "lax" });
       if (refresh_token) Cookies.set("refresh_token", refresh_token, { expires: 30, sameSite: "lax" });
       Cookies.set("org_slug", org_slug, { expires: 30, sameSite: "lax" });
 
-      setAuth(user, access_token, org_slug);
+      setAuth({ ...user, enabled_modules: enabled_modules ?? [], industry: industry ?? "general" }, access_token, org_slug);
       toast.success(`Welcome! Your ${trial_days}-day trial has started.`);
       router.push("/dashboard");
     } catch (e: any) {
@@ -121,14 +139,14 @@ export default function RegisterPage() {
             <Sparkles className="w-3 h-3" /> 14-Day Free Trial
           </div>
           <h1 className="text-4xl font-extrabold text-white leading-tight mb-4">
-            Start building<br />
+            Built for<br />
             <span className="bg-gradient-to-r from-violet-400 to-purple-400 bg-clip-text text-transparent">
-              your workspace
-            </span><br />
-            today.
+              your industry.
+            </span>
           </h1>
           <p className="text-gray-500 text-sm leading-relaxed mb-8">
-            Get full access to every module for 14 days. No credit card, no commitment.
+            FlowERP adapts to your business — freight forwarding, e-commerce, manufacturing and more.
+            Only the modules you need, nothing you don&apos;t.
           </p>
 
           <div className="space-y-3">
@@ -149,10 +167,10 @@ export default function RegisterPage() {
       </div>
 
       {/* ── Right Panel ── */}
-      <div className="flex-1 flex items-center justify-center p-8 relative">
+      <div className="flex-1 flex items-center justify-center p-8 relative overflow-y-auto">
         <div className="absolute inset-0 bg-[#09091f]" />
 
-        <motion.div className="relative w-full max-w-lg"
+        <motion.div className="relative w-full max-w-lg my-auto"
           initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}>
 
           {/* Mobile logo */}
@@ -166,19 +184,20 @@ export default function RegisterPage() {
 
           {/* Step indicator */}
           <div className="flex items-center gap-3 mb-8">
-            {[1, 2].map(s => (
-              <div key={s} className="flex items-center gap-2">
+            {[
+              { n: 1, label: "Company & Industry" },
+              { n: 2, label: "Your Account" },
+            ].map(({ n, label }) => (
+              <div key={n} className="flex items-center gap-2">
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
-                  s < step ? "bg-violet-600 text-white" :
-                  s === step ? "bg-violet-600/20 text-violet-400 ring-2 ring-violet-500/50" :
+                  n < step ? "bg-violet-600 text-white" :
+                  n === step ? "bg-violet-600/20 text-violet-400 ring-2 ring-violet-500/50" :
                   "bg-white/5 text-gray-600"
                 }`}>
-                  {s < step ? <Check className="w-3.5 h-3.5" /> : s}
+                  {n < step ? <Check className="w-3.5 h-3.5" /> : n}
                 </div>
-                <span className={`text-xs font-medium ${s === step ? "text-violet-400" : "text-gray-600"}`}>
-                  {s === 1 ? "Company" : "Your Account"}
-                </span>
-                {s < 2 && <div className="w-8 h-px bg-white/10 mx-1" />}
+                <span className={`text-xs font-medium ${n === step ? "text-violet-400" : "text-gray-600"}`}>{label}</span>
+                {n < 2 && <div className="w-8 h-px bg-white/10 mx-1" />}
               </div>
             ))}
           </div>
@@ -191,7 +210,7 @@ export default function RegisterPage() {
                   className="space-y-5">
                   <div>
                     <h2 className="text-2xl font-extrabold text-white mb-1">Set up your company</h2>
-                    <p className="text-gray-500 text-sm">Tell us about your organization</p>
+                    <p className="text-gray-500 text-sm">Choose your industry — we&apos;ll configure the right modules</p>
                   </div>
 
                   {/* Company name */}
@@ -200,28 +219,74 @@ export default function RegisterPage() {
                       <input {...register("company_name", {
                         onChange: e => setValue("slug", autoSlug(e.target.value))
                       })}
-                        placeholder="Acme Corp"
+                        placeholder="Acme Logistics"
                         className={INPUT_CLS} />
                     </InputIcon>
                   </Field>
 
                   {/* Slug */}
                   <Field label="Organization Slug" error={errors.slug?.message}
-                    hint="Used to log in — e.g. flowerp.suvora.tech/login → slug: acme-corp">
+                    hint="Used to identify your workspace — e.g. acme-logistics">
                     <div className="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-xl overflow-hidden focus-within:border-violet-500/60">
                       <span className="pl-4 text-gray-600 text-sm select-none shrink-0">flowerp /</span>
                       <input {...register("slug")}
-                        placeholder="acme-corp"
+                        placeholder="acme-logistics"
                         className="flex-1 bg-transparent text-white placeholder-gray-600 px-2 py-3 text-sm focus:outline-none" />
                     </div>
                   </Field>
 
-                  {/* Industry + Currency */}
+                  {/* Industry picker */}
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
+                      Select Your Industry
+                    </label>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {INDUSTRY_OPTIONS.map(({ key, label, icon: Icon, color }) => {
+                        const isSelected = selectedIndustry === key;
+                        return (
+                          <motion.button
+                            key={key}
+                            type="button"
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => setValue("industry", key)}
+                            className="relative text-left p-3.5 rounded-xl border transition-all duration-200"
+                            style={{
+                              background: isSelected ? `${color}14` : "rgba(255,255,255,0.03)",
+                              borderColor: isSelected ? `${color}60` : "rgba(255,255,255,0.07)",
+                            }}
+                          >
+                            <div className="flex items-start gap-2.5">
+                              <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                                style={{ background: `${color}20` }}>
+                                <Icon className="w-4 h-4" style={{ color }} />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-white leading-tight">{label}</p>
+                                <p className="text-[10px] text-gray-500 mt-0.5 leading-tight line-clamp-2">
+                                  {INDUSTRY_DESCRIPTIONS[key]}
+                                </p>
+                              </div>
+                            </div>
+                            {isSelected && (
+                              <div className="absolute top-2 right-2 w-4 h-4 rounded-full flex items-center justify-center"
+                                style={{ background: color }}>
+                                <Check className="w-2.5 h-2.5 text-white" />
+                              </div>
+                            )}
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                    <input type="hidden" {...register("industry")} />
+                  </div>
+
+                  {/* Country + Currency */}
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="Industry" error={errors.industry?.message}>
-                      <select {...register("industry")} className={SELECT_CLS}>
-                        {INDUSTRIES.map(i => <option key={i} value={i}>{i}</option>)}
-                      </select>
+                    <Field label="Country" error={errors.country?.message}>
+                      <InputIcon icon={<Globe className="w-4 h-4 text-gray-600" />}>
+                        <input {...register("country")} placeholder="Pakistan" className={INPUT_CLS} />
+                      </InputIcon>
                     </Field>
                     <Field label="Currency" error={errors.currency?.message}>
                       <select {...register("currency")} className={SELECT_CLS}>
@@ -229,13 +294,6 @@ export default function RegisterPage() {
                       </select>
                     </Field>
                   </div>
-
-                  {/* Country */}
-                  <Field label="Country" error={errors.country?.message}>
-                    <InputIcon icon={<Globe className="w-4 h-4 text-gray-600" />}>
-                      <input {...register("country")} placeholder="United States" className={INPUT_CLS} />
-                    </InputIcon>
-                  </Field>
 
                   <motion.button type="button" onClick={goToStep2}
                     whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
@@ -253,6 +311,23 @@ export default function RegisterPage() {
                     <p className="text-gray-500 text-sm">You&apos;ll be the admin of your workspace</p>
                   </div>
 
+                  {/* Industry preview badge */}
+                  {(() => {
+                    const ind = INDUSTRY_OPTIONS.find(i => i.key === selectedIndustry);
+                    if (!ind) return null;
+                    const Icon = ind.icon;
+                    return (
+                      <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border"
+                        style={{ background: `${ind.color}10`, borderColor: `${ind.color}30` }}>
+                        <Icon className="w-4 h-4 shrink-0" style={{ color: ind.color }} />
+                        <div>
+                          <p className="text-xs font-semibold text-white">{ind.label}</p>
+                          <p className="text-[10px] text-gray-500">Industry-specific modules will be enabled</p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   <div className="grid grid-cols-2 gap-4">
                     <Field label="First Name" error={errors.first_name?.message}>
                       <InputIcon icon={<User className="w-4 h-4 text-gray-600" />}>
@@ -261,7 +336,7 @@ export default function RegisterPage() {
                     </Field>
                     <Field label="Last Name" error={errors.last_name?.message}>
                       <input {...register("last_name")} placeholder="Smith"
-                        className={`w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all`} />
+                        className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all" />
                     </Field>
                   </div>
 

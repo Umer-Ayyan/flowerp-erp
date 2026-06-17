@@ -1,0 +1,224 @@
+/**
+ * Industry-based Module Registry (Frontend)
+ * Must stay in sync with backend app/core/modules/registry.py
+ */
+import {
+  LayoutDashboard, Package, ShoppingCart, Truck, DollarSign,
+  Users, BarChart3, Settings, Boxes, ClipboardList, UserCheck,
+  Wallet, Receipt, MapPin, Building2, ArrowLeftRight,
+  Ship, FileText, Container,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+export interface NavChild {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+}
+
+export interface NavItem {
+  moduleKey: string;
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  children?: NavChild[];
+}
+
+export type Industry =
+  | "freight_forwarding"
+  | "ecommerce"
+  | "manufacturing"
+  | "retail"
+  | "restaurant"
+  | "general";
+
+export const INDUSTRY_LABELS: Record<Industry, string> = {
+  freight_forwarding: "Freight Forwarding",
+  ecommerce: "E-commerce",
+  manufacturing: "Manufacturing",
+  retail: "Retail / Wholesale",
+  restaurant: "Restaurant / F&B",
+  general: "General / Other",
+};
+
+export const INDUSTRY_ICONS: Record<Industry, string> = {
+  freight_forwarding: "🚢",
+  ecommerce: "🛒",
+  manufacturing: "🏭",
+  retail: "🏪",
+  restaurant: "🍽️",
+  general: "🏢",
+};
+
+export const INDUSTRY_DESCRIPTIONS: Record<Industry, string> = {
+  freight_forwarding: "Air, sea & land freight, customs clearance, fleet management",
+  ecommerce: "Products, orders, inventory, returns & analytics",
+  manufacturing: "Production, BOM, quality control & procurement",
+  retail: "POS, inventory, suppliers, CRM & finance",
+  restaurant: "Menu, kitchen display, orders & suppliers",
+  general: "All core ERP modules for any business",
+};
+
+/** All possible nav items — keyed by moduleKey */
+export const MODULE_NAV: Record<string, NavItem> = {
+  dashboard: {
+    moduleKey: "dashboard",
+    label: "Dashboard",
+    href: "/dashboard",
+    icon: LayoutDashboard,
+  },
+
+  // ── Freight Forwarding ───────────────────────────────────
+  shipments: {
+    moduleKey: "shipments",
+    label: "Shipments",
+    href: "/shipments",
+    icon: Ship,
+    children: [
+      { label: "All Shipments",   href: "/shipments",              icon: Ship },
+      { label: "New Booking",     href: "/shipments/new",          icon: ClipboardList },
+      { label: "Tracking",        href: "/shipments/tracking",     icon: MapPin },
+    ],
+  },
+  customs: {
+    moduleKey: "customs",
+    label: "Customs",
+    href: "/customs",
+    icon: FileText,
+    children: [
+      { label: "Declarations",    href: "/customs/declarations",   icon: FileText },
+      { label: "HS Code Lookup",  href: "/customs/hs-codes",       icon: ClipboardList },
+      { label: "Documents",       href: "/customs/documents",      icon: Receipt },
+    ],
+  },
+  fleet: {
+    moduleKey: "fleet",
+    label: "Fleet",
+    href: "/fleet",
+    icon: Container,
+    children: [
+      { label: "Vehicles",        href: "/fleet/vehicles",         icon: Truck },
+      { label: "Drivers",         href: "/fleet/drivers",          icon: UserCheck },
+      { label: "Trips",           href: "/fleet/trips",            icon: MapPin },
+      { label: "Maintenance",     href: "/fleet/maintenance",      icon: ClipboardList },
+    ],
+  },
+
+  // ── Standard Modules ─────────────────────────────────────
+  inventory: {
+    moduleKey: "inventory",
+    label: "Inventory",
+    href: "/inventory",
+    icon: Boxes,
+    children: [
+      { label: "Products",        href: "/inventory/products",     icon: Package },
+      { label: "Warehouses",      href: "/inventory/warehouses",   icon: Building2 },
+      { label: "Stock Levels",    href: "/inventory/stock",        icon: ClipboardList },
+      { label: "Adjustments",     href: "/inventory/adjustments",  icon: ClipboardList },
+      { label: "Transfers",       href: "/inventory/transfers",    icon: ArrowLeftRight },
+    ],
+  },
+  purchasing: {
+    moduleKey: "purchasing",
+    label: "Purchasing",
+    href: "/purchasing",
+    icon: Receipt,
+    children: [
+      { label: "Purchase Orders", href: "/purchasing/purchase-orders", icon: ClipboardList },
+      { label: "Goods Receipts",  href: "/purchasing/grn",             icon: Package },
+      { label: "Vendors",         href: "/purchasing/vendors",         icon: Users },
+    ],
+  },
+  sales: {
+    moduleKey: "sales",
+    label: "Sales",
+    href: "/sales",
+    icon: ShoppingCart,
+    children: [
+      { label: "Orders",          href: "/sales/orders",           icon: ShoppingCart },
+      { label: "Invoices",        href: "/sales/invoices",         icon: Receipt },
+      { label: "Customers",       href: "/sales/customers",        icon: Users },
+      { label: "Price Lists",     href: "/sales/pricelists",       icon: Wallet },
+    ],
+  },
+  distribution: {
+    moduleKey: "distribution",
+    label: "Distribution",
+    href: "/distribution",
+    icon: Truck,
+    children: [
+      { label: "Routes",          href: "/distribution/routes",    icon: MapPin },
+      { label: "Deliveries",      href: "/distribution/deliveries",icon: Truck },
+    ],
+  },
+  finance: {
+    moduleKey: "finance",
+    label: "Finance",
+    href: "/finance",
+    icon: DollarSign,
+    children: [
+      { label: "Chart of Accounts", href: "/finance/accounts",    icon: Wallet },
+      { label: "Journal Entries",   href: "/finance/journal",     icon: ClipboardList },
+      { label: "Payments",          href: "/finance/payments",    icon: DollarSign },
+      { label: "Expenses",          href: "/finance/expenses",    icon: Receipt },
+    ],
+  },
+  hr: {
+    moduleKey: "hr",
+    label: "HR",
+    href: "/hr",
+    icon: Users,
+    children: [
+      { label: "Employees",       href: "/hr/employees",           icon: Users },
+      { label: "Attendance",      href: "/hr/attendance",          icon: UserCheck },
+      { label: "Leaves",          href: "/hr/leaves",              icon: ClipboardList },
+      { label: "Payroll",         href: "/hr/payroll",             icon: Wallet },
+    ],
+  },
+  reports: {
+    moduleKey: "reports",
+    label: "Reports",
+    href: "/reports",
+    icon: BarChart3,
+  },
+  settings: {
+    moduleKey: "settings",
+    label: "Settings",
+    href: "/settings",
+    icon: Settings,
+  },
+};
+
+/**
+ * Returns ordered nav items for the given enabled modules list.
+ * Always includes dashboard + settings.
+ */
+export function getNavForModules(enabledModules: string[]): NavItem[] {
+  const moduleSet = new Set(enabledModules);
+  // Ensure dashboard & settings always shown
+  moduleSet.add("dashboard");
+  moduleSet.add("settings");
+
+  // Preserve a sensible display order
+  const ORDER = [
+    "dashboard",
+    "shipments", "customs", "fleet",           // FF first
+    "inventory", "purchasing", "sales",
+    "distribution", "finance", "hr",
+    "reports", "settings",
+  ];
+
+  return ORDER
+    .filter((key) => moduleSet.has(key) && MODULE_NAV[key])
+    .map((key) => MODULE_NAV[key]);
+}
+
+/** Industry presets — must match backend registry.py */
+export const INDUSTRY_MODULES: Record<Industry, string[]> = {
+  freight_forwarding: ["dashboard", "shipments", "customs", "fleet", "inventory", "finance", "hr", "reports", "settings"],
+  ecommerce:          ["dashboard", "inventory", "sales", "purchasing", "distribution", "finance", "reports", "settings"],
+  manufacturing:      ["dashboard", "inventory", "purchasing", "sales", "finance", "hr", "reports", "settings"],
+  retail:             ["dashboard", "inventory", "sales", "purchasing", "finance", "hr", "reports", "settings"],
+  restaurant:         ["dashboard", "inventory", "purchasing", "finance", "hr", "reports", "settings"],
+  general:            ["dashboard", "inventory", "purchasing", "sales", "distribution", "finance", "hr", "reports", "settings"],
+};

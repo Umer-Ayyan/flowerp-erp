@@ -59,9 +59,30 @@ async def logout(
     return {"message": "Logged out successfully"}
 
 
-@router.get("/me", response_model=UserResponse)
-async def get_me(current_user: User = Depends(get_current_user)):
-    return UserResponse.model_validate(current_user)
+@router.get("/me")
+async def get_me(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    from sqlalchemy import select
+    from app.modules.auth.models.organization import Organization
+    from app.core.modules.registry import get_modules_for_industry
+
+    org_result = await db.execute(
+        select(Organization).where(Organization.id == current_user.organization_id)
+    )
+    org = org_result.scalar_one_or_none()
+
+    enabled_modules = []
+    industry = "general"
+    if org:
+        industry = org.industry or "general"
+        enabled_modules = org.enabled_modules or get_modules_for_industry(industry)
+
+    user_data = UserResponse.model_validate(current_user).model_dump()
+    user_data["industry"] = industry
+    user_data["enabled_modules"] = enabled_modules
+    return user_data
 
 
 @router.post("/change-password")
