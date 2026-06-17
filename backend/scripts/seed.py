@@ -20,6 +20,12 @@ from app.modules.auth.models.user import User, UserStatus
 
 async def seed():
     engine = create_async_engine(settings.DATABASE_URL_ASYNC, echo=False)
+
+    # Run column migrations first so ORM models don't fail
+    async with engine.begin() as conn:
+        await conn.execute(text("ALTER TABLE organizations ADD COLUMN IF NOT EXISTS is_demo BOOLEAN DEFAULT FALSE"))
+        await conn.execute(text("ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ"))
+
     async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
     async with async_session() as db:
