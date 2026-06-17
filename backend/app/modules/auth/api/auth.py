@@ -138,3 +138,43 @@ async def start_demo(db: AsyncSession = Depends(get_db)):
     """Create a sandboxed demo session with pre-seeded FMCG data."""
     from app.modules.auth.services.demo_service import create_demo_session
     return await create_demo_session(db)
+
+
+@router.post("/register", status_code=201)
+async def register(db: AsyncSession = Depends(get_db), request: Request = None):
+    """Self-service org registration with 14-day free trial."""
+    from app.modules.auth.services.registration_service import RegisterRequest, register_organization
+    from fastapi import HTTPException
+    body = await request.json()
+    try:
+        data = RegisterRequest(**body)
+        return await register_organization(db, data)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        from app.shared.exceptions import BusinessRuleError
+        if isinstance(e, BusinessRuleError):
+            raise HTTPException(status_code=400, detail=str(e.detail))
+        raise
+
+
+@router.get("/trial-status")
+async def trial_status(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return trial info for the current org."""
+    from sqlalchemy import select as sa_select
+    from app.modules.auth.models.organization import Organization
+    result = await db.execute(sa_select(Organization).where(Organization.id == current_user.organization_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        return {"plan": "unknown"}
+    return {
+        "plan": org.plan,
+        "status": org.status,
+        "trial_ends_at": org.trial_ends_at.isoformat() if org.trial_ends_at else None,
+        "trial_days_left": org.trial_days_left,
+        "is_trial_expired": org.is_trial_expired,
+        "is_demo": org.is_demo,
+    }

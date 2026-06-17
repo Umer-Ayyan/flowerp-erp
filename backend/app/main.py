@@ -32,6 +32,9 @@ async def lifespan(app: FastAPI):
             await conn.execute(text(
                 "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS is_demo BOOLEAN DEFAULT FALSE"
             ))
+            await conn.execute(text(
+                "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ"
+            ))
     except Exception as e:
         logging.warning(f"DB migration warning (non-fatal): {e}")
     yield
