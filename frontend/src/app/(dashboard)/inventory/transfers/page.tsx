@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, getErrorMessage } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { DataTable } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -24,7 +24,7 @@ export default function TransfersPage() {
   const create = useMutation({
     mutationFn: (p: any) => api.post('/inventory/transfers', p),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['transfers'] }); toast.success('Transfer created'); setModal(false); },
-    onError: (e: any) => toast.error(e?.response?.data?.detail || 'Failed'),
+    onError: (e: any) => toast.error(getErrorMessage(e)),
   });
 
   const warehouseOpts = (warehouses?.items || warehouses || []).map((w: any) => ({ value: w.id, label: w.name }));

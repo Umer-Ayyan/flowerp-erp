@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, getErrorMessage } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { DataTable } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -27,7 +27,7 @@ export default function AdjustmentsPage() {
   const create = useMutation({
     mutationFn: (p: any) => api.post('/inventory/adjustments', p),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['adjustments'] }); toast.success('Adjustment created'); setModal(false); setItems([{ product_id: '', warehouse_id: '', quantity: 0, reason: 'correction' }]); setNotes(''); },
-    onError: (e: any) => toast.error(e?.response?.data?.detail || 'Failed'),
+    onError: (e: any) => toast.error(getErrorMessage(e)),
   });
 
   const productOpts = (products?.items || []).map((p: any) => ({ value: p.id, label: p.name }));
