@@ -109,7 +109,6 @@ class SalesOrderService:
         if order.status != SalesOrderStatus.DRAFT:
             raise BusinessRuleError("Only DRAFT orders can be confirmed")
         order.status = SalesOrderStatus.CONFIRMED
-        # Stock reservation happens at picking stage, not at confirm
         await self.db.commit()
         return order
 
@@ -140,8 +139,8 @@ class SalesOrderService:
 
     async def dispatch(self, order_id: uuid.UUID, created_by: uuid.UUID) -> SalesOrder:
         order = await self.get(order_id)
-        if order.status != SalesOrderStatus.PICKED:
-            raise BusinessRuleError("Order must be PICKED before dispatch")
+        if order.status not in (SalesOrderStatus.APPROVED, SalesOrderStatus.PICKED):
+            raise BusinessRuleError("Order must be APPROVED or PICKED before dispatch")
 
         stock_service = StockService(self.db, self.org_id)
         await self.db.refresh(order, ["items"])
