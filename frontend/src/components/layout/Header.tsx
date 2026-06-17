@@ -58,18 +58,18 @@ export function Header() {
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 bg-gray-50 border border-gray-200 rounded-xl hover:bg-violet-50 hover:border-violet-200 hover:text-violet-600 transition-all duration-200"
+          className="flex items-center gap-2 px-3 py-1.5 text-sm text-violet-500 bg-violet-50 border border-violet-200 rounded-xl hover:bg-violet-100 hover:border-violet-300 hover:text-violet-700 transition-all duration-200"
         >
           <Search className="h-3.5 w-3.5" />
-          <span className="hidden md:inline text-xs">Quick search…</span>
-          <kbd className="hidden md:inline text-[10px] bg-gray-200 text-gray-500 px-1.5 py-0.5 rounded-md font-mono">⌘K</kbd>
+          <span className="hidden md:inline text-xs font-medium">Quick search…</span>
+          <kbd className="hidden md:inline text-[10px] bg-violet-200/60 text-violet-500 px-1.5 py-0.5 rounded-md font-mono">⌘K</kbd>
         </motion.button>
 
         {/* Notifications */}
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className="relative p-2 text-gray-400 hover:text-violet-600 hover:bg-violet-50 rounded-xl transition-all duration-200"
+          className="relative p-2 text-violet-500 bg-violet-50 border border-violet-200 hover:bg-violet-100 hover:text-violet-700 rounded-xl transition-all duration-200"
         >
           <Bell className="h-4 w-4" />
           <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full ring-2 ring-white" />
