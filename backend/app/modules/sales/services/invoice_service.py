@@ -73,7 +73,7 @@ class InvoiceService:
 
         order.status = SalesOrderStatus.INVOICED
         await self.db.commit()
-        await self.db.refresh(invoice, ["items"])
+        await self.db.refresh(invoice, ["items", "customer"])
 
         from app.modules.finance.services.gl_service import GLService
         await GLService(self.db, self.org_id).post_invoice(invoice, created_by)
@@ -124,7 +124,7 @@ class InvoiceService:
             self.db.add(InvoiceItem(organization_id=self.org_id, invoice_id=invoice.id, **item_d))
 
         await self.db.commit()
-        await self.db.refresh(invoice, ["items"])
+        await self.db.refresh(invoice, ["items", "customer"])
 
         from app.modules.finance.services.gl_service import GLService
         await GLService(self.db, self.org_id).post_invoice(invoice, created_by)
@@ -142,7 +142,7 @@ class InvoiceService:
         invoice = result.scalar_one_or_none()
         if not invoice:
             raise NotFoundError("Invoice", str(invoice_id))
-        await self.db.refresh(invoice, ["items"])
+        await self.db.refresh(invoice, ["items", "customer"])
         return invoice
 
     async def list(self, params: PaginationParams, status: InvoiceStatus = None):

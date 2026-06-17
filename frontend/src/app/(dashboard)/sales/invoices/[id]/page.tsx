@@ -9,6 +9,20 @@ import { formatCurrency, formatDate } from '@/lib/utils';
 import { ArrowLeft, FileDown, CreditCard } from 'lucide-react';
 import toast from 'react-hot-toast';
 
+async function downloadPDF(invoiceId: string, invoiceNumber: string) {
+  try {
+    const res = await api.get(`/sales/invoices/${invoiceId}/pdf`, { responseType: 'blob' });
+    const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `invoice-${invoiceNumber}.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch {
+    toast.error('Failed to download PDF');
+  }
+}
+
 export default function InvoiceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -56,13 +70,12 @@ export default function InvoiceDetailPage() {
           <p className="text-sm text-slate-500 mt-1">Customer: {invoice.customer?.name}</p>
         </div>
         <div className="flex gap-2">
-          <a
-            href={`/api/v1/sales/invoices/${id}/pdf`}
-            target="_blank"
+          <button
+            onClick={() => downloadPDF(id, invoice.number)}
             className="flex items-center gap-2 border border-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm hover:bg-slate-50"
           >
             <FileDown className="w-4 h-4" /> Download PDF
-          </a>
+          </button>
           {invoice.balance_due > 0 && (
             <button
               onClick={() => setShowPayment(true)}
