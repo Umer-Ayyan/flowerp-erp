@@ -20,7 +20,11 @@ async def run_migrations():
         log.error("DATABASE_URL_ASYNC not set — skipping migrations")
         return
 
-    engine = create_async_engine(db_url, echo=False)
+    engine = create_async_engine(
+        db_url,
+        echo=False,
+        connect_args={"prepare_threshold": None},
+    )
 
     migrations = [
         # Organizations table

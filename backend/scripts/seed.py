@@ -19,7 +19,11 @@ from app.modules.auth.models.user import User, UserStatus
 
 
 async def seed():
-    engine = create_async_engine(settings.DATABASE_URL_ASYNC, echo=False)
+    engine = create_async_engine(
+        settings.DATABASE_URL_ASYNC,
+        echo=False,
+        connect_args={"prepare_threshold": None},
+    )
 
     # Run column migrations first so ORM models don't fail
     async with engine.begin() as conn:
