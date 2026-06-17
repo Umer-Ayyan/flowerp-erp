@@ -8,6 +8,7 @@ from app.core.database import BaseModel
 
 
 class SubscriptionPlan(str, enum.Enum):
+    TRIAL = "trial"
     STARTER = "starter"
     GROWTH = "growth"
     ENTERPRISE = "enterprise"
