@@ -88,7 +88,7 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
         hashed_password=get_password_hash(data.password),
         first_name=data.first_name,
         last_name=data.last_name,
-        is_superuser=True,
+        is_superuser=False,
         status=UserStatus.ACTIVE,
     )
     db.add(user)
@@ -111,7 +111,7 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
             "full_name": f"{user.first_name} {user.last_name}",
             "first_name": user.first_name,
             "last_name": user.last_name,
-            "is_superuser": True,
+            "is_superuser": False,
             "organization_id": str(org.id),
             "permissions": [],
             "avatar_url": None,
