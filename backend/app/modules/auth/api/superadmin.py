@@ -19,14 +19,27 @@ from app.modules.auth.services.demo_service import cleanup_old_demo_orgs
 router = APIRouter()
 
 
-def require_superadmin(current_user: User = Depends(get_current_user)) -> User:
+def require_superadmin(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+) -> User:
     from app.core.config import settings
-    # Must have is_superuser flag in DB
+
+    # Layer 1: is_superuser must be True in DB (manually set, never given on registration)
     if not current_user.is_superuser:
-        raise HTTPException(status_code=403, detail="Super admin access required")
-    # Must also match the platform admin email (if configured)
-    if settings.PLATFORM_ADMIN_EMAIL and current_user.email.lower() != settings.PLATFORM_ADMIN_EMAIL.lower():
-        raise HTTPException(status_code=403, detail="Super admin access required")
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    # Layer 2: email must match platform admin email env var
+    if settings.PLATFORM_ADMIN_EMAIL and \
+       current_user.email.lower() != settings.PLATFORM_ADMIN_EMAIL.lower():
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    # Layer 3: X-Admin-Secret header must match secret key env var
+    if settings.PLATFORM_ADMIN_SECRET:
+        provided = request.headers.get("X-Admin-Secret", "")
+        if provided != settings.PLATFORM_ADMIN_SECRET:
+            raise HTTPException(status_code=403, detail="Forbidden")
+
     return current_user
 
 
