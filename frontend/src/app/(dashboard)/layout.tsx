@@ -25,6 +25,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [hydrated, isAuthenticated, router]);
 
+  // Check trial on mount
+  useEffect(() => {
+    if (!hydrated || !isAuthenticated) return;
+    import("@/lib/api").then(({ api }) => {
+      api.get("/auth/trial-status").then(r => {
+        if (r.data.is_trial_expired && !r.data.is_demo) {
+          router.replace("/expired");
+        }
+      }).catch(() => {});
+    });
+  }, [hydrated, isAuthenticated]);
+
   // Show nothing while hydrating (prevents flash redirect to login)
   if (!hydrated) {
     return (

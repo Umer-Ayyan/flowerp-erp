@@ -61,6 +61,64 @@ app.add_middleware(TenantMiddleware)
 app.add_middleware(RequestLoggingMiddleware)
 
 
+# ── Trial paywall middleware ──────────────────────────────────────────────────
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse as StarletteJSON
+from app.core.security.auth import verify_token
+
+_PAYWALL_EXEMPT = {
+    "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/demo",
+    "/api/v1/auth/refresh", "/api/v1/auth/logout",
+    "/api/v1/auth/trial-status", "/api/v1/auth/me",
+    "/api/docs", "/api/redoc", "/api/openapi.json",
+}
+
+class TrialPaywallMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        path = request.url.path
+        # Only check API routes
+        if not path.startswith("/api/v1/"):
+            return await call_next(request)
+        # Exempt paths
+        if any(path.startswith(p) for p in _PAYWALL_EXEMPT):
+            return await call_next(request)
+        # Check token
+        auth_header = request.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer "):
+            return await call_next(request)
+        token = auth_header[7:]
+        payload = verify_token(token)
+        if not payload:
+            return await call_next(request)
+        org_id = payload.get("org_id")
+        if not org_id:
+            return await call_next(request)
+        # Check org trial
+        try:
+            from sqlalchemy import text as sa_text, select as sa_select
+            import uuid
+            from app.core.database.base import AsyncSessionLocal
+            from app.modules.auth.models.organization import Organization
+            async with AsyncSessionLocal() as db:
+                result = await db.execute(
+                    sa_select(Organization).where(Organization.id == uuid.UUID(org_id))
+                )
+                org = result.scalar_one_or_none()
+                if org and not org.is_demo and org.is_trial_expired:
+                    return StarletteJSON(
+                        status_code=402,
+                        content={
+                            "code": "TRIAL_EXPIRED",
+                            "message": "Your 14-day free trial has expired. Please upgrade to continue.",
+                        }
+                    )
+        except Exception:
+            pass  # Never block on middleware errors
+        return await call_next(request)
+
+app.add_middleware(TrialPaywallMiddleware)
+
+
 @app.exception_handler(ERPException)
 async def erp_exception_handler(request: Request, exc: ERPException):
     return JSONResponse(

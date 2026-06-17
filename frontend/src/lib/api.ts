@@ -35,6 +35,14 @@ api.interceptors.response.use(
   async (error: AxiosError) => {
     const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
 
+    // Trial expired → redirect to paywall
+    if (error.response?.status === 402) {
+      if (typeof window !== "undefined" && !window.location.pathname.includes("/expired")) {
+        window.location.href = "/expired";
+      }
+      return Promise.reject(error);
+    }
+
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
