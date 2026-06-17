@@ -62,6 +62,9 @@ class Settings(BaseSettings):
     # Multi-tenancy
     TENANT_HEADER: str = "X-Tenant-ID"
 
+    # Platform super-admin — only this email can access /admin
+    PLATFORM_ADMIN_EMAIL: str = ""
+
     class Config:
         env_file = ".env"
         case_sensitive = True

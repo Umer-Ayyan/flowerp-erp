@@ -20,7 +20,12 @@ router = APIRouter()
 
 
 def require_superadmin(current_user: User = Depends(get_current_user)) -> User:
+    from app.core.config import settings
+    # Must have is_superuser flag in DB
     if not current_user.is_superuser:
+        raise HTTPException(status_code=403, detail="Super admin access required")
+    # Must also match the platform admin email (if configured)
+    if settings.PLATFORM_ADMIN_EMAIL and current_user.email.lower() != settings.PLATFORM_ADMIN_EMAIL.lower():
         raise HTTPException(status_code=403, detail="Super admin access required")
     return current_user
 
