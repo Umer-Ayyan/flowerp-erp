@@ -34,8 +34,14 @@ from app.modules.distribution.models.route import Route, RouteStop, DeliveryOrde
 async def init():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # Safe column additions for existing tables (IF NOT EXISTS — idempotent)
+        await conn.execute(
+            __import__('sqlalchemy', fromlist=['text']).text(
+                "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS is_demo BOOLEAN DEFAULT FALSE"
+            )
+        )
     await engine.dispose()
-    print("All tables created successfully.")
+    print("All tables created / migrated successfully.")
 
 
 if __name__ == "__main__":

@@ -47,7 +47,7 @@ const FEATURES = [
     icon: Truck,
     color: 'from-emerald-500 to-teal-600',
     title: 'Distribution & Routes',
-    desc: 'Route planning, delivery management, and field sales tracking for FMCG distribution.',
+    desc: 'Route planning, delivery management, and field sales tracking for distribution operations.',
   },
   {
     icon: FileText,
@@ -101,16 +101,16 @@ const STEPS = [
 const PLANS = [
   {
     name: 'Starter',
-    price: '4,999',
-    desc: 'Perfect for small distributors',
+    price: '49',
+    desc: 'Perfect for small businesses',
     features: ['Up to 5 users', '3 Warehouses', 'Sales & Inventory', 'Basic Reports', 'Email support'],
     cta: 'Get Started',
     highlight: false,
   },
   {
     name: 'Business',
-    price: '12,999',
-    desc: 'For growing FMCG companies',
+    price: '129',
+    desc: 'For growing businesses',
     features: ['Up to 25 users', 'Unlimited Warehouses', 'All Modules', 'Advanced Analytics', 'Priority support', 'Custom roles'],
     cta: 'Start Free Trial',
     highlight: true,
@@ -312,7 +312,7 @@ export default function LandingPage() {
           className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/25 text-violet-300 text-xs font-semibold px-4 py-2 rounded-full mb-8 backdrop-blur-sm"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
-          Built for Pakistan&apos;s FMCG & Distribution Market
+          Trusted by Businesses Worldwide
         </motion.div>
 
         {/* Title */}
@@ -336,7 +336,7 @@ export default function LandingPage() {
           style={{ opacity: 0 }}
         >
           FlowERP connects your sales, inventory, distribution, finance, and HR in one seamless system —
-          built ground-up for the speed of Pakistani FMCG operations.
+          built for speed, scale, and simplicity.
         </p>
 
         {/* CTAs */}
@@ -384,9 +384,9 @@ export default function LandingPage() {
                   {/* Stat cards */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
-                      { label: 'Revenue', val: 'PKR 2.4M', color: 'text-violet-400' },
+                      { label: 'Revenue', val: '$2.4M', color: 'text-violet-400' },
                       { label: 'Orders', val: '184', color: 'text-blue-400' },
-                      { label: 'Stock Value', val: 'PKR 8.1M', color: 'text-emerald-400' },
+                      { label: 'Stock Value', val: '$8.1M', color: 'text-emerald-400' },
                       { label: 'Pending', val: '23', color: 'text-orange-400' },
                     ].map(s => (
                       <div key={s.label} className="bg-white/3 border border-white/5 rounded-xl p-3">
@@ -423,7 +423,7 @@ export default function LandingPage() {
                       <div key={r.num} className="flex items-center gap-3 px-3 py-2 border-b border-white/3 last:border-0">
                         <span className="text-[10px] text-gray-500 font-mono">{r.num}</span>
                         <span className="text-[10px] text-gray-400 flex-1">{r.cust}</span>
-                        <span className="text-[10px] text-gray-300">PKR {r.amt}</span>
+                        <span className="text-[10px] text-gray-300">${r.amt}</span>
                         <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${
                           r.status === 'invoiced' ? 'bg-emerald-500/20 text-emerald-400' :
                           r.status === 'dispatched' ? 'bg-blue-500/20 text-blue-400' :
@@ -538,7 +538,7 @@ export default function LandingPage() {
           <div className="text-center mb-16 gsap-fade-up">
             <span className="text-xs font-bold text-violet-400 uppercase tracking-widest mb-3 block">Pricing</span>
             <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">Simple, Transparent Plans</h2>
-            <p className="text-gray-400 text-lg">Monthly pricing in PKR. No hidden fees.</p>
+            <p className="text-gray-400 text-lg">Transparent monthly pricing. No hidden fees.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6 gsap-stagger">
             {PLANS.map(({ name, price, desc, features, cta, highlight }) => (
@@ -563,7 +563,7 @@ export default function LandingPage() {
                       <span className="text-3xl font-extrabold text-white">Custom</span>
                     ) : (
                       <>
-                        <span className="text-xs text-gray-500 mb-1">PKR</span>
+                        <span className="text-2xl font-bold text-white">$</span>
                         <span className="text-4xl font-extrabold text-white">{price}</span>
                         <span className="text-gray-500 text-sm mb-1">/mo</span>
                       </>
@@ -608,7 +608,7 @@ export default function LandingPage() {
                 Ready to Transform<br />Your Operations?
               </h2>
               <p className="text-gray-400 text-lg mb-10 max-w-xl mx-auto">
-                Join companies across Pakistan already running on FlowERP. Try it free — no credit card, no commitment.
+                Join businesses around the world already running on FlowERP. Try it free — no credit card, no commitment.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/demo"
