@@ -13,14 +13,20 @@ from app.shared.utils import PaginationParams
 router = APIRouter()
 
 
-@router.get("", response_model=list)
+@router.get("")
 async def list_vendors(
     params: PaginationParams = Depends(),
     current_user: User = Depends(require_permissions(Permission.VIEW_PURCHASES)),
     db: AsyncSession = Depends(get_db),
 ):
     service = VendorService(db, current_user.organization_id)
-    return await service.list(params)
+    result = await service.list(params)
+    return {
+        "items": [VendorListResponse.model_validate(v).model_dump() for v in result.items],
+        "total": result.total,
+        "page": result.page,
+        "pages": result.total_pages,
+    }
 
 
 @router.post("", response_model=VendorResponse, status_code=201)

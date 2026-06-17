@@ -13,14 +13,20 @@ from app.shared.utils import PaginationParams
 router = APIRouter()
 
 
-@router.get("", response_model=list)
+@router.get("")
 async def list_grns(
     params: PaginationParams = Depends(),
     current_user: User = Depends(require_permissions(Permission.VIEW_PURCHASES)),
     db: AsyncSession = Depends(get_db),
 ):
     service = GRNService(db, current_user.organization_id)
-    return await service.list(params)
+    result = await service.list(params)
+    return {
+        "items": [{"id": str(g.id), "number": g.number, "status": g.status, "receipt_date": str(g.receipt_date), "vendor_id": str(g.vendor_id) if g.vendor_id else None, "warehouse_id": str(g.warehouse_id), "notes": g.notes, "created_at": str(g.created_at)} for g in result.items],
+        "total": result.total,
+        "page": result.page,
+        "pages": result.total_pages,
+    }
 
 
 @router.post("", response_model=GRNResponse, status_code=201)

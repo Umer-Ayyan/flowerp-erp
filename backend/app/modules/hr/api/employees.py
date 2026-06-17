@@ -65,7 +65,7 @@ async def create_designation(
     return await service.create_designation(data.name, data.department_id)
 
 
-@router.get("", response_model=list)
+@router.get("")
 async def list_employees(
     params: PaginationParams = Depends(),
     status: Optional[EmployeeStatus] = None,
@@ -73,7 +73,13 @@ async def list_employees(
     db: AsyncSession = Depends(get_db),
 ):
     service = EmployeeService(db, current_user.organization_id)
-    return await service.list(params, status)
+    result = await service.list(params, status)
+    return {
+        "items": [EmployeeListResponse.model_validate(e).model_dump() for e in result.items],
+        "total": result.total,
+        "page": result.page,
+        "pages": result.total_pages,
+    }
 
 
 @router.post("", response_model=EmployeeResponse, status_code=201)

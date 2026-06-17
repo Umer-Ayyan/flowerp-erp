@@ -15,7 +15,7 @@ from app.shared.utils import PaginationParams
 router = APIRouter()
 
 
-@router.get("", response_model=list)
+@router.get("")
 async def list_orders(
     params: PaginationParams = Depends(),
     status: Optional[POStatus] = None,
@@ -23,7 +23,13 @@ async def list_orders(
     db: AsyncSession = Depends(get_db),
 ):
     service = PurchaseOrderService(db, current_user.organization_id)
-    return await service.list(params, status)
+    result = await service.list(params, status)
+    return {
+        "items": [POListResponse.model_validate(o).model_dump() for o in result.items],
+        "total": result.total,
+        "page": result.page,
+        "pages": result.total_pages,
+    }
 
 
 @router.post("", response_model=POResponse, status_code=201)
