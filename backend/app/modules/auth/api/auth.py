@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.modules.auth.schemas.auth import LoginRequest, TokenResponse, RefreshTokenRequest
+from app.modules.auth.schemas.user import UserResponse
 from app.modules.auth.services.auth_service import AuthService
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
@@ -39,7 +40,6 @@ async def logout(
     return {"message": "Logged out successfully"}
 
 
-@router.get("/me", response_model="UserResponse")
+@router.get("/me", response_model=UserResponse)
 async def get_me(current_user: User = Depends(get_current_user)):
-    from app.modules.auth.schemas.user import UserResponse
     return UserResponse.model_validate(current_user)
