@@ -14,7 +14,7 @@ from app.shared.utils import PaginationParams
 router = APIRouter()
 
 
-@router.get("", response_model=list)
+@router.get("")
 async def list_payments(
     params: PaginationParams = Depends(),
     partner_type: Optional[str] = Query(None, pattern="^(customer|vendor)$"),
@@ -22,7 +22,13 @@ async def list_payments(
     db: AsyncSession = Depends(get_db),
 ):
     service = PaymentService(db, current_user.organization_id)
-    return await service.list(params, partner_type)
+    result = await service.list(params, partner_type)
+    return {
+        "items": [PaymentResponse.model_validate(p).model_dump() for p in result.items],
+        "total": result.total,
+        "page": result.page,
+        "pages": result.total_pages,
+    }
 
 
 @router.post("", response_model=PaymentResponse, status_code=201)

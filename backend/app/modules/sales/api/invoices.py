@@ -19,7 +19,7 @@ from app.shared.utils.pdf import generate_invoice_pdf
 router = APIRouter()
 
 
-@router.get("", response_model=list)
+@router.get("")
 async def list_invoices(
     params: PaginationParams = Depends(),
     status: Optional[InvoiceStatus] = None,
@@ -27,7 +27,13 @@ async def list_invoices(
     db: AsyncSession = Depends(get_db),
 ):
     service = InvoiceService(db, current_user.organization_id)
-    return await service.list(params, status)
+    result = await service.list(params, status)
+    return {
+        "items": [InvoiceListResponse.model_validate(i).model_dump() for i in result.items],
+        "total": result.total,
+        "page": result.page,
+        "pages": result.total_pages,
+    }
 
 
 @router.post("", response_model=InvoiceResponse, status_code=201)
