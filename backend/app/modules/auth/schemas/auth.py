@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import Optional, TYPE_CHECKING, Any
 
 
 class LoginRequest(BaseModel):
@@ -13,7 +13,7 @@ class TokenResponse(BaseModel):
     refresh_token: str
     token_type: str = "bearer"
     expires_in: int
-    user: "UserResponse"
+    user: Any
 
 
 class RefreshTokenRequest(BaseModel):
@@ -26,7 +26,3 @@ class ChangePasswordRequest(BaseModel):
 
     class Config:
         from_attributes = True
-
-
-from .user import UserResponse
-TokenResponse.model_rebuild()
