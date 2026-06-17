@@ -64,21 +64,74 @@ async def run_migrations():
         except Exception as e:
             log.warning(f"Migration skipped (non-fatal): {e}")
 
-    # Set superadmin via Python (more reliable than pg setting)
+    # Create platform owner account if not exists + set superadmin
     admin_email = os.environ.get("PLATFORM_ADMIN_EMAIL", "").strip()
-    if admin_email:
-        async with engine.begin() as conn:
-            try:
-                result = await conn.execute(
-                    text("UPDATE users SET is_superuser = TRUE WHERE email = :email"),
+    admin_password = os.environ.get("PLATFORM_ADMIN_PASSWORD", "").strip()
+
+    if admin_email and admin_password:
+        try:
+            from passlib.context import CryptContext
+            pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+            hashed = pwd_context.hash(admin_password)
+
+            async with engine.begin() as conn:
+                # Check if owner org exists
+                org_result = await conn.execute(
+                    text("SELECT id FROM organizations WHERE slug = 'suvora-tech' LIMIT 1")
+                )
+                org_row = org_result.fetchone()
+
+                if not org_row:
+                    # Create platform owner org
+                    await conn.execute(text("""
+                        INSERT INTO organizations
+                            (id, name, slug, email, country, currency, timezone,
+                             fiscal_year_start, plan, status, max_users, max_warehouses,
+                             is_demo, created_at, updated_at, is_deleted)
+                        VALUES
+                            (gen_random_uuid(), 'Suvora Tech', 'suvora-tech', :email,
+                             'Pakistan', 'USD', 'Asia/Karachi', 7,
+                             'enterprise', 'active', 999, 999,
+                             FALSE, NOW(), NOW(), FALSE)
+                    """), {"email": admin_email})
+                    log.info("✓ Platform owner org created: suvora-tech")
+
+                # Get org id
+                org_result = await conn.execute(
+                    text("SELECT id FROM organizations WHERE slug = 'suvora-tech' LIMIT 1")
+                )
+                org_id = org_result.fetchone()[0]
+
+                # Check if admin user exists
+                user_result = await conn.execute(
+                    text("SELECT id FROM users WHERE email = :email LIMIT 1"),
                     {"email": admin_email}
                 )
-                if result.rowcount:
-                    log.info(f"✓ Superadmin set for: {admin_email}")
+                user_row = user_result.fetchone()
+
+                if not user_row:
+                    # Create admin user
+                    await conn.execute(text("""
+                        INSERT INTO users
+                            (id, email, first_name, last_name, hashed_password,
+                             organization_id, status, is_superuser,
+                             failed_login_attempts, created_at, updated_at, is_deleted)
+                        VALUES
+                            (gen_random_uuid(), :email, 'Umer', 'Ayyan', :password,
+                             :org_id, 'active', TRUE,
+                             0, NOW(), NOW(), FALSE)
+                    """), {"email": admin_email, "password": hashed, "org_id": org_id})
+                    log.info(f"✓ Platform admin account created: {admin_email}")
                 else:
-                    log.warning(f"No user found with email: {admin_email} (they may not have registered yet)")
-            except Exception as e:
-                log.warning(f"Superadmin update skipped: {e}")
+                    # Just ensure superadmin flag is set
+                    await conn.execute(
+                        text("UPDATE users SET is_superuser = TRUE WHERE email = :email"),
+                        {"email": admin_email}
+                    )
+                    log.info(f"✓ Superadmin flag set for: {admin_email}")
+
+        except Exception as e:
+            log.warning(f"Admin account setup skipped: {e}")
 
     await engine.dispose()
     log.info("✅ All migrations completed")
