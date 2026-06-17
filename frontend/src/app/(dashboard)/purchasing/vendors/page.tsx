@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, getErrorMessage } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { DataTable } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -30,7 +30,7 @@ export default function VendorsPage() {
   const save = useMutation({
     mutationFn: (p: any) => modal === 'create' ? api.post('/purchasing/vendors', p) : api.put(`/purchasing/vendors/${selected.id}`, p),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['vendors'] }); toast.success(modal === 'create' ? 'Vendor added' : 'Vendor updated'); closeModal(); },
-    onError: (e: any) => toast.error(e?.response?.data?.detail || 'Failed'),
+    onError: (e: any) => toast.error(getErrorMessage(e)),
   });
 
   const remove = useMutation({

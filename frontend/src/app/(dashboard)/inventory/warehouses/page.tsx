@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, getErrorMessage } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { DataTable } from '@/components/ui/DataTable';
 import { Modal } from '@/components/ui/Modal';
@@ -25,7 +25,7 @@ export default function WarehousesPage() {
   const save = useMutation({
     mutationFn: (p: any) => modal === 'create' ? api.post('/inventory/warehouses', p) : api.put(`/inventory/warehouses/${selected.id}`, p),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['warehouses'] }); toast.success('Saved'); setModal(null); },
-    onError: (e: any) => toast.error(e?.response?.data?.detail || 'Failed'),
+    onError: (e: any) => toast.error(getErrorMessage(e)),
   });
 
   const f = (k: string) => (e: any) => setForm(p => ({ ...p, [k]: e.target.value }));

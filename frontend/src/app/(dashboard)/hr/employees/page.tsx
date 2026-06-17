@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, getErrorMessage } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { DataTable } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -35,7 +35,7 @@ export default function EmployeesPage() {
   const save = useMutation({
     mutationFn: (p: any) => modal === 'create' ? api.post('/hr/employees', p) : api.put(`/hr/employees/${selected.id}`, p),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['employees'] }); toast.success(modal === 'create' ? 'Employee added' : 'Employee updated'); closeModal(); },
-    onError: (e: any) => toast.error(e?.response?.data?.detail || 'Failed'),
+    onError: (e: any) => toast.error(getErrorMessage(e)),
   });
 
   const openCreate = () => { setForm({ ...emptyForm }); setModal('create'); };

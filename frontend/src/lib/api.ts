@@ -78,3 +78,18 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+// Parse FastAPI validation errors into readable string
+export function getErrorMessage(error: any): string {
+  const detail = error?.response?.data?.detail;
+  if (!detail) return error?.message || 'Something went wrong';
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    // FastAPI 422 validation errors: [{loc, msg, type}]
+    return detail.map((e: any) => {
+      const field = Array.isArray(e.loc) ? e.loc[e.loc.length - 1] : '';
+      return field ? `${field}: ${e.msg}` : e.msg;
+    }).join(', ');
+  }
+  return JSON.stringify(detail);
+}

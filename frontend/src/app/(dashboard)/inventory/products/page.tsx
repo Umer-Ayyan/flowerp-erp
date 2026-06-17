@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { api, getErrorMessage } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { DataTable } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
@@ -52,7 +52,7 @@ export default function ProductsPage() {
       toast.success(modal === 'create' ? 'Product created' : 'Product updated');
       closeModal();
     },
-    onError: (e: any) => toast.error(e?.response?.data?.detail || 'Failed to save'),
+    onError: (e: any) => toast.error(getErrorMessage(e)),
   });
 
   const remove = useMutation({
