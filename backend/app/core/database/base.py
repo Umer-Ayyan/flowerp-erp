@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from sqlalchemy.orm import DeclarativeBase, MappedColumn, mapped_column
 from sqlalchemy import DateTime, String, Boolean, text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.pool import NullPool
+from sqlalchemy.pool import NullPool, AsyncAdaptedQueuePool
 from datetime import datetime, timezone
 import uuid
 
@@ -13,7 +13,6 @@ engine = create_async_engine(
     settings.DATABASE_URL_ASYNC,
     poolclass=NullPool,
     echo=settings.DEBUG,
-    connect_args={"statement_cache_size": 0, "prepared_statement_cache_size": 0},
 )
 
 AsyncSessionLocal = async_sessionmaker(

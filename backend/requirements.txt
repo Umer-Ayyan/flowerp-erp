@@ -8,6 +8,7 @@ sqlalchemy==2.0.35
 alembic==1.13.3
 asyncpg==0.29.0
 psycopg2-binary==2.9.9
+psycopg[binary]==3.2.3
 
 # Cache & Queue
 redis==5.1.0
