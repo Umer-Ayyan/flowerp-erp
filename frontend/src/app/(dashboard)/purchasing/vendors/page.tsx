@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/Modal';
 import { FormField, Input } from '@/components/ui/FormField';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Button } from '@/components/ui/Button';
 
 const emptyForm = { code: '', name: '', email: '', phone: '', contact_person: '', payment_terms_days: '30', tax_number: '', notes: '' };
 
@@ -61,7 +62,7 @@ export default function VendorsPage() {
     { key: 'payment_terms_days', header: 'Terms', render: (r: any) => `${r.payment_terms_days || 30} days` },
     { key: 'actions', header: '', render: (r: any) => (
       <div className="flex gap-2 justify-end" onClick={(e: any) => e.stopPropagation()}>
-        <button onClick={() => openEdit(r)} className="p-1.5 hover:bg-blue-50 text-blue-600 rounded-lg"><Pencil className="h-4 w-4" /></button>
+        <button onClick={() => openEdit(r)} className="p-1.5 hover:bg-violet-50 text-violet-600 rounded-lg"><Pencil className="h-4 w-4" /></button>
         <button onClick={() => setDeleteId(r.id)} className="p-1.5 hover:bg-red-50 text-red-500 rounded-lg"><Trash2 className="h-4 w-4" /></button>
       </div>
     )},
@@ -70,11 +71,11 @@ export default function VendorsPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Vendors" subtitle={`${data?.total || 0} vendors`}
-        actions={<button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm font-medium"><Plus className="h-4 w-4" /> Add Vendor</button>} />
+        actions={<Button onClick={openCreate} icon={<Plus className="h-4 w-4" />}>Add Vendor</Button>} />
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
         <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} placeholder="Search vendors..."
-          className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
       </div>
       <DataTable columns={columns} data={data?.items || []} isLoading={isLoading} />
       <Pagination page={page} totalPages={data?.pages || 1} total={data?.total} onPageChange={setPage} />
@@ -98,10 +99,8 @@ export default function VendorsPage() {
             <FormField label="Notes"><Input value={form.notes} onChange={f('notes')} placeholder="Optional notes" /></FormField>
           </div>
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={closeModal} className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-            <button type="submit" disabled={save.isPending} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
-              {save.isPending ? 'Saving...' : modal === 'create' ? 'Add Vendor' : 'Save'}
-            </button>
+            <Button type="button" variant="secondary" onClick={closeModal}>Cancel</Button>
+            <Button type="submit" loading={save.isPending}>{modal === 'create' ? 'Add Vendor' : 'Save'}</Button>
           </div>
         </form>
       </Modal>
@@ -109,8 +108,8 @@ export default function VendorsPage() {
       <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Vendor" size="sm">
         <p className="text-gray-600 mb-6">Delete this vendor? This cannot be undone.</p>
         <div className="flex justify-end gap-3">
-          <button onClick={() => setDeleteId(null)} className="px-4 py-2 text-sm border border-gray-300 hover:bg-gray-50 rounded-lg">Cancel</button>
-          <button onClick={() => remove.mutate(deleteId!)} disabled={remove.isPending} className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">Delete</button>
+          <Button variant="secondary" onClick={() => setDeleteId(null)}>Cancel</Button>
+          <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate(deleteId!)}>Delete</Button>
         </div>
       </Modal>
     </div>

@@ -88,7 +88,7 @@ export default function LeavesPage() {
                 <CalendarOff className="h-10 w-10 mx-auto mb-2 opacity-30" /><p>No leave requests found</p>
               </td></tr>
             ) : leaves.map((l) => (
-              <tr key={l.id} className="hover:bg-blue-50/30 transition-colors">
+              <tr key={l.id} className="hover:bg-violet-50/30 transition-colors">
                 <td className="px-4 py-3 font-medium text-gray-900">{l.employee_name}</td>
                 <td className="px-4 py-3 text-gray-600">{l.leave_type}</td>
                 <td className="px-4 py-3 text-gray-600">{l.start_date?.slice(0, 10)}</td>
@@ -123,7 +123,7 @@ export default function LeavesPage() {
               <div>
                 <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Employee</label>
                 <select value={form.employee_id} onChange={(e) => setForm((f) => ({ ...f, employee_id: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
                   <option value="">Select employee</option>
                   {employees?.items?.map((e) => <option key={e.id} value={e.id}>{e.first_name} {e.last_name}</option>)}
                 </select>
@@ -131,7 +131,7 @@ export default function LeavesPage() {
               <div>
                 <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Leave Type</label>
                 <select value={form.leave_type} onChange={(e) => setForm((f) => ({ ...f, leave_type: e.target.value }))}
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
                   {LEAVE_TYPES.map((t) => <option key={t}>{t}</option>)}
                 </select>
               </div>
@@ -139,18 +139,18 @@ export default function LeavesPage() {
                 <div>
                   <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Start Date</label>
                   <input type="date" value={form.start_date} onChange={(e) => setForm((f) => ({ ...f, start_date: e.target.value }))}
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">End Date</label>
                   <input type="date" value={form.end_date} onChange={(e) => setForm((f) => ({ ...f, end_date: e.target.value }))}
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
                 </div>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">Reason</label>
                 <textarea value={form.reason} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} rows={3} placeholder="Brief reason for leave"
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none" />
               </div>
             </div>
             <div className="flex justify-end gap-3 p-6 border-t border-gray-100">

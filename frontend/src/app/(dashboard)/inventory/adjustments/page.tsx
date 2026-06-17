@@ -45,7 +45,7 @@ export default function AdjustmentsPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Stock Adjustments" subtitle="Correct inventory discrepancies"
-        actions={<button onClick={() => setModal(true)} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm font-medium"><Plus className="h-4 w-4" /> New Adjustment</button>} />
+        actions={<button onClick={() => setModal(true)} className="flex items-center gap-2 bg-violet-600 text-white px-4 py-2 rounded-xl hover:bg-violet-700 text-sm font-medium"><Plus className="h-4 w-4" /> New Adjustment</button>} />
       <DataTable columns={columns} data={data?.items || []} isLoading={isLoading} />
       <Pagination page={page} totalPages={data?.pages || 1} total={data?.total} onPageChange={setPage} />
 
@@ -54,7 +54,7 @@ export default function AdjustmentsPage() {
           <div className="space-y-2">
             <div className="flex justify-between items-center">
               <h3 className="text-sm font-semibold text-gray-700">Adjustment Items</h3>
-              <button type="button" onClick={() => setItems(p => [...p, { product_id: '', warehouse_id: '', quantity: 0, reason: 'correction' }])} className="text-xs text-blue-600 font-medium">+ Add Item</button>
+              <button type="button" onClick={() => setItems(p => [...p, { product_id: '', warehouse_id: '', quantity: 0, reason: 'correction' }])} className="text-xs text-violet-600 font-medium">+ Add Item</button>
             </div>
             {items.map((item, i) => (
               <div key={i} className="grid grid-cols-12 gap-2 bg-gray-50 p-3 rounded-lg">
@@ -71,7 +71,7 @@ export default function AdjustmentsPage() {
           <FormField label="Notes"><Textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Reason for adjustment..." /></FormField>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={() => setModal(false)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-            <button type="submit" disabled={create.isPending} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">{create.isPending ? 'Saving...' : 'Post Adjustment'}</button>
+            <button type="submit" disabled={create.isPending} className="px-4 py-2 text-sm bg-violet-600 text-white rounded-xl hover:bg-violet-700 disabled:opacity-50">{create.isPending ? 'Saving...' : 'Post Adjustment'}</button>
           </div>
         </form>
       </Modal>

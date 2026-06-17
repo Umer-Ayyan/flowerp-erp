@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, LogOut, ChevronDown, Search } from "lucide-react";
+import { Bell, LogOut, ChevronDown, Search, ChevronRight } from "lucide-react";
 import { useAuthStore } from "@/store/auth.store";
 import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 
 const BREADCRUMBS: Record<string, string> = {
   dashboard: "Dashboard",
@@ -24,71 +25,106 @@ export function Header() {
   const segments = pathname.split("/").filter(Boolean);
   const crumbs = segments.map(s => BREADCRUMBS[s] || s);
 
-  const initials = user ? `${user.first_name?.[0] || ''}${user.last_name?.[0] || ''}`.toUpperCase() : 'U';
+  const initials = user
+    ? `${user.first_name?.[0] || ''}${user.last_name?.[0] || ''}`.toUpperCase()
+    : 'U';
 
   return (
-    <header className="h-14 bg-white border-b border-gray-100 flex items-center justify-between px-6 shrink-0">
+    <header className="h-14 bg-white/80 backdrop-blur-md border-b border-gray-100/80 flex items-center justify-between px-6 shrink-0 sticky top-0 z-30">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-1.5 text-sm">
+      <nav className="flex items-center gap-1 text-sm">
         {crumbs.map((crumb, i) => (
-          <span key={i} className="flex items-center gap-1.5">
-            {i > 0 && <span className="text-gray-300">/</span>}
-            <span className={i === crumbs.length - 1 ? "font-semibold text-gray-900" : "text-gray-400"}>
+          <span key={i} className="flex items-center gap-1">
+            {i > 0 && <ChevronRight className="h-3 w-3 text-gray-300" />}
+            <motion.span
+              initial={{ opacity: 0, x: -4 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.06, duration: 0.2 }}
+              className={
+                i === crumbs.length - 1
+                  ? "font-semibold text-gray-900"
+                  : "text-gray-400 hover:text-gray-600 cursor-default transition-colors"
+              }
+            >
               {crumb}
-            </span>
+            </motion.span>
           </span>
         ))}
-      </div>
+      </nav>
 
       {/* Right */}
       <div className="flex items-center gap-2">
         {/* Search */}
-        <button className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors">
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-400 bg-gray-50 border border-gray-200 rounded-xl hover:bg-violet-50 hover:border-violet-200 hover:text-violet-600 transition-all duration-200"
+        >
           <Search className="h-3.5 w-3.5" />
-          <span className="hidden md:inline text-xs">Search...</span>
-          <kbd className="hidden md:inline text-[10px] bg-gray-200 text-gray-500 px-1.5 py-0.5 rounded">⌘K</kbd>
-        </button>
+          <span className="hidden md:inline text-xs">Quick search…</span>
+          <kbd className="hidden md:inline text-[10px] bg-gray-200 text-gray-500 px-1.5 py-0.5 rounded-md font-mono">⌘K</kbd>
+        </motion.button>
 
         {/* Notifications */}
-        <button className="relative p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="relative p-2 text-gray-400 hover:text-violet-600 hover:bg-violet-50 rounded-xl transition-all duration-200"
+        >
           <Bell className="h-4 w-4" />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full" />
-        </button>
+          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full ring-2 ring-white" />
+        </motion.button>
 
         {/* User menu */}
         <div className="relative">
-          <button
+          <motion.button
             onClick={() => setDropdownOpen(p => !p)}
-            className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl hover:bg-gray-50 transition-all duration-200"
           >
-            <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center shrink-0">
-              <span className="text-white text-xs font-bold">{initials}</span>
+            <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-white text-xs font-bold shadow-md"
+              style={{ background: 'linear-gradient(135deg, #7c3aed, #a78bfa)' }}>
+              {initials}
             </div>
             <div className="hidden md:block text-left">
               <p className="text-xs font-semibold text-gray-900 leading-none">{user?.full_name}</p>
               <p className="text-[10px] text-gray-400 mt-0.5">{user?.is_superuser ? 'Administrator' : 'User'}</p>
             </div>
-            <ChevronDown className="h-3.5 w-3.5 text-gray-400 hidden md:block" />
-          </button>
+            <motion.div animate={{ rotate: dropdownOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
+              <ChevronDown className="h-3.5 w-3.5 text-gray-400 hidden md:block" />
+            </motion.div>
+          </motion.button>
 
-          {dropdownOpen && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setDropdownOpen(false)} />
-              <div className="absolute right-0 top-full mt-1 w-52 bg-white border border-gray-100 rounded-xl shadow-lg z-20 py-1 overflow-hidden">
-                <div className="px-4 py-3 border-b border-gray-100">
-                  <p className="text-sm font-semibold text-gray-900">{user?.full_name}</p>
-                  <p className="text-xs text-gray-400 truncate">{user?.email}</p>
-                </div>
-                <button
-                  onClick={logout}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
+          <AnimatePresence>
+            {dropdownOpen && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setDropdownOpen(false)} />
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: -8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: -8 }}
+                  transition={{ type: 'spring' as const, stiffness: 400, damping: 30 }}
+                  className="absolute right-0 top-full mt-2 w-56 bg-white border border-gray-100 rounded-2xl shadow-xl shadow-gray-200/60 z-20 overflow-hidden"
                 >
-                  <LogOut className="h-4 w-4" />
-                  Sign Out
-                </button>
-              </div>
-            </>
-          )}
+                  <div className="px-4 py-3.5 border-b border-gray-100"
+                    style={{ background: 'linear-gradient(135deg, #f5f3ff, #ede9fe)' }}>
+                    <p className="text-sm font-bold text-gray-900">{user?.full_name}</p>
+                    <p className="text-xs text-violet-500 truncate mt-0.5">{user?.email}</p>
+                  </div>
+                  <div className="py-1.5">
+                    <button
+                      onClick={() => { setDropdownOpen(false); logout(); }}
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Sign Out
+                    </button>
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </header>

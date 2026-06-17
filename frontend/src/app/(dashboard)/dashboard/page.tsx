@@ -181,7 +181,7 @@ export default function DashboardPage() {
         <motion.div variants={item} className="bg-white rounded-2xl border border-gray-100 p-5">
           <div className="flex justify-between items-center mb-4">
             <h2 className="font-semibold text-gray-900">Recent Orders</h2>
-            <Link href="/sales/orders" className="text-xs text-blue-600 hover:text-blue-700 font-medium">View all →</Link>
+            <Link href="/sales/orders" className="text-xs text-violet-600 hover:text-blue-700 font-medium">View all →</Link>
           </div>
           {(recentOrders?.items || []).length === 0 ? (
             <div className="text-center py-10">
@@ -200,7 +200,7 @@ export default function DashboardPage() {
                   <Link href={`/sales/orders/${o.id}`}
                     className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50 transition-colors group">
                     <div>
-                      <p className="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors">
+                      <p className="text-sm font-medium text-gray-900 group-hover:text-violet-600 transition-colors">
                         {o.order_number}
                       </p>
                       <p className="text-xs text-gray-400 mt-0.5">{o.customer?.name || '—'}</p>
@@ -227,7 +227,7 @@ export default function DashboardPage() {
         <motion.div variants={item} className="bg-white rounded-2xl border border-gray-100 p-5">
           <div className="flex justify-between items-center mb-4">
             <h2 className="font-semibold text-gray-900">Low Stock Alert</h2>
-            <Link href="/inventory/stock" className="text-xs text-blue-600 hover:text-blue-700 font-medium">View all →</Link>
+            <Link href="/inventory/stock" className="text-xs text-violet-600 hover:text-blue-700 font-medium">View all →</Link>
           </div>
           {(lowStock?.items || []).length === 0 ? (
             <div className="text-center py-10">
