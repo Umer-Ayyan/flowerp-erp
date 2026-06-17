@@ -132,8 +132,12 @@ class InvoiceService:
         return invoice
 
     async def get(self, invoice_id: uuid.UUID) -> Invoice:
+        from sqlalchemy.orm import selectinload
         result = await self.db.execute(
-            select(Invoice).where(
+            select(Invoice).options(
+                selectinload(Invoice.customer),
+                selectinload(Invoice.items).selectinload(InvoiceItem.product),
+            ).where(
                 Invoice.id == invoice_id,
                 Invoice.organization_id == self.org_id,
                 Invoice.is_deleted == False,
@@ -142,11 +146,11 @@ class InvoiceService:
         invoice = result.scalar_one_or_none()
         if not invoice:
             raise NotFoundError("Invoice", str(invoice_id))
-        await self.db.refresh(invoice, ["items", "customer"])
         return invoice
 
     async def list(self, params: PaginationParams, status: InvoiceStatus = None):
-        query = select(Invoice).where(
+        from sqlalchemy.orm import selectinload
+        query = select(Invoice).options(selectinload(Invoice.customer)).where(
             Invoice.organization_id == self.org_id,
             Invoice.is_deleted == False,
         ).order_by(Invoice.created_at.desc())
