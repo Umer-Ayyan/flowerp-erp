@@ -78,8 +78,8 @@ export default function SalesOrdersPage() {
   });
 
   const updateStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: string }) =>
-      api.patch(`/sales/orders/${id}/status`, { status }),
+    mutationFn: ({ id, action }: { id: string; action: string }) =>
+      api.post(`/sales/orders/${id}/${action}`),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['sales-orders'] }); toast.success('Status updated'); },
     onError: (e: any) => toast.error(getErrorMessage(e)),
   });
@@ -152,9 +152,11 @@ export default function SalesOrdersPage() {
     { key: 'actions', header: '', render: (r: any) => (
       <div className="flex gap-1 justify-end" onClick={(e: any) => e.stopPropagation()}>
         <button onClick={() => router.push(`/sales/orders/${r.id}`)} className="p-1.5 hover:bg-violet-50 text-violet-600 rounded-lg transition-colors"><Eye className="h-4 w-4" /></button>
-        {r.status === 'draft' && <button onClick={() => updateStatus.mutate({ id: r.id, status: 'confirmed' })} className="p-1.5 hover:bg-emerald-50 text-emerald-600 rounded-lg transition-colors"><CheckCircle className="h-4 w-4" /></button>}
-        {r.status === 'confirmed' && <button onClick={() => updateStatus.mutate({ id: r.id, status: 'dispatched' })} className="p-1.5 hover:bg-purple-50 text-purple-600 rounded-lg transition-colors"><Truck className="h-4 w-4" /></button>}
-        {['draft','confirmed'].includes(r.status) && <button onClick={() => updateStatus.mutate({ id: r.id, status: 'cancelled' })} className="p-1.5 hover:bg-red-50 text-red-500 rounded-lg transition-colors"><XCircle className="h-4 w-4" /></button>}
+        {r.status === 'draft' && <button onClick={() => updateStatus.mutate({ id: r.id, action: 'confirm' })} className="p-1.5 hover:bg-emerald-50 text-emerald-600 rounded-lg transition-colors" title="Confirm"><CheckCircle className="h-4 w-4" /></button>}
+        {r.status === 'confirmed' && <button onClick={() => updateStatus.mutate({ id: r.id, action: 'approve' })} className="p-1.5 hover:bg-indigo-50 text-indigo-600 rounded-lg transition-colors" title="Approve"><CheckCircle className="h-4 w-4" /></button>}
+        {r.status === 'approved' && <button onClick={() => updateStatus.mutate({ id: r.id, action: 'start-picking' })} className="p-1.5 hover:bg-orange-50 text-orange-500 rounded-lg transition-colors" title="Start Picking"><Package className="h-4 w-4" /></button>}
+        {r.status === 'picked' && <button onClick={() => updateStatus.mutate({ id: r.id, action: 'dispatch' })} className="p-1.5 hover:bg-purple-50 text-purple-600 rounded-lg transition-colors" title="Dispatch"><Truck className="h-4 w-4" /></button>}
+        {['draft','confirmed','approved'].includes(r.status) && <button onClick={() => updateStatus.mutate({ id: r.id, action: 'cancel' })} className="p-1.5 hover:bg-red-50 text-red-500 rounded-lg transition-colors" title="Cancel"><XCircle className="h-4 w-4" /></button>}
       </div>
     )},
   ];
