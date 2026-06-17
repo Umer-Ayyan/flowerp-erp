@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 
 interface Column<T> {
   key: string;
@@ -22,12 +22,12 @@ interface DataTableProps<T> {
 
 const skeletonWidths = ['w-3/4', 'w-1/2', 'w-2/3', 'w-4/5', 'w-1/3', 'w-3/5'];
 
-const rowVariants = {
+const rowVariants: Variants = {
   hidden: { opacity: 0, y: 6 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.04, duration: 0.25, ease: 'easeOut' },
+    transition: { delay: i * 0.04, duration: 0.25, ease: 'easeOut' as const },
   }),
 };
 
