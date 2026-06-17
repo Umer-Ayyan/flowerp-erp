@@ -3,8 +3,34 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Request
 from typing import Optional
 import uuid
+import hmac
+import hashlib
+from datetime import datetime, timezone
 
 from app.modules.auth.models.audit_log import AuditLog, AuditAction
+
+
+def _sign_entry(action: str, user_id: str, org_id: str, detail: str, ts: str) -> str:
+    """HMAC-SHA256 signature — makes audit log entries tamper-evident."""
+    from app.core.config import settings
+    secret = (settings.PLATFORM_ADMIN_SECRET or settings.SECRET_KEY).encode()
+    message = f"{action}|{user_id}|{org_id}|{detail}|{ts}".encode()
+    return hmac.new(secret, message, hashlib.sha256).hexdigest()
+
+
+def verify_audit_entry(log_entry: "AuditLog") -> bool:
+    """Returns True if the audit entry has not been tampered with."""
+    if not hasattr(log_entry, "signature") or not log_entry.signature:
+        return False
+    ts = log_entry.created_at.isoformat() if log_entry.created_at else ""
+    expected = _sign_entry(
+        str(log_entry.action),
+        str(log_entry.user_id or ""),
+        str(log_entry.org_id or ""),
+        str(log_entry.detail or ""),
+        ts,
+    )
+    return hmac.compare_digest(expected, log_entry.signature)
 
 
 async def audit(
@@ -32,6 +58,15 @@ async def audit(
             )
             ua = request.headers.get("User-Agent", "")[:500]
 
+        ts = datetime.now(timezone.utc).isoformat()
+        signature = _sign_entry(
+            str(action),
+            str(user_id or ""),
+            str(org_id or ""),
+            str(detail or ""),
+            ts,
+        )
+
         entry = AuditLog(
             user_id=user_id,
             user_email=user_email,
@@ -45,6 +80,11 @@ async def audit(
             user_agent=ua,
             success=success,
         )
+        # Store signature if column exists
+        try:
+            entry.signature = signature
+        except Exception:
+            pass
         db.add(entry)
         await db.commit()
     except Exception:
