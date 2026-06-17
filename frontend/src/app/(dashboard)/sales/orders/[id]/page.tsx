@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
-import { api } from '@/lib/api';
+import { api, getErrorMessage } from '@/lib/api';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { ArrowLeft, CheckCircle, Truck, Package, FileText } from 'lucide-react';
@@ -43,7 +43,7 @@ export default function SalesOrderDetailPage() {
         toast.success('Updated successfully');
       }
     },
-    onError: (e: any) => toast.error(e.response?.data?.detail || 'Action failed'),
+    onError: (e: any) => toast.error(getErrorMessage(e)),
   });
 
   if (isLoading) return <div className="animate-pulse h-64 bg-slate-100 rounded-xl" />;
