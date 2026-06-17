@@ -140,6 +140,139 @@ async def run_migrations():
             is_deleted BOOLEAN DEFAULT FALSE
         )""",
         "CREATE INDEX IF NOT EXISTS ix_fleet_drivers_org_id ON fleet_drivers(organization_id)",
+
+        # ── Customs — Declarations ────────────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS customs_declarations (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            declaration_no VARCHAR(50) NOT NULL,
+            declaration_type VARCHAR(20) NOT NULL,
+            status VARCHAR(20) DEFAULT 'draft',
+            shipment_ref VARCHAR(50),
+            importer_name VARCHAR(200),
+            exporter_name VARCHAR(200),
+            consignee_name VARCHAR(200),
+            country_of_origin VARCHAR(100),
+            country_of_destination VARCHAR(100),
+            port_of_entry VARCHAR(100),
+            hs_codes JSONB DEFAULT '[]'::jsonb,
+            goods_description TEXT,
+            packages INTEGER,
+            gross_weight_kg NUMERIC(10,3),
+            customs_value NUMERIC(14,2),
+            duty_amount NUMERIC(14,2),
+            tax_amount NUMERIC(14,2),
+            total_charges NUMERIC(14,2),
+            currency VARCHAR(10) DEFAULT 'USD',
+            submission_date TIMESTAMPTZ,
+            clearance_date TIMESTAMPTZ,
+            notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_customs_declarations_org_id ON customs_declarations(organization_id)",
+        "CREATE INDEX IF NOT EXISTS ix_customs_declarations_no ON customs_declarations(declaration_no)",
+
+        # ── Customs — HS Codes ────────────────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS hs_codes (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            code VARCHAR(20) NOT NULL,
+            description TEXT NOT NULL,
+            unit VARCHAR(50),
+            duty_rate NUMERIC(6,3),
+            notes TEXT,
+            organization_id UUID,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_hs_codes_code ON hs_codes(code)",
+
+        # ── Customs — Documents ───────────────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS customs_documents (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            declaration_id UUID,
+            shipment_ref VARCHAR(50),
+            document_type VARCHAR(50) NOT NULL,
+            name VARCHAR(200) NOT NULL,
+            reference_no VARCHAR(100),
+            file_url VARCHAR(1000),
+            file_size INTEGER,
+            notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_customs_documents_org_id ON customs_documents(organization_id)",
+
+        # ── Fleet — Trips ─────────────────────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS fleet_trips (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            trip_no VARCHAR(50) NOT NULL,
+            vehicle_id UUID REFERENCES fleet_vehicles(id),
+            driver_id UUID REFERENCES fleet_drivers(id),
+            status VARCHAR(20) DEFAULT 'planned',
+            origin VARCHAR(200),
+            destination VARCHAR(200),
+            departure_at TIMESTAMPTZ,
+            arrival_at TIMESTAMPTZ,
+            distance_km NUMERIC(10,2),
+            fuel_used_liters NUMERIC(10,2),
+            fuel_cost NUMERIC(12,2),
+            cargo_description TEXT,
+            shipment_ref VARCHAR(50),
+            notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_fleet_trips_org_id ON fleet_trips(organization_id)",
+
+        # ── Fleet — Maintenance ───────────────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS fleet_maintenance (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            vehicle_id UUID NOT NULL REFERENCES fleet_vehicles(id),
+            maintenance_type VARCHAR(30) NOT NULL,
+            status VARCHAR(20) DEFAULT 'scheduled',
+            description TEXT,
+            vendor VARCHAR(200),
+            scheduled_date TIMESTAMPTZ,
+            completed_date TIMESTAMPTZ,
+            cost NUMERIC(12,2),
+            odometer_km INTEGER,
+            notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_fleet_maintenance_org_id ON fleet_maintenance(organization_id)",
+        "CREATE INDEX IF NOT EXISTS ix_fleet_maintenance_vehicle_id ON fleet_maintenance(vehicle_id)",
+
+        # ── Seed common HS Codes ──────────────────────────────────────────
+        """INSERT INTO hs_codes (id, code, description, unit, duty_rate, created_at, updated_at, is_deleted)
+           SELECT gen_random_uuid(), code, description, unit, duty_rate, NOW(), NOW(), FALSE
+           FROM (VALUES
+             ('8471.30', 'Portable automatic data processing machines (laptops)', 'pieces', 0.0),
+             ('8517.12', 'Telephones for cellular networks (smartphones)', 'pieces', 5.0),
+             ('6109.10', 'T-shirts, singlets of cotton, knitted', 'pieces', 20.0),
+             ('8703.23', 'Motor cars, cylinder capacity 1000-1500cc', 'pieces', 50.0),
+             ('2710.12', 'Light oils and preparations (motor spirit)', 'liters', 10.0),
+             ('1006.30', 'Semi-milled or wholly milled rice', 'kg', 25.0),
+             ('0901.11', 'Coffee, not roasted, not decaffeinated', 'kg', 0.0),
+             ('3004.90', 'Other medicaments for retail sale', 'kg', 5.0),
+             ('7208.51', 'Flat-rolled products of iron, width >= 600mm, >10mm thick', 'kg', 10.0),
+             ('4011.10', 'New pneumatic tyres of rubber for motor cars', 'pieces', 20.0),
+             ('8544.42', 'Electric conductors for voltage 80V-1000V', 'meters', 5.0),
+             ('9403.60', 'Other wooden furniture', 'pieces', 25.0),
+             ('3923.30', 'Carboys, bottles, flasks of plastics', 'kg', 15.0),
+             ('2204.21', 'Wine in containers <= 2 litres', 'liters', 30.0),
+             ('0207.12', 'Frozen chicken, not cut', 'kg', 35.0)
+           ) AS t(code, description, unit, duty_rate)
+           WHERE NOT EXISTS (SELECT 1 FROM hs_codes WHERE code = t.code AND organization_id IS NULL)""",
     ]
 
     # Run each migration in its own transaction so one failure doesn't block others
