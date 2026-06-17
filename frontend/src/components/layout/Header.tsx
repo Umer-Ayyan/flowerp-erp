@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Bell, LogOut, ChevronDown, Search, ChevronRight } from "lucide-react";
 import { useAuthStore } from "@/store/auth.store";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { SearchModal } from "./SearchModal";
+import { NotificationPanel } from "./NotificationPanel";
 
 const BREADCRUMBS: Record<string, string> = {
   dashboard: "Dashboard",
@@ -17,116 +19,146 @@ const BREADCRUMBS: Record<string, string> = {
   reports: "Reports", settings: "Settings",
 };
 
+const UNREAD_COUNT = 3;
+
 export function Header() {
   const { user, logout } = useAuthStore();
   const pathname = usePathname();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen]       = useState(false);
+  const [searchOpen,   setSearchOpen]         = useState(false);
+  const [notifOpen,    setNotifOpen]          = useState(false);
 
   const segments = pathname.split("/").filter(Boolean);
-  const crumbs = segments.map(s => BREADCRUMBS[s] || s);
-
+  const crumbs   = segments.map(s => BREADCRUMBS[s] || s);
   const initials = user
     ? `${user.first_name?.[0] || ''}${user.last_name?.[0] || ''}`.toUpperCase()
     : 'U';
 
+  // ⌘K / Ctrl+K shortcut
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setSearchOpen(p => !p);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
   return (
-    <header className="h-14 bg-white/80 backdrop-blur-md border-b border-gray-100/80 flex items-center justify-between px-6 shrink-0 sticky top-0 z-30">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1 text-sm">
-        {crumbs.map((crumb, i) => (
-          <span key={i} className="flex items-center gap-1">
-            {i > 0 && <ChevronRight className="h-3 w-3 text-gray-300" />}
-            <motion.span
-              initial={{ opacity: 0, x: -4 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.06, duration: 0.2 }}
-              className={
-                i === crumbs.length - 1
-                  ? "font-semibold text-gray-900"
-                  : "text-gray-400 hover:text-gray-600 cursor-default transition-colors"
-              }
-            >
-              {crumb}
-            </motion.span>
-          </span>
-        ))}
-      </nav>
+    <>
+      <header className="h-14 bg-white/80 backdrop-blur-md border-b border-gray-100/80 flex items-center justify-between px-6 shrink-0 sticky top-0 z-30">
+        {/* Breadcrumb */}
+        <nav className="flex items-center gap-1 text-sm">
+          {crumbs.map((crumb, i) => (
+            <span key={i} className="flex items-center gap-1">
+              {i > 0 && <ChevronRight className="h-3 w-3 text-gray-300" />}
+              <motion.span
+                initial={{ opacity: 0, x: -4 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.06, duration: 0.2 }}
+                className={
+                  i === crumbs.length - 1
+                    ? "font-semibold text-gray-900"
+                    : "text-gray-400 hover:text-gray-600 cursor-default transition-colors"
+                }
+              >
+                {crumb}
+              </motion.span>
+            </span>
+          ))}
+        </nav>
 
-      {/* Right */}
-      <div className="flex items-center gap-2">
-        {/* Search */}
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="flex items-center gap-2 px-3 py-1.5 text-sm text-violet-500 bg-violet-50 border border-violet-200 rounded-xl hover:bg-violet-100 hover:border-violet-300 hover:text-violet-700 transition-all duration-200"
-        >
-          <Search className="h-3.5 w-3.5" />
-          <span className="hidden md:inline text-xs font-medium">Quick search…</span>
-          <kbd className="hidden md:inline text-[10px] bg-violet-200/60 text-violet-500 px-1.5 py-0.5 rounded-md font-mono">⌘K</kbd>
-        </motion.button>
+        {/* Right */}
+        <div className="flex items-center gap-2">
 
-        {/* Notifications */}
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="relative p-2 text-violet-500 bg-violet-50 border border-violet-200 hover:bg-violet-100 hover:text-violet-700 rounded-xl transition-all duration-200"
-        >
-          <Bell className="h-4 w-4" />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full ring-2 ring-white" />
-        </motion.button>
-
-        {/* User menu */}
-        <div className="relative">
+          {/* Search */}
           <motion.button
-            onClick={() => setDropdownOpen(p => !p)}
+            onClick={() => setSearchOpen(true)}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl hover:bg-gray-50 transition-all duration-200"
+            className="flex items-center gap-2 px-3 py-1.5 text-sm text-violet-500 bg-violet-50 border border-violet-200 rounded-xl hover:bg-violet-100 hover:border-violet-300 hover:text-violet-700 transition-all duration-200"
           >
-            <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-white text-xs font-bold shadow-md"
-              style={{ background: 'linear-gradient(135deg, #7c3aed, #a78bfa)' }}>
-              {initials}
-            </div>
-            <div className="hidden md:block text-left">
-              <p className="text-xs font-semibold text-gray-900 leading-none">{user?.full_name}</p>
-              <p className="text-[10px] text-gray-400 mt-0.5">{user?.is_superuser ? 'Administrator' : 'User'}</p>
-            </div>
-            <motion.div animate={{ rotate: dropdownOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
-              <ChevronDown className="h-3.5 w-3.5 text-gray-400 hidden md:block" />
-            </motion.div>
+            <Search className="h-3.5 w-3.5" />
+            <span className="hidden md:inline text-xs font-medium">Quick search…</span>
+            <kbd className="hidden md:inline text-[10px] bg-violet-200/60 text-violet-500 px-1.5 py-0.5 rounded-md font-mono">⌘K</kbd>
           </motion.button>
 
-          <AnimatePresence>
-            {dropdownOpen && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setDropdownOpen(false)} />
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: -8 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: -8 }}
-                  transition={{ type: 'spring' as const, stiffness: 400, damping: 30 }}
-                  className="absolute right-0 top-full mt-2 w-56 bg-white border border-gray-100 rounded-2xl shadow-xl shadow-gray-200/60 z-20 overflow-hidden"
-                >
-                  <div className="px-4 py-3.5 border-b border-gray-100"
-                    style={{ background: 'linear-gradient(135deg, #f5f3ff, #ede9fe)' }}>
-                    <p className="text-sm font-bold text-gray-900">{user?.full_name}</p>
-                    <p className="text-xs text-violet-500 truncate mt-0.5">{user?.email}</p>
-                  </div>
-                  <div className="py-1.5">
-                    <button
-                      onClick={() => { setDropdownOpen(false); logout(); }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      Sign Out
-                    </button>
-                  </div>
-                </motion.div>
-              </>
-            )}
-          </AnimatePresence>
+          {/* Notifications */}
+          <div className="relative">
+            <motion.button
+              onClick={() => { setNotifOpen(p => !p); setDropdownOpen(false); }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="relative p-2 text-violet-500 bg-violet-50 border border-violet-200 hover:bg-violet-100 hover:text-violet-700 rounded-xl transition-all duration-200"
+            >
+              <Bell className="h-4 w-4" />
+              {UNREAD_COUNT > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 rounded-full text-[9px] text-white font-bold flex items-center justify-center ring-2 ring-white">
+                  {UNREAD_COUNT}
+                </span>
+              )}
+            </motion.button>
+            <NotificationPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
+          </div>
+
+          {/* User menu */}
+          <div className="relative">
+            <motion.button
+              onClick={() => { setDropdownOpen(p => !p); setNotifOpen(false); }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl hover:bg-gray-50 transition-all duration-200"
+            >
+              <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-white text-xs font-bold shadow-md"
+                style={{ background: 'linear-gradient(135deg, #7c3aed, #a78bfa)' }}>
+                {initials}
+              </div>
+              <div className="hidden md:block text-left">
+                <p className="text-xs font-semibold text-gray-900 leading-none">{user?.full_name}</p>
+                <p className="text-[10px] text-gray-400 mt-0.5">{user?.is_superuser ? 'Administrator' : 'User'}</p>
+              </div>
+              <motion.div animate={{ rotate: dropdownOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
+                <ChevronDown className="h-3.5 w-3.5 text-gray-400 hidden md:block" />
+              </motion.div>
+            </motion.button>
+
+            <AnimatePresence>
+              {dropdownOpen && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setDropdownOpen(false)} />
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: -8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -8 }}
+                    transition={{ type: 'spring' as const, stiffness: 400, damping: 30 }}
+                    className="absolute right-0 top-full mt-2 w-56 bg-white border border-gray-100 rounded-2xl shadow-xl shadow-gray-200/60 z-20 overflow-hidden"
+                  >
+                    <div className="px-4 py-3.5 border-b border-gray-100"
+                      style={{ background: 'linear-gradient(135deg, #f5f3ff, #ede9fe)' }}>
+                      <p className="text-sm font-bold text-gray-900">{user?.full_name}</p>
+                      <p className="text-xs text-violet-500 truncate mt-0.5">{user?.email}</p>
+                    </div>
+                    <div className="py-1.5">
+                      <button
+                        onClick={() => { setDropdownOpen(false); logout(); }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        Sign Out
+                      </button>
+                    </div>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Search Modal — rendered outside header so it overlays everything */}
+      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+    </>
   );
 }
