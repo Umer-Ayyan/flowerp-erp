@@ -47,7 +47,7 @@ export default function ProductsPage() {
     mutationFn: (payload: any) =>
       modal === 'create'
         ? api.post('/inventory/products', payload)
-        : api.put(`/inventory/products/${selected.id}`, payload),
+        : api.patch(`/inventory/products/${selected.id}`, payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['products'] });
       toast.success(modal === 'create' ? 'Product created' : 'Product updated');

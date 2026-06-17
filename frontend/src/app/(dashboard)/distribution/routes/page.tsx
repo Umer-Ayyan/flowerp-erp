@@ -28,7 +28,7 @@ export default function RoutesPage() {
   });
 
   const saveMut = useMutation({
-    mutationFn: (body: any) => editing ? api.put(`/distribution/routes/${editing.id}`, body) : api.post("/distribution/routes", body),
+    mutationFn: (body: any) => editing ? api.patch(`/distribution/routes/${editing.id}`, body) : api.post("/distribution/routes", body),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["routes"] }); close(); toast.success(editing ? "Updated" : "Route created"); },
     onError: (e: any) => toast.error(e?.response?.data?.detail || "Failed to save"),
   });
