@@ -29,7 +29,22 @@ async def list_invoices(
     service = InvoiceService(db, current_user.organization_id)
     result = await service.list(params, status)
     return {
-        "items": [InvoiceListResponse.model_validate(i).model_dump() for i in result.items],
+        "items": [
+            {
+                "id": i.id,
+                "number": i.number,
+                "customer_id": i.customer_id,
+                "customer_name": i.customer.name if i.customer else None,
+                "status": i.status,
+                "invoice_date": i.invoice_date,
+                "due_date": i.due_date,
+                "total_amount": float(i.total_amount),
+                "paid_amount": float(i.paid_amount),
+                "balance_due": float(i.balance_due),
+                "created_at": i.created_at,
+            }
+            for i in result.items
+        ],
         "total": result.total,
         "page": result.page,
         "pages": result.total_pages,
@@ -58,15 +73,56 @@ async def create_invoice_from_order(
     return InvoiceResponse.model_validate(invoice)
 
 
-@router.get("/{invoice_id}", response_model=InvoiceResponse)
+@router.get("/{invoice_id}")
 async def get_invoice(
     invoice_id: uuid.UUID,
     current_user: User = Depends(require_permissions(Permission.VIEW_SALES)),
     db: AsyncSession = Depends(get_db),
 ):
     service = InvoiceService(db, current_user.organization_id)
-    invoice = await service.get(invoice_id)
-    return InvoiceResponse.model_validate(invoice)
+    inv = await service.get(invoice_id)
+    return {
+        "id": inv.id,
+        "number": inv.number,
+        "order_id": inv.order_id,
+        "customer_id": inv.customer_id,
+        "customer_name": inv.customer.name if inv.customer else None,
+        "customer": {
+            "name": inv.customer.name if inv.customer else None,
+            "payment_terms_days": getattr(inv.customer, "payment_terms_days", 30),
+        } if inv.customer else None,
+        "status": inv.status,
+        "invoice_date": inv.invoice_date,
+        "due_date": inv.due_date,
+        "subtotal": float(inv.subtotal),
+        "discount_amount": float(inv.discount_amount),
+        "tax_amount": float(inv.tax_amount),
+        "freight_charges": float(inv.freight_charges),
+        "total_amount": float(inv.total_amount),
+        "paid_amount": float(inv.paid_amount),
+        "balance_due": float(inv.balance_due),
+        "currency": inv.currency,
+        "notes": inv.notes,
+        "terms": inv.terms,
+        "created_at": inv.created_at,
+        "updated_at": inv.updated_at,
+        "items": [
+            {
+                "id": item.id,
+                "product_id": item.product_id,
+                "description": item.description or (item.product.name if item.product else ""),
+                "quantity": float(item.quantity),
+                "unit_price": float(item.unit_price),
+                "discount_percent": float(item.discount_percent),
+                "discount_amount": float(item.discount_amount),
+                "tax_percent": float(item.tax_percent),
+                "tax_amount": float(item.tax_amount),
+                "line_total": float(item.line_total),
+                "product": {"name": item.product.name, "sku": item.product.sku} if item.product else None,
+            }
+            for item in inv.items
+        ],
+    }
 
 
 @router.get("/{invoice_id}/pdf")
