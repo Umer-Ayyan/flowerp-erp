@@ -11,6 +11,10 @@ from app.modules.freight.api.shipments import router as shipments_router
 from app.modules.freight.api.fleet import router as fleet_router
 from app.modules.freight.api.customs import router as customs_router
 from app.modules.freight.api.trips import router as trips_router
+from app.modules.freight.api.jobs import router as jobs_router
+from app.modules.freight.api.quotations import router as quotations_router
+from app.modules.freight.api.freight_invoices import router as freight_invoices_router
+from app.modules.freight.api.containers import router as containers_router
 
 api_router = APIRouter()
 
@@ -26,3 +30,7 @@ api_router.include_router(shipments_router, tags=["Freight - Shipments"])
 api_router.include_router(fleet_router, tags=["Freight - Fleet"])
 api_router.include_router(customs_router, tags=["Customs"])
 api_router.include_router(trips_router, tags=["Fleet - Trips & Maintenance"])
+api_router.include_router(jobs_router, tags=["Job Orders"])
+api_router.include_router(quotations_router, tags=["Quotations"])
+api_router.include_router(freight_invoices_router, tags=["Freight Invoices"])
+api_router.include_router(containers_router, tags=["Containers"])
