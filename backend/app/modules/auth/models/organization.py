@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Boolean, JSON, Text, Enum as SAEnum
+from sqlalchemy import String, Boolean, JSON, Text, Enum as SAEnum, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 import enum
@@ -61,7 +61,7 @@ class Organization(BaseModel):
 class OrganizationSettings(BaseModel):
     __tablename__ = "organization_settings"
 
-    organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, unique=True)
+    organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, unique=True)
     low_stock_alert_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     low_stock_threshold_percent: Mapped[float] = mapped_column(default=20.0)
     auto_generate_po: Mapped[bool] = mapped_column(Boolean, default=False)
