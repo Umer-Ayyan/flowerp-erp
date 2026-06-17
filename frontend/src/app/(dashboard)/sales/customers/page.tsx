@@ -29,7 +29,7 @@ export default function CustomersPage() {
   });
 
   const save = useMutation({
-    mutationFn: (p: any) => modal === 'create' ? api.post('/sales/customers', p) : api.put(`/sales/customers/${selected.id}`, p),
+    mutationFn: (p: any) => modal === 'create' ? api.post('/sales/customers', p) : api.patch(`/sales/customers/${selected.id}`, p),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['customers'] }); toast.success(modal === 'create' ? 'Customer added' : 'Customer updated'); closeModal(); },
     onError: (e: any) => toast.error(getErrorMessage(e)),
   });
@@ -54,7 +54,7 @@ export default function CustomersPage() {
     { key: 'name', header: 'Name', render: (r: any) => <span className="font-medium text-gray-900">{r.name}</span> },
     { key: 'phone', header: 'Phone', render: (r: any) => r.phone || '—' },
     { key: 'email', header: 'Email', render: (r: any) => r.email || '—' },
-    { key: 'city', header: 'City', render: (r: any) => r.city || '—' },
+    { key: 'area', header: 'City / Area', render: (r: any) => r.area || '—' },
     { key: 'credit_limit', header: 'Credit Limit', render: (r: any) => `PKR ${Number(r.credit_limit || 0).toLocaleString()}` },
     { key: 'actions', header: '', render: (r: any) => (
       <div className="flex gap-2 justify-end" onClick={(e: any) => e.stopPropagation()}>

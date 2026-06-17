@@ -29,7 +29,7 @@ export default function VendorsPage() {
   });
 
   const save = useMutation({
-    mutationFn: (p: any) => modal === 'create' ? api.post('/purchasing/vendors', p) : api.put(`/purchasing/vendors/${selected.id}`, p),
+    mutationFn: (p: any) => modal === 'create' ? api.post('/purchasing/vendors', p) : api.patch(`/purchasing/vendors/${selected.id}`, p),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['vendors'] }); toast.success(modal === 'create' ? 'Vendor added' : 'Vendor updated'); closeModal(); },
     onError: (e: any) => toast.error(getErrorMessage(e)),
   });

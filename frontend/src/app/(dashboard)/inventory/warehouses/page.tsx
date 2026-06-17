@@ -23,7 +23,7 @@ export default function WarehousesPage() {
   });
 
   const save = useMutation({
-    mutationFn: (p: any) => modal === 'create' ? api.post('/inventory/warehouses', p) : api.put(`/inventory/warehouses/${selected.id}`, p),
+    mutationFn: (p: any) => modal === 'create' ? api.post('/inventory/warehouses', p) : api.patch(`/inventory/warehouses/${selected.id}`, p),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['warehouses'] }); toast.success('Saved'); setModal(null); },
     onError: (e: any) => toast.error(getErrorMessage(e)),
   });

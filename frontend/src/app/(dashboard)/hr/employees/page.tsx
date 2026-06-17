@@ -33,7 +33,7 @@ export default function EmployeesPage() {
   });
 
   const save = useMutation({
-    mutationFn: (p: any) => modal === 'create' ? api.post('/hr/employees', p) : api.put(`/hr/employees/${selected.id}`, p),
+    mutationFn: (p: any) => modal === 'create' ? api.post('/hr/employees', p) : api.patch(`/hr/employees/${selected.id}`, p),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['employees'] }); toast.success(modal === 'create' ? 'Employee added' : 'Employee updated'); closeModal(); },
     onError: (e: any) => toast.error(getErrorMessage(e)),
   });

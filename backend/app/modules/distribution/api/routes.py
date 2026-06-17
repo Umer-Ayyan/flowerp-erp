@@ -85,6 +85,27 @@ async def get_route(
     return route
 
 
+@router.patch("/{route_id}")
+async def update_route(
+    route_id: uuid.UUID,
+    data: RouteCreate,
+    current_user: User = Depends(require_permissions(Permission.MANAGE_ROUTES)),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(Route).where(Route.id == route_id, Route.organization_id == current_user.organization_id)
+    )
+    route = result.scalar_one_or_none()
+    if not route:
+        from app.shared.exceptions import NotFoundError
+        raise NotFoundError("Route", str(route_id))
+    for k, v in data.model_dump(exclude_unset=True).items():
+        setattr(route, k, v)
+    await db.commit()
+    await db.refresh(route)
+    return route
+
+
 @router.post("/{route_id}/stops", status_code=201)
 async def add_route_stop(
     route_id: uuid.UUID,
