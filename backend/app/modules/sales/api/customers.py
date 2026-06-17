@@ -15,7 +15,7 @@ from app.shared.utils import PaginationParams
 router = APIRouter()
 
 
-@router.get("", response_model=list)
+@router.get("")
 async def list_customers(
     params: PaginationParams = Depends(),
     type: Optional[CustomerType] = None,
@@ -23,7 +23,13 @@ async def list_customers(
     db: AsyncSession = Depends(get_db),
 ):
     service = CustomerService(db, current_user.organization_id)
-    return await service.list(params, type)
+    result = await service.list(params, type)
+    return {
+        "items": [CustomerListResponse.model_validate(c).model_dump() for c in result.items],
+        "total": result.total,
+        "page": result.page,
+        "pages": result.total_pages,
+    }
 
 
 @router.post("", response_model=CustomerResponse, status_code=201)
