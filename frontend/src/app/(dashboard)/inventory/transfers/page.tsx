@@ -33,7 +33,7 @@ export default function TransfersPage() {
   const STATUS_COLORS: Record<string, string> = { draft: 'bg-gray-100 text-gray-600', in_transit: 'bg-yellow-100 text-yellow-700', completed: 'bg-green-100 text-green-700', cancelled: 'bg-red-100 text-red-600' };
 
   const columns = [
-    { key: 'reference', header: 'Reference', render: (r: any) => <span className="font-mono font-semibold text-blue-600">{r.reference || r.id?.slice(0,8)}</span> },
+    { key: 'reference', header: 'Reference', render: (r: any) => <span className="font-mono font-semibold text-violet-600">{r.reference || r.id?.slice(0,8)}</span> },
     { key: 'from', header: 'From', render: (r: any) => r.from_warehouse?.name || '—' },
     { key: 'to', header: 'To', render: (r: any) => r.to_warehouse?.name || '—' },
     { key: 'date', header: 'Date', render: (r: any) => new Date(r.created_at).toLocaleDateString('en-PK') },
@@ -43,7 +43,7 @@ export default function TransfersPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Stock Transfers" subtitle="Move stock between warehouses"
-        actions={<button onClick={() => setModal(true)} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm font-medium"><Plus className="h-4 w-4" /> New Transfer</button>} />
+        actions={<button onClick={() => setModal(true)} className="flex items-center gap-2 bg-violet-600 text-white px-4 py-2 rounded-xl hover:bg-violet-700 text-sm font-medium"><Plus className="h-4 w-4" /> New Transfer</button>} />
       <DataTable columns={columns} data={data?.items || []} isLoading={isLoading} />
       <Pagination page={page} totalPages={data?.pages || 1} total={data?.total} onPageChange={setPage} />
 
@@ -54,7 +54,7 @@ export default function TransfersPage() {
             <FormField label="To Warehouse" required><Select value={form.to_warehouse_id} onChange={e => setForm(p => ({ ...p, to_warehouse_id: e.target.value }))} options={warehouseOpts} placeholder="Select" required /></FormField>
           </div>
           <div>
-            <div className="flex justify-between mb-2"><h3 className="text-sm font-semibold text-gray-700">Items</h3><button type="button" onClick={() => setItems(p => [...p, { product_id: '', quantity: 1 }])} className="text-xs text-blue-600 font-medium">+ Add</button></div>
+            <div className="flex justify-between mb-2"><h3 className="text-sm font-semibold text-gray-700">Items</h3><button type="button" onClick={() => setItems(p => [...p, { product_id: '', quantity: 1 }])} className="text-xs text-violet-600 font-medium">+ Add</button></div>
             {items.map((item, i) => (
               <div key={i} className="grid grid-cols-12 gap-2 mb-2 bg-gray-50 p-3 rounded-lg">
                 <div className="col-span-8"><Select value={item.product_id} onChange={e => setItems(p => p.map((x, j) => j === i ? { ...x, product_id: e.target.value } : x))} options={productOpts} placeholder="Select product" /></div>
@@ -66,7 +66,7 @@ export default function TransfersPage() {
           <FormField label="Notes"><Textarea value={form.notes} onChange={e => setForm(p => ({ ...p, notes: e.target.value }))} /></FormField>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={() => setModal(false)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-            <button type="submit" disabled={create.isPending} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">{create.isPending ? 'Creating...' : 'Create Transfer'}</button>
+            <button type="submit" disabled={create.isPending} className="px-4 py-2 text-sm bg-violet-600 text-white rounded-xl hover:bg-violet-700 disabled:opacity-50">{create.isPending ? 'Creating...' : 'Create Transfer'}</button>
           </div>
         </form>
       </Modal>

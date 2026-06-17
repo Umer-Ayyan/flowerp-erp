@@ -79,7 +79,7 @@ export default function JournalPage() {
                 <BookOpen className="h-10 w-10 mx-auto mb-2 opacity-30" /><p>No journal entries yet</p>
               </td></tr>
             ) : entries.map((e) => (
-              <tr key={e.id} className="hover:bg-blue-50/30 transition-colors">
+              <tr key={e.id} className="hover:bg-violet-50/30 transition-colors">
                 <td className="px-4 py-3 font-mono text-blue-700 font-medium">{e.reference}</td>
                 <td className="px-4 py-3 text-gray-600">{e.date?.slice(0, 10)}</td>
                 <td className="px-4 py-3 text-gray-700 max-w-xs truncate">{e.description}</td>
@@ -114,7 +114,7 @@ export default function JournalPage() {
                   <div key={key}>
                     <label className="block text-xs font-semibold text-gray-500 uppercase mb-1.5">{label}</label>
                     <input type={type} value={(form as any)[key]} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} placeholder={placeholder}
-                      className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
                   </div>
                 ))}
               </div>
@@ -131,22 +131,22 @@ export default function JournalPage() {
                       <tr key={i}>
                         <td className="px-3 py-2">
                           <select value={line.account_id} onChange={(e) => updateLine(i, "account_id", e.target.value)}
-                            className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500">
+                            className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-violet-500">
                             <option value="">Select account</option>
                             {accounts?.items?.map((a) => <option key={a.id} value={a.id}>{a.code} - {a.name}</option>)}
                           </select>
                         </td>
                         <td className="px-3 py-2">
                           <input value={line.description} onChange={(e) => updateLine(i, "description", e.target.value)} placeholder="Note"
-                            className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                            className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-violet-500" />
                         </td>
                         <td className="px-3 py-2">
                           <input type="number" min="0" value={line.debit || ""} onChange={(e) => updateLine(i, "debit", parseFloat(e.target.value) || 0)} placeholder="0"
-                            className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-right focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                            className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-right focus:outline-none focus:ring-1 focus:ring-violet-500" />
                         </td>
                         <td className="px-3 py-2">
                           <input type="number" min="0" value={line.credit || ""} onChange={(e) => updateLine(i, "credit", parseFloat(e.target.value) || 0)} placeholder="0"
-                            className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-right focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                            className="w-full border border-gray-200 rounded-lg px-2 py-1.5 text-xs text-right focus:outline-none focus:ring-1 focus:ring-violet-500" />
                         </td>
                         <td className="px-3 py-2 text-center">
                           {form.lines.length > 2 && (
@@ -167,7 +167,7 @@ export default function JournalPage() {
               {!balanced && totalDebit > 0 && (
                 <p className="text-xs text-red-600 font-medium">Difference: ₨{Math.abs(totalDebit - totalCredit).toLocaleString()} — debits must equal credits</p>
               )}
-              <button onClick={() => setForm((f) => ({ ...f, lines: [...f.lines, emptyLine()] }))} className="text-sm text-blue-600 hover:text-blue-700 font-medium">+ Add Line</button>
+              <button onClick={() => setForm((f) => ({ ...f, lines: [...f.lines, emptyLine()] }))} className="text-sm text-violet-600 hover:text-blue-700 font-medium">+ Add Line</button>
             </div>
             <div className="flex justify-end gap-3 p-6 border-t border-gray-100">
               <button onClick={() => { setShowModal(false); resetForm(); }} className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors">Cancel</button>

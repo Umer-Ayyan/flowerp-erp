@@ -12,6 +12,7 @@ import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
 import { formatCurrency } from '@/lib/utils';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Button } from '@/components/ui/Button';
 
 const emptyForm = {
   name: '', sku: '', description: '', sale_price: '', cost_price: '',
@@ -114,7 +115,7 @@ export default function ProductsPage() {
     { key: 'status', header: 'Status', render: (r: any) => <StatusBadge status={r.status || 'ACTIVE'} /> },
     { key: 'actions', header: '', render: (r: any) => (
       <div className="flex gap-2 justify-end" onClick={e => e.stopPropagation()}>
-        <button onClick={() => openEdit(r)} className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600 transition-colors"><Pencil className="h-4 w-4" /></button>
+        <button onClick={() => openEdit(r)} className="p-1.5 rounded-lg hover:bg-violet-50 text-violet-600 transition-colors"><Pencil className="h-4 w-4" /></button>
         <button onClick={() => setDeleteId(r.id)} className="p-1.5 rounded-lg hover:bg-red-50 text-red-500 transition-colors"><Trash2 className="h-4 w-4" /></button>
       </div>
     )},
@@ -125,17 +126,13 @@ export default function ProductsPage() {
       <PageHeader
         title="Products"
         subtitle={`${data?.total || 0} products in catalog`}
-        actions={
-          <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
-            <Plus className="h-4 w-4" /> Add Product
-          </button>
-        }
+        actions={<Button onClick={openCreate} icon={<Plus className="h-4 w-4" />}>Add Product</Button>}
       />
 
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
         <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
-          placeholder="Search products..." className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          placeholder="Search products..." className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
       </div>
 
       <DataTable columns={columns} data={data?.items || []} isLoading={isLoading} />
@@ -186,10 +183,10 @@ export default function ProductsPage() {
             Track Stock Levels
           </label>
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={closeModal} className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-            <button type="submit" disabled={save.isPending} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
-              {save.isPending ? 'Saving...' : modal === 'create' ? 'Create Product' : 'Save Changes'}
-            </button>
+            <Button type="button" variant="secondary" onClick={closeModal}>Cancel</Button>
+            <Button type="submit" loading={save.isPending}>
+              {modal === 'create' ? 'Create Product' : 'Save Changes'}
+            </Button>
           </div>
         </form>
       </Modal>
@@ -197,11 +194,8 @@ export default function ProductsPage() {
       <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Product" size="sm">
         <p className="text-gray-600 mb-6">Are you sure you want to delete this product? This action cannot be undone.</p>
         <div className="flex justify-end gap-3">
-          <button onClick={() => setDeleteId(null)} className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-          <button onClick={() => remove.mutate(deleteId!)} disabled={remove.isPending}
-            className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
-            {remove.isPending ? 'Deleting...' : 'Delete'}
-          </button>
+          <Button variant="secondary" onClick={() => setDeleteId(null)}>Cancel</Button>
+          <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate(deleteId!)}>Delete</Button>
         </div>
       </Modal>
     </div>
