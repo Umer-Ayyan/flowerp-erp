@@ -142,3 +142,21 @@ async def create_driver(
     await db.commit()
     await db.refresh(d)
     return _ddict(d)
+
+
+@router.patch("/fleet/drivers/{driver_id}")
+async def update_driver(
+    driver_id: uuid.UUID, data: DriverCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    org_id = _org(current_user)
+    result = await db.execute(select(Driver).where(Driver.id == driver_id, Driver.organization_id == org_id))
+    d = result.scalar_one_or_none()
+    if not d:
+        raise HTTPException(404, "Driver not found")
+    for k, v in data.model_dump(exclude_unset=True).items():
+        setattr(d, k, v)
+    await db.commit()
+    await db.refresh(d)
+    return _ddict(d)

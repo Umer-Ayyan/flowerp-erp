@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 import toast from "react-hot-toast";
+import { useSearchParams } from "next/navigation";
 import {
   Ship, Plus, Search, Filter, RefreshCw,
   Plane, Truck, Train, ArrowRight, Clock,
@@ -65,6 +66,7 @@ const STATS = [
 ];
 
 export default function ShipmentsPage() {
+  const searchParams = useSearchParams();
   const [shipments, setShipments]   = useState<Shipment[]>([]);
   const [total, setTotal]           = useState(0);
   const [loading, setLoading]       = useState(true);
@@ -72,7 +74,7 @@ export default function ShipmentsPage() {
   const [statusFilter, setStatus]   = useState("");
   const [modeFilter, setMode]       = useState("");
   const [page, setPage]             = useState(1);
-  const [showNew, setShowNew]       = useState(false);
+  const [showNew, setShowNew]       = useState(searchParams.get("new") === "1");
 
   const fetchShipments = useCallback(async () => {
     setLoading(true);
