@@ -183,7 +183,7 @@ export function Sidebar() {
       <div className="px-4 py-3 border-t border-white/10">
         <div className="flex items-center gap-2">
           <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <p className="text-[10px] text-indigo-400/60 tracking-wide">FlowERP v1.0 · FMCG Suite</p>
+          <p className="text-[10px] text-indigo-400/60 tracking-wide">FlowERP v1.0 · Enterprise Suite</p>
         </div>
       </div>
     </aside>
