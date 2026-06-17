@@ -189,13 +189,13 @@ export default function LandingPage() {
     if (!titleRef.current) return;
     const ctx = gsap.context(() => {
       gsap.set([titleRef.current, subtitleRef.current, ctaRef.current], { opacity: 0, y: 40 });
-      gsap.set(dashRef.current, { opacity: 0, y: 80, scale: 0.95 });
+      gsap.set(dashRef.current, { y: 80 });
 
       const tl = gsap.timeline({ delay: 0.2 });
       tl.to(titleRef.current, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' })
         .to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, '-=0.5')
         .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.4')
-        .to(dashRef.current, { opacity: 1, y: 0, scale: 1, duration: 1, ease: 'power3.out' }, '-=0.3');
+        .to(dashRef.current, { y: 0, duration: 1, ease: 'power3.out' }, '-=0.3');
     });
     return () => ctx.revert();
   }, []);
@@ -354,7 +354,7 @@ export default function LandingPage() {
         </div>
 
         {/* Dashboard mockup */}
-        <motion.div ref={dashRef} style={{ y: dashY, scale: dashScale }} className="relative w-full max-w-5xl mx-auto" style={{ opacity: 0 } as any}>
+        <motion.div ref={dashRef} style={{ y: dashY, scale: dashScale, opacity: 0 }} className="relative w-full max-w-5xl mx-auto">
           <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-violet-500/10">
             {/* Fake browser bar */}
             <div className="bg-[#111128] border-b border-white/5 px-4 py-3 flex items-center gap-3">
