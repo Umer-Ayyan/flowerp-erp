@@ -12,6 +12,8 @@ from app.modules.auth.models.user import User, UserSession, UserStatus
 from app.modules.auth.models.organization import Organization
 from app.modules.auth.schemas.auth import LoginRequest, TokenResponse
 from app.shared.exceptions import UnauthorizedError, ForbiddenError
+from app.shared.services.audit import audit
+from app.modules.auth.models.audit_log import AuditAction
 
 
 class AuthService:
@@ -44,6 +46,11 @@ class AuthService:
                 if user.failed_login_attempts >= 5:
                     user.status = UserStatus.LOCKED
                 await self.db.commit()
+                await audit(self.db, AuditAction.LOGIN_FAILED,
+                    user_id=user.id, user_email=user.email,
+                    org_id=organization.id, org_slug=organization.slug,
+                    detail=f"Failed attempt #{user.failed_login_attempts}",
+                    request=request, success=False)
             raise UnauthorizedError("Invalid credentials")
 
         if user.status == UserStatus.LOCKED:
@@ -54,6 +61,10 @@ class AuthService:
         user.failed_login_attempts = 0
         user.last_login_at = datetime.now(timezone.utc)
         await self.db.commit()
+        await audit(self.db, AuditAction.LOGIN,
+            user_id=user.id, user_email=user.email,
+            org_id=organization.id, org_slug=organization.slug,
+            detail="Successful login", request=request)
 
         extra_claims = {
             "org_id": str(organization.id),
@@ -157,6 +168,9 @@ class AuthService:
         if session:
             session.is_revoked = True
             await self.db.commit()
+            await audit(self.db, AuditAction.LOGOUT,
+                user_id=session.user_id, org_id=session.organization_id,
+                detail="User logged out")
 
     async def get_current_user(self, token: str) -> User:
         payload = verify_token(token)
