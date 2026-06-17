@@ -145,7 +145,7 @@ export default function RegisterPage() {
           </div>
         </motion.div>
 
-        <p className="relative text-gray-700 text-xs">© 2025 Suvora Tech · All rights reserved</p>
+        <p className="relative text-gray-700 text-xs">© 2026 Suvora Tech · All rights reserved</p>
       </div>
 
       {/* ── Right Panel ── */}
