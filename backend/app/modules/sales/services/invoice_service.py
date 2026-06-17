@@ -74,6 +74,10 @@ class InvoiceService:
         order.status = SalesOrderStatus.INVOICED
         await self.db.commit()
         await self.db.refresh(invoice, ["items"])
+
+        from app.modules.finance.services.gl_service import GLService
+        await GLService(self.db, self.org_id).post_invoice(invoice, created_by)
+
         return invoice
 
     async def create(self, data: InvoiceCreate, created_by: uuid.UUID) -> Invoice:
@@ -121,6 +125,10 @@ class InvoiceService:
 
         await self.db.commit()
         await self.db.refresh(invoice, ["items"])
+
+        from app.modules.finance.services.gl_service import GLService
+        await GLService(self.db, self.org_id).post_invoice(invoice, created_by)
+
         return invoice
 
     async def get(self, invoice_id: uuid.UUID) -> Invoice:

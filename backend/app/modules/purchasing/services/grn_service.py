@@ -122,6 +122,10 @@ class GRNService:
                 po.status = POStatus.RECEIVED if all_received else POStatus.PARTIALLY_RECEIVED
 
         await self.db.commit()
+
+        from app.modules.finance.services.gl_service import GLService
+        await GLService(self.db, self.org_id).post_grn(grn, created_by)
+
         return grn
 
     async def get(self, grn_id: uuid.UUID) -> GoodsReceipt:

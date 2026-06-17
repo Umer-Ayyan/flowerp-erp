@@ -48,6 +48,12 @@ class PaymentService:
         payment.status = PaymentStatus.CONFIRMED
         await self.db.commit()
         await self.db.refresh(payment)
+
+        from app.modules.finance.services.gl_service import GLService
+        gl = GLService(self.db, self.org_id)
+        if data.payment_type == "receipt":
+            await gl.post_payment_receipt(payment, created_by)
+
         return payment
 
     async def get(self, payment_id: uuid.UUID) -> Payment:
