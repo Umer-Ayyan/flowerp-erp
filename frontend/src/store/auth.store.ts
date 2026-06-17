@@ -19,6 +19,7 @@ interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   login: (email: string, password: string, orgSlug: string) => Promise<void>;
+  setAuth: (user: User, token: string, orgSlug?: string) => void;
   logout: () => Promise<void>;
   hasPermission: (permission: string) => boolean;
 }
@@ -31,6 +32,12 @@ export const useAuthStore = create<AuthState>()(
     (set, get) => ({
       user: null,
       isAuthenticated: false,
+
+      setAuth: (user, token, orgSlug) => {
+        Cookies.set("access_token", token, { expires: 1, secure: isSecure, sameSite: "lax" });
+        if (orgSlug) Cookies.set("org_slug", orgSlug, { expires: 1, sameSite: "lax" });
+        set({ user, isAuthenticated: true });
+      },
 
       login: async (email, password, orgSlug) => {
         const { data } = await api.post("/auth/login", {

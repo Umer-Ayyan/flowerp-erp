@@ -1,0 +1,651 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { TextPlugin } from 'gsap/TextPlugin';
+import Link from 'next/link';
+import {
+  ArrowRight, BarChart3, Box, Users, ShoppingCart, Truck,
+  FileText, Layers, Zap, Shield, Globe, ChevronDown,
+  Check, Star, Menu, X, Play, TrendingUp, Package, CreditCard
+} from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+// ─── Data ───────────────────────────────────────────────────────────────────
+
+const NAV_LINKS = [
+  { label: 'Features', href: '#features' },
+  { label: 'How It Works', href: '#how' },
+  { label: 'Modules', href: '#modules' },
+  { label: 'Pricing', href: '#pricing' },
+];
+
+const STATS = [
+  { value: '10+', label: 'Modules', icon: Layers },
+  { value: '99.9%', label: 'Uptime', icon: Zap },
+  { value: 'Real-time', label: 'Analytics', icon: BarChart3 },
+  { value: 'Multi', label: 'Tenant', icon: Globe },
+];
+
+const FEATURES = [
+  {
+    icon: ShoppingCart,
+    color: 'from-violet-500 to-purple-600',
+    title: 'Sales Management',
+    desc: 'Enterprise order flow: Draft → Confirm → Approve → Dispatch → Invoice. Complete audit trail.',
+  },
+  {
+    icon: Box,
+    color: 'from-blue-500 to-cyan-600',
+    title: 'Inventory Control',
+    desc: 'Real-time stock levels, reservations, transfers, adjustments across multiple warehouses.',
+  },
+  {
+    icon: Truck,
+    color: 'from-emerald-500 to-teal-600',
+    title: 'Distribution & Routes',
+    desc: 'Route planning, delivery management, and field sales tracking for FMCG distribution.',
+  },
+  {
+    icon: FileText,
+    color: 'from-orange-500 to-amber-600',
+    title: 'Finance & Accounting',
+    desc: 'Double-entry GL, automated invoice posting, payment tracking, and financial reports.',
+  },
+  {
+    icon: Users,
+    color: 'from-pink-500 to-rose-600',
+    title: 'HR & Payroll',
+    desc: 'Employee management, attendance, leave approvals, and automated payroll processing.',
+  },
+  {
+    icon: BarChart3,
+    color: 'from-indigo-500 to-violet-600',
+    title: 'Reports & Analytics',
+    desc: 'Live dashboards, KPI tracking, and exportable reports for data-driven decisions.',
+  },
+];
+
+const MODULES = [
+  { icon: ShoppingCart, name: 'Sales', color: '#7c3aed' },
+  { icon: Package, name: 'Inventory', color: '#2563eb' },
+  { icon: Truck, name: 'Distribution', color: '#059669' },
+  { icon: FileText, name: 'Purchasing', color: '#d97706' },
+  { icon: CreditCard, name: 'Finance', color: '#db2777' },
+  { icon: Users, name: 'HR', color: '#7c3aed' },
+  { icon: BarChart3, name: 'Reports', color: '#0891b2' },
+  { icon: Shield, name: 'Roles & Access', color: '#dc2626' },
+];
+
+const STEPS = [
+  {
+    num: '01',
+    title: 'Sign Up & Set Up',
+    desc: 'Create your organization in minutes. Add your warehouses, products, customers, and team members.',
+  },
+  {
+    num: '02',
+    title: 'Configure Your Flow',
+    desc: 'Set up your sales routes, pricing lists, approval workflows, and accounting chart of accounts.',
+  },
+  {
+    num: '03',
+    title: 'Go Live Instantly',
+    desc: 'Start processing orders, managing stock, and generating invoices — all from day one.',
+  },
+];
+
+const PLANS = [
+  {
+    name: 'Starter',
+    price: '4,999',
+    desc: 'Perfect for small distributors',
+    features: ['Up to 5 users', '3 Warehouses', 'Sales & Inventory', 'Basic Reports', 'Email support'],
+    cta: 'Get Started',
+    highlight: false,
+  },
+  {
+    name: 'Business',
+    price: '12,999',
+    desc: 'For growing FMCG companies',
+    features: ['Up to 25 users', 'Unlimited Warehouses', 'All Modules', 'Advanced Analytics', 'Priority support', 'Custom roles'],
+    cta: 'Start Free Trial',
+    highlight: true,
+  },
+  {
+    name: 'Enterprise',
+    price: 'Custom',
+    desc: 'Large-scale operations',
+    features: ['Unlimited users', 'Dedicated server', 'Custom integrations', 'On-site training', 'SLA guarantee', 'White label'],
+    cta: 'Contact Sales',
+    highlight: false,
+  },
+];
+
+// ─── Sub-components ──────────────────────────────────────────────────────────
+
+function FloatingOrb({ className }: { className: string }) {
+  return (
+    <motion.div
+      className={`absolute rounded-full blur-3xl opacity-20 pointer-events-none ${className}`}
+      animate={{ scale: [1, 1.15, 1], opacity: [0.15, 0.25, 0.15] }}
+      transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+    />
+  );
+}
+
+function AnimatedCounter({ target }: { target: string }) {
+  const [display, setDisplay] = useState('0');
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      observer.disconnect();
+      if (isNaN(parseFloat(target))) { setDisplay(target); return; }
+      const num = parseFloat(target);
+      const suffix = target.replace(String(Math.floor(num)), '');
+      let start = 0;
+      const step = num / 40;
+      const t = setInterval(() => {
+        start += step;
+        if (start >= num) { setDisplay(target); clearInterval(t); }
+        else setDisplay(Math.floor(start) + suffix);
+      }, 30);
+    }, { threshold: 0.5 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [target]);
+
+  return <span ref={ref}>{display}</span>;
+}
+
+// ─── Main Component ──────────────────────────────────────────────────────────
+
+export default function LandingPage() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const heroRef    = useRef<HTMLDivElement>(null);
+  const titleRef   = useRef<HTMLHeadingElement>(null);
+  const subtitleRef = useRef<HTMLParagraphElement>(null);
+  const ctaRef     = useRef<HTMLDivElement>(null);
+  const dashRef    = useRef<HTMLDivElement>(null);
+
+  const { scrollY } = useScroll();
+  const dashY = useTransform(scrollY, [0, 600], [0, -80]);
+  const dashScale = useTransform(scrollY, [0, 600], [1, 0.92]);
+
+  // Nav scroll effect
+  useEffect(() => {
+    const unsub = scrollY.on('change', v => setScrolled(v > 40));
+    return unsub;
+  }, [scrollY]);
+
+  // GSAP hero entrance
+  useEffect(() => {
+    if (!titleRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.set([titleRef.current, subtitleRef.current, ctaRef.current], { opacity: 0, y: 40 });
+      gsap.set(dashRef.current, { opacity: 0, y: 80, scale: 0.95 });
+
+      const tl = gsap.timeline({ delay: 0.2 });
+      tl.to(titleRef.current, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' })
+        .to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, '-=0.5')
+        .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.4')
+        .to(dashRef.current, { opacity: 1, y: 0, scale: 1, duration: 1, ease: 'power3.out' }, '-=0.3');
+    });
+    return () => ctx.revert();
+  }, []);
+
+  // GSAP scroll animations
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('.gsap-fade-up').forEach((el) => {
+        gsap.fromTo(el,
+          { opacity: 0, y: 50 },
+          { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }
+          }
+        );
+      });
+
+      gsap.utils.toArray<HTMLElement>('.gsap-stagger').forEach((container) => {
+        const children = container.querySelectorAll('.gsap-item');
+        gsap.fromTo(children,
+          { opacity: 0, y: 40 },
+          { opacity: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'power2.out',
+            scrollTrigger: { trigger: container, start: 'top 80%', toggleActions: 'play none none none' }
+          }
+        );
+      });
+    });
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#060612] text-white overflow-x-hidden">
+
+      {/* ── Navbar ── */}
+      <motion.nav
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled ? 'bg-[#060612]/90 backdrop-blur-xl border-b border-white/5 shadow-xl' : ''
+        }`}
+        initial={{ y: -80 }} animate={{ y: 0 }} transition={{ duration: 0.6, ease: 'easeOut' }}
+      >
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center shadow-lg shadow-violet-500/30">
+              <Layers className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-bold text-xl tracking-tight">
+              Flow<span className="text-violet-400">ERP</span>
+            </span>
+          </div>
+
+          <div className="hidden md:flex items-center gap-8">
+            {NAV_LINKS.map(l => (
+              <a key={l.label} href={l.href}
+                className="text-sm text-gray-400 hover:text-white transition-colors duration-200 font-medium">
+                {l.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="hidden md:flex items-center gap-3">
+            <Link href="/login"
+              className="text-sm text-gray-300 hover:text-white font-medium transition-colors px-4 py-2 rounded-xl hover:bg-white/5">
+              Sign In
+            </Link>
+            <Link href="/demo"
+              className="flex items-center gap-2 text-sm font-semibold px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 shadow-lg shadow-violet-500/25 transition-all duration-200 hover:shadow-violet-500/40 hover:scale-105">
+              <Play className="w-3.5 h-3.5" /> Try Demo
+            </Link>
+          </div>
+
+          <button className="md:hidden p-2 text-gray-400 hover:text-white" onClick={() => setMenuOpen(p => !p)}>
+            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="md:hidden bg-[#0a0a1a] border-t border-white/5 px-6 py-4 space-y-3"
+            >
+              {NAV_LINKS.map(l => (
+                <a key={l.label} href={l.href} onClick={() => setMenuOpen(false)}
+                  className="block text-sm text-gray-400 hover:text-white py-1.5 font-medium">
+                  {l.label}
+                </a>
+              ))}
+              <div className="pt-3 border-t border-white/5 flex flex-col gap-2">
+                <Link href="/login" className="text-sm text-gray-300 text-center py-2">Sign In</Link>
+                <Link href="/demo" className="text-sm font-semibold text-center py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600">
+                  Try Demo Free
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
+
+      {/* ── Hero ── */}
+      <section ref={heroRef} className="relative min-h-screen flex flex-col items-center justify-center px-6 pt-24 pb-16 overflow-hidden">
+        {/* Background grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(124,58,237,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
+
+        {/* Orbs */}
+        <FloatingOrb className="w-[600px] h-[600px] bg-violet-600 -top-32 -left-32" />
+        <FloatingOrb className="w-[400px] h-[400px] bg-blue-600 top-1/2 -right-20" />
+        <FloatingOrb className="w-[300px] h-[300px] bg-purple-700 bottom-20 left-1/4" />
+
+        {/* Badge */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.1, duration: 0.5 }}
+          className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/25 text-violet-300 text-xs font-semibold px-4 py-2 rounded-full mb-8 backdrop-blur-sm"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
+          Built for Pakistan&apos;s FMCG & Distribution Market
+        </motion.div>
+
+        {/* Title */}
+        <h1 ref={titleRef}
+          className="text-center text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold leading-tight max-w-5xl mx-auto mb-6"
+          style={{ opacity: 0 }}
+        >
+          The ERP That{' '}
+          <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+            Moves
+          </span>{' '}
+          As Fast As{' '}
+          <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+            Your Business
+          </span>
+        </h1>
+
+        {/* Subtitle */}
+        <p ref={subtitleRef}
+          className="text-center text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
+          style={{ opacity: 0 }}
+        >
+          FlowERP connects your sales, inventory, distribution, finance, and HR in one seamless system —
+          built ground-up for the speed of Pakistani FMCG operations.
+        </p>
+
+        {/* CTAs */}
+        <div ref={ctaRef} className="flex flex-col sm:flex-row items-center gap-4 mb-20" style={{ opacity: 0 }}>
+          <Link href="/demo"
+            className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-semibold text-base shadow-2xl shadow-violet-500/30 transition-all duration-300 hover:shadow-violet-500/50 hover:scale-105">
+            <Play className="w-4 h-4" />
+            Try Demo — Free
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </Link>
+          <a href="#features"
+            className="flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/10 hover:border-white/20 text-gray-300 hover:text-white font-medium text-base transition-all duration-200 hover:bg-white/5">
+            See Features
+            <ChevronDown className="w-4 h-4" />
+          </a>
+        </div>
+
+        {/* Dashboard mockup */}
+        <motion.div ref={dashRef} style={{ y: dashY, scale: dashScale }} className="relative w-full max-w-5xl mx-auto" style={{ opacity: 0 } as any}>
+          <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-violet-500/10">
+            {/* Fake browser bar */}
+            <div className="bg-[#111128] border-b border-white/5 px-4 py-3 flex items-center gap-3">
+              <div className="flex gap-1.5">
+                <div className="w-3 h-3 rounded-full bg-red-500/70" />
+                <div className="w-3 h-3 rounded-full bg-yellow-500/70" />
+                <div className="w-3 h-3 rounded-full bg-green-500/70" />
+              </div>
+              <div className="flex-1 bg-white/5 rounded-lg h-6 flex items-center px-3">
+                <span className="text-[11px] text-gray-500 font-mono">flowerp.suvora.tech/dashboard</span>
+              </div>
+            </div>
+            {/* Dashboard preview */}
+            <div className="bg-[#0d0d24] p-4 min-h-[360px] sm:min-h-[440px]">
+              <div className="flex gap-3 h-full">
+                {/* Sidebar */}
+                <div className="hidden sm:flex flex-col gap-1 w-36 shrink-0">
+                  {['Dashboard','Sales','Inventory','Finance','HR','Reports'].map((m, i) => (
+                    <div key={m} className={`px-3 py-2 rounded-lg text-xs font-medium ${i === 0 ? 'bg-violet-600/30 text-violet-300' : 'text-gray-600 hover:text-gray-400'}`}>
+                      {m}
+                    </div>
+                  ))}
+                </div>
+                {/* Main area */}
+                <div className="flex-1 space-y-3">
+                  {/* Stat cards */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[
+                      { label: 'Revenue', val: 'PKR 2.4M', color: 'text-violet-400' },
+                      { label: 'Orders', val: '184', color: 'text-blue-400' },
+                      { label: 'Stock Value', val: 'PKR 8.1M', color: 'text-emerald-400' },
+                      { label: 'Pending', val: '23', color: 'text-orange-400' },
+                    ].map(s => (
+                      <div key={s.label} className="bg-white/3 border border-white/5 rounded-xl p-3">
+                        <p className="text-[10px] text-gray-600 mb-1">{s.label}</p>
+                        <p className={`text-sm font-bold ${s.color}`}>{s.val}</p>
+                      </div>
+                    ))}
+                  </div>
+                  {/* Chart bar */}
+                  <div className="bg-white/3 border border-white/5 rounded-xl p-3">
+                    <p className="text-[10px] text-gray-500 mb-2">Sales Last 7 Days</p>
+                    <div className="flex items-end gap-1 h-16">
+                      {[40, 65, 45, 80, 55, 90, 72].map((h, i) => (
+                        <motion.div key={i}
+                          className="flex-1 bg-gradient-to-t from-violet-600 to-violet-400 rounded-sm opacity-70"
+                          style={{ height: `${h}%` }}
+                          initial={{ height: 0 }}
+                          animate={{ height: `${h}%` }}
+                          transition={{ delay: 1.2 + i * 0.08, duration: 0.5, ease: 'easeOut' }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  {/* Table rows */}
+                  <div className="bg-white/3 border border-white/5 rounded-xl overflow-hidden">
+                    <div className="px-3 py-2 border-b border-white/5">
+                      <p className="text-[10px] text-gray-500 font-semibold uppercase tracking-wide">Recent Orders</p>
+                    </div>
+                    {[
+                      { num: 'SO-2025-0084', cust: 'Ahmed Traders', amt: '45,200', status: 'dispatched' },
+                      { num: 'SO-2025-0083', cust: 'City Mart', amt: '23,800', status: 'confirmed' },
+                      { num: 'SO-2025-0082', cust: 'Al-Noor', amt: '67,500', status: 'invoiced' },
+                    ].map(r => (
+                      <div key={r.num} className="flex items-center gap-3 px-3 py-2 border-b border-white/3 last:border-0">
+                        <span className="text-[10px] text-gray-500 font-mono">{r.num}</span>
+                        <span className="text-[10px] text-gray-400 flex-1">{r.cust}</span>
+                        <span className="text-[10px] text-gray-300">PKR {r.amt}</span>
+                        <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${
+                          r.status === 'invoiced' ? 'bg-emerald-500/20 text-emerald-400' :
+                          r.status === 'dispatched' ? 'bg-blue-500/20 text-blue-400' :
+                          'bg-violet-500/20 text-violet-400'
+                        }`}>{r.status}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {/* Glow under mockup */}
+          <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-2/3 h-20 bg-violet-600/20 blur-2xl rounded-full" />
+        </motion.div>
+      </section>
+
+      {/* ── Stats ── */}
+      <section className="py-16 border-y border-white/5 bg-white/[0.01]">
+        <div className="max-w-5xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 gsap-stagger">
+          {STATS.map(({ value, label, icon: Icon }) => (
+            <div key={label} className="gsap-item text-center">
+              <Icon className="w-5 h-5 text-violet-400 mx-auto mb-2 opacity-70" />
+              <p className="text-3xl font-extrabold text-white mb-1">
+                <AnimatedCounter target={value} />
+              </p>
+              <p className="text-sm text-gray-500">{label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Features ── */}
+      <section id="features" className="py-28 px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16 gsap-fade-up">
+            <span className="text-xs font-bold text-violet-400 uppercase tracking-widest mb-3 block">What You Get</span>
+            <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">Everything in One System</h2>
+            <p className="text-gray-400 max-w-xl mx-auto text-lg">No more juggling spreadsheets, WhatsApp, and disconnected apps. FlowERP unifies your entire operation.</p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 gsap-stagger">
+            {FEATURES.map(({ icon: Icon, color, title, desc }) => (
+              <motion.div
+                key={title}
+                className="gsap-item group relative bg-white/[0.03] border border-white/8 rounded-2xl p-6 hover:border-white/15 hover:bg-white/[0.05] transition-all duration-300 cursor-default overflow-hidden"
+                whileHover={{ y: -4 }}
+              >
+                <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-4 shadow-lg`}>
+                  <Icon className="w-5 h-5 text-white" />
+                </div>
+                <h3 className="font-bold text-white text-lg mb-2">{title}</h3>
+                <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
+                <div className={`absolute inset-0 bg-gradient-to-br ${color} opacity-0 group-hover:opacity-[0.03] transition-opacity duration-300 pointer-events-none rounded-2xl`} />
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── How It Works ── */}
+      <section id="how" className="py-28 px-6 bg-white/[0.015]">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-16 gsap-fade-up">
+            <span className="text-xs font-bold text-violet-400 uppercase tracking-widest mb-3 block">Simple Setup</span>
+            <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">Up & Running in Hours</h2>
+            <p className="text-gray-400 text-lg">Not weeks. Not months. FlowERP is designed for fast deployment.</p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-8 gsap-stagger">
+            {STEPS.map(({ num, title, desc }) => (
+              <div key={num} className="gsap-item relative">
+                <div className="text-6xl font-black text-white/[0.04] mb-4 font-mono">{num}</div>
+                <div className="absolute top-3 left-0 w-8 h-8 rounded-xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center">
+                  <span className="text-violet-400 text-xs font-bold">{num}</span>
+                </div>
+                <h3 className="font-bold text-white text-lg mt-2 mb-2">{title}</h3>
+                <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Modules Orbit ── */}
+      <section id="modules" className="py-28 px-6 overflow-hidden">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16 gsap-fade-up">
+            <span className="text-xs font-bold text-violet-400 uppercase tracking-widest mb-3 block">Full Coverage</span>
+            <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">10 Integrated Modules</h2>
+            <p className="text-gray-400 text-lg">Every department, one login.</p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 gsap-stagger">
+            {MODULES.map(({ icon: Icon, name, color }) => (
+              <motion.div
+                key={name}
+                className="gsap-item flex flex-col items-center gap-3 bg-white/[0.03] border border-white/8 rounded-2xl p-6 hover:border-white/15 transition-all duration-300"
+                whileHover={{ scale: 1.05, y: -4 }}
+              >
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center"
+                  style={{ background: `${color}22`, border: `1px solid ${color}44` }}>
+                  <Icon className="w-5 h-5" style={{ color }} />
+                </div>
+                <span className="text-sm font-semibold text-gray-300">{name}</span>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Pricing ── */}
+      <section id="pricing" className="py-28 px-6 bg-white/[0.015]">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-16 gsap-fade-up">
+            <span className="text-xs font-bold text-violet-400 uppercase tracking-widest mb-3 block">Pricing</span>
+            <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">Simple, Transparent Plans</h2>
+            <p className="text-gray-400 text-lg">Monthly pricing in PKR. No hidden fees.</p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6 gsap-stagger">
+            {PLANS.map(({ name, price, desc, features, cta, highlight }) => (
+              <motion.div
+                key={name}
+                className={`gsap-item relative rounded-2xl p-7 flex flex-col ${
+                  highlight
+                    ? 'bg-gradient-to-b from-violet-600/20 to-purple-900/20 border-2 border-violet-500/50'
+                    : 'bg-white/[0.03] border border-white/8'
+                }`}
+                whileHover={{ y: -6 }}
+              >
+                {highlight && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-xs font-bold px-4 py-1 rounded-full">
+                    Most Popular
+                  </div>
+                )}
+                <div className="mb-6">
+                  <p className="text-sm font-semibold text-gray-400 mb-1">{name}</p>
+                  <div className="flex items-end gap-1">
+                    {price === 'Custom' ? (
+                      <span className="text-3xl font-extrabold text-white">Custom</span>
+                    ) : (
+                      <>
+                        <span className="text-xs text-gray-500 mb-1">PKR</span>
+                        <span className="text-4xl font-extrabold text-white">{price}</span>
+                        <span className="text-gray-500 text-sm mb-1">/mo</span>
+                      </>
+                    )}
+                  </div>
+                  <p className="text-gray-500 text-xs mt-1">{desc}</p>
+                </div>
+                <ul className="space-y-2.5 mb-8 flex-1">
+                  {features.map(f => (
+                    <li key={f} className="flex items-center gap-2.5 text-sm text-gray-300">
+                      <Check className="w-4 h-4 text-violet-400 shrink-0" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <Link href={name === 'Enterprise' ? '#contact' : '/demo'}
+                  className={`text-center py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                    highlight
+                      ? 'bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40'
+                      : 'border border-white/15 hover:border-white/25 text-gray-300 hover:text-white hover:bg-white/5'
+                  }`}>
+                  {cta}
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA Banner ── */}
+      <section className="py-28 px-6">
+        <div className="max-w-4xl mx-auto text-center gsap-fade-up">
+          <div className="relative rounded-3xl overflow-hidden p-12 border border-violet-500/20"
+            style={{ background: 'radial-gradient(ellipse at center, rgba(124,58,237,0.15) 0%, rgba(6,6,18,0.8) 70%)' }}>
+            <FloatingOrb className="w-72 h-72 bg-violet-600 -top-20 -left-20" />
+            <FloatingOrb className="w-48 h-48 bg-purple-600 -bottom-10 -right-10" />
+            <div className="relative">
+              <div className="flex items-center justify-center gap-1 mb-4">
+                {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 text-amber-400 fill-amber-400" />)}
+              </div>
+              <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">
+                Ready to Transform<br />Your Operations?
+              </h2>
+              <p className="text-gray-400 text-lg mb-10 max-w-xl mx-auto">
+                Join companies across Pakistan already running on FlowERP. Try it free — no credit card, no commitment.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <Link href="/demo"
+                  className="group flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-bold text-base shadow-2xl shadow-violet-500/30 hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105">
+                  <Play className="w-4 h-4" /> Start Free Demo
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+                <Link href="/login"
+                  className="flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/15 hover:border-white/25 text-gray-300 hover:text-white font-medium transition-all duration-200 hover:bg-white/5">
+                  Sign In to Existing Account
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Footer ── */}
+      <footer className="border-t border-white/5 py-12 px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center">
+                <Layers className="w-3.5 h-3.5 text-white" />
+              </div>
+              <span className="font-bold text-white">Flow<span className="text-violet-400">ERP</span></span>
+              <span className="text-gray-600 text-sm ml-2">by Suvora Technologies</span>
+            </div>
+            <div className="flex items-center gap-6 text-sm text-gray-600">
+              <a href="#" className="hover:text-gray-400 transition-colors">Privacy</a>
+              <a href="#" className="hover:text-gray-400 transition-colors">Terms</a>
+              <a href="#" className="hover:text-gray-400 transition-colors">Support</a>
+              <Link href="/login" className="hover:text-gray-400 transition-colors">Login</Link>
+            </div>
+            <p className="text-gray-700 text-xs">© 2025 Suvora Technologies. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
