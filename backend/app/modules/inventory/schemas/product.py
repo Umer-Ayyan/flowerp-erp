@@ -29,7 +29,7 @@ class ProductCreate(BaseModel):
     name_ar: Optional[str] = None
     description: Optional[str] = None
     category_id: Optional[uuid.UUID] = None
-    uom_id: uuid.UUID
+    uom_id: Optional[uuid.UUID] = None
     type: ProductType = ProductType.STORABLE
     cost_price: float = 0
     sale_price: float = 0

@@ -13,12 +13,9 @@ import { formatCurrency } from '@/lib/utils';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const UNITS = ['PCS', 'KG', 'LTR', 'MTR', 'BOX', 'CTN', 'DZN'];
-
 const emptyForm = {
   name: '', sku: '', description: '', sale_price: '', cost_price: '',
-  tax_rate: '17', track_stock: true, is_active: true, unit_of_measure: 'PCS',
-  reorder_point: '0', category_id: '',
+  tax_rate: '17', track_stock: true, uom_id: '', reorder_point: '0', category_id: '',
 };
 
 export default function ProductsPage() {
@@ -40,6 +37,11 @@ export default function ProductsPage() {
     queryFn: () => api.get('/inventory/categories').then(r => r.data),
   });
 
+  const { data: uomData } = useQuery({
+    queryKey: ['uom'],
+    queryFn: () => api.get('/inventory/uom').then(r => r.data),
+  });
+
   const save = useMutation({
     mutationFn: (payload: any) =>
       modal === 'create'
@@ -59,15 +61,19 @@ export default function ProductsPage() {
     onError: () => toast.error('Failed to delete'),
   });
 
-  const openCreate = () => { setForm({ ...emptyForm }); setModal('create'); };
+  const openCreate = () => {
+    const firstUom = uomData?.items?.[0];
+    setForm({ ...emptyForm, uom_id: firstUom?.id || '' });
+    setModal('create');
+  };
   const openEdit = (row: any) => {
     setSelected(row);
     setForm({
       name: row.name, sku: row.sku, description: row.description || '',
       sale_price: String(row.sale_price), cost_price: String(row.cost_price),
       tax_rate: String(row.tax_rate), track_stock: row.track_stock,
-      is_active: row.is_active, unit_of_measure: row.unit_of_measure || 'PCS',
-      reorder_point: String(row.reorder_point || 0), category_id: row.category_id || '',
+      uom_id: row.uom_id || '', reorder_point: String(row.reorder_point || 0),
+      category_id: row.category_id || '',
     });
     setModal('edit');
   };
@@ -76,30 +82,36 @@ export default function ProductsPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     save.mutate({
-      ...form,
-      sale_price: parseFloat(form.sale_price),
-      cost_price: parseFloat(form.cost_price),
-      tax_rate: parseFloat(form.tax_rate),
-      reorder_point: parseInt(form.reorder_point),
+      name: form.name,
+      sku: form.sku,
+      description: form.description || undefined,
+      sale_price: parseFloat(form.sale_price) || 0,
+      cost_price: parseFloat(form.cost_price) || 0,
+      tax_rate: parseFloat(form.tax_rate) || 0,
+      track_stock: form.track_stock,
+      uom_id: form.uom_id || undefined,
+      reorder_point: parseInt(form.reorder_point) || 0,
+      category_id: form.category_id || undefined,
     });
   };
 
   const f = (k: string) => (e: any) => setForm(p => ({ ...p, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
 
   const categoryOptions = (categories?.items || categories || []).map((c: any) => ({ value: c.id, label: c.name }));
+  const uomOptions = (uomData?.items || []).map((u: any) => ({ value: u.id, label: `${u.name} (${u.abbreviation})` }));
 
   const columns = [
     { key: 'sku', header: 'SKU', render: (r: any) => <span className="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{r.sku}</span> },
     { key: 'name', header: 'Product', render: (r: any) => (
       <div>
         <p className="font-medium text-gray-900">{r.name}</p>
-        <p className="text-xs text-gray-400">{r.category?.name || '—'}</p>
+        <p className="text-xs text-gray-400">{r.category_name || r.uom_name || '—'}</p>
       </div>
     )},
     { key: 'sale_price', header: 'Sale Price', render: (r: any) => <span className="font-semibold">{formatCurrency(r.sale_price)}</span> },
     { key: 'cost_price', header: 'Cost Price', render: (r: any) => formatCurrency(r.cost_price) },
-    { key: 'unit_of_measure', header: 'Unit' },
-    { key: 'status', header: 'Status', render: (r: any) => <StatusBadge status={r.is_active ? 'ACTIVE' : 'INACTIVE'} /> },
+    { key: 'uom', header: 'Unit', render: (r: any) => r.uom_name || '—' },
+    { key: 'status', header: 'Status', render: (r: any) => <StatusBadge status={r.status || 'ACTIVE'} /> },
     { key: 'actions', header: '', render: (r: any) => (
       <div className="flex gap-2 justify-end" onClick={e => e.stopPropagation()}>
         <button onClick={() => openEdit(r)} className="p-1.5 rounded-lg hover:bg-blue-50 text-blue-600 transition-colors"><Pencil className="h-4 w-4" /></button>
@@ -129,7 +141,6 @@ export default function ProductsPage() {
       <DataTable columns={columns} data={data?.items || []} isLoading={isLoading} />
       <Pagination page={page} totalPages={data?.pages || 1} total={data?.total} onPageChange={setPage} />
 
-      {/* Create / Edit Modal */}
       <Modal open={!!modal} onClose={closeModal} title={modal === 'create' ? 'Add Product' : 'Edit Product'} size="lg">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
@@ -144,8 +155,8 @@ export default function ProductsPage() {
             <FormField label="Sale Price (PKR)" required>
               <Input type="number" step="0.01" value={form.sale_price} onChange={f('sale_price')} required placeholder="0.00" />
             </FormField>
-            <FormField label="Cost Price (PKR)" required>
-              <Input type="number" step="0.01" value={form.cost_price} onChange={f('cost_price')} required placeholder="0.00" />
+            <FormField label="Cost Price (PKR)">
+              <Input type="number" step="0.01" value={form.cost_price} onChange={f('cost_price')} placeholder="0.00" />
             </FormField>
           </div>
           <div className="grid grid-cols-3 gap-4">
@@ -153,7 +164,10 @@ export default function ProductsPage() {
               <Input type="number" step="0.01" value={form.tax_rate} onChange={f('tax_rate')} />
             </FormField>
             <FormField label="Unit of Measure">
-              <Select value={form.unit_of_measure} onChange={f('unit_of_measure')} options={UNITS.map(u => ({ value: u, label: u }))} />
+              {uomOptions.length > 0
+                ? <Select value={form.uom_id} onChange={f('uom_id')} options={uomOptions} placeholder="Select unit" />
+                : <Input value="PCS (auto)" disabled />
+              }
             </FormField>
             <FormField label="Reorder Point">
               <Input type="number" value={form.reorder_point} onChange={f('reorder_point')} />
@@ -167,16 +181,10 @@ export default function ProductsPage() {
           <FormField label="Description">
             <Textarea value={form.description} onChange={f('description')} placeholder="Product description..." />
           </FormField>
-          <div className="flex gap-6">
-            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-              <input type="checkbox" checked={form.track_stock} onChange={f('track_stock')} className="rounded" />
-              Track Stock
-            </label>
-            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-              <input type="checkbox" checked={form.is_active} onChange={f('is_active')} className="rounded" />
-              Active
-            </label>
-          </div>
+          <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+            <input type="checkbox" checked={form.track_stock} onChange={f('track_stock')} className="rounded" />
+            Track Stock Levels
+          </label>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={closeModal} className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
             <button type="submit" disabled={save.isPending} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
@@ -186,7 +194,6 @@ export default function ProductsPage() {
         </form>
       </Modal>
 
-      {/* Delete Confirm */}
       <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Product" size="sm">
         <p className="text-gray-600 mb-6">Are you sure you want to delete this product? This action cannot be undone.</p>
         <div className="flex justify-end gap-3">

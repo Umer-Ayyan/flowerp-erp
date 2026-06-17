@@ -13,6 +13,20 @@ class ProductService:
         self.db = db
         self.org_id = organization_id
 
+    async def _get_or_create_default_uom(self) -> uuid.UUID:
+        result = await self.db.execute(
+            select(UnitOfMeasure).where(
+                UnitOfMeasure.organization_id == self.org_id,
+                UnitOfMeasure.is_deleted == False,
+            ).limit(1)
+        )
+        uom = result.scalar_one_or_none()
+        if not uom:
+            uom = UnitOfMeasure(organization_id=self.org_id, name="Piece", abbreviation="PCS", category="count")
+            self.db.add(uom)
+            await self.db.flush()
+        return uom.id
+
     async def create_product(self, data: ProductCreate) -> Product:
         existing = await self.db.execute(
             select(Product).where(
@@ -24,9 +38,12 @@ class ProductService:
         if existing.scalar_one_or_none():
             raise DuplicateError("Product", "SKU")
 
+        uom_id = data.uom_id or await self._get_or_create_default_uom()
+        product_data = data.model_dump()
+        product_data["uom_id"] = uom_id
         product = Product(
             organization_id=self.org_id,
-            **data.model_dump(),
+            **product_data,
         )
         self.db.add(product)
         await self.db.commit()

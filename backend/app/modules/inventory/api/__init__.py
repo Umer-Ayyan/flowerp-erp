@@ -65,6 +65,30 @@ async def list_transfers_alias(
     return {"items": [{"id": str(i.id), "number": i.number, "from_warehouse_id": str(i.from_warehouse_id), "to_warehouse_id": str(i.to_warehouse_id), "status": i.status, "notes": i.notes, "created_at": str(i.created_at)} for i in items], "total": len(items)}
 
 
+@router.get("/uom")
+async def list_uom(
+    current_user: User = Depends(require_permissions(Permission.VIEW_INVENTORY)),
+    db: AsyncSession = Depends(get_db),
+):
+    from sqlalchemy import select
+    from app.modules.inventory.models.product import UnitOfMeasure
+    result = await db.execute(
+        select(UnitOfMeasure)
+        .where(UnitOfMeasure.organization_id == current_user.organization_id, UnitOfMeasure.is_deleted == False)
+        .order_by(UnitOfMeasure.name)
+    )
+    items = result.scalars().all()
+    if not items:
+        defaults = [("Piece", "PCS", "count"), ("Kilogram", "KG", "weight"), ("Liter", "LTR", "volume"), ("Box", "BOX", "count"), ("Carton", "CTN", "count")]
+        for name, abbr, cat in defaults:
+            uom = UnitOfMeasure(organization_id=current_user.organization_id, name=name, abbreviation=abbr, category=cat)
+            db.add(uom)
+        await db.commit()
+        result2 = await db.execute(select(UnitOfMeasure).where(UnitOfMeasure.organization_id == current_user.organization_id))
+        items = result2.scalars().all()
+    return {"items": [{"id": str(i.id), "name": i.name, "abbreviation": i.abbreviation} for i in items]}
+
+
 @router.post("/transfers", status_code=201)
 async def create_transfer_alias(
     data: StockTransferCreate,

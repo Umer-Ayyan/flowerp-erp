@@ -11,7 +11,7 @@ import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const emptyForm = { name: '', email: '', phone: '', address: '', city: '', credit_limit: '0', payment_terms: '30' };
+const emptyForm = { code: '', name: '', email: '', phone: '', contact_person: '', city: '', area: '', credit_limit: '0', payment_terms_days: '30', notes: '' };
 
 export default function CustomersPage() {
   const qc = useQueryClient();
@@ -40,13 +40,13 @@ export default function CustomersPage() {
   });
 
   const openCreate = () => { setForm({ ...emptyForm }); setModal('create'); };
-  const openEdit = (r: any) => { setSelected(r); setForm({ name: r.name, email: r.email || '', phone: r.phone || '', address: r.address || '', city: r.city || '', credit_limit: String(r.credit_limit || 0), payment_terms: String(r.payment_terms || 30) }); setModal('edit'); };
+  const openEdit = (r: any) => { setSelected(r); setForm({ code: r.code || '', name: r.name, email: r.email || '', phone: r.phone || '', contact_person: r.contact_person || '', city: '', area: r.area || '', credit_limit: String(r.credit_limit || 0), payment_terms_days: String(r.payment_terms_days || 30), notes: r.notes || '' }); setModal('edit'); };
   const closeModal = () => { setModal(null); setSelected(null); };
   const f = (k: string) => (e: any) => setForm(p => ({ ...p, [k]: e.target.value }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    save.mutate({ ...form, credit_limit: parseFloat(form.credit_limit), payment_terms: parseInt(form.payment_terms) });
+    save.mutate({ ...form, credit_limit: parseFloat(form.credit_limit), payment_terms_days: parseInt(form.payment_terms_days) });
   };
 
   const columns = [
@@ -77,17 +77,23 @@ export default function CustomersPage() {
 
       <Modal open={!!modal} onClose={closeModal} title={modal === 'create' ? 'Add Customer' : 'Edit Customer'} size="md">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <FormField label="Full Name / Company" required><Input value={form.name} onChange={f('name')} required placeholder="Customer name" /></FormField>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Customer Code" required><Input value={form.code} onChange={f('code')} required placeholder="CUST-001" /></FormField>
+            <FormField label="Full Name / Company" required><Input value={form.name} onChange={f('name')} required placeholder="Customer name" /></FormField>
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Phone"><Input value={form.phone} onChange={f('phone')} placeholder="03xx-xxxxxxx" /></FormField>
             <FormField label="Email"><Input type="email" value={form.email} onChange={f('email')} placeholder="email@example.com" /></FormField>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <FormField label="City"><Input value={form.city} onChange={f('city')} placeholder="Lahore" /></FormField>
-            <FormField label="Payment Terms (days)"><Input type="number" value={form.payment_terms} onChange={f('payment_terms')} /></FormField>
+            <FormField label="Contact Person"><Input value={form.contact_person} onChange={f('contact_person')} placeholder="Ahmed Khan" /></FormField>
+            <FormField label="Area / City"><Input value={form.area} onChange={f('area')} placeholder="Lahore" /></FormField>
           </div>
-          <FormField label="Credit Limit (PKR)"><Input type="number" step="0.01" value={form.credit_limit} onChange={f('credit_limit')} /></FormField>
-          <FormField label="Address"><Input value={form.address} onChange={f('address')} placeholder="Street address" /></FormField>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Credit Limit (PKR)"><Input type="number" step="0.01" value={form.credit_limit} onChange={f('credit_limit')} /></FormField>
+            <FormField label="Payment Terms (days)"><Input type="number" value={form.payment_terms_days} onChange={f('payment_terms_days')} /></FormField>
+          </div>
+          <FormField label="Notes"><Input value={form.notes} onChange={f('notes')} placeholder="Any additional info" /></FormField>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={closeModal} className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
             <button type="submit" disabled={save.isPending} className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
