@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import {
   Building2, Users, ShoppingCart, FileText, Play,
   Shield, Trash2, ChevronDown, RefreshCw, LogOut,
-  TrendingUp, Globe, AlertTriangle, CheckCircle, XCircle, Layers
+  TrendingUp, Globe, AlertTriangle, CheckCircle, XCircle, Layers, Zap
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -92,8 +92,9 @@ export default function SuperAdminPage() {
       <div className="border-b border-white/5 bg-[#09091f]/80 backdrop-blur-xl sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center">
-              <Layers className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center"
+              style={{ background: 'linear-gradient(135deg, #7c3aed, #f97316)' }}>
+              <Zap className="w-4 h-4 text-white" />
             </div>
             <div>
               <span className="font-bold text-sm">Flow<span className="text-violet-400">ERP</span></span>
