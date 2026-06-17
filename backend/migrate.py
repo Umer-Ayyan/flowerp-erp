@@ -55,6 +55,91 @@ async def run_migrations():
         "CREATE INDEX IF NOT EXISTS ix_audit_logs_action ON audit_logs(action)",
         # Add signature column for tamper-evident audit logs
         "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS signature VARCHAR(64)",
+
+        # Industry-based dynamic modules
+        "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS industry VARCHAR(50) DEFAULT 'general'",
+        "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_modules JSONB DEFAULT '[]'::jsonb",
+
+        # ── Freight Forwarding — Shipments ────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS shipments (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            reference_no VARCHAR(50) NOT NULL,
+            bl_number VARCHAR(50),
+            awb_number VARCHAR(50),
+            booking_ref VARCHAR(50),
+            mode VARCHAR(20) NOT NULL,
+            freight_type VARCHAR(20),
+            status VARCHAR(20) DEFAULT 'draft',
+            shipper_name VARCHAR(200),
+            shipper_address TEXT,
+            consignee_name VARCHAR(200),
+            consignee_address TEXT,
+            notify_party VARCHAR(200),
+            origin_port VARCHAR(100),
+            origin_country VARCHAR(100),
+            destination_port VARCHAR(100),
+            destination_country VARCHAR(100),
+            carrier VARCHAR(100),
+            vessel_flight VARCHAR(100),
+            etd TIMESTAMPTZ,
+            eta TIMESTAMPTZ,
+            atd TIMESTAMPTZ,
+            ata TIMESTAMPTZ,
+            description TEXT,
+            packages INTEGER,
+            gross_weight_kg NUMERIC(10,3),
+            volume_cbm NUMERIC(10,3),
+            chargeable_weight NUMERIC(10,3),
+            freight_charges NUMERIC(14,2),
+            local_charges NUMERIC(14,2),
+            customs_duty NUMERIC(14,2),
+            total_charges NUMERIC(14,2),
+            currency VARCHAR(10) DEFAULT 'USD',
+            internal_notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_shipments_org_id ON shipments(organization_id)",
+        "CREATE INDEX IF NOT EXISTS ix_shipments_reference_no ON shipments(reference_no)",
+        "CREATE INDEX IF NOT EXISTS ix_shipments_status ON shipments(status)",
+
+        # ── Freight Forwarding — Fleet Vehicles ───────────────────────────
+        """CREATE TABLE IF NOT EXISTS fleet_vehicles (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            registration_no VARCHAR(30) NOT NULL,
+            vehicle_type VARCHAR(20) NOT NULL,
+            make VARCHAR(100),
+            model VARCHAR(100),
+            year INTEGER,
+            capacity_tons NUMERIC(8,2),
+            status VARCHAR(20) DEFAULT 'available',
+            insurance_expiry TIMESTAMPTZ,
+            fitness_expiry TIMESTAMPTZ,
+            notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_fleet_vehicles_org_id ON fleet_vehicles(organization_id)",
+
+        # ── Freight Forwarding — Fleet Drivers ────────────────────────────
+        """CREATE TABLE IF NOT EXISTS fleet_drivers (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            name VARCHAR(200) NOT NULL,
+            phone VARCHAR(20),
+            license_no VARCHAR(50),
+            license_expiry TIMESTAMPTZ,
+            status VARCHAR(20) DEFAULT 'active',
+            notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(),
+            updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_fleet_drivers_org_id ON fleet_drivers(organization_id)",
     ]
 
     # Run each migration in its own transaction so one failure doesn't block others

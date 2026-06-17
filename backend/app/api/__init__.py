@@ -7,6 +7,8 @@ from app.modules.distribution.api import router as distribution_router
 from app.modules.finance.api import router as finance_router
 from app.modules.hr.api import router as hr_router
 from app.modules.reporting.api import router as reporting_router
+from app.modules.freight.api.shipments import router as shipments_router
+from app.modules.freight.api.fleet import router as fleet_router
 
 api_router = APIRouter()
 
@@ -18,3 +20,5 @@ api_router.include_router(distribution_router, prefix="/distribution", tags=["Di
 api_router.include_router(finance_router, prefix="/finance", tags=["Finance"])
 api_router.include_router(hr_router, prefix="/hr", tags=["Human Resources"])
 api_router.include_router(reporting_router, prefix="/reporting", tags=["Reporting"])
+api_router.include_router(shipments_router, tags=["Freight - Shipments"])
+api_router.include_router(fleet_router, tags=["Freight - Fleet"])

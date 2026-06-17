@@ -11,6 +11,7 @@ from app.core.security import create_access_token, create_refresh_token, get_pas
 from app.modules.auth.models.organization import Organization, OrganizationSettings, SubscriptionPlan, OrganizationStatus
 from app.modules.auth.models.user import User, UserStatus
 from app.shared.exceptions import BusinessRuleError
+from app.core.modules.registry import get_modules_for_industry, INDUSTRY_LABELS, Industry
 
 
 class RegisterRequest(BaseModel):
@@ -26,6 +27,14 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str
     phone: str | None = None
+
+    @field_validator("industry")
+    @classmethod
+    def validate_industry(cls, v: str) -> str:
+        valid = [i.value for i in Industry]
+        if v not in valid:
+            return "general"
+        return v
 
     @field_validator("slug")
     @classmethod
@@ -59,6 +68,8 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
         raise BusinessRuleError("An account with this email already exists.")
 
     trial_ends = datetime.now(timezone.utc) + timedelta(days=14)
+    industry = data.industry or "general"
+    enabled_modules = get_modules_for_industry(industry)
 
     org = Organization(
         name=data.company_name,
@@ -73,6 +84,8 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
         max_warehouses=2,
         is_demo=False,
         trial_ends_at=trial_ends,
+        industry=industry,
+        enabled_modules=enabled_modules,
     )
     db.add(org)
     await db.flush()
@@ -119,4 +132,6 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
         "org_slug": org.slug,
         "trial_ends_at": trial_ends.isoformat(),
         "trial_days": 14,
+        "industry": industry,
+        "enabled_modules": enabled_modules,
     }

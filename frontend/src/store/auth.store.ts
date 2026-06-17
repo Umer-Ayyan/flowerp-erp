@@ -13,6 +13,8 @@ interface User {
   organization_id: string;
   permissions: string[];
   is_superuser: boolean;
+  industry: string;
+  enabled_modules: string[];
 }
 
 interface AuthState {
