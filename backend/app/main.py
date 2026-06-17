@@ -24,6 +24,16 @@ if settings.SENTRY_DSN:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await cache.connect()
+    # Ensure any new columns exist (safe ALTER IF NOT EXISTS)
+    try:
+        from app.core.database.base import engine
+        from sqlalchemy import text
+        async with engine.begin() as conn:
+            await conn.execute(text(
+                "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS is_demo BOOLEAN DEFAULT FALSE"
+            ))
+    except Exception as e:
+        logging.warning(f"DB migration warning (non-fatal): {e}")
     yield
     await cache.disconnect()
 
