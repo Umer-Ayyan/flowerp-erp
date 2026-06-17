@@ -11,7 +11,7 @@ import { FormField, Input } from '@/components/ui/FormField';
 import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const emptyForm = { name: '', email: '', phone: '', contact_person: '', city: '', payment_terms: '30', tax_number: '' };
+const emptyForm = { code: '', name: '', email: '', phone: '', contact_person: '', payment_terms_days: '30', tax_number: '', notes: '' };
 
 export default function VendorsPage() {
   const qc = useQueryClient();
@@ -40,21 +40,25 @@ export default function VendorsPage() {
   });
 
   const openCreate = () => { setForm({ ...emptyForm }); setModal('create'); };
-  const openEdit = (r: any) => { setSelected(r); setForm({ name: r.name, email: r.email || '', phone: r.phone || '', contact_person: r.contact_person || '', city: r.city || '', payment_terms: String(r.payment_terms || 30), tax_number: r.tax_number || '' }); setModal('edit'); };
+  const openEdit = (r: any) => {
+    setSelected(r);
+    setForm({ code: r.code || '', name: r.name, email: r.email || '', phone: r.phone || '', contact_person: r.contact_person || '', payment_terms_days: String(r.payment_terms_days || 30), tax_number: r.tax_number || '', notes: r.notes || '' });
+    setModal('edit');
+  };
   const closeModal = () => { setModal(null); setSelected(null); };
   const f = (k: string) => (e: any) => setForm(p => ({ ...p, [k]: e.target.value }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    save.mutate({ ...form, payment_terms: parseInt(form.payment_terms) });
+    save.mutate({ ...form, payment_terms_days: parseInt(form.payment_terms_days) });
   };
 
   const columns = [
-    { key: 'name', header: 'Vendor', render: (r: any) => <div><p className="font-medium">{r.name}</p><p className="text-xs text-gray-400">{r.contact_person || ''}</p></div> },
+    { key: 'name', header: 'Vendor', render: (r: any) => <div><p className="font-medium">{r.name}</p><p className="text-xs text-gray-400">{r.code}</p></div> },
     { key: 'phone', header: 'Phone', render: (r: any) => r.phone || '—' },
     { key: 'email', header: 'Email', render: (r: any) => r.email || '—' },
-    { key: 'city', header: 'City', render: (r: any) => r.city || '—' },
-    { key: 'payment_terms', header: 'Terms', render: (r: any) => `${r.payment_terms || 30} days` },
+    { key: 'contact_person', header: 'Contact', render: (r: any) => r.contact_person || '—' },
+    { key: 'payment_terms_days', header: 'Terms', render: (r: any) => `${r.payment_terms_days || 30} days` },
     { key: 'actions', header: '', render: (r: any) => (
       <div className="flex gap-2 justify-end" onClick={(e: any) => e.stopPropagation()}>
         <button onClick={() => openEdit(r)} className="p-1.5 hover:bg-blue-50 text-blue-600 rounded-lg"><Pencil className="h-4 w-4" /></button>
@@ -77,18 +81,21 @@ export default function VendorsPage() {
 
       <Modal open={!!modal} onClose={closeModal} title={modal === 'create' ? 'Add Vendor' : 'Edit Vendor'} size="md">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <FormField label="Vendor Name" required><Input value={form.name} onChange={f('name')} required placeholder="Company name" /></FormField>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Vendor Code" required><Input value={form.code} onChange={f('code')} required placeholder="VND-001" /></FormField>
+            <FormField label="Vendor Name" required><Input value={form.name} onChange={f('name')} required placeholder="Company name" /></FormField>
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Contact Person"><Input value={form.contact_person} onChange={f('contact_person')} placeholder="Person name" /></FormField>
             <FormField label="Phone"><Input value={form.phone} onChange={f('phone')} placeholder="03xx-xxxxxxx" /></FormField>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Email"><Input type="email" value={form.email} onChange={f('email')} placeholder="vendor@example.com" /></FormField>
-            <FormField label="City"><Input value={form.city} onChange={f('city')} placeholder="Karachi" /></FormField>
+            <FormField label="NTN / Tax Number"><Input value={form.tax_number} onChange={f('tax_number')} placeholder="NTN-1234567" /></FormField>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <FormField label="Payment Terms (days)"><Input type="number" value={form.payment_terms} onChange={f('payment_terms')} /></FormField>
-            <FormField label="NTN / Tax Number"><Input value={form.tax_number} onChange={f('tax_number')} placeholder="NTN" /></FormField>
+            <FormField label="Payment Terms (days)"><Input type="number" value={form.payment_terms_days} onChange={f('payment_terms_days')} /></FormField>
+            <FormField label="Notes"><Input value={form.notes} onChange={f('notes')} placeholder="Optional notes" /></FormField>
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <button type="button" onClick={closeModal} className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
