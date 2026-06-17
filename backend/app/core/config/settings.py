@@ -63,8 +63,14 @@ class Settings(BaseSettings):
     TENANT_HEADER: str = "X-Tenant-ID"
 
     # Platform super-admin — all 3 must match to access /admin
-    PLATFORM_ADMIN_EMAIL: str = ""       # your email
-    PLATFORM_ADMIN_SECRET: str = ""      # secret key only you know (set in Render env)
+    PLATFORM_ADMIN_EMAIL: str = ""
+    PLATFORM_ADMIN_SECRET: str = ""
+    PLATFORM_ADMIN_PASSWORD: str = ""
+
+    # Cryptography
+    JWT_PRIVATE_KEY: str = ""            # RSA private key — base64 encoded PEM
+    JWT_PUBLIC_KEY: str = ""             # RSA public key — base64 encoded PEM
+    FIELD_ENCRYPTION_KEY: str = ""       # Fernet key for DB field encryption
 
     class Config:
         env_file = ".env"
