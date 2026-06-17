@@ -21,7 +21,7 @@ const NAV_ITEMS = [
   },
   { label: "Purchasing", href: "/purchasing", icon: ArrowLeftRight,
     children: [
-      { label: "Purchase Orders", href: "/purchasing/orders" },
+      { label: "Purchase Orders", href: "/purchasing/purchase-orders" },
       { label: "Goods Receipts", href: "/purchasing/grn" },
       { label: "Vendors", href: "/purchasing/vendors" },
     ]
