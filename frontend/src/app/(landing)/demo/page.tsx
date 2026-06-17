@@ -47,7 +47,8 @@ export default function DemoPage() {
         setTimeout(() => router.replace('/dashboard'), 800);
       } catch (e: any) {
         clearInterval(ticker);
-        setError(e?.response?.data?.detail || 'Failed to start demo. Please try again.');
+        const msg = e?.response?.data?.detail || e?.message || 'Failed to start demo. Please try again.';
+        setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
       }
     };
 

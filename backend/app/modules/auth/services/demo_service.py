@@ -2,43 +2,42 @@
 Demo sandbox service — creates a fully-seeded temporary org per session.
 The org is marked is_demo=True and can be purged by a scheduled job.
 """
-from datetime import date, timedelta, datetime, timezone
+from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 import uuid
 import random
 import string
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select
 
 from app.core.security import create_access_token, get_password_hash
 from app.modules.auth.models.organization import Organization, OrganizationSettings, SubscriptionPlan, OrganizationStatus
-from app.modules.auth.models.user import User, UserStatus, Role, RolePermission, UserRole
+from app.modules.auth.models.user import User, UserStatus
 from app.modules.inventory.models.warehouse import Warehouse
-from app.modules.inventory.models.product import Product, ProductCategory, UnitOfMeasure
+from app.modules.inventory.models.product import Product, ProductCategory, UnitOfMeasure, ProductStatus, ProductType
 from app.modules.inventory.models.stock import StockLevel
-from app.modules.sales.models.customer import Customer
-from app.modules.purchasing.models.vendor import Vendor
-from app.core.security.permissions import Permission
+from app.modules.sales.models.customer import Customer, CustomerStatus, CustomerType
+from app.modules.purchasing.models.vendor import Vendor, VendorStatus
 
 
 DEMO_PRODUCTS = [
-    ("Surf Excel 1kg",  "SURF-1KG",  "Detergents",  350, 280),
-    ("Ariel 500g",      "ARIEL-500", "Detergents",  220, 175),
-    ("Lipton Tea 200g", "LIPTON-200","Beverages",   180, 140),
-    ("Nestle Milo 1kg", "MILO-1KG",  "Beverages",   650, 510),
-    ("Sunsilk Shampoo", "SUNSILK-S", "Personal Care",290, 230),
-    ("Colgate 120g",    "COLO-120",  "Personal Care",145, 112),
-    ("Lays Classic",    "LAYS-CL",   "Snacks",       60,  45),
-    ("Kurkure 80g",     "KURK-80",   "Snacks",       55,  42),
+    ("Premium Widget A",  "DEMO-WGT-A",  "Widgets",      350, 280),
+    ("Premium Widget B",  "DEMO-WGT-B",  "Widgets",      220, 175),
+    ("Basic Supply X",    "DEMO-SPL-X",  "Supplies",     180, 140),
+    ("Basic Supply Y",    "DEMO-SPL-Y",  "Supplies",     650, 510),
+    ("Pro Component 1",   "DEMO-CMP-1",  "Components",   290, 230),
+    ("Pro Component 2",   "DEMO-CMP-2",  "Components",   145, 112),
+    ("Standard Item P",   "DEMO-ITM-P",  "Items",         60,  45),
+    ("Standard Item Q",   "DEMO-ITM-Q",  "Items",         55,  42),
 ]
 
 DEMO_CUSTOMERS = [
-    ("Ahmed General Store",  "Gulshan-e-Iqbal",  "ahmed.gs@demo.com",   "0300-1234567"),
-    ("City Mart Karachi",    "PECHS",            "citymart@demo.com",    "0321-9876543"),
-    ("Al-Noor Traders",      "Korangi",          "alnoor@demo.com",      "0333-5551234"),
-    ("Star Supermarket",     "Clifton",          "star.super@demo.com",  "0312-7778888"),
-    ("Rehman Brothers",      "Orangi",           "rehman.bro@demo.com",  "0345-3334444"),
+    ("Alpha Retail Co",    "Downtown",   "alpha@demo.com",   "555-0001", "CUST-D-001"),
+    ("Beta Wholesale Ltd", "Midtown",    "beta@demo.com",    "555-0002", "CUST-D-002"),
+    ("Gamma Trading",      "Uptown",     "gamma@demo.com",   "555-0003", "CUST-D-003"),
+    ("Delta Stores",       "East Side",  "delta@demo.com",   "555-0004", "CUST-D-004"),
+    ("Epsilon Group",      "West Side",  "epsilon@demo.com", "555-0005", "CUST-D-005"),
 ]
 
 
@@ -48,14 +47,15 @@ def _rand_slug() -> str:
 
 async def create_demo_session(db: AsyncSession) -> dict:
     slug = _rand_slug()
+
     org = Organization(
-        name="Demo Company (FlowERP)",
+        name="Demo Company",
         slug=slug,
         email=f"{slug}@demo.flowerp.com",
-        phone="0300-0000000",
-        address="Demo Street, Demo City",
-        city="Karachi",
-        currency="PKR",
+        phone="555-0000",
+        address="123 Demo Street",
+        city="Demo City",
+        currency="USD",
         plan=SubscriptionPlan.TRIAL,
         status=OrganizationStatus.ACTIVE,
         is_demo=True,
@@ -65,14 +65,12 @@ async def create_demo_session(db: AsyncSession) -> dict:
     db.add(org)
     await db.flush()
 
-    # Org settings
     db.add(OrganizationSettings(
         organization_id=org.id,
-        tax_rate=17.0,
+        tax_rate=10.0,
         require_so_approval=True,
     ))
 
-    # Admin user
     user = User(
         organization_id=org.id,
         email=f"admin@{slug}.demo",
@@ -85,63 +83,58 @@ async def create_demo_session(db: AsyncSession) -> dict:
     db.add(user)
     await db.flush()
 
-    # Warehouse
     warehouse = Warehouse(
         organization_id=org.id,
         name="Main Warehouse",
-        code="WH-DEMO",
-        city="Karachi",
+        code="WH-MAIN",
+        city="Demo City",
         is_active=True,
         allows_negative_stock=True,
     )
     db.add(warehouse)
     await db.flush()
 
-    # UoM
     uom = UnitOfMeasure(
         organization_id=org.id,
         name="Piece",
-        symbol="Pcs",
-        is_base=True,
+        abbreviation="Pcs",
+        category="piece",
     )
     db.add(uom)
     await db.flush()
 
-    # Categories + Products
+    # Categories
     categories: dict[str, ProductCategory] = {}
     for _, _, cat_name, _, _ in DEMO_PRODUCTS:
         if cat_name not in categories:
             cat = ProductCategory(
                 organization_id=org.id,
                 name=cat_name,
-                description=f"{cat_name} category",
             )
             db.add(cat)
             await db.flush()
             categories[cat_name] = cat
 
-    products = []
-    for i, (name, sku, cat_name, price, cost) in enumerate(DEMO_PRODUCTS):
+    # Products + Stock
+    for name, sku, cat_name, price, cost in DEMO_PRODUCTS:
         p = Product(
             organization_id=org.id,
             name=name,
             sku=sku,
             category_id=categories[cat_name].id,
             uom_id=uom.id,
-            selling_price=Decimal(str(price)),
+            sale_price=Decimal(str(price)),
             cost_price=Decimal(str(cost)),
-            tax_percent=Decimal("17.0"),
-            is_active=True,
+            tax_rate=Decimal("10.0"),
+            status=ProductStatus.ACTIVE,
             track_stock=True,
             reorder_point=20,
         )
         db.add(p)
         await db.flush()
-        products.append(p)
 
-        # Stock
         qty = random.randint(80, 500)
-        stock = StockLevel(
+        db.add(StockLevel(
             organization_id=org.id,
             product_id=p.id,
             warehouse_id=warehouse.id,
@@ -149,34 +142,35 @@ async def create_demo_session(db: AsyncSession) -> dict:
             quantity_reserved=Decimal("0"),
             quantity_incoming=Decimal("0"),
             average_cost=Decimal(str(cost)),
-        )
-        db.add(stock)
+        ))
 
     # Customers
-    for cname, area, email, phone in DEMO_CUSTOMERS:
+    for cname, area, email, phone, code in DEMO_CUSTOMERS:
         db.add(Customer(
             organization_id=org.id,
+            code=code,
             name=cname,
             area=area,
             email=email,
             phone=phone,
-            credit_limit=Decimal("500000"),
+            status=CustomerStatus.ACTIVE,
+            type=CustomerType.RETAIL,
+            credit_limit=Decimal("50000"),
             payment_terms_days=30,
-            is_active=True,
         ))
 
     # Vendor
     db.add(Vendor(
         organization_id=org.id,
-        name="Unilever Pakistan",
-        email="vendor@demo.com",
-        phone="0300-1111111",
-        is_active=True,
+        code="VEND-D-001",
+        name="Demo Supplier Inc",
+        email="supplier@demo.com",
+        phone="555-9999",
+        status=VendorStatus.ACTIVE,
     ))
 
     await db.commit()
 
-    # JWT for this demo user
     token = create_access_token(str(user.id), {
         "org_id": str(org.id),
         "org_slug": org.slug,
@@ -187,12 +181,12 @@ async def create_demo_session(db: AsyncSession) -> dict:
         "token_type": "bearer",
         "demo": True,
         "org_slug": org.slug,
-        "message": "Demo session created. Data resets when you close the browser.",
+        "message": "Demo session created.",
     }
 
 
 async def cleanup_old_demo_orgs(db: AsyncSession) -> int:
-    """Delete demo orgs older than 4 hours. Call from a scheduled task."""
+    """Delete demo orgs older than 4 hours."""
     cutoff = datetime.now(timezone.utc) - timedelta(hours=4)
     result = await db.execute(
         select(Organization).where(
