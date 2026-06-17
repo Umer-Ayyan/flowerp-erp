@@ -36,7 +36,7 @@ async def create_category(
     return await service.create_category(data)
 
 
-@router.get("", response_model=list)
+@router.get("")
 async def list_products(
     params: PaginationParams = Depends(),
     category_id: Optional[uuid.UUID] = None,
@@ -44,7 +44,13 @@ async def list_products(
     db: AsyncSession = Depends(get_db),
 ):
     service = ProductService(db, current_user.organization_id)
-    return await service.list_products(params, category_id)
+    result = await service.list_products(params, category_id)
+    return {
+        "items": [ProductListResponse.model_validate(p).model_dump() for p in result.items],
+        "total": result.total,
+        "page": result.page,
+        "pages": result.total_pages,
+    }
 
 
 @router.post("", response_model=ProductResponse, status_code=201)
