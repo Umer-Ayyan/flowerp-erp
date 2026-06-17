@@ -35,6 +35,10 @@ async def lifespan(app: FastAPI):
             await conn.execute(text(
                 "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ"
             ))
+            # Fix default max_warehouses from 1 → 2 for trial orgs that were created before this change
+            await conn.execute(text(
+                "UPDATE organizations SET max_warehouses = 2 WHERE plan = 'trial' AND max_warehouses = 1"
+            ))
     except Exception as e:
         logging.warning(f"DB migration warning (non-fatal): {e}")
     yield

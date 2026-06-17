@@ -344,7 +344,7 @@ export default function LandingPage() {
           <Link href="/register"
             className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-semibold text-base shadow-2xl shadow-violet-500/30 transition-all duration-300 hover:shadow-violet-500/50 hover:scale-105">
             <Play className="w-4 h-4" />
-            Try Demo — Free
+            Start Free Trial
             <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
           <a href="#features"
@@ -579,7 +579,7 @@ export default function LandingPage() {
                     </li>
                   ))}
                 </ul>
-                <Link href={name === 'Enterprise' ? '#contact' : '/demo'}
+                <Link href={name === 'Enterprise' ? 'mailto:teams@suvora.tech?subject=FlowERP Enterprise Plan' : '/register'}
                   className={`text-center py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
                     highlight
                       ? 'bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40'
@@ -613,7 +613,7 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/register"
                   className="group flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-bold text-base shadow-2xl shadow-violet-500/30 hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105">
-                  <Play className="w-4 h-4" /> Start Free Demo
+                  <Play className="w-4 h-4" /> Start Free Trial
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link href="/login"
