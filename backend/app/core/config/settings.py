@@ -62,8 +62,9 @@ class Settings(BaseSettings):
     # Multi-tenancy
     TENANT_HEADER: str = "X-Tenant-ID"
 
-    # Platform super-admin — only this email can access /admin
-    PLATFORM_ADMIN_EMAIL: str = ""
+    # Platform super-admin — all 3 must match to access /admin
+    PLATFORM_ADMIN_EMAIL: str = ""       # your email
+    PLATFORM_ADMIN_SECRET: str = ""      # secret key only you know (set in Render env)
 
     class Config:
         env_file = ".env"

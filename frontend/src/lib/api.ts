@@ -10,12 +10,19 @@ export const api = axios.create({
   timeout: 30000,
 });
 
+const ADMIN_SECRET = process.env.NEXT_PUBLIC_ADMIN_SECRET || "";
+
 api.interceptors.request.use((config) => {
   const token = Cookies.get("access_token");
   if (token) config.headers.Authorization = `Bearer ${token}`;
 
   const orgSlug = Cookies.get("org_slug");
   if (orgSlug) config.headers["X-Tenant-Slug"] = orgSlug;
+
+  // Attach admin secret for superadmin routes
+  if (ADMIN_SECRET && config.url?.includes("/superadmin")) {
+    config.headers["X-Admin-Secret"] = ADMIN_SECRET;
+  }
 
   return config;
 });
