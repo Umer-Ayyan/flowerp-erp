@@ -9,8 +9,9 @@ import {
   LayoutDashboard, Package, ShoppingCart, Truck, DollarSign,
   Users, BarChart3, Settings, Zap, ChevronDown,
   ArrowLeftRight, Boxes, ClipboardList, UserCheck, Wallet,
-  Receipt, MapPin, Building2,
+  Receipt, MapPin, Building2, Shield,
 } from "lucide-react";
+import { useAuthStore } from "@/store/auth.store";
 
 const NAV = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -72,6 +73,7 @@ const NAV = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const user = useAuthStore(s => s.user);
   const [openMenus, setOpenMenus] = useState<string[]>(() =>
     NAV.filter(item => item.children?.some(c => pathname.startsWith(c.href))).map(i => i.href)
   );
@@ -180,7 +182,13 @@ export function Sidebar() {
       </nav>
 
       {/* Bottom */}
-      <div className="px-4 py-3 border-t border-white/10">
+      <div className="px-4 py-3 border-t border-white/10 space-y-2">
+        {user?.is_superuser && (
+          <Link href="/admin"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-violet-400 hover:bg-violet-500/10 border border-violet-500/20 transition-all">
+            <Shield className="w-3.5 h-3.5" /> Admin Console
+          </Link>
+        )}
         <div className="flex items-center gap-2">
           <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <p className="text-[10px] text-indigo-400/60 tracking-wide">FlowERP v1.0 · Enterprise Suite</p>

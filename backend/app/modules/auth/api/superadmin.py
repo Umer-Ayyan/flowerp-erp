@@ -1,14 +1,17 @@
-"""Super-admin API — accessible only to is_superuser users of the platform owner org."""
-from fastapi import APIRouter, Depends, HTTPException
+"""Super-admin API — accessible only to is_superuser users."""
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, and_, or_, desc
+from sqlalchemy.orm import selectinload
 from datetime import datetime, timezone, timedelta
+from pydantic import BaseModel
+from typing import Optional
 import uuid
 
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
-from app.modules.auth.models.user import User
-from app.modules.auth.models.organization import Organization, OrganizationStatus
+from app.modules.auth.models.user import User, UserStatus
+from app.modules.auth.models.organization import Organization, OrganizationStatus, SubscriptionPlan
 from app.modules.sales.models.order import SalesOrder
 from app.modules.sales.models.invoice import Invoice
 from app.modules.auth.services.demo_service import cleanup_old_demo_orgs
@@ -22,78 +25,299 @@ def require_superadmin(current_user: User = Depends(get_current_user)) -> User:
     return current_user
 
 
+# ── Platform Stats ────────────────────────────────────────────────────────────
+
 @router.get("/stats")
 async def get_platform_stats(
     current_user: User = Depends(require_superadmin),
     db: AsyncSession = Depends(get_db),
 ):
+    now = datetime.now(timezone.utc)
+    thirty_days_ago = now - timedelta(days=30)
+    seven_days_ago = now - timedelta(days=7)
+
     total_orgs = (await db.execute(
-        select(func.count(Organization.id)).where(Organization.is_deleted == False, Organization.is_demo == False)
+        select(func.count(Organization.id)).where(
+            Organization.is_deleted == False, Organization.is_demo == False)
     )).scalar()
 
     active_orgs = (await db.execute(
         select(func.count(Organization.id)).where(
-            Organization.is_deleted == False,
-            Organization.is_demo == False,
-            Organization.status == OrganizationStatus.ACTIVE,
-        )
+            Organization.is_deleted == False, Organization.is_demo == False,
+            Organization.status == OrganizationStatus.ACTIVE)
+    )).scalar()
+
+    trial_orgs = (await db.execute(
+        select(func.count(Organization.id)).where(
+            Organization.is_deleted == False, Organization.is_demo == False,
+            Organization.plan == SubscriptionPlan.TRIAL)
+    )).scalar()
+
+    expired_orgs = (await db.execute(
+        select(func.count(Organization.id)).where(
+            Organization.is_deleted == False, Organization.is_demo == False,
+            Organization.plan == SubscriptionPlan.TRIAL,
+            Organization.trial_ends_at < now)
+    )).scalar()
+
+    suspended_orgs = (await db.execute(
+        select(func.count(Organization.id)).where(
+            Organization.is_deleted == False, Organization.is_demo == False,
+            Organization.status == OrganizationStatus.SUSPENDED)
     )).scalar()
 
     demo_orgs = (await db.execute(
-        select(func.count(Organization.id)).where(Organization.is_demo == True, Organization.is_deleted == False)
+        select(func.count(Organization.id)).where(
+            Organization.is_demo == True, Organization.is_deleted == False)
     )).scalar()
 
     total_users = (await db.execute(
         select(func.count(User.id)).where(User.is_deleted == False)
     )).scalar()
 
+    new_orgs_30d = (await db.execute(
+        select(func.count(Organization.id)).where(
+            Organization.is_deleted == False, Organization.is_demo == False,
+            Organization.created_at >= thirty_days_ago)
+    )).scalar()
+
+    new_orgs_7d = (await db.execute(
+        select(func.count(Organization.id)).where(
+            Organization.is_deleted == False, Organization.is_demo == False,
+            Organization.created_at >= seven_days_ago)
+    )).scalar()
+
     total_orders = (await db.execute(select(func.count(SalesOrder.id)))).scalar()
     total_invoices = (await db.execute(select(func.count(Invoice.id)))).scalar()
+
+    # Signups per day for last 14 days
+    recent_signups = []
+    for i in range(13, -1, -1):
+        day_start = now - timedelta(days=i+1)
+        day_end = now - timedelta(days=i)
+        count = (await db.execute(
+            select(func.count(Organization.id)).where(
+                Organization.is_deleted == False, Organization.is_demo == False,
+                Organization.created_at >= day_start,
+                Organization.created_at < day_end,
+            )
+        )).scalar()
+        recent_signups.append({
+            "date": day_start.strftime("%b %d"),
+            "signups": count,
+        })
 
     return {
         "total_orgs": total_orgs,
         "active_orgs": active_orgs,
+        "trial_orgs": trial_orgs,
+        "expired_orgs": expired_orgs,
+        "suspended_orgs": suspended_orgs,
         "demo_orgs": demo_orgs,
         "total_users": total_users,
+        "new_orgs_30d": new_orgs_30d,
+        "new_orgs_7d": new_orgs_7d,
         "total_orders": total_orders,
         "total_invoices": total_invoices,
+        "recent_signups": recent_signups,
     }
 
+
+# ── Organizations ─────────────────────────────────────────────────────────────
 
 @router.get("/organizations")
 async def list_organizations(
     current_user: User = Depends(require_superadmin),
     db: AsyncSession = Depends(get_db),
     include_demo: bool = False,
+    search: Optional[str] = Query(None),
+    status: Optional[str] = Query(None),
+    plan: Optional[str] = Query(None),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
 ):
     query = select(Organization).where(Organization.is_deleted == False)
     if not include_demo:
         query = query.where(Organization.is_demo == False)
-    query = query.order_by(Organization.created_at.desc())
+    if search:
+        query = query.where(or_(
+            Organization.name.ilike(f"%{search}%"),
+            Organization.slug.ilike(f"%{search}%"),
+            Organization.email.ilike(f"%{search}%"),
+        ))
+    if status:
+        query = query.where(Organization.status == status)
+    if plan:
+        query = query.where(Organization.plan == plan)
 
+    total = (await db.execute(select(func.count()).select_from(query.subquery()))).scalar()
+
+    query = query.order_by(desc(Organization.created_at))
+    query = query.offset((page - 1) * page_size).limit(page_size)
     result = await db.execute(query)
     orgs = result.scalars().all()
 
-    return [
-        {
-            "id": o.id,
+    now = datetime.now(timezone.utc)
+
+    org_list = []
+    for o in orgs:
+        # user count
+        uc = (await db.execute(
+            select(func.count(User.id)).where(
+                User.organization_id == o.id, User.is_deleted == False)
+        )).scalar()
+
+        org_list.append({
+            "id": str(o.id),
             "name": o.name,
             "slug": o.slug,
             "email": o.email,
             "phone": o.phone,
+            "country": o.country,
+            "currency": o.currency,
             "city": o.city,
             "plan": o.plan,
             "status": o.status,
             "is_demo": o.is_demo,
             "max_users": o.max_users,
-            "created_at": o.created_at,
-        }
-        for o in orgs
-    ]
+            "max_warehouses": o.max_warehouses,
+            "user_count": uc,
+            "trial_ends_at": o.trial_ends_at.isoformat() if o.trial_ends_at else None,
+            "trial_days_left": o.trial_days_left,
+            "is_trial_expired": o.is_trial_expired,
+            "created_at": o.created_at.isoformat() if o.created_at else None,
+        })
+
+    return {"items": org_list, "total": total, "page": page, "page_size": page_size}
 
 
-@router.patch("/organizations/{org_id}/status")
-async def update_org_status(
+@router.get("/organizations/{org_id}")
+async def get_organization(
+    org_id: uuid.UUID,
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Organization).where(Organization.id == org_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(status_code=404, detail="Organization not found")
+
+    users_result = await db.execute(
+        select(User).where(User.organization_id == org_id, User.is_deleted == False)
+        .order_by(desc(User.created_at))
+    )
+    users = users_result.scalars().all()
+
+    # Count warehouses
+    try:
+        from app.modules.inventory.models.warehouse import Warehouse
+        wh_count = (await db.execute(
+            select(func.count(Warehouse.id)).where(
+                Warehouse.organization_id == org_id, Warehouse.is_deleted == False)
+        )).scalar()
+    except Exception:
+        wh_count = 0
+
+    order_count = (await db.execute(
+        select(func.count(SalesOrder.id)).where(SalesOrder.organization_id == org_id)
+    )).scalar()
+
+    invoice_count = (await db.execute(
+        select(func.count(Invoice.id)).where(Invoice.organization_id == org_id)
+    )).scalar()
+
+    return {
+        "id": str(org.id),
+        "name": org.name,
+        "slug": org.slug,
+        "email": org.email,
+        "phone": org.phone,
+        "address": org.address,
+        "city": org.city,
+        "country": org.country,
+        "currency": org.currency,
+        "timezone": org.timezone,
+        "tax_number": org.tax_number,
+        "plan": org.plan,
+        "status": org.status,
+        "is_demo": org.is_demo,
+        "max_users": org.max_users,
+        "max_warehouses": org.max_warehouses,
+        "trial_ends_at": org.trial_ends_at.isoformat() if org.trial_ends_at else None,
+        "trial_days_left": org.trial_days_left,
+        "is_trial_expired": org.is_trial_expired,
+        "created_at": org.created_at.isoformat() if org.created_at else None,
+        "stats": {
+            "user_count": len(users),
+            "warehouse_count": wh_count,
+            "order_count": order_count,
+            "invoice_count": invoice_count,
+        },
+        "users": [
+            {
+                "id": str(u.id),
+                "email": u.email,
+                "full_name": u.full_name,
+                "status": u.status,
+                "is_superuser": u.is_superuser,
+                "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
+                "created_at": u.created_at.isoformat() if u.created_at else None,
+            }
+            for u in users
+        ],
+    }
+
+
+class OrgUpdateBody(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    city: Optional[str] = None
+    country: Optional[str] = None
+    currency: Optional[str] = None
+    max_users: Optional[int] = None
+    max_warehouses: Optional[int] = None
+    status: Optional[str] = None
+    plan: Optional[str] = None
+    tax_number: Optional[str] = None
+
+
+@router.patch("/organizations/{org_id}")
+async def update_organization(
+    org_id: uuid.UUID,
+    body: OrgUpdateBody,
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Organization).where(Organization.id == org_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(status_code=404, detail="Organization not found")
+
+    if body.name is not None: org.name = body.name
+    if body.email is not None: org.email = body.email
+    if body.phone is not None: org.phone = body.phone
+    if body.city is not None: org.city = body.city
+    if body.country is not None: org.country = body.country
+    if body.currency is not None: org.currency = body.currency
+    if body.max_users is not None: org.max_users = body.max_users
+    if body.max_warehouses is not None: org.max_warehouses = body.max_warehouses
+    if body.tax_number is not None: org.tax_number = body.tax_number
+    if body.status is not None:
+        if body.status not in [s.value for s in OrganizationStatus]:
+            raise HTTPException(status_code=400, detail="Invalid status")
+        org.status = OrganizationStatus(body.status)
+    if body.plan is not None:
+        if body.plan not in [p.value for p in SubscriptionPlan]:
+            raise HTTPException(status_code=400, detail="Invalid plan")
+        org.plan = SubscriptionPlan(body.plan)
+
+    await db.commit()
+    return {"success": True, "id": str(org.id)}
+
+
+@router.post("/organizations/{org_id}/extend-trial")
+async def extend_trial(
     org_id: uuid.UUID,
     body: dict,
     current_user: User = Depends(require_superadmin),
@@ -104,60 +328,168 @@ async def update_org_status(
     if not org:
         raise HTTPException(status_code=404, detail="Organization not found")
 
-    new_status = body.get("status")
-    if new_status not in [s.value for s in OrganizationStatus]:
-        raise HTTPException(status_code=400, detail="Invalid status")
+    days = int(body.get("days", 7))
+    now = datetime.now(timezone.utc)
+    base = max(org.trial_ends_at.replace(tzinfo=timezone.utc), now) if org.trial_ends_at else now
+    org.trial_ends_at = base + timedelta(days=days)
+    org.plan = SubscriptionPlan.TRIAL
 
-    org.status = OrganizationStatus(new_status)
     await db.commit()
-    return {"id": org.id, "status": org.status}
+    return {
+        "success": True,
+        "trial_ends_at": org.trial_ends_at.isoformat(),
+        "trial_days_left": org.trial_days_left,
+    }
 
 
-@router.patch("/organizations/{org_id}/plan")
-async def update_org_plan(
+@router.post("/organizations/{org_id}/suspend")
+async def suspend_organization(
     org_id: uuid.UUID,
-    body: dict,
     current_user: User = Depends(require_superadmin),
     db: AsyncSession = Depends(get_db),
 ):
-    from app.modules.auth.models.organization import SubscriptionPlan
     result = await db.execute(select(Organization).where(Organization.id == org_id))
     org = result.scalar_one_or_none()
     if not org:
         raise HTTPException(status_code=404, detail="Organization not found")
-
-    new_plan = body.get("plan")
-    if new_plan not in [p.value for p in SubscriptionPlan]:
-        raise HTTPException(status_code=400, detail="Invalid plan")
-
-    org.plan = SubscriptionPlan(new_plan)
+    org.status = OrganizationStatus.SUSPENDED
     await db.commit()
-    return {"id": org.id, "plan": org.plan}
+    return {"success": True, "status": org.status}
 
 
-@router.get("/organizations/{org_id}/users")
-async def get_org_users(
+@router.post("/organizations/{org_id}/activate")
+async def activate_organization(
     org_id: uuid.UUID,
     current_user: User = Depends(require_superadmin),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(
+    result = await db.execute(select(Organization).where(Organization.id == org_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    org.status = OrganizationStatus.ACTIVE
+    await db.commit()
+    return {"success": True, "status": org.status}
+
+
+@router.delete("/organizations/{org_id}")
+async def delete_organization(
+    org_id: uuid.UUID,
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Organization).where(Organization.id == org_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    org.is_deleted = True
+    # Also soft-delete all users
+    users_result = await db.execute(
         select(User).where(User.organization_id == org_id, User.is_deleted == False)
     )
+    for u in users_result.scalars().all():
+        u.is_deleted = True
+    await db.commit()
+    return {"success": True}
+
+
+# ── Users ─────────────────────────────────────────────────────────────────────
+
+@router.get("/users")
+async def list_all_users(
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+    search: Optional[str] = Query(None),
+    status: Optional[str] = Query(None),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+):
+    query = select(User).where(User.is_deleted == False)
+    if search:
+        query = query.where(or_(
+            User.email.ilike(f"%{search}%"),
+            User.first_name.ilike(f"%{search}%"),
+            User.last_name.ilike(f"%{search}%"),
+        ))
+    if status:
+        query = query.where(User.status == status)
+
+    total = (await db.execute(select(func.count()).select_from(query.subquery()))).scalar()
+    query = query.order_by(desc(User.created_at)).offset((page - 1) * page_size).limit(page_size)
+    result = await db.execute(query)
     users = result.scalars().all()
-    return [
-        {
-            "id": u.id,
+
+    user_list = []
+    for u in users:
+        org_result = await db.execute(select(Organization).where(Organization.id == u.organization_id))
+        org = org_result.scalar_one_or_none()
+        user_list.append({
+            "id": str(u.id),
             "email": u.email,
             "full_name": u.full_name,
             "status": u.status,
             "is_superuser": u.is_superuser,
-            "last_login_at": u.last_login_at,
-            "created_at": u.created_at,
-        }
-        for u in users
-    ]
+            "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
+            "created_at": u.created_at.isoformat() if u.created_at else None,
+            "org_id": str(u.organization_id),
+            "org_name": org.name if org else "—",
+            "org_slug": org.slug if org else "—",
+        })
 
+    return {"items": user_list, "total": total, "page": page, "page_size": page_size}
+
+
+@router.patch("/organizations/{org_id}/users/{user_id}/status")
+async def update_user_status(
+    org_id: uuid.UUID,
+    user_id: uuid.UUID,
+    body: dict,
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(User).where(User.id == user_id, User.organization_id == org_id)
+    )
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    new_status = body.get("status")
+    if new_status not in [s.value for s in UserStatus]:
+        raise HTTPException(status_code=400, detail="Invalid status")
+
+    user.status = UserStatus(new_status)
+    await db.commit()
+    return {"success": True, "status": user.status}
+
+
+@router.post("/organizations/{org_id}/users/{user_id}/reset-password")
+async def admin_reset_password(
+    org_id: uuid.UUID,
+    user_id: uuid.UUID,
+    body: dict,
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+):
+    from app.core.security.auth import get_password_hash
+    result = await db.execute(
+        select(User).where(User.id == user_id, User.organization_id == org_id)
+    )
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    new_password = body.get("password")
+    if not new_password or len(new_password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
+
+    user.hashed_password = get_password_hash(new_password)
+    user.failed_login_attempts = 0
+    await db.commit()
+    return {"success": True}
+
+
+# ── System ────────────────────────────────────────────────────────────────────
 
 @router.post("/cleanup-demo")
 async def cleanup_demo_orgs(
@@ -166,3 +498,44 @@ async def cleanup_demo_orgs(
 ):
     count = await cleanup_old_demo_orgs(db)
     return {"deleted": count, "message": f"Removed {count} expired demo organizations"}
+
+
+@router.get("/activity")
+async def recent_activity(
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+    limit: int = Query(20, ge=1, le=50),
+):
+    """Recent registrations and logins."""
+    recent_orgs_result = await db.execute(
+        select(Organization).where(
+            Organization.is_deleted == False, Organization.is_demo == False
+        ).order_by(desc(Organization.created_at)).limit(limit)
+    )
+    recent_orgs = recent_orgs_result.scalars().all()
+
+    recent_logins_result = await db.execute(
+        select(User).where(
+            User.is_deleted == False, User.last_login_at.isnot(None)
+        ).order_by(desc(User.last_login_at)).limit(limit)
+    )
+    recent_logins = recent_logins_result.scalars().all()
+
+    events = []
+    for o in recent_orgs:
+        events.append({
+            "type": "signup",
+            "title": f"{o.name} signed up",
+            "subtitle": o.slug,
+            "time": o.created_at.isoformat() if o.created_at else None,
+        })
+    for u in recent_logins:
+        events.append({
+            "type": "login",
+            "title": f"{u.full_name} logged in",
+            "subtitle": u.email,
+            "time": u.last_login_at.isoformat() if u.last_login_at else None,
+        })
+
+    events.sort(key=lambda x: x["time"] or "", reverse=True)
+    return events[:limit]
