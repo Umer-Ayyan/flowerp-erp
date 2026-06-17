@@ -5,9 +5,5 @@
 set -e
 
 echo "🚀 Running migrations on production database..."
-alembic upgrade head
+python migrate.py
 echo "✅ Migrations complete!"
-
-echo "🌱 Creating initial data (first org + admin user)..."
-python scripts/seed.py
-echo "✅ Seed complete!"
