@@ -30,11 +30,10 @@ async def run_migrations():
         # Organizations table
         "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS is_demo BOOLEAN DEFAULT FALSE",
         "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ",
-        "UPDATE organizations SET max_warehouses = 2 WHERE plan = 'trial' AND max_warehouses = 1",
+        "UPDATE organizations SET max_warehouses = 2 WHERE plan::text = 'trial' AND max_warehouses = 1",
 
         # Audit logs table
-        """
-        CREATE TABLE IF NOT EXISTS audit_logs (
+        """CREATE TABLE IF NOT EXISTS audit_logs (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             user_id UUID,
             user_email VARCHAR(255),
@@ -50,28 +49,20 @@ async def run_migrations():
             created_at TIMESTAMPTZ DEFAULT NOW(),
             updated_at TIMESTAMPTZ DEFAULT NOW(),
             is_deleted BOOLEAN DEFAULT FALSE
-        )
-        """,
+        )""",
         "CREATE INDEX IF NOT EXISTS ix_audit_logs_org_id ON audit_logs(org_id)",
         "CREATE INDEX IF NOT EXISTS ix_audit_logs_user_id ON audit_logs(user_id)",
         "CREATE INDEX IF NOT EXISTS ix_audit_logs_action ON audit_logs(action)",
-
-        # Set superadmin by env var email
-        """
-        UPDATE users SET is_superuser = TRUE
-        WHERE email = current_setting('app.admin_email', true)
-        AND current_setting('app.admin_email', true) != ''
-        AND current_setting('app.admin_email', true) IS NOT NULL
-        """,
     ]
 
-    async with engine.begin() as conn:
-        for sql in migrations:
-            try:
+    # Run each migration in its own transaction so one failure doesn't block others
+    for sql in migrations:
+        try:
+            async with engine.begin() as conn:
                 await conn.execute(text(sql.strip()))
-                log.info(f"✓ Migration OK: {sql.strip()[:60]}...")
-            except Exception as e:
-                log.warning(f"Migration skipped (non-fatal): {e}")
+            log.info(f"✓ Migration OK: {sql.strip()[:70]}...")
+        except Exception as e:
+            log.warning(f"Migration skipped (non-fatal): {e}")
 
     # Set superadmin via Python (more reliable than pg setting)
     admin_email = os.environ.get("PLATFORM_ADMIN_EMAIL", "").strip()
