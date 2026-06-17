@@ -208,7 +208,11 @@ class StockService:
     async def list_stock_levels(
         self, warehouse_id: uuid.UUID = None
     ) -> list[StockLevel]:
-        query = select(StockLevel).where(
+        from sqlalchemy.orm import selectinload
+        query = select(StockLevel).options(
+            selectinload(StockLevel.product),
+            selectinload(StockLevel.warehouse),
+        ).where(
             StockLevel.organization_id == self.org_id,
             StockLevel.is_deleted == False,
         )
