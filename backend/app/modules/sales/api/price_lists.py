@@ -16,7 +16,7 @@ router = APIRouter()
 @router.get("")
 async def list_price_lists(
     limit: int = Query(50, le=200),
-    current_user: User = Depends(require_permissions(Permission.VIEW_SALES)),
+    current_user: User = Depends(require_permissions(Permission.VIEW_PRICING)),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
@@ -31,7 +31,7 @@ async def list_price_lists(
 @router.post("", status_code=201)
 async def create_price_list(
     data: PriceListCreate,
-    current_user: User = Depends(require_permissions(Permission.MANAGE_SALES)),
+    current_user: User = Depends(require_permissions(Permission.MANAGE_PRICING)),
     db: AsyncSession = Depends(get_db),
 ):
     pl = PriceList(
@@ -54,7 +54,7 @@ async def create_price_list(
 async def update_price_list(
     pl_id: uuid.UUID,
     data: PriceListCreate,
-    current_user: User = Depends(require_permissions(Permission.MANAGE_SALES)),
+    current_user: User = Depends(require_permissions(Permission.MANAGE_PRICING)),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
@@ -73,7 +73,7 @@ async def update_price_list(
 @router.delete("/{pl_id}", status_code=204)
 async def delete_price_list(
     pl_id: uuid.UUID,
-    current_user: User = Depends(require_permissions(Permission.MANAGE_SALES)),
+    current_user: User = Depends(require_permissions(Permission.MANAGE_PRICING)),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
