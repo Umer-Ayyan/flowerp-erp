@@ -44,7 +44,12 @@ class Organization(BaseModel):
     max_users: Mapped[int] = mapped_column(default=5)
     max_warehouses: Mapped[int] = mapped_column(default=1)
 
-    users: Mapped[list["User"]] = relationship("User", back_populates="organization")
+    users: Mapped[list["User"]] = relationship(
+        "User",
+        back_populates="organization",
+        foreign_keys="[User.organization_id]",
+        primaryjoin="Organization.id == User.organization_id",
+    )
     settings: Mapped["OrganizationSettings"] = relationship(
         "OrganizationSettings", back_populates="organization", uselist=False
     )
