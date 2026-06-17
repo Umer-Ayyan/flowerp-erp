@@ -1,0 +1,122 @@
+"""
+Self-service registration — creates org + admin user with 14-day trial.
+"""
+from datetime import datetime, timezone, timedelta
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from pydantic import BaseModel, EmailStr, field_validator
+import re
+
+from app.core.security import create_access_token, create_refresh_token, get_password_hash
+from app.modules.auth.models.organization import Organization, OrganizationSettings, SubscriptionPlan, OrganizationStatus
+from app.modules.auth.models.user import User, UserStatus
+from app.shared.exceptions import BusinessRuleError
+
+
+class RegisterRequest(BaseModel):
+    # Company info
+    company_name: str
+    slug: str           # unique url-safe identifier
+    industry: str = "General"
+    country: str = "United States"
+    currency: str = "USD"
+    # Admin user
+    first_name: str
+    last_name: str
+    email: EmailStr
+    password: str
+    phone: str | None = None
+
+    @field_validator("slug")
+    @classmethod
+    def validate_slug(cls, v: str) -> str:
+        v = v.lower().strip()
+        if not re.match(r'^[a-z0-9][a-z0-9\-]{1,48}[a-z0-9]$', v):
+            raise ValueError("Slug must be 3-50 chars, lowercase letters, numbers and hyphens only")
+        return v
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError("Password must be at least 8 characters")
+        return v
+
+
+async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict:
+    # Check slug uniqueness
+    existing = await db.execute(
+        select(Organization).where(Organization.slug == data.slug)
+    )
+    if existing.scalar_one_or_none():
+        raise BusinessRuleError(f"Organization slug '{data.slug}' is already taken. Please choose another.")
+
+    # Check email uniqueness (across platform)
+    existing_email = await db.execute(
+        select(User).where(User.email == data.email)
+    )
+    if existing_email.scalar_one_or_none():
+        raise BusinessRuleError("An account with this email already exists.")
+
+    trial_ends = datetime.now(timezone.utc) + timedelta(days=14)
+
+    org = Organization(
+        name=data.company_name,
+        slug=data.slug,
+        email=data.email,
+        phone=data.phone,
+        country=data.country,
+        currency=data.currency,
+        plan=SubscriptionPlan.TRIAL,
+        status=OrganizationStatus.TRIAL,
+        max_users=5,
+        max_warehouses=2,
+        is_demo=False,
+        trial_ends_at=trial_ends,
+    )
+    db.add(org)
+    await db.flush()
+
+    db.add(OrganizationSettings(
+        organization_id=org.id,
+        tax_rate=10.0,
+    ))
+
+    user = User(
+        organization_id=org.id,
+        email=data.email,
+        hashed_password=get_password_hash(data.password),
+        first_name=data.first_name,
+        last_name=data.last_name,
+        is_superuser=True,
+        status=UserStatus.ACTIVE,
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+
+    access_token = create_access_token(str(user.id), {
+        "org_id": str(org.id),
+        "org_slug": org.slug,
+    })
+    refresh_token = create_refresh_token(str(user.id))
+
+    return {
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "token_type": "bearer",
+        "user": {
+            "id": str(user.id),
+            "email": user.email,
+            "full_name": f"{user.first_name} {user.last_name}",
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "is_superuser": True,
+            "organization_id": str(org.id),
+            "permissions": [],
+            "avatar_url": None,
+        },
+        "org_slug": org.slug,
+        "trial_ends_at": trial_ends.isoformat(),
+        "trial_days": 14,
+    }

@@ -228,9 +228,9 @@ export default function LoginPage() {
 
           <p className="text-center text-xs text-gray-700 mt-6">
             Don&apos;t have an account?{' '}
-            <a href="/" className="text-violet-400 hover:text-violet-300 transition-colors font-medium">
-              Learn more
-            </a>
+            <Link href="/register" className="text-violet-400 hover:text-violet-300 transition-colors font-medium">
+              Start free trial
+            </Link>
           </p>
         </motion.div>
       </div>

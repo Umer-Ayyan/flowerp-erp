@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Boolean, JSON, Text, Enum as SAEnum, ForeignKey
+from sqlalchemy import String, Boolean, JSON, Text, Enum as SAEnum, ForeignKey, DateTime
 from sqlalchemy.dialects.postgresql import UUID
+from datetime import datetime, timezone, timedelta
 import uuid
 import enum
 
@@ -44,6 +45,22 @@ class Organization(BaseModel):
     max_users: Mapped[int] = mapped_column(default=5)
     max_warehouses: Mapped[int] = mapped_column(default=1)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    trial_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    @property
+    def trial_days_left(self) -> int:
+        if not self.trial_ends_at:
+            return 0
+        delta = self.trial_ends_at.replace(tzinfo=timezone.utc) - datetime.now(timezone.utc)
+        return max(0, delta.days)
+
+    @property
+    def is_trial_expired(self) -> bool:
+        if self.plan != SubscriptionPlan.TRIAL:
+            return False
+        if not self.trial_ends_at:
+            return True
+        return datetime.now(timezone.utc) > self.trial_ends_at.replace(tzinfo=timezone.utc)
 
     users: Mapped[list["User"]] = relationship(
         "User",

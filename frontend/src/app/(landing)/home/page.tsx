@@ -260,7 +260,7 @@ export default function LandingPage() {
               className="text-sm text-gray-300 hover:text-white font-medium transition-colors px-4 py-2 rounded-xl hover:bg-white/5">
               Sign In
             </Link>
-            <Link href="/demo"
+            <Link href="/register"
               className="flex items-center gap-2 text-sm font-semibold px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 shadow-lg shadow-violet-500/25 transition-all duration-200 hover:shadow-violet-500/40 hover:scale-105">
               <Play className="w-3.5 h-3.5" /> Try Demo
             </Link>
@@ -286,7 +286,7 @@ export default function LandingPage() {
               ))}
               <div className="pt-3 border-t border-white/5 flex flex-col gap-2">
                 <Link href="/login" className="text-sm text-gray-300 text-center py-2">Sign In</Link>
-                <Link href="/demo" className="text-sm font-semibold text-center py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600">
+                <Link href="/register" className="text-sm font-semibold text-center py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600">
                   Try Demo Free
                 </Link>
               </div>
@@ -341,7 +341,7 @@ export default function LandingPage() {
 
         {/* CTAs */}
         <div ref={ctaRef} className="flex flex-col sm:flex-row items-center gap-4 mb-20" style={{ opacity: 0 }}>
-          <Link href="/demo"
+          <Link href="/register"
             className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-semibold text-base shadow-2xl shadow-violet-500/30 transition-all duration-300 hover:shadow-violet-500/50 hover:scale-105">
             <Play className="w-4 h-4" />
             Try Demo — Free
@@ -611,7 +611,7 @@ export default function LandingPage() {
                 Join businesses around the world already running on FlowERP. Try it free — no credit card, no commitment.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link href="/demo"
+                <Link href="/register"
                   className="group flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-bold text-base shadow-2xl shadow-violet-500/30 hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105">
                   <Play className="w-4 h-4" /> Start Free Demo
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
