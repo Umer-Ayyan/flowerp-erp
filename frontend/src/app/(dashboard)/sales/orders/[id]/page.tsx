@@ -9,13 +9,13 @@ import { ArrowLeft, CheckCircle, Truck, Package, FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const WORKFLOW_ACTIONS: Record<string, { label: string; action: string; color: string; icon: any }[]> = {
-  DRAFT: [{ label: 'Confirm Order', action: 'confirm', color: 'bg-blue-600', icon: CheckCircle }],
-  CONFIRMED: [{ label: 'Approve', action: 'approve', color: 'bg-green-600', icon: CheckCircle }],
-  APPROVED: [{ label: 'Start Picking', action: 'start-picking', color: 'bg-orange-500', icon: Package }],
-  PICKING: [{ label: 'Complete Picking', action: 'complete-picking', color: 'bg-orange-600', icon: Package }],
-  PICKED: [{ label: 'Dispatch', action: 'dispatch', color: 'bg-purple-600', icon: Truck }],
-  DISPATCHED: [{ label: 'Mark Delivered', action: 'deliver', color: 'bg-green-600', icon: Truck }],
-  DELIVERED: [{ label: 'Create Invoice', action: 'invoice', color: 'bg-blue-700', icon: FileText }],
+  draft:      [{ label: 'Confirm Order',     action: 'confirm',           color: 'bg-violet-600', icon: CheckCircle }],
+  confirmed:  [{ label: 'Approve',           action: 'approve',           color: 'bg-green-600',  icon: CheckCircle }],
+  approved:   [{ label: 'Start Picking',     action: 'start-picking',     color: 'bg-orange-500', icon: Package }],
+  picking:    [{ label: 'Complete Picking',  action: 'complete-picking',  color: 'bg-orange-600', icon: Package }],
+  picked:     [{ label: 'Dispatch',          action: 'dispatch',          color: 'bg-purple-600', icon: Truck }],
+  dispatched: [{ label: 'Mark Delivered',    action: 'deliver',           color: 'bg-green-600',  icon: Truck }],
+  delivered:  [{ label: 'Create Invoice',    action: 'invoice',           color: 'bg-violet-700', icon: FileText }],
 };
 
 export default function SalesOrderDetailPage() {
@@ -37,7 +37,12 @@ export default function SalesOrderDetailPage() {
       }
       return api.post(`/sales/orders/${id}/${action}`);
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['order', id] }); toast.success('Updated'); },
+    onSuccess: (_: any, action: string) => {
+      if (action !== 'invoice') {
+        qc.invalidateQueries({ queryKey: ['order', id] });
+        toast.success('Updated successfully');
+      }
+    },
     onError: (e: any) => toast.error(e.response?.data?.detail || 'Action failed'),
   });
 
@@ -54,7 +59,7 @@ export default function SalesOrderDetailPage() {
         </button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-900">{order.number}</h1>
+            <h1 className="text-2xl font-bold text-slate-900">{order.order_number}</h1>
             <StatusBadge status={order.status} />
           </div>
           <p className="text-sm text-slate-500 mt-1">Customer: {order.customer?.name}</p>
@@ -106,7 +111,7 @@ export default function SalesOrderDetailPage() {
                   <p className="font-medium">{item.product?.name}</p>
                   <p className="text-xs text-slate-400">{item.product?.sku}</p>
                 </td>
-                <td className="px-4 py-3 text-right">{item.quantity}</td>
+                <td className="px-4 py-3 text-right">{item.quantity_ordered ?? item.quantity}</td>
                 <td className="px-4 py-3 text-right">{formatCurrency(item.unit_price)}</td>
                 <td className="px-4 py-3 text-right">{item.discount_percent ? `${item.discount_percent}%` : '—'}</td>
                 <td className="px-4 py-3 text-right">{item.tax_percent ? `${item.tax_percent}%` : '—'}</td>
