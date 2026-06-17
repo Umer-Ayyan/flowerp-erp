@@ -29,8 +29,12 @@ ALL_MODULES = [
     "settings",
     # Freight Forwarding specific
     "shipments",
+    "containers",
     "customs",
     "fleet",
+    "jobs",
+    "quotations",
+    "freight_invoices",
     # Future modules
     # "crm", "pos", "production", "quality"
 ]
@@ -39,12 +43,16 @@ ALL_MODULES = [
 INDUSTRY_MODULES: dict[str, list[str]] = {
     Industry.FREIGHT_FORWARDING: [
         "dashboard",
-        "shipments",    # Core FF: bookings, tracking, AWB/BL
-        "customs",      # Customs clearance, HS codes, manifests
-        "fleet",        # Trucks, containers, drivers
-        "inventory",    # Warehousing / cargo storage
-        "finance",      # Invoicing, freight charges
-        "hr",           # Drivers, staff
+        "jobs",             # Job Orders — central dossier
+        "shipments",        # Bookings, tracking, AWB/BL
+        "containers",       # Container management
+        "customs",          # Customs clearance, HS codes
+        "fleet",            # Trucks, drivers, trips
+        "quotations",       # Rate cards, customer quotes
+        "freight_invoices", # Debit notes, invoicing
+        "inventory",        # Warehousing / cargo storage
+        "finance",          # Finance
+        "hr",               # Staff
         "reports",
         "settings",
     ],

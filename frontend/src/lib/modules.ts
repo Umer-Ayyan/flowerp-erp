@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Package, ShoppingCart, Truck, DollarSign,
   Users, BarChart3, Settings, Boxes, ClipboardList, UserCheck,
   Wallet, Receipt, MapPin, Building2, ArrowLeftRight,
-  Ship, FileText, Container,
+  Ship, FileText, Container, Briefcase, FileCheck, ScrollText,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -101,6 +101,45 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Drivers",         href: "/fleet/drivers",          icon: UserCheck },
       { label: "Trips",           href: "/fleet/trips",            icon: MapPin },
       { label: "Maintenance",     href: "/fleet/maintenance",      icon: ClipboardList },
+    ],
+  },
+
+  jobs: {
+    moduleKey: "jobs",
+    label: "Job Orders",
+    href: "/jobs",
+    icon: Briefcase,
+    children: [
+      { label: "All Jobs",       href: "/jobs",          icon: Briefcase },
+      { label: "New Job",        href: "/jobs/new",      icon: ClipboardList },
+    ],
+  },
+  containers: {
+    moduleKey: "containers",
+    label: "Containers",
+    href: "/containers",
+    icon: Container,
+    children: [
+      { label: "All Containers", href: "/containers",    icon: Container },
+    ],
+  },
+  quotations: {
+    moduleKey: "quotations",
+    label: "Quotations",
+    href: "/quotations",
+    icon: FileCheck,
+    children: [
+      { label: "Quotes",         href: "/quotations",            icon: FileCheck },
+      { label: "Rate Cards",     href: "/quotations/rate-cards", icon: ScrollText },
+    ],
+  },
+  freight_invoices: {
+    moduleKey: "freight_invoices",
+    label: "Freight Invoices",
+    href: "/freight-invoices",
+    icon: Receipt,
+    children: [
+      { label: "All Invoices",   href: "/freight-invoices",      icon: Receipt },
     ],
   },
 
@@ -202,7 +241,8 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
   // Preserve a sensible display order
   const ORDER = [
     "dashboard",
-    "shipments", "customs", "fleet",           // FF first
+    "jobs", "shipments", "containers", "customs", "fleet",
+    "quotations", "freight_invoices",
     "inventory", "purchasing", "sales",
     "distribution", "finance", "hr",
     "reports", "settings",
@@ -215,7 +255,7 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
 
 /** Industry presets — must match backend registry.py */
 export const INDUSTRY_MODULES: Record<Industry, string[]> = {
-  freight_forwarding: ["dashboard", "shipments", "customs", "fleet", "inventory", "finance", "hr", "reports", "settings"],
+  freight_forwarding: ["dashboard", "jobs", "shipments", "containers", "customs", "fleet", "quotations", "freight_invoices", "inventory", "finance", "hr", "reports", "settings"],
   ecommerce:          ["dashboard", "inventory", "sales", "purchasing", "distribution", "finance", "reports", "settings"],
   manufacturing:      ["dashboard", "inventory", "purchasing", "sales", "finance", "hr", "reports", "settings"],
   retail:             ["dashboard", "inventory", "sales", "purchasing", "finance", "hr", "reports", "settings"],

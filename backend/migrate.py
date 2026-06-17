@@ -252,6 +252,115 @@ async def run_migrations():
         "CREATE INDEX IF NOT EXISTS ix_fleet_maintenance_org_id ON fleet_maintenance(organization_id)",
         "CREATE INDEX IF NOT EXISTS ix_fleet_maintenance_vehicle_id ON fleet_maintenance(vehicle_id)",
 
+        # ── Job Orders ────────────────────────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS job_orders (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            job_no VARCHAR(50) NOT NULL,
+            job_type VARCHAR(20) NOT NULL,
+            status VARCHAR(20) DEFAULT 'draft',
+            shipment_ref VARCHAR(50), declaration_no VARCHAR(50), quotation_ref VARCHAR(50),
+            customer_name VARCHAR(200), customer_ref VARCHAR(100),
+            shipper_name VARCHAR(200), consignee_name VARCHAR(200), agent_name VARCHAR(200),
+            mode VARCHAR(20), carrier VARCHAR(100), vessel_flight VARCHAR(100),
+            origin_port VARCHAR(100), destination_port VARCHAR(100),
+            origin_country VARCHAR(100), destination_country VARCHAR(100),
+            description TEXT, packages INTEGER,
+            gross_weight_kg NUMERIC(10,3), volume_cbm NUMERIC(10,3), chargeable_weight NUMERIC(10,3),
+            etd TIMESTAMPTZ, eta TIMESTAMPTZ,
+            selling_total NUMERIC(14,2), buying_total NUMERIC(14,2), profit NUMERIC(14,2),
+            currency VARCHAR(10) DEFAULT 'USD',
+            charges JSONB DEFAULT '[]'::jsonb,
+            assigned_to VARCHAR(200), internal_notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_job_orders_org_id ON job_orders(organization_id)",
+        "CREATE INDEX IF NOT EXISTS ix_job_orders_job_no ON job_orders(job_no)",
+        "CREATE INDEX IF NOT EXISTS ix_job_orders_status ON job_orders(status)",
+
+        # ── Quotations ────────────────────────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS quotations (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            quote_no VARCHAR(50) NOT NULL,
+            status VARCHAR(20) DEFAULT 'draft',
+            customer_name VARCHAR(200), customer_email VARCHAR(255), customer_ref VARCHAR(100),
+            mode VARCHAR(20), origin_port VARCHAR(100), destination_port VARCHAR(100),
+            origin_country VARCHAR(100), destination_country VARCHAR(100),
+            carrier VARCHAR(100), freight_type VARCHAR(20),
+            description TEXT, packages INTEGER,
+            gross_weight_kg NUMERIC(10,3), volume_cbm NUMERIC(10,3),
+            rate_lines JSONB DEFAULT '[]'::jsonb,
+            total_amount NUMERIC(14,2), currency VARCHAR(10) DEFAULT 'USD',
+            valid_until TIMESTAMPTZ, transit_days INTEGER,
+            notes TEXT, terms TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_quotations_org_id ON quotations(organization_id)",
+
+        # ── Rate Cards ────────────────────────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS rate_cards (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            name VARCHAR(200) NOT NULL,
+            mode VARCHAR(20), carrier VARCHAR(100),
+            origin_port VARCHAR(100), destination_port VARCHAR(100), freight_type VARCHAR(20),
+            rate_lines JSONB DEFAULT '[]'::jsonb,
+            currency VARCHAR(10) DEFAULT 'USD', transit_days INTEGER,
+            effective_from TIMESTAMPTZ, effective_to TIMESTAMPTZ,
+            is_active BOOLEAN DEFAULT TRUE, notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_rate_cards_org_id ON rate_cards(organization_id)",
+
+        # ── Freight Invoices ──────────────────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS freight_invoices (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            invoice_no VARCHAR(50) NOT NULL,
+            invoice_type VARCHAR(30) DEFAULT 'freight_invoice',
+            status VARCHAR(20) DEFAULT 'draft',
+            job_no VARCHAR(50), shipment_ref VARCHAR(50), quotation_ref VARCHAR(50),
+            billed_to_name VARCHAR(200), billed_to_address TEXT, billed_to_email VARCHAR(255),
+            origin VARCHAR(200), destination VARCHAR(200), bl_awb VARCHAR(100), carrier VARCHAR(100),
+            line_items JSONB DEFAULT '[]'::jsonb,
+            subtotal NUMERIC(14,2), tax_rate NUMERIC(6,3), tax_amount NUMERIC(14,2),
+            total_amount NUMERIC(14,2), paid_amount NUMERIC(14,2) DEFAULT 0,
+            balance_due NUMERIC(14,2), currency VARCHAR(10) DEFAULT 'USD',
+            issue_date TIMESTAMPTZ, due_date TIMESTAMPTZ, paid_date TIMESTAMPTZ,
+            notes TEXT, payment_terms VARCHAR(100),
+            created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_freight_invoices_org_id ON freight_invoices(organization_id)",
+        "CREATE INDEX IF NOT EXISTS ix_freight_invoices_status ON freight_invoices(status)",
+
+        # ── Containers ────────────────────────────────────────────────────
+        """CREATE TABLE IF NOT EXISTS containers (
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            organization_id UUID NOT NULL REFERENCES organizations(id),
+            container_no VARCHAR(20) NOT NULL,
+            seal_no VARCHAR(30),
+            container_type VARCHAR(10) NOT NULL,
+            status VARCHAR(20) DEFAULT 'empty',
+            shipment_ref VARCHAR(50), job_no VARCHAR(50), bl_number VARCHAR(50),
+            shipping_line VARCHAR(100), vessel VARCHAR(100), voyage VARCHAR(50),
+            origin_port VARCHAR(100), destination_port VARCHAR(100),
+            gate_in TIMESTAMPTZ, loading_date TIMESTAMPTZ, eta TIMESTAMPTZ,
+            discharge_date TIMESTAMPTZ, gate_out TIMESTAMPTZ, return_date TIMESTAMPTZ,
+            cargo_description TEXT,
+            gross_weight_kg NUMERIC(10,3), tare_weight_kg NUMERIC(10,3), net_weight_kg NUMERIC(10,3),
+            packages INTEGER, free_days INTEGER DEFAULT 7,
+            demurrage_per_day NUMERIC(10,2), notes TEXT,
+            created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW(),
+            is_deleted BOOLEAN DEFAULT FALSE
+        )""",
+        "CREATE INDEX IF NOT EXISTS ix_containers_org_id ON containers(organization_id)",
+        "CREATE INDEX IF NOT EXISTS ix_containers_container_no ON containers(container_no)",
+
         # ── Seed common HS Codes ──────────────────────────────────────────
         """INSERT INTO hs_codes (id, code, description, unit, duty_rate, created_at, updated_at, is_deleted)
            SELECT gen_random_uuid(), code, description, unit, duty_rate, NOW(), NOW(), FALSE
