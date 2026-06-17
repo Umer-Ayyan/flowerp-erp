@@ -43,7 +43,7 @@ class Organization(BaseModel):
         SAEnum(OrganizationStatus), default=OrganizationStatus.TRIAL
     )
     max_users: Mapped[int] = mapped_column(default=5)
-    max_warehouses: Mapped[int] = mapped_column(default=1)
+    max_warehouses: Mapped[int] = mapped_column(default=2)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
     trial_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

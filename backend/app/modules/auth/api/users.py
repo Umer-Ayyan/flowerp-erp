@@ -29,6 +29,26 @@ async def create_user(
     current_user: User = Depends(require_permissions(Permission.MANAGE_USERS)),
     db: AsyncSession = Depends(get_db),
 ):
+    from sqlalchemy import select, func
+    from app.modules.auth.models.organization import Organization
+    from fastapi import HTTPException
+
+    # Enforce plan user limit
+    org_result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
+    org = org_result.scalar_one_or_none()
+    if org:
+        user_count = (await db.execute(
+            select(func.count(User.id)).where(
+                User.organization_id == current_user.organization_id,
+                User.is_deleted == False,
+            )
+        )).scalar()
+        if user_count >= org.max_users:
+            raise HTTPException(
+                status_code=403,
+                detail=f"User limit reached ({org.max_users} users allowed on your {org.plan} plan). Upgrade to add more team members.",
+            )
+
     service = UserService(db, current_user.organization_id)
     user = await service.create_user(data)
     return UserResponse.model_validate(user)

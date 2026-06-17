@@ -111,7 +111,7 @@ export default function TrialExpiredPage() {
                 ))}
               </ul>
               <button
-                onClick={() => window.location.href = `mailto:sales@suvora.tech?subject=FlowERP ${name} Plan`}
+                onClick={() => window.location.href = `mailto:teams@suvora.tech?subject=FlowERP ${name} Plan`}
                 className={`w-full py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                   highlight
                     ? "bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white shadow-lg shadow-violet-500/25"
@@ -129,8 +129,8 @@ export default function TrialExpiredPage() {
           className="flex items-center gap-2 text-sm text-gray-600">
           <Mail className="w-4 h-4" />
           Questions? Email us at{" "}
-          <a href="mailto:sales@suvora.tech" className="text-violet-400 hover:text-violet-300 transition-colors">
-            sales@suvora.tech
+          <a href="mailto:teams@suvora.tech" className="text-violet-400 hover:text-violet-300 transition-colors">
+            teams@suvora.tech
           </a>
         </motion.div>
       </div>
