@@ -4,34 +4,31 @@ interface FormFieldProps {
   label: string;
   error?: string;
   required?: boolean;
+  hint?: string;
   children: ReactNode;
 }
 
-export function FormField({ label, error, required, children }: FormFieldProps) {
+export function FormField({ label, error, required, hint, children }: FormFieldProps) {
   return (
-    <div className="space-y-1">
-      <label className="block text-sm font-medium text-gray-700">
-        {label} {required && <span className="text-red-500">*</span>}
+    <div className="space-y-1.5">
+      <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide">
+        {label}{required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       {children}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {hint && !error && <p className="text-xs text-gray-400">{hint}</p>}
+      {error && <p className="text-xs text-red-500 flex items-center gap-1">⚠ {error}</p>}
     </div>
   );
 }
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  error?: boolean;
-}
+const inputCls = (error?: boolean) =>
+  `w-full px-3 py-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all placeholder-gray-300 ${
+    error ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-white hover:border-gray-300'
+  }`;
 
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> { error?: boolean; }
 export function Input({ error, className = '', ...props }: InputProps) {
-  return (
-    <input
-      className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${
-        error ? 'border-red-400' : 'border-gray-300'
-      } ${className}`}
-      {...props}
-    />
-  );
+  return <input className={`${inputCls(error)} ${className}`} {...props} />;
 }
 
 interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
@@ -39,35 +36,16 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   options: { value: string; label: string }[];
   placeholder?: string;
 }
-
 export function Select({ error, options, placeholder, className = '', ...props }: SelectProps) {
   return (
-    <select
-      className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors bg-white ${
-        error ? 'border-red-400' : 'border-gray-300'
-      } ${className}`}
-      {...props}
-    >
+    <select className={`${inputCls(error)} ${className} cursor-pointer`} {...props}>
       {placeholder && <option value="">{placeholder}</option>}
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>{o.label}</option>
-      ))}
+      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
   );
 }
 
-interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  error?: boolean;
-}
-
+interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> { error?: boolean; }
 export function Textarea({ error, className = '', ...props }: TextareaProps) {
-  return (
-    <textarea
-      rows={3}
-      className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none ${
-        error ? 'border-red-400' : 'border-gray-300'
-      } ${className}`}
-      {...props}
-    />
-  );
+  return <textarea rows={3} className={`${inputCls(error)} resize-none ${className}`} {...props} />;
 }
