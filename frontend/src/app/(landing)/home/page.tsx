@@ -639,9 +639,9 @@ export default function LandingPage() {
               <span className="text-gray-600 text-sm ml-2">by Suvora Tech</span>
             </div>
             <div className="flex items-center gap-6 text-sm text-gray-600">
-              <a href="#" className="hover:text-gray-400 transition-colors">Privacy</a>
-              <a href="#" className="hover:text-gray-400 transition-colors">Terms</a>
-              <a href="#" className="hover:text-gray-400 transition-colors">Support</a>
+              <Link href="/privacy" className="hover:text-gray-400 transition-colors">Privacy</Link>
+              <Link href="/terms" className="hover:text-gray-400 transition-colors">Terms</Link>
+              <Link href="/support" className="hover:text-gray-400 transition-colors">Support</Link>
               <Link href="/login" className="hover:text-gray-400 transition-colors">Login</Link>
             </div>
             <p className="text-gray-700 text-xs">© 2026 Suvora Tech. All rights reserved.</p>
