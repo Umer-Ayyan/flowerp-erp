@@ -23,6 +23,9 @@ interface AuthState {
   hasPermission: (permission: string) => boolean;
 }
 
+// secure flag only on HTTPS (production), not on localhost
+const isSecure = typeof window !== "undefined" && window.location.protocol === "https:";
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
@@ -36,9 +39,9 @@ export const useAuthStore = create<AuthState>()(
           organization_slug: orgSlug,
         });
 
-        Cookies.set("access_token", data.access_token, { expires: 1, secure: true });
-        Cookies.set("refresh_token", data.refresh_token, { expires: 30, secure: true });
-        Cookies.set("org_slug", orgSlug, { expires: 30 });
+        Cookies.set("access_token", data.access_token, { expires: 1, secure: isSecure, sameSite: "lax" });
+        Cookies.set("refresh_token", data.refresh_token, { expires: 30, secure: isSecure, sameSite: "lax" });
+        Cookies.set("org_slug", orgSlug, { expires: 30, sameSite: "lax" });
 
         set({ user: data.user, isAuthenticated: true });
       },

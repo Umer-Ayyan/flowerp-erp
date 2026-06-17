@@ -2,6 +2,7 @@ import axios, { AxiosError, AxiosRequestConfig } from "axios";
 import Cookies from "js-cookie";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const isSecure = typeof window !== "undefined" && window.location.protocol === "https:";
 
 export const api = axios.create({
   baseURL: API_BASE,
@@ -11,13 +12,11 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const token = Cookies.get("access_token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+
   const orgSlug = Cookies.get("org_slug");
-  if (orgSlug) {
-    config.headers["X-Tenant-Slug"] = orgSlug;
-  }
+  if (orgSlug) config.headers["X-Tenant-Slug"] = orgSlug;
+
   return config;
 });
 
@@ -41,9 +40,7 @@ api.interceptors.response.use(
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         }).then((token) => {
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-          }
+          if (originalRequest.headers) originalRequest.headers.Authorization = `Bearer ${token}`;
           return api(originalRequest);
         });
       }
@@ -61,17 +58,16 @@ api.interceptors.response.use(
         const { data } = await axios.post(`${API_BASE}/auth/refresh`, {
           refresh_token: refreshToken,
         });
-        Cookies.set("access_token", data.access_token, { expires: 1 });
-        Cookies.set("refresh_token", data.refresh_token, { expires: 30 });
+        Cookies.set("access_token", data.access_token, { expires: 1, secure: isSecure, sameSite: "lax" });
+        Cookies.set("refresh_token", data.refresh_token, { expires: 30, secure: isSecure, sameSite: "lax" });
         processQueue(null, data.access_token);
-        if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${data.access_token}`;
-        }
+        if (originalRequest.headers) originalRequest.headers.Authorization = `Bearer ${data.access_token}`;
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
         Cookies.remove("access_token");
         Cookies.remove("refresh_token");
+        Cookies.remove("org_slug");
         window.location.href = "/login";
         return Promise.reject(refreshError);
       } finally {
