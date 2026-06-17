@@ -237,8 +237,9 @@ export default function LandingPage() {
       >
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center shadow-lg shadow-violet-500/30">
-              <Layers className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center shadow-lg shadow-violet-500/30"
+              style={{ background: 'linear-gradient(135deg, #7c3aed, #f97316)' }}>
+              <Zap className="w-4 h-4 text-white" />
             </div>
             <span className="font-bold text-xl tracking-tight">
               Flow<span className="text-violet-400">ERP</span>
@@ -630,11 +631,12 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center">
-                <Layers className="w-3.5 h-3.5 text-white" />
+              <div className="w-7 h-7 rounded-xl flex items-center justify-center"
+                style={{ background: 'linear-gradient(135deg, #7c3aed, #f97316)' }}>
+                <Zap className="w-3.5 h-3.5 text-white" />
               </div>
               <span className="font-bold text-white">Flow<span className="text-violet-400">ERP</span></span>
-              <span className="text-gray-600 text-sm ml-2">by Suvora Technologies</span>
+              <span className="text-gray-600 text-sm ml-2">by Suvora Tech</span>
             </div>
             <div className="flex items-center gap-6 text-sm text-gray-600">
               <a href="#" className="hover:text-gray-400 transition-colors">Privacy</a>
@@ -642,7 +644,7 @@ export default function LandingPage() {
               <a href="#" className="hover:text-gray-400 transition-colors">Support</a>
               <Link href="/login" className="hover:text-gray-400 transition-colors">Login</Link>
             </div>
-            <p className="text-gray-700 text-xs">© 2025 Suvora Technologies. All rights reserved.</p>
+            <p className="text-gray-700 text-xs">© 2025 Suvora Tech. All rights reserved.</p>
           </div>
         </div>
       </footer>
