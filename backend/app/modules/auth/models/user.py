@@ -55,7 +55,12 @@ class User(TenantModel):
     password_changed_at: Mapped[datetime | None] = mapped_column(nullable=True)
     preferences: Mapped[dict] = mapped_column(JSON, default=dict)
 
-    organization: Mapped["Organization"] = relationship("Organization", back_populates="users")
+    organization: Mapped["Organization"] = relationship(
+        "Organization",
+        back_populates="users",
+        foreign_keys="[User.organization_id]",
+        primaryjoin="User.organization_id == Organization.id",
+    )
     user_roles: Mapped[list["UserRole"]] = relationship("UserRole", back_populates="user")
     sessions: Mapped[list["UserSession"]] = relationship("UserSession", back_populates="user")
 
