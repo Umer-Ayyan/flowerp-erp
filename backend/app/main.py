@@ -9,6 +9,8 @@ from app.core.config import settings
 from app.core.cache.redis_client import cache
 from app.shared.middleware.tenant import TenantMiddleware
 from app.shared.middleware.logging import RequestLoggingMiddleware
+from app.shared.middleware.security_headers import SecurityHeadersMiddleware
+from app.shared.middleware.rate_limit import RateLimitMiddleware
 from app.shared.exceptions import ERPException
 from app.api import api_router
 
@@ -35,9 +37,38 @@ async def lifespan(app: FastAPI):
             await conn.execute(text(
                 "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ"
             ))
-            # Fix default max_warehouses from 1 → 2 for trial orgs that were created before this change
+            # Fix default max_warehouses from 1 → 2 for trial orgs
             await conn.execute(text(
                 "UPDATE organizations SET max_warehouses = 2 WHERE plan = 'trial' AND max_warehouses = 1"
+            ))
+            # Create audit_logs table if not exists
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS audit_logs (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    user_id UUID,
+                    user_email VARCHAR(255),
+                    org_id UUID,
+                    org_slug VARCHAR(100),
+                    action VARCHAR(50) NOT NULL,
+                    resource VARCHAR(100),
+                    resource_id VARCHAR(100),
+                    detail TEXT,
+                    ip_address VARCHAR(45),
+                    user_agent VARCHAR(500),
+                    success BOOLEAN DEFAULT TRUE,
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    is_deleted BOOLEAN DEFAULT FALSE
+                )
+            """))
+            await conn.execute(text(
+                "CREATE INDEX IF NOT EXISTS ix_audit_logs_org_id ON audit_logs(org_id)"
+            ))
+            await conn.execute(text(
+                "CREATE INDEX IF NOT EXISTS ix_audit_logs_user_id ON audit_logs(user_id)"
+            ))
+            await conn.execute(text(
+                "CREATE INDEX IF NOT EXISTS ix_audit_logs_action ON audit_logs(action)"
             ))
     except Exception as e:
         logging.warning(f"DB migration warning (non-fatal): {e}")
@@ -63,6 +94,18 @@ app.add_middleware(
 )
 app.add_middleware(TenantMiddleware)
 app.add_middleware(RequestLoggingMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
+
+
+# ── Rate limiting (Redis-backed) ──────────────────────────────────────────────
+@app.on_event("startup")
+async def setup_rate_limiter():
+    """Attach rate limiter after Redis is ready."""
+    try:
+        redis_client = cache._client  # reuse existing Redis connection
+        app.add_middleware(RateLimitMiddleware, redis_client=redis_client)
+    except Exception as e:
+        logging.warning(f"Rate limiter not attached (non-fatal): {e}")
 
 
 # ── Trial paywall middleware ──────────────────────────────────────────────────
@@ -80,13 +123,10 @@ _PAYWALL_EXEMPT = {
 class TrialPaywallMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         path = request.url.path
-        # Only check API routes
         if not path.startswith("/api/v1/"):
             return await call_next(request)
-        # Exempt paths
         if any(path.startswith(p) for p in _PAYWALL_EXEMPT):
             return await call_next(request)
-        # Check token
         auth_header = request.headers.get("Authorization", "")
         if not auth_header.startswith("Bearer "):
             return await call_next(request)
@@ -97,9 +137,8 @@ class TrialPaywallMiddleware(BaseHTTPMiddleware):
         org_id = payload.get("org_id")
         if not org_id:
             return await call_next(request)
-        # Check org trial
         try:
-            from sqlalchemy import text as sa_text, select as sa_select
+            from sqlalchemy import select as sa_select
             import uuid
             from app.core.database.base import AsyncSessionLocal
             from app.modules.auth.models.organization import Organization
@@ -117,7 +156,7 @@ class TrialPaywallMiddleware(BaseHTTPMiddleware):
                         }
                     )
         except Exception:
-            pass  # Never block on middleware errors
+            pass
         return await call_next(request)
 
 app.add_middleware(TrialPaywallMiddleware)

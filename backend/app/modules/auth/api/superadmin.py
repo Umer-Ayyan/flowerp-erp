@@ -500,6 +500,50 @@ async def cleanup_demo_orgs(
     return {"deleted": count, "message": f"Removed {count} expired demo organizations"}
 
 
+@router.get("/audit-logs")
+async def get_audit_logs(
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+    org_id: Optional[str] = Query(None),
+    action: Optional[str] = Query(None),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(30, ge=1, le=100),
+):
+    from app.modules.auth.models.audit_log import AuditLog
+    query = select(AuditLog).where(AuditLog.is_deleted == False)
+    if org_id:
+        import uuid as _uuid
+        query = query.where(AuditLog.org_id == _uuid.UUID(org_id))
+    if action:
+        query = query.where(AuditLog.action == action)
+
+    total = (await db.execute(select(func.count()).select_from(query.subquery()))).scalar()
+    query = query.order_by(desc(AuditLog.created_at)).offset((page - 1) * page_size).limit(page_size)
+    result = await db.execute(query)
+    logs = result.scalars().all()
+
+    return {
+        "items": [
+            {
+                "id": str(l.id),
+                "user_email": l.user_email,
+                "org_slug": l.org_slug,
+                "action": l.action,
+                "resource": l.resource,
+                "resource_id": l.resource_id,
+                "detail": l.detail,
+                "ip_address": l.ip_address,
+                "success": l.success,
+                "created_at": l.created_at.isoformat() if l.created_at else None,
+            }
+            for l in logs
+        ],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }
+
+
 @router.get("/activity")
 async def recent_activity(
     current_user: User = Depends(require_superadmin),

@@ -6,13 +6,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth.store";
 import {
   Zap, LayoutDashboard, Building2, Users, Settings,
-  Activity, LogOut, ChevronRight, Shield, Trash2, Menu, X,
+  Activity, LogOut, ChevronRight, Shield, Menu, ScrollText,
 } from "lucide-react";
 
 const NAV = [
   { label: "Overview",      href: "/admin",               icon: LayoutDashboard },
   { label: "Organizations", href: "/admin/organizations",  icon: Building2 },
   { label: "Users",         href: "/admin/users",          icon: Users },
+  { label: "Audit Logs",    href: "/admin/audit",          icon: ScrollText },
   { label: "Activity",      href: "/admin/activity",       icon: Activity },
   { label: "System",        href: "/admin/system",         icon: Settings },
 ];

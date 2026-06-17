@@ -53,3 +53,6 @@ pytest-cov==5.0.0
 httpx==0.27.2
 factory-boy==3.3.1
 faker==30.3.0
+
+# Security
+fastapi-limiter==0.1.6
