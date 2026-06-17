@@ -644,7 +644,7 @@ export default function LandingPage() {
               <a href="#" className="hover:text-gray-400 transition-colors">Support</a>
               <Link href="/login" className="hover:text-gray-400 transition-colors">Login</Link>
             </div>
-            <p className="text-gray-700 text-xs">© 2025 Suvora Tech. All rights reserved.</p>
+            <p className="text-gray-700 text-xs">© 2026 Suvora Tech. All rights reserved.</p>
           </div>
         </div>
       </footer>

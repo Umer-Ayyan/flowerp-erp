@@ -112,7 +112,7 @@ export default function LoginPage() {
 
         {/* Footer */}
         <p className="relative text-gray-700 text-xs">
-          © 2025 Suvora Tech · All rights reserved
+          © 2026 Suvora Tech · All rights reserved
         </p>
       </div>
 
