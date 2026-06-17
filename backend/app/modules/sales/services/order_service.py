@@ -6,7 +6,6 @@ from app.modules.sales.models.order import SalesOrder, SalesOrderItem, SalesOrde
 from app.modules.sales.schemas.order import SOCreate, SOUpdate
 from app.modules.inventory.services.stock_service import StockService
 from app.modules.inventory.models.stock import MovementType
-from app.modules.inventory.models.product import Product
 from app.shared.exceptions import NotFoundError, BusinessRuleError
 from app.shared.utils.numbering import generate_number
 from app.shared.utils.pagination import PaginationParams, paginate
@@ -110,16 +109,7 @@ class SalesOrderService:
         if order.status != SalesOrderStatus.DRAFT:
             raise BusinessRuleError("Only DRAFT orders can be confirmed")
         order.status = SalesOrderStatus.CONFIRMED
-
-        stock_service = StockService(self.db, self.org_id)
-        await self.db.refresh(order, ["items"])
-        for item in order.items:
-            product = await self.db.get(Product, item.product_id)
-            if product and product.track_stock:
-                await stock_service.reserve_stock(
-                    item.product_id, order.warehouse_id, float(item.quantity_ordered)
-                )
-
+        # Stock reservation happens at picking stage, not at confirm
         await self.db.commit()
         return order
 
