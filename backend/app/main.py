@@ -77,185 +77,23 @@ async def lifespan(app: FastAPI):
             await conn.execute(text(
                 "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_modules JSONB DEFAULT '[]'::jsonb"
             ))
-            # ── Freight Forwarding: Job Orders ─────────────────────────────
-            await conn.execute(text("""
-                CREATE TABLE IF NOT EXISTS job_orders (
-                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                    org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-                    job_no VARCHAR(50) NOT NULL,
-                    job_type VARCHAR(20) NOT NULL DEFAULT 'import',
-                    mode VARCHAR(20),
-                    status VARCHAR(30) NOT NULL DEFAULT 'draft',
-                    customer_name VARCHAR(200),
-                    shipper_name VARCHAR(200),
-                    consignee_name VARCHAR(200),
-                    agent_name VARCHAR(200),
-                    carrier VARCHAR(200),
-                    origin_port VARCHAR(100),
-                    destination_port VARCHAR(100),
-                    etd TIMESTAMPTZ,
-                    eta TIMESTAMPTZ,
-                    incoterms VARCHAR(20),
-                    shipment_ref VARCHAR(100),
-                    declaration_no VARCHAR(100),
-                    quotation_ref VARCHAR(100),
-                    selling_total NUMERIC(15,2) DEFAULT 0,
-                    buying_total NUMERIC(15,2) DEFAULT 0,
-                    profit NUMERIC(15,2) DEFAULT 0,
-                    currency VARCHAR(10) DEFAULT 'USD',
-                    charges JSONB DEFAULT '[]'::jsonb,
-                    notes TEXT,
-                    assigned_to VARCHAR(200),
-                    created_at TIMESTAMPTZ DEFAULT NOW(),
-                    updated_at TIMESTAMPTZ DEFAULT NOW(),
-                    UNIQUE(org_id, job_no)
-                )
-            """))
-            await conn.execute(text(
-                "CREATE INDEX IF NOT EXISTS idx_job_orders_org ON job_orders(org_id)"
-            ))
-            # ── Freight Forwarding: Quotations ─────────────────────────────
-            await conn.execute(text("""
-                CREATE TABLE IF NOT EXISTS quotations (
-                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                    org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-                    quote_no VARCHAR(50) NOT NULL,
-                    customer_name VARCHAR(200) NOT NULL,
-                    origin VARCHAR(100),
-                    destination VARCHAR(100),
-                    mode VARCHAR(20),
-                    carrier VARCHAR(200),
-                    incoterms VARCHAR(20),
-                    valid_until TIMESTAMPTZ,
-                    status VARCHAR(30) DEFAULT 'draft',
-                    rate_lines JSONB DEFAULT '[]'::jsonb,
-                    total_selling NUMERIC(15,2) DEFAULT 0,
-                    currency VARCHAR(10) DEFAULT 'USD',
-                    notes TEXT,
-                    created_at TIMESTAMPTZ DEFAULT NOW(),
-                    updated_at TIMESTAMPTZ DEFAULT NOW(),
-                    UNIQUE(org_id, quote_no)
-                )
-            """))
-            await conn.execute(text(
-                "CREATE INDEX IF NOT EXISTS idx_quotations_org ON quotations(org_id)"
-            ))
-            # ── Freight Forwarding: Rate Cards ─────────────────────────────
-            await conn.execute(text("""
-                CREATE TABLE IF NOT EXISTS rate_cards (
-                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                    org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-                    name VARCHAR(200) NOT NULL,
-                    origin VARCHAR(100),
-                    destination VARCHAR(100),
-                    mode VARCHAR(20),
-                    carrier VARCHAR(200),
-                    incoterms VARCHAR(20),
-                    effective_from TIMESTAMPTZ,
-                    effective_to TIMESTAMPTZ,
-                    is_active BOOLEAN DEFAULT TRUE,
-                    rate_lines JSONB DEFAULT '[]'::jsonb,
-                    notes TEXT,
-                    created_at TIMESTAMPTZ DEFAULT NOW(),
-                    updated_at TIMESTAMPTZ DEFAULT NOW()
-                )
-            """))
-            await conn.execute(text(
-                "CREATE INDEX IF NOT EXISTS idx_rate_cards_org ON rate_cards(org_id)"
-            ))
-            # ── Freight Forwarding: Freight Invoices ───────────────────────
-            await conn.execute(text("""
-                CREATE TABLE IF NOT EXISTS freight_invoices (
-                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                    org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-                    invoice_no VARCHAR(50) NOT NULL,
-                    invoice_type VARCHAR(30) DEFAULT 'invoice',
-                    customer_name VARCHAR(200) NOT NULL,
-                    job_ref VARCHAR(100),
-                    issue_date TIMESTAMPTZ,
-                    due_date TIMESTAMPTZ,
-                    paid_date TIMESTAMPTZ,
-                    status VARCHAR(30) DEFAULT 'draft',
-                    line_items JSONB DEFAULT '[]'::jsonb,
-                    subtotal NUMERIC(15,2) DEFAULT 0,
-                    tax_rate NUMERIC(5,2) DEFAULT 0,
-                    tax_amount NUMERIC(15,2) DEFAULT 0,
-                    total_amount NUMERIC(15,2) DEFAULT 0,
-                    paid_amount NUMERIC(15,2) DEFAULT 0,
-                    balance_due NUMERIC(15,2) DEFAULT 0,
-                    currency VARCHAR(10) DEFAULT 'USD',
-                    notes TEXT,
-                    created_at TIMESTAMPTZ DEFAULT NOW(),
-                    updated_at TIMESTAMPTZ DEFAULT NOW(),
-                    UNIQUE(org_id, invoice_no)
-                )
-            """))
-            await conn.execute(text(
-                "CREATE INDEX IF NOT EXISTS idx_freight_invoices_org ON freight_invoices(org_id)"
-            ))
-            # ── Freight Forwarding: Containers ─────────────────────────────
-            await conn.execute(text("""
-                CREATE TABLE IF NOT EXISTS containers (
-                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                    org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-                    container_no VARCHAR(20) NOT NULL,
-                    seal_no VARCHAR(50),
-                    container_type VARCHAR(10) DEFAULT '20GP',
-                    status VARCHAR(30) DEFAULT 'empty',
-                    job_ref VARCHAR(100),
-                    shipping_line VARCHAR(200),
-                    vessel VARCHAR(200),
-                    voyage VARCHAR(100),
-                    port_of_loading VARCHAR(100),
-                    port_of_discharge VARCHAR(100),
-                    gate_in_date TIMESTAMPTZ,
-                    loading_date TIMESTAMPTZ,
-                    eta TIMESTAMPTZ,
-                    discharge_date TIMESTAMPTZ,
-                    gate_out_date TIMESTAMPTZ,
-                    free_days INTEGER DEFAULT 5,
-                    demurrage_per_day NUMERIC(10,2) DEFAULT 0,
-                    weight_kg NUMERIC(10,2),
-                    volume_cbm NUMERIC(10,3),
-                    commodity VARCHAR(200),
-                    notes TEXT,
-                    created_at TIMESTAMPTZ DEFAULT NOW(),
-                    updated_at TIMESTAMPTZ DEFAULT NOW(),
-                    UNIQUE(org_id, container_no)
-                )
-            """))
-            await conn.execute(text(
-                "CREATE INDEX IF NOT EXISTS idx_containers_org ON containers(org_id)"
-            ))
-            # ── HS Codes ───────────────────────────────────────────────────
-            await conn.execute(text("""
-                CREATE TABLE IF NOT EXISTS hs_codes (
-                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                    org_id UUID REFERENCES organizations(id) ON DELETE CASCADE,
-                    hs_code VARCHAR(20) NOT NULL,
-                    description TEXT NOT NULL,
-                    duty_rate NUMERIC(5,2) DEFAULT 0,
-                    unit VARCHAR(50),
-                    is_global BOOLEAN DEFAULT FALSE,
-                    created_at TIMESTAMPTZ DEFAULT NOW(),
-                    UNIQUE(hs_code, org_id)
-                )
-            """))
-            # Seed global HS codes
-            await conn.execute(text("""
-                INSERT INTO hs_codes (hs_code, description, duty_rate, unit, is_global) VALUES
-                ('8471.30','Portable automatic data-processing machines',0,'pcs',TRUE),
-                ('8517.12','Telephones for cellular networks (smartphones)',0,'pcs',TRUE),
-                ('8703.23','Motor cars with engine 1000-1500cc',50,'units',TRUE),
-                ('6110.20','Jerseys, pullovers of cotton',20,'kg',TRUE),
-                ('1006.30','Semi-milled or wholly milled rice',10,'tons',TRUE),
-                ('2709.00','Petroleum oils, crude',0,'barrels',TRUE),
-                ('7208.51','Flat-rolled iron/steel, not clad',5,'mt',TRUE),
-                ('8544.42','Electric conductors for voltage <= 1000V',10,'kg',TRUE),
-                ('3004.90','Medicaments for therapeutic use',0,'kg',TRUE),
-                ('0901.11','Coffee, not roasted, not decaffeinated',5,'kg',TRUE)
-                ON CONFLICT DO NOTHING
-            """))
+        # ── Create all FF model tables via SQLAlchemy metadata ─────────────
+        try:
+            from app.core.database.base import engine, Base
+            # Import all FF models so they register on Base.metadata
+            import app.modules.freight.models.job_order      # noqa
+            import app.modules.freight.models.quotation      # noqa
+            import app.modules.freight.models.freight_invoice # noqa
+            import app.modules.freight.models.container      # noqa
+            import app.modules.freight.models.shipment       # noqa
+            import app.modules.freight.models.fleet          # noqa
+            import app.modules.freight.models.customs        # noqa
+            import app.modules.freight.models.trips          # noqa
+            async with engine.begin() as conn2:
+                await conn2.run_sync(Base.metadata.create_all, checkfirst=True)
+            logging.info("✅ FF tables created/verified via SQLAlchemy metadata")
+        except Exception as e:
+            logging.warning(f"FF table creation warning (non-fatal): {e}")
     except Exception as e:
         logging.warning(f"DB migration warning (non-fatal): {e}")
     yield
