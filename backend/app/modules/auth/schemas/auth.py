@@ -5,7 +5,7 @@ from typing import Optional, TYPE_CHECKING, Any
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
-    organization_slug: str
+    organization_slug: Optional[str] = None
 
 
 class TokenResponse(BaseModel):

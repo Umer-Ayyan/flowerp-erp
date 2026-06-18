@@ -217,6 +217,56 @@ async def resend_otp_endpoint(request: Request = None):
         raise
 
 
+@router.post("/forgot-password", status_code=200)
+async def forgot_password(request: Request = None, db: AsyncSession = Depends(get_db)):
+    """Send password reset OTP to email."""
+    from sqlalchemy import select as sa_select
+    body = await request.json()
+    email = body.get("email", "").strip().lower()
+    if not email:
+        raise HTTPException(422, "email is required")
+    # Check user exists — don't reveal if not found (security)
+    result = await db.execute(sa_select(User).where(User.email == email))
+    user = result.scalar_one_or_none()
+    if user:
+        from app.core.cache.redis_client import cache
+        from app.core.email import send_email, otp_email_html
+        import secrets
+        otp = str(secrets.randbelow(900000) + 100000)
+        await cache.set(f"pwd_reset:{email}", otp, ttl=600)
+        await send_email(email, "FlowERP — Password Reset Code", otp_email_html(otp, user.first_name))
+    return {"message": "If this email is registered, you will receive a reset code shortly."}
+
+
+@router.post("/reset-password", status_code=200)
+async def reset_password(request: Request = None, db: AsyncSession = Depends(get_db)):
+    """Verify OTP and set new password."""
+    from sqlalchemy import select as sa_select
+    from app.core.cache.redis_client import cache
+    body = await request.json()
+    email = body.get("email", "").strip().lower()
+    otp = body.get("otp", "").strip()
+    new_password = body.get("new_password", "")
+    if not all([email, otp, new_password]):
+        raise HTTPException(422, "email, otp and new_password are required")
+    if len(new_password) < 8:
+        raise HTTPException(400, detail="Password must be at least 8 characters")
+    stored = await cache.get(f"pwd_reset:{email}")
+    if not stored or stored != otp:
+        raise HTTPException(400, detail="Invalid or expired reset code")
+    result = await db.execute(sa_select(User).where(User.email == email))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(400, detail="User not found")
+    user.hashed_password = get_password_hash(new_password)
+    user.failed_login_attempts = 0
+    if user.status == UserStatus.LOCKED:
+        user.status = UserStatus.ACTIVE
+    await db.commit()
+    await cache.delete(f"pwd_reset:{email}")
+    return {"message": "Password reset successfully. You can now login."}
+
+
 @router.get("/trial-status")
 async def trial_status(
     current_user: User = Depends(get_current_user),

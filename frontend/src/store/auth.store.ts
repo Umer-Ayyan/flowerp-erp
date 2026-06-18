@@ -20,7 +20,7 @@ interface User {
 interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string, orgSlug: string) => Promise<void>;
+  login: (email: string, password: string, orgSlug?: string) => Promise<void>;
   setAuth: (user: User, token: string, orgSlug?: string) => void;
   logout: () => Promise<void>;
   hasPermission: (permission: string) => boolean;
@@ -41,16 +41,17 @@ export const useAuthStore = create<AuthState>()(
         set({ user, isAuthenticated: true });
       },
 
-      login: async (email, password, orgSlug) => {
+      login: async (email, password, orgSlug?) => {
         const { data } = await api.post("/auth/login", {
           email,
           password,
-          organization_slug: orgSlug,
+          ...(orgSlug ? { organization_slug: orgSlug } : {}),
         });
 
         Cookies.set("access_token", data.access_token, { expires: 1, secure: isSecure, sameSite: "lax" });
         Cookies.set("refresh_token", data.refresh_token, { expires: 30, secure: isSecure, sameSite: "lax" });
-        Cookies.set("org_slug", orgSlug, { expires: 30, sameSite: "lax" });
+        const slug = orgSlug || data.user?.org_slug || "";
+        Cookies.set("org_slug", slug, { expires: 30, sameSite: "lax" });
 
         set({ user: data.user, isAuthenticated: true });
       },
