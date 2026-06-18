@@ -63,25 +63,35 @@ class AuthService:
                 if user.failed_login_attempts >= 5:
                     user.status = UserStatus.LOCKED
                 await self.db.commit()
-                await audit(self.db, AuditAction.LOGIN_FAILED,
-                    user_id=user.id, user_email=user.email,
-                    org_id=organization.id, org_slug=organization.slug,
-                    detail=f"Failed attempt #{user.failed_login_attempts}",
-                    request=request, success=False)
-            raise UnauthorizedError("Invalid credentials")
+                try:
+                    await audit(self.db, AuditAction.LOGIN_FAILED,
+                        user_id=user.id, user_email=user.email,
+                        org_id=organization.id if organization else None,
+                        org_slug=organization.slug if organization else None,
+                        detail=f"Failed attempt #{user.failed_login_attempts}",
+                        request=request, success=False)
+                except Exception:
+                    pass
+            raise UnauthorizedError("Invalid email or password")
 
         if user.status == UserStatus.LOCKED:
-            raise ForbiddenError("Account is locked. Contact administrator.")
+            raise ForbiddenError("Account is locked due to too many failed attempts. Use 'Forgot Password' to reset.")
         if user.status == UserStatus.INACTIVE:
-            raise ForbiddenError("Account is inactive.")
+            raise ForbiddenError("Account is inactive. Contact your administrator.")
 
         user.failed_login_attempts = 0
         user.last_login_at = datetime.now(timezone.utc)
+        if user.status == UserStatus.LOCKED:
+            user.status = UserStatus.ACTIVE  # auto-unlock on correct password
         await self.db.commit()
-        await audit(self.db, AuditAction.LOGIN,
-            user_id=user.id, user_email=user.email,
-            org_id=organization.id, org_slug=organization.slug,
-            detail="Successful login", request=request)
+        try:
+            await audit(self.db, AuditAction.LOGIN,
+                user_id=user.id, user_email=user.email,
+                org_id=organization.id if organization else None,
+                org_slug=organization.slug if organization else None,
+                detail="Successful login", request=request)
+        except Exception:
+            pass
 
         extra_claims = {
             "org_id": str(organization.id),
