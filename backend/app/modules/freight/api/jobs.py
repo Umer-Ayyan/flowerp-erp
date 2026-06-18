@@ -115,7 +115,12 @@ async def list_jobs(
 async def create_job(data: JobCreate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     org_id = _org(current_user)
     job_no = data.job_no or _auto_job_no()
-    payload = data.model_dump(exclude={"job_no"})
+    payload = data.model_dump(exclude={"job_no"}, exclude_none=True)
+    # Auto-calc selling/buying totals from charges if not provided
+    if not payload.get("selling_total") and payload.get("charges"):
+        payload["selling_total"] = sum(float(c.get("sell", 0)) for c in payload["charges"])
+    if not payload.get("buying_total") and payload.get("charges"):
+        payload["buying_total"] = sum(float(c.get("buy", 0)) for c in payload["charges"])
     # Auto-calc profit
     if payload.get("selling_total") and payload.get("buying_total"):
         payload["profit"] = (payload["selling_total"] or 0) - (payload["buying_total"] or 0)
