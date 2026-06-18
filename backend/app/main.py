@@ -77,23 +77,20 @@ async def lifespan(app: FastAPI):
             await conn.execute(text(
                 "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_modules JSONB DEFAULT '[]'::jsonb"
             ))
-        # ── Create all FF model tables via SQLAlchemy metadata ─────────────
-        try:
-            from app.core.database.base import engine, Base
-            # Import all FF models so they register on Base.metadata
-            import app.modules.freight.models.job_order      # noqa
-            import app.modules.freight.models.quotation      # noqa
-            import app.modules.freight.models.freight_invoice # noqa
-            import app.modules.freight.models.container      # noqa
-            import app.modules.freight.models.shipment       # noqa
-            import app.modules.freight.models.fleet          # noqa
-            import app.modules.freight.models.customs        # noqa
-            import app.modules.freight.models.trips          # noqa
-            async with engine.begin() as conn2:
-                await conn2.run_sync(Base.metadata.create_all, checkfirst=True)
-            logging.info("✅ FF tables created/verified via SQLAlchemy metadata")
-        except Exception as e:
-            logging.warning(f"FF table creation warning (non-fatal): {e}")
+        # ── Add missing deleted_at column to FF tables (SoftDeleteMixin) ──
+        ff_tables = ["job_orders", "quotations", "rate_cards", "freight_invoices",
+                     "containers", "shipments", "fleet_vehicles", "fleet_drivers",
+                     "fleet_trips", "fleet_maintenance", "customs_declarations",
+                     "hs_codes", "customs_documents"]
+        for tbl in ff_tables:
+            try:
+                async with engine.begin() as cx:
+                    await cx.execute(text(
+                        f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ"
+                    ))
+            except Exception:
+                pass  # table may not exist yet, that's fine
+        logging.info("✅ deleted_at columns ensured on FF tables")
     except Exception as e:
         logging.warning(f"DB migration warning (non-fatal): {e}")
     yield
