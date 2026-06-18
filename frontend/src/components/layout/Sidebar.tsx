@@ -141,7 +141,7 @@ export function Sidebar() {
 
       {/* Bottom */}
       <div className="px-4 py-3 border-t border-white/10 space-y-2">
-        {user?.is_superuser && (
+        {user?.is_platform_admin && (
           <Link
             href="/admin"
             className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-violet-400 hover:bg-violet-500/10 border border-violet-500/20 transition-all"

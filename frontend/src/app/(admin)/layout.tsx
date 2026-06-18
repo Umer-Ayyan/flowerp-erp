@@ -17,19 +17,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (!hydrated) return;
     if (!isAuthenticated) { router.replace("/login"); return; }
-    // Must be superuser AND match platform admin email (if env is set)
-    const emailMatch = !PLATFORM_ADMIN_EMAIL ||
-      user?.email?.toLowerCase() === PLATFORM_ADMIN_EMAIL.toLowerCase();
-    if (!user?.is_superuser || !emailMatch) {
+    // Must be platform admin (backend-verified flag)
+    if (!user?.is_platform_admin) {
       router.replace("/dashboard");
       return;
     }
   }, [hydrated, isAuthenticated, user]);
 
-  const emailMatch = !PLATFORM_ADMIN_EMAIL ||
-    user?.email?.toLowerCase() === PLATFORM_ADMIN_EMAIL.toLowerCase();
-
-  if (!hydrated || !isAuthenticated || !user?.is_superuser || !emailMatch) {
+  if (!hydrated || !isAuthenticated || !user?.is_platform_admin) {
     return (
       <div className="flex h-screen items-center justify-center bg-[#060612]">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500" />

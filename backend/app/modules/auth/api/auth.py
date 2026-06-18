@@ -82,6 +82,12 @@ async def get_me(
     user_data = UserResponse.model_validate(current_user).model_dump()
     user_data["industry"] = industry
     user_data["enabled_modules"] = enabled_modules
+    # Platform admin = email matches PLATFORM_ADMIN_EMAIL env var
+    platform_admin_email = settings.PLATFORM_ADMIN_EMAIL or ""
+    user_data["is_platform_admin"] = (
+        bool(platform_admin_email) and
+        current_user.email.lower() == platform_admin_email.lower()
+    )
     return user_data
 
 
