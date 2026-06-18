@@ -5,13 +5,26 @@ from datetime import datetime, timezone, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from pydantic import BaseModel, EmailStr, field_validator
-import re
+import re, hashlib, secrets, logging
 
 from app.core.security import create_access_token, create_refresh_token, get_password_hash
 from app.modules.auth.models.organization import Organization, OrganizationSettings, SubscriptionPlan, OrganizationStatus
 from app.modules.auth.models.user import User, UserStatus
 from app.shared.exceptions import BusinessRuleError
 from app.core.modules.registry import get_modules_for_industry, INDUSTRY_LABELS, Industry
+
+logger = logging.getLogger(__name__)
+
+
+def _hash_nic(nic: str) -> str:
+    """Hash NIC with SHA-256 for privacy — we never store raw NIC."""
+    normalized = re.sub(r"[-\s]", "", nic)
+    return hashlib.sha256(f"flowerp_nic_{normalized}".encode()).hexdigest()
+
+
+def _normalize_nic(nic: str) -> str:
+    """Strip dashes/spaces, return 13 digits."""
+    return re.sub(r"[-\s]", "", nic)
 
 # Disposable/temp email domains — blocked from registering
 BLOCKED_EMAIL_DOMAINS = {
@@ -61,6 +74,7 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str
     phone: str | None = None
+    nic: str | None = None   # Pakistan CNIC: 13 digits (XXXXX-XXXXXXX-X)
 
     @field_validator("industry")
     @classmethod
@@ -86,6 +100,16 @@ class RegisterRequest(BaseModel):
             raise ValueError("Please use a real business or personal email address. Temporary email services are not allowed.")
         return v
 
+    @field_validator("nic")
+    @classmethod
+    def validate_nic(cls, v: str | None) -> str | None:
+        if not v:
+            return None
+        normalized = re.sub(r"[-\s]", "", v)
+        if not re.match(r"^\d{13}$", normalized):
+            raise ValueError("NIC must be 13 digits. Format: XXXXX-XXXXXXX-X")
+        return normalized
+
     @field_validator("password")
     @classmethod
     def validate_password(cls, v: str) -> str:
@@ -95,6 +119,18 @@ class RegisterRequest(BaseModel):
 
 
 async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict:
+    # ── NIC uniqueness check ──────────────────────────────────────────────────
+    if data.nic:
+        nic_hash = _hash_nic(data.nic)
+        existing_nic = await db.execute(
+            select(User).where(User.nic_hash == nic_hash)
+        )
+        if existing_nic.scalar_one_or_none():
+            raise BusinessRuleError(
+                "A free trial has already been used with this NIC. "
+                "Contact us on WhatsApp 0302-1234790 to upgrade."
+            )
+
     # Check slug uniqueness
     existing = await db.execute(
         select(Organization).where(Organization.slug == data.slug)
@@ -145,10 +181,15 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
         last_name=data.last_name,
         is_superuser=True,   # Owner of org gets full access
         status=UserStatus.ACTIVE,
+        nic_hash=_hash_nic(data.nic) if data.nic else None,
+        email_verified=False,
     )
     db.add(user)
     await db.commit()
     await db.refresh(user)
+
+    # ── Send OTP email ────────────────────────────────────────────────────────
+    otp_sent = await _send_otp(data.email, data.first_name)
 
     access_token = create_access_token(str(user.id), {
         "org_id": str(org.id),
@@ -160,6 +201,8 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
         "access_token": access_token,
         "refresh_token": refresh_token,
         "token_type": "bearer",
+        "requires_email_verification": True,
+        "email_otp_sent": otp_sent,
         "user": {
             "id": str(user.id),
             "email": user.email,
@@ -177,3 +220,71 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
         "industry": industry,
         "enabled_modules": enabled_modules,
     }
+
+
+# ── OTP helpers ───────────────────────────────────────────────────────────────
+
+OTP_TTL = 600  # 10 minutes
+
+
+async def _send_otp(email: str, name: str) -> bool:
+    """Generate OTP, store in Redis, send email."""
+    try:
+        from app.core.cache.redis_client import cache
+        from app.core.email import send_email, otp_email_html
+        otp = str(secrets.randbelow(900000) + 100000)  # 6-digit OTP
+        await cache.set(f"otp:{email}", otp, ttl=OTP_TTL)
+        return await send_email(email, "Your FlowERP verification code", otp_email_html(otp, name))
+    except Exception as e:
+        logger.error(f"OTP send failed: {e}")
+        return False
+
+
+async def verify_email_otp(db: AsyncSession, email: str, otp: str) -> dict:
+    """Verify OTP and mark email as verified. Returns updated user dict."""
+    from app.core.cache.redis_client import cache
+    from app.core.email import send_email, welcome_email_html
+
+    stored = await cache.get(f"otp:{email}")
+    if not stored:
+        raise BusinessRuleError("OTP expired or not found. Please request a new one.")
+    if stored != otp.strip():
+        raise BusinessRuleError("Invalid verification code. Please check and try again.")
+
+    # Mark email verified
+    result = await db.execute(select(User).where(User.email == email))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise BusinessRuleError("User not found.")
+
+    user.email_verified = True
+    await db.commit()
+
+    # Delete OTP from Redis
+    await cache.delete(f"otp:{email}")
+
+    # Send welcome email
+    result2 = await db.execute(
+        select(Organization).where(Organization.id == user.organization_id)
+    )
+    org = result2.scalar_one_or_none()
+    if org:
+        await send_email(
+            email,
+            f"Welcome to FlowERP, {user.first_name}! 🎉",
+            welcome_email_html(user.first_name, org.name)
+        )
+
+    return {"success": True, "email": email, "message": "Email verified successfully."}
+
+
+async def resend_otp(email: str, first_name: str) -> dict:
+    """Resend OTP — rate limited: max 3 resends."""
+    from app.core.cache.redis_client import cache
+    resend_key = f"otp_resend_count:{email}"
+    count = await cache.get(resend_key) or "0"
+    if int(count) >= 3:
+        raise BusinessRuleError("Too many OTP requests. Please wait 10 minutes and try again.")
+    await cache.set(resend_key, str(int(count) + 1), ttl=OTP_TTL)
+    sent = await _send_otp(email, first_name)
+    return {"sent": sent, "message": "Verification code sent to your email."}
