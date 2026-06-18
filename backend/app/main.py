@@ -91,6 +91,23 @@ async def lifespan(app: FastAPI):
             except Exception:
                 pass  # table may not exist yet, that's fine
         logging.info("✅ deleted_at columns ensured on FF tables")
+        # ── Make org owners superusers (fix for permission system) ────────
+        # Each org's first/only user (the owner who registered) should be superuser
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    UPDATE users u
+                    SET is_superuser = TRUE
+                    WHERE u.is_superuser = FALSE
+                    AND NOT EXISTS (
+                        SELECT 1 FROM users u2
+                        WHERE u2.organization_id = u.organization_id
+                        AND u2.created_at < u.created_at
+                    )
+                """))
+            logging.info("✅ Org owners set as superuser")
+        except Exception as e2:
+            logging.warning(f"Owner superuser migration warning: {e2}")
     except Exception as e:
         logging.warning(f"DB migration warning (non-fatal): {e}")
     yield
