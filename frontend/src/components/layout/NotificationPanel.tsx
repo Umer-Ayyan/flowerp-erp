@@ -14,13 +14,7 @@ export interface Notification {
   color: string;
 }
 
-export const INITIAL_NOTIFICATIONS: Notification[] = [
-  { id: 1, type: "order",   title: "New Sales Order",       body: "SO-2025-0042 placed by Ahmed Traders",  time: "2 min ago",  read: false, icon: ShoppingCart,  color: "text-violet-600 bg-violet-50"  },
-  { id: 2, type: "stock",   title: "Low Stock Alert",       body: "Surf Excel 1kg — only 5 units left",    time: "15 min ago", read: false, icon: AlertTriangle, color: "text-orange-500 bg-orange-50"  },
-  { id: 3, type: "stock",   title: "Low Stock Alert",       body: "Ariel 500g — only 3 units remaining",  time: "1 hr ago",   read: false, icon: AlertTriangle, color: "text-orange-500 bg-orange-50"  },
-  { id: 4, type: "grn",     title: "GRN Received",          body: "GRN-2025-0018 from Unilever confirmed", time: "3 hr ago",   read: true,  icon: Package,       color: "text-emerald-600 bg-emerald-50" },
-  { id: 5, type: "invoice", title: "Invoice Paid",          body: "INV-2025-0031 — PKR 45,200 received",  time: "Yesterday",  read: true,  icon: CheckCircle,   color: "text-blue-600 bg-blue-50"       },
-];
+export const INITIAL_NOTIFICATIONS: Notification[] = [];
 
 interface NotificationPanelProps {
   open: boolean;
