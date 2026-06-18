@@ -134,7 +134,8 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
         except BusinessRuleError:
             raise
         except Exception:
-            # Column may not exist yet — skip NIC check gracefully
+            # Column may not exist yet — rollback aborted tx and skip NIC check
+            await db.rollback()
             logger.warning("nic_hash column not ready yet, skipping NIC uniqueness check")
 
     # Check slug uniqueness
