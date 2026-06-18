@@ -211,7 +211,7 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 
 @app.get("/debug/tables")
 async def debug_tables():
-    """Temp debug endpoint — check if FF tables exist."""
+    """Temp debug endpoint — check if FF tables exist + columns."""
     try:
         from app.core.database.base import engine
         from sqlalchemy import text
@@ -220,7 +220,12 @@ async def debug_tables():
                 "SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY table_name"
             ))
             tables = [r[0] for r in result.fetchall()]
-        return {"tables": tables}
+            # Check job_orders columns
+            cols_result = await conn.execute(text(
+                "SELECT column_name, data_type FROM information_schema.columns WHERE table_name='job_orders' ORDER BY ordinal_position"
+            ))
+            job_cols = [{"col": r[0], "type": r[1]} for r in cols_result.fetchall()]
+        return {"tables": tables, "job_orders_columns": job_cols}
     except Exception as e:
         return {"error": str(e)}
 
