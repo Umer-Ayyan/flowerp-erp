@@ -53,7 +53,15 @@ export const useAuthStore = create<AuthState>()(
         const slug = orgSlug || data.user?.org_slug || "";
         Cookies.set("org_slug", slug, { expires: 30, sameSite: "lax" });
 
-        set({ user: data.user, isAuthenticated: true });
+        // Fetch full user profile with enabled_modules + industry
+        try {
+          const meRes = await api.get("/auth/me", {
+            headers: { Authorization: `Bearer ${data.access_token}` },
+          });
+          set({ user: { ...data.user, ...meRes.data }, isAuthenticated: true });
+        } catch {
+          set({ user: data.user, isAuthenticated: true });
+        }
       },
 
       logout: async () => {
