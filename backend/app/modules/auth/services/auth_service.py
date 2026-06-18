@@ -21,24 +21,41 @@ class AuthService:
         self.db = db
 
     async def login(self, data: LoginRequest, request: Request = None) -> TokenResponse:
-        org = await self.db.execute(
-            select(Organization).where(
-                Organization.slug == data.organization_slug,
-                Organization.is_deleted == False,
+        # If slug provided, find org by slug; otherwise find user by email directly
+        if data.organization_slug:
+            org = await self.db.execute(
+                select(Organization).where(
+                    Organization.slug == data.organization_slug,
+                    Organization.is_deleted == False,
+                )
             )
-        )
-        organization = org.scalar_one_or_none()
-        if not organization:
-            raise UnauthorizedError("Invalid credentials")
-
-        result = await self.db.execute(
-            select(User).where(
-                User.email == data.email,
-                User.organization_id == organization.id,
-                User.is_deleted == False,
+            organization = org.scalar_one_or_none()
+            if not organization:
+                raise UnauthorizedError("Invalid credentials")
+            result = await self.db.execute(
+                select(User).where(
+                    User.email == data.email,
+                    User.organization_id == organization.id,
+                    User.is_deleted == False,
+                )
             )
-        )
-        user = result.scalar_one_or_none()
+            user = result.scalar_one_or_none()
+        else:
+            # No slug — find user by email (works if email is unique across platform)
+            result = await self.db.execute(
+                select(User).where(
+                    User.email == data.email,
+                    User.is_deleted == False,
+                )
+            )
+            user = result.scalar_one_or_none()
+            if user:
+                org_result = await self.db.execute(
+                    select(Organization).where(Organization.id == user.organization_id)
+                )
+                organization = org_result.scalar_one_or_none()
+            else:
+                organization = None
 
         if not user or not verify_password(data.password, user.hashed_password):
             if user:
