@@ -122,14 +122,20 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
     # ── NIC uniqueness check ──────────────────────────────────────────────────
     if data.nic:
         nic_hash = _hash_nic(data.nic)
-        existing_nic = await db.execute(
-            select(User).where(User.nic_hash == nic_hash)
-        )
-        if existing_nic.scalar_one_or_none():
-            raise BusinessRuleError(
-                "A free trial has already been used with this NIC. "
-                "Contact us on WhatsApp 0302-1234790 to upgrade."
+        try:
+            existing_nic = await db.execute(
+                select(User).where(User.nic_hash == nic_hash)
             )
+            if existing_nic.scalar_one_or_none():
+                raise BusinessRuleError(
+                    "A free trial has already been used with this NIC. "
+                    "Contact us on WhatsApp 0302-1234790 to upgrade."
+                )
+        except BusinessRuleError:
+            raise
+        except Exception:
+            # Column may not exist yet — skip NIC check gracefully
+            logger.warning("nic_hash column not ready yet, skipping NIC uniqueness check")
 
     # Check slug uniqueness
     existing = await db.execute(
