@@ -8,7 +8,7 @@ from app.modules.auth.schemas.auth import LoginRequest, TokenResponse, RefreshTo
 from app.modules.auth.schemas.user import UserResponse
 from app.modules.auth.services.auth_service import AuthService
 from app.modules.auth.api.deps import get_current_user
-from app.modules.auth.models.user import User
+from app.modules.auth.models.user import User, UserStatus
 from app.core.security.auth import verify_password, get_password_hash
 
 router = APIRouter()
@@ -230,11 +230,11 @@ async def forgot_password(request: Request = None, db: AsyncSession = Depends(ge
     user = result.scalar_one_or_none()
     if user:
         from app.core.cache.redis_client import cache
-        from app.core.email import send_email, otp_email_html
+        from app.core.email import send_email, reset_password_email_html
         import secrets
         otp = str(secrets.randbelow(900000) + 100000)
         await cache.set(f"pwd_reset:{email}", otp, ttl=600)
-        await send_email(email, "FlowERP — Password Reset Code", otp_email_html(otp, user.first_name))
+        await send_email(email, "FlowERP — Password Reset Code", reset_password_email_html(otp, user.first_name))
     return {"message": "If this email is registered, you will receive a reset code shortly."}
 
 
@@ -252,7 +252,7 @@ async def reset_password(request: Request = None, db: AsyncSession = Depends(get
     if len(new_password) < 8:
         raise HTTPException(400, detail="Password must be at least 8 characters")
     stored = await cache.get(f"pwd_reset:{email}")
-    if not stored or stored != otp:
+    if not stored or str(stored).strip() != str(otp).strip():
         raise HTTPException(400, detail="Invalid or expired reset code")
     result = await db.execute(sa_select(User).where(User.email == email))
     user = result.scalar_one_or_none()

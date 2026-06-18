@@ -40,27 +40,22 @@ async def send_email(to: str, subject: str, html: str) -> bool:
         return False
 
 
-def otp_email_html(otp: str, name: str) -> str:
-    return f"""
-<!DOCTYPE html>
+def _otp_box_html(otp: str, name: str, title: str, subtitle: str) -> str:
+    return f"""<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
 <body style="margin:0;padding:0;background:#060612;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
   <div style="max-width:480px;margin:40px auto;background:#0d0d20;border:1px solid rgba(255,255,255,0.08);border-radius:16px;overflow:hidden;">
-    <!-- Header -->
     <div style="background:linear-gradient(135deg,#7c3aed,#f97316);padding:24px;text-align:center;">
       <h1 style="margin:0;color:#fff;font-size:22px;font-weight:800;">Flow<span style="color:#fde68a;">ERP</span></h1>
     </div>
-    <!-- Body -->
     <div style="padding:32px;">
       <p style="color:#e2e8f0;font-size:15px;margin:0 0 8px;">Hi {name},</p>
-      <p style="color:#94a3b8;font-size:14px;margin:0 0 28px;">
-        Use the verification code below to complete your FlowERP registration.
+      <p style="color:#94a3b8;font-size:14px;margin:0 0 28px;">{subtitle}
         This code expires in <strong style="color:#e2e8f0;">10 minutes</strong>.
       </p>
-      <!-- OTP Box -->
       <div style="background:rgba(124,58,237,0.1);border:2px solid rgba(124,58,237,0.3);border-radius:12px;padding:20px;text-align:center;margin-bottom:28px;">
-        <p style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:2px;margin:0 0 8px;">Verification Code</p>
+        <p style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:2px;margin:0 0 8px;">{title}</p>
         <p style="color:#fff;font-size:40px;font-weight:900;letter-spacing:12px;margin:0;font-family:monospace;">{otp}</p>
       </div>
       <p style="color:#64748b;font-size:12px;margin:0;">
@@ -68,16 +63,28 @@ def otp_email_html(otp: str, name: str) -> str:
         Never share this code with anyone.
       </p>
     </div>
-    <!-- Footer -->
     <div style="padding:16px 32px;border-top:1px solid rgba(255,255,255,0.05);">
-      <p style="color:#475569;font-size:11px;margin:0;text-align:center;">
-        © 2026 FlowERP · Pakistan's #1 Freight ERP
-      </p>
+      <p style="color:#475569;font-size:11px;margin:0;text-align:center;">© 2026 FlowERP · Pakistan's #1 ERP</p>
     </div>
   </div>
 </body>
-</html>
-"""
+</html>"""
+
+
+def otp_email_html(otp: str, name: str) -> str:
+    return _otp_box_html(
+        otp, name,
+        title="Verification Code",
+        subtitle="Use the code below to verify your email and complete registration.",
+    )
+
+
+def reset_password_email_html(otp: str, name: str) -> str:
+    return _otp_box_html(
+        otp, name,
+        title="Password Reset Code",
+        subtitle="Use the code below to reset your FlowERP password.",
+    )
 
 
 def welcome_email_html(name: str, org_name: str, trial_days: int = 14) -> str:
