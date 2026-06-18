@@ -101,19 +101,21 @@ const STEPS = [
 const PLANS = [
   {
     name: 'Starter',
-    price: '49',
+    price: '4,999',
     desc: 'Perfect for small businesses',
     features: ['Up to 5 users', '3 Warehouses', 'Sales & Inventory', 'Basic Reports', 'Email support'],
     cta: 'Get Started',
     highlight: false,
+    wa: 'Hi%2C%20I%20want%20to%20upgrade%20to%20FlowERP%20Starter%20plan%20(PKR%204%2C999%2Fmo)',
   },
   {
     name: 'Business',
-    price: '129',
+    price: '12,999',
     desc: 'For growing businesses',
     features: ['Up to 25 users', 'Unlimited Warehouses', 'All Modules', 'Advanced Analytics', 'Priority support', 'Custom roles'],
-    cta: 'Start Free Trial',
+    cta: 'Upgrade Now',
     highlight: true,
+    wa: 'Hi%2C%20I%20want%20to%20upgrade%20to%20FlowERP%20Business%20plan%20(PKR%2012%2C999%2Fmo)',
   },
   {
     name: 'Enterprise',
@@ -122,6 +124,7 @@ const PLANS = [
     features: ['Unlimited users', 'Dedicated server', 'Custom integrations', 'On-site training', 'SLA guarantee', 'White label'],
     cta: 'Contact Sales',
     highlight: false,
+    wa: 'Hi%2C%20I%20want%20to%20know%20about%20FlowERP%20Enterprise%20plan',
   },
 ];
 
@@ -541,7 +544,7 @@ export default function LandingPage() {
             <p className="text-gray-400 text-lg">Transparent monthly pricing. No hidden fees.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6 gsap-stagger">
-            {PLANS.map(({ name, price, desc, features, cta, highlight }) => (
+            {PLANS.map(({ name, price, desc, features, cta, highlight, wa }) => (
               <motion.div
                 key={name}
                 className={`gsap-item relative rounded-2xl p-7 flex flex-col ${
@@ -579,14 +582,15 @@ export default function LandingPage() {
                     </li>
                   ))}
                 </ul>
-                <Link href={name === 'Enterprise' ? 'mailto:teams@suvora.tech?subject=FlowERP Enterprise Plan' : '/register'}
-                  className={`text-center py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                <a href={`https://wa.me/923021234790?text=${wa}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className={`text-center py-3 rounded-xl text-sm font-semibold transition-all duration-200 block ${
                     highlight
                       ? 'bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40'
                       : 'border border-white/15 hover:border-white/25 text-gray-300 hover:text-white hover:bg-white/5'
                   }`}>
                   {cta}
-                </Link>
+                </a>
               </motion.div>
             ))}
           </div>
