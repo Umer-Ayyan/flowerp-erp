@@ -206,6 +206,35 @@ async def general_exception_handler(request: Request, exc: Exception):
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
 
+@app.get("/debug/job-test")
+async def debug_job_test():
+    """Try inserting a test job and return real error."""
+    import traceback
+    try:
+        from app.core.database.base import AsyncSessionLocal
+        from app.modules.freight.models.job_order import JobOrder, JobType, JobStatus
+        import uuid
+        async with AsyncSessionLocal() as db:
+            # Use a fixed org_id that exists
+            result = await db.execute(__import__('sqlalchemy').text("SELECT id FROM organizations LIMIT 1"))
+            row = result.fetchone()
+            if not row:
+                return {"error": "no orgs found"}
+            org_id = row[0]
+            j = JobOrder(
+                organization_id=org_id,
+                job_no=f"DEBUG-{uuid.uuid4().hex[:6].upper()}",
+                job_type=JobType.IMPORT,
+                status=JobStatus.DRAFT,
+            )
+            db.add(j)
+            await db.commit()
+            await db.refresh(j)
+            return {"success": True, "job_id": str(j.id), "job_no": j.job_no}
+    except Exception as e:
+        return {"error": str(e), "traceback": traceback.format_exc()}
+
+
 @app.get("/debug/tables")
 async def debug_tables():
     """Temp debug endpoint — check if FF tables exist + columns."""
