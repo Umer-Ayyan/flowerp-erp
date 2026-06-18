@@ -6,4 +6,5 @@ from .grn import router as grn_router
 router = APIRouter()
 router.include_router(vendors_router, prefix="/vendors")
 router.include_router(po_router, prefix="/orders")
+router.include_router(po_router, prefix="/purchase-orders")  # alias for frontend
 router.include_router(grn_router, prefix="/grn")
