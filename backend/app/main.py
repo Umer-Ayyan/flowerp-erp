@@ -393,6 +393,22 @@ async def check_user(email: str):
         }
 
 
+@app.get("/debug/delete-org")
+async def delete_org(org_id: str, secret: str):
+    """Hard delete an org and all its data. Requires admin secret."""
+    if secret != settings.PLATFORM_ADMIN_SECRET:
+        return {"error": "Unauthorized"}
+    from app.core.database.base import engine
+    from sqlalchemy import text
+    async with engine.begin() as cx:
+        # Delete in order to avoid FK violations
+        for tbl in ["user_sessions", "user_roles", "role_permissions", "roles",
+                    "organization_settings", "users"]:
+            await cx.execute(text(f"DELETE FROM {tbl} WHERE organization_id = :oid"), {"oid": org_id})
+        await cx.execute(text("DELETE FROM organizations WHERE id = :oid"), {"oid": org_id})
+    return {"deleted": True, "org_id": org_id}
+
+
 @app.get("/")
 async def root():
     return {"message": f"Welcome to {settings.APP_NAME} API", "docs": "/api/docs"}
