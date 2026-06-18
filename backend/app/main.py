@@ -209,6 +209,22 @@ async def general_exception_handler(request: Request, exc: Exception):
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
 
+@app.get("/debug/tables")
+async def debug_tables():
+    """Temp debug endpoint — check if FF tables exist."""
+    try:
+        from app.core.database.base import engine
+        from sqlalchemy import text
+        async with engine.connect() as conn:
+            result = await conn.execute(text(
+                "SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY table_name"
+            ))
+            tables = [r[0] for r in result.fetchall()]
+        return {"tables": tables}
+    except Exception as e:
+        return {"error": str(e)}
+
+
 @app.get("/health")
 async def health_check():
     return {
