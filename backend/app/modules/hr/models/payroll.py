@@ -26,7 +26,7 @@ class SalaryComponent(TenantModel):
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     code: Mapped[str] = mapped_column(String(20), nullable=False)
-    type: Mapped[ComponentType] = mapped_column(SAEnum(ComponentType), nullable=False)
+    type: Mapped[ComponentType] = mapped_column(SAEnum(ComponentType, native_enum=False), nullable=False)
     is_taxable: Mapped[bool] = mapped_column(Boolean, default=True)
     is_percentage: Mapped[bool] = mapped_column(Boolean, default=False)
     percentage_of: Mapped[str | None] = mapped_column(String(50))  # "basic" or component code
@@ -39,7 +39,7 @@ class PayrollRun(TenantModel):
 
     month: Mapped[int] = mapped_column(nullable=False)
     year: Mapped[int] = mapped_column(nullable=False)
-    status: Mapped[PayrollStatus] = mapped_column(SAEnum(PayrollStatus), default=PayrollStatus.DRAFT)
+    status: Mapped[PayrollStatus] = mapped_column(SAEnum(PayrollStatus, native_enum=False), default=PayrollStatus.DRAFT)
     from_date: Mapped[date] = mapped_column(Date, nullable=False)
     to_date: Mapped[date] = mapped_column(Date, nullable=False)
     total_employees: Mapped[int] = mapped_column(default=0)
@@ -73,7 +73,7 @@ class Payslip(TenantModel):
     income_tax: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
 
     components: Mapped[list] = mapped_column(JSON, default=list)  # [{name, type, amount}]
-    status: Mapped[PayrollStatus] = mapped_column(SAEnum(PayrollStatus), default=PayrollStatus.DRAFT)
+    status: Mapped[PayrollStatus] = mapped_column(SAEnum(PayrollStatus, native_enum=False), default=PayrollStatus.DRAFT)
     payment_date: Mapped[date | None] = mapped_column(Date)
     payment_method: Mapped[str | None] = mapped_column(String(50))
     bank_transfer_ref: Mapped[str | None] = mapped_column(String(100))

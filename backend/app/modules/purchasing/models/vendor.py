@@ -18,7 +18,7 @@ class Vendor(TenantModel):
 
     code: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(300), nullable=False)
-    status: Mapped[VendorStatus] = mapped_column(SAEnum(VendorStatus), default=VendorStatus.ACTIVE)
+    status: Mapped[VendorStatus] = mapped_column(SAEnum(VendorStatus, native_enum=False), default=VendorStatus.ACTIVE)
     email: Mapped[str | None] = mapped_column(String(255))
     phone: Mapped[str | None] = mapped_column(String(20))
     contact_person: Mapped[str | None] = mapped_column(String(200))

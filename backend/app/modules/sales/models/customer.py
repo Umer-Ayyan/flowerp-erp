@@ -38,8 +38,8 @@ class Customer(TenantModel):
 
     code: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(300), nullable=False)
-    type: Mapped[CustomerType] = mapped_column(SAEnum(CustomerType), default=CustomerType.RETAIL)
-    status: Mapped[CustomerStatus] = mapped_column(SAEnum(CustomerStatus), default=CustomerStatus.ACTIVE)
+    type: Mapped[CustomerType] = mapped_column(SAEnum(CustomerType, native_enum=False), default=CustomerType.RETAIL)
+    status: Mapped[CustomerStatus] = mapped_column(SAEnum(CustomerStatus, native_enum=False), default=CustomerStatus.ACTIVE)
     group_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("customer_groups.id"))
     pricelist_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
 

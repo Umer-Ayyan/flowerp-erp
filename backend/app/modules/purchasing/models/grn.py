@@ -23,7 +23,7 @@ class GoodsReceipt(TenantModel):
     purchase_order_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("purchase_orders.id"))
     vendor_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("vendors.id"), nullable=False)
     warehouse_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False)
-    status: Mapped[GRNStatus] = mapped_column(SAEnum(GRNStatus), default=GRNStatus.DRAFT)
+    status: Mapped[GRNStatus] = mapped_column(SAEnum(GRNStatus, native_enum=False), default=GRNStatus.DRAFT)
     receipt_date: Mapped[date] = mapped_column(Date, nullable=False)
     vendor_invoice_number: Mapped[str | None] = mapped_column(String(100))
     vendor_invoice_date: Mapped[date | None] = mapped_column(Date)

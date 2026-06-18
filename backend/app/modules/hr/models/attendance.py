@@ -43,7 +43,7 @@ class Attendance(TenantModel):
 
     employee_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("employees.id"), nullable=False, index=True)
     attendance_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
-    status: Mapped[AttendanceStatus] = mapped_column(SAEnum(AttendanceStatus), nullable=False)
+    status: Mapped[AttendanceStatus] = mapped_column(SAEnum(AttendanceStatus, native_enum=False), nullable=False)
     check_in: Mapped[time | None] = mapped_column(Time)
     check_out: Mapped[time | None] = mapped_column(Time)
     working_hours: Mapped[float] = mapped_column(Numeric(4, 2), default=0)
@@ -64,7 +64,7 @@ class Leave(TenantModel):
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
     days: Mapped[float] = mapped_column(Numeric(4, 1), nullable=False)
     reason: Mapped[str | None] = mapped_column(Text)
-    status: Mapped[LeaveStatus] = mapped_column(SAEnum(LeaveStatus), default=LeaveStatus.PENDING)
+    status: Mapped[LeaveStatus] = mapped_column(SAEnum(LeaveStatus, native_enum=False), default=LeaveStatus.PENDING)
     approved_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     rejection_reason: Mapped[str | None] = mapped_column(Text)
 

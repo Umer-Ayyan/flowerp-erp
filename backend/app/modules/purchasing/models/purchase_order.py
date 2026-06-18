@@ -25,7 +25,7 @@ class PurchaseOrder(TenantModel):
     number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
     vendor_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("vendors.id"), nullable=False)
     warehouse_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False)
-    status: Mapped[POStatus] = mapped_column(SAEnum(POStatus), default=POStatus.DRAFT)
+    status: Mapped[POStatus] = mapped_column(SAEnum(POStatus, native_enum=False), default=POStatus.DRAFT)
 
     order_date: Mapped[date] = mapped_column(Date, nullable=False)
     expected_date: Mapped[date | None] = mapped_column(Date)

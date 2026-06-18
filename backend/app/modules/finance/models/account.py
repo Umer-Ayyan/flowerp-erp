@@ -45,8 +45,8 @@ class Account(TenantModel):
 
     code: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
-    type: Mapped[AccountType] = mapped_column(SAEnum(AccountType), nullable=False)
-    sub_type: Mapped[AccountSubType | None] = mapped_column(SAEnum(AccountSubType))
+    type: Mapped[AccountType] = mapped_column(SAEnum(AccountType, native_enum=False), nullable=False)
+    sub_type: Mapped[AccountSubType | None] = mapped_column(SAEnum(AccountSubType, native_enum=False))
     parent_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("accounts.id"))
     description: Mapped[str | None] = mapped_column(Text)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -73,7 +73,7 @@ class JournalEntry(TenantModel):
 
     number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
     entry_date: Mapped[date] = mapped_column(Date, nullable=False)
-    status: Mapped[JournalEntryStatus] = mapped_column(SAEnum(JournalEntryStatus), default=JournalEntryStatus.DRAFT)
+    status: Mapped[JournalEntryStatus] = mapped_column(SAEnum(JournalEntryStatus, native_enum=False), default=JournalEntryStatus.DRAFT)
     reference_type: Mapped[str | None] = mapped_column(String(50))
     reference_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     reference_number: Mapped[str | None] = mapped_column(String(100))

@@ -51,8 +51,8 @@ class Product(TenantModel):
     description: Mapped[str | None] = mapped_column(Text)
     category_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("product_categories.id"))
     uom_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("units_of_measure.id"), nullable=False)
-    type: Mapped[ProductType] = mapped_column(SAEnum(ProductType), default=ProductType.STORABLE)
-    status: Mapped[ProductStatus] = mapped_column(SAEnum(ProductStatus), default=ProductStatus.ACTIVE)
+    type: Mapped[ProductType] = mapped_column(SAEnum(ProductType, native_enum=False), default=ProductType.STORABLE)
+    status: Mapped[ProductStatus] = mapped_column(SAEnum(ProductStatus, native_enum=False), default=ProductStatus.ACTIVE)
 
     # Pricing
     cost_price: Mapped[float] = mapped_column(Numeric(14, 4), default=0)

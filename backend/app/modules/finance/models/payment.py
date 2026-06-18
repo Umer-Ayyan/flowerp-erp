@@ -35,9 +35,9 @@ class Payment(TenantModel):
     __tablename__ = "payments"
 
     number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
-    payment_type: Mapped[PaymentType] = mapped_column(SAEnum(PaymentType), nullable=False)
-    payment_method: Mapped[PaymentMethod] = mapped_column(SAEnum(PaymentMethod), nullable=False)
-    status: Mapped[PaymentStatus] = mapped_column(SAEnum(PaymentStatus), default=PaymentStatus.PENDING)
+    payment_type: Mapped[PaymentType] = mapped_column(SAEnum(PaymentType, native_enum=False), nullable=False)
+    payment_method: Mapped[PaymentMethod] = mapped_column(SAEnum(PaymentMethod, native_enum=False), nullable=False)
+    status: Mapped[PaymentStatus] = mapped_column(SAEnum(PaymentStatus, native_enum=False), default=PaymentStatus.PENDING)
 
     payment_date: Mapped[date] = mapped_column(Date, nullable=False)
     amount: Mapped[float] = mapped_column(Numeric(14, 2), nullable=False)

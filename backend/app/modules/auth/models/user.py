@@ -48,7 +48,7 @@ class User(TenantModel):
     last_name: Mapped[str] = mapped_column(String(100), nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     avatar_url: Mapped[str | None] = mapped_column(String(500))
-    status: Mapped[UserStatus] = mapped_column(SAEnum(UserStatus), default=UserStatus.INVITED)
+    status: Mapped[UserStatus] = mapped_column(SAEnum(UserStatus, native_enum=False), default=UserStatus.INVITED)
     is_superuser: Mapped[bool] = mapped_column(Boolean, default=False)
     last_login_at: Mapped[datetime | None] = mapped_column(nullable=True)
     failed_login_attempts: Mapped[int] = mapped_column(default=0)

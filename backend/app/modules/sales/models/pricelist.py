@@ -34,7 +34,7 @@ class PriceListItem(TenantModel):
     pricelist_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("price_lists.id"), nullable=False)
     product_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("products.id"), nullable=False)
     variant_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("product_variants.id"))
-    price_type: Mapped[PriceType] = mapped_column(SAEnum(PriceType), default=PriceType.FIXED)
+    price_type: Mapped[PriceType] = mapped_column(SAEnum(PriceType, native_enum=False), default=PriceType.FIXED)
     price: Mapped[float] = mapped_column(Numeric(14, 4), nullable=False)
     min_quantity: Mapped[float] = mapped_column(Numeric(14, 4), default=1)
     max_quantity: Mapped[float | None] = mapped_column(Numeric(14, 4))
