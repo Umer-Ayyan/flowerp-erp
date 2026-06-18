@@ -14,15 +14,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => { setHydrated(true); }, []);
 
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "";
+  const isLoginPage = pathname === "/admin/login";
+
   useEffect(() => {
-    if (!hydrated) return;
-    if (!isAuthenticated) { router.replace("/login"); return; }
-    // Must be platform admin (backend-verified flag)
-    if (!user?.is_platform_admin) {
-      router.replace("/dashboard");
-      return;
-    }
-  }, [hydrated, isAuthenticated, user]);
+    if (!hydrated || isLoginPage) return;
+    if (!isAuthenticated) { router.replace("/admin/login"); return; }
+    if (!user?.is_platform_admin) { router.replace("/admin/login"); return; }
+  }, [hydrated, isAuthenticated, user, isLoginPage]);
+
+  // Always render login page without checks
+  if (isLoginPage) return <>{children}</>;
 
   if (!hydrated || !isAuthenticated || !user?.is_platform_admin) {
     return (
