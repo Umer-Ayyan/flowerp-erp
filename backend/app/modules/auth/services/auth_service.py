@@ -41,21 +41,90 @@ class AuthService:
             )
             user = result.scalar_one_or_none()
         else:
-            # No slug — find user by email (works if email is unique across platform)
-            result = await self.db.execute(
-                select(User).where(
-                    User.email == data.email,
-                    User.is_deleted == False,
+            # No slug — find user by email using raw SQL to avoid column issues
+            from sqlalchemy import text as sa_text
+            try:
+                raw = await self.db.execute(
+                    sa_text("""
+                        SELECT u.id, u.email, u.hashed_password, u.status,
+                               u.is_superuser, u.failed_login_attempts,
+                               u.first_name, u.last_name, u.organization_id,
+                               u.is_deleted
+                        FROM users u
+                        WHERE u.email = :email AND u.is_deleted = false
+                        LIMIT 1
+                    """),
+                    {"email": data.email.lower().strip()}
                 )
+                row = raw.fetchone()
+            except Exception:
+                await self.db.rollback()
+                raise UnauthorizedError("Invalid email or password")
+
+            if not row:
+                raise UnauthorizedError("Invalid email or password")
+
+            from app.core.security import verify_password as vp
+            if not vp(data.password, row.hashed_password):
+                raise UnauthorizedError("Invalid email or password")
+
+            import uuid as _uuid
+            from app.modules.auth.models.user import UserStatus as US
+            status_val = row.status if isinstance(row.status, str) else str(row.status)
+            if status_val.upper() == "LOCKED":
+                raise ForbiddenError("Account is locked due to too many failed attempts. Use 'Forgot Password' to reset.")
+            if status_val.upper() == "INACTIVE":
+                raise ForbiddenError("Account is inactive. Contact your administrator.")
+
+            org_result = await self.db.execute(
+                select(Organization).where(Organization.id == _uuid.UUID(str(row.organization_id)))
             )
-            user = result.scalar_one_or_none()
-            if user:
-                org_result = await self.db.execute(
-                    select(Organization).where(Organization.id == user.organization_id)
-                )
-                organization = org_result.scalar_one_or_none()
-            else:
-                organization = None
+            organization = org_result.scalar_one_or_none()
+
+            # Update last_login via raw SQL
+            await self.db.execute(
+                sa_text("UPDATE users SET last_login_at = NOW(), failed_login_attempts = 0 WHERE id = :uid"),
+                {"uid": str(row.id)}
+            )
+            await self.db.commit()
+
+            extra_claims = {
+                "org_id": str(organization.id) if organization else str(row.organization_id),
+                "org_slug": organization.slug if organization else "",
+            }
+            access_token = create_access_token(str(row.id), extra_claims)
+            refresh_token = create_refresh_token(str(row.id))
+
+            refresh_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
+            session = UserSession(
+                user_id=_uuid.UUID(str(row.id)),
+                organization_id=_uuid.UUID(str(row.organization_id)),
+                refresh_token_hash=refresh_hash,
+                ip_address=request.client.host if request else None,
+                user_agent=request.headers.get("user-agent") if request else None,
+                expires_at=datetime.now(timezone.utc) + timedelta(days=30),
+            )
+            self.db.add(session)
+            await self.db.commit()
+
+            return TokenResponse(
+                access_token=access_token,
+                refresh_token=refresh_token,
+                token_type="bearer",
+                expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+                user={
+                    "id": str(row.id),
+                    "email": row.email,
+                    "first_name": row.first_name,
+                    "last_name": row.last_name,
+                    "full_name": f"{row.first_name} {row.last_name}",
+                    "is_superuser": row.is_superuser,
+                    "organization_id": str(row.organization_id),
+                    "org_slug": organization.slug if organization else "",
+                    "permissions": [],
+                    "avatar_url": None,
+                },
+            )
 
         if not user or not verify_password(data.password, user.hashed_password):
             if user:
