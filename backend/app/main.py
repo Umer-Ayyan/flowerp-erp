@@ -321,6 +321,28 @@ async def health_check():
     }
 
 
+@app.get("/debug/fix-user-columns")
+async def fix_user_columns():
+    """Force-add nic_hash + email_verified columns to users table."""
+    from app.core.database.base import engine
+    from sqlalchemy import text
+    results = {}
+    stmts = [
+        ("ALTER TABLE users ADD COLUMN IF NOT EXISTS nic_hash VARCHAR(64)", "nic_hash"),
+        ("ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN DEFAULT TRUE", "email_verified"),
+        ("UPDATE users SET email_verified = TRUE WHERE email_verified IS NULL", "backfill"),
+        ("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_nic_hash ON users(nic_hash) WHERE nic_hash IS NOT NULL", "index"),
+    ]
+    for stmt, name in stmts:
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text(stmt))
+            results[name] = "ok"
+        except Exception as e:
+            results[name] = str(e)
+    return results
+
+
 @app.get("/")
 async def root():
     return {"message": f"Welcome to {settings.APP_NAME} API", "docs": "/api/docs"}
