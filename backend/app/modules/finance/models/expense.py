@@ -37,7 +37,7 @@ class Expense(TenantModel):
     amount: Mapped[float] = mapped_column(Numeric(14, 2), nullable=False)
     tax_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
     total_amount: Mapped[float] = mapped_column(Numeric(14, 2), nullable=False)
-    status: Mapped[ExpenseStatus] = mapped_column(SAEnum(ExpenseStatus), default=ExpenseStatus.DRAFT)
+    status: Mapped[ExpenseStatus] = mapped_column(SAEnum(ExpenseStatus, native_enum=False), default=ExpenseStatus.DRAFT)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     vendor_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("vendors.id"))
     receipt_url: Mapped[str | None] = mapped_column(String(500))

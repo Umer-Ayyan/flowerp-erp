@@ -37,10 +37,10 @@ class Organization(BaseModel):
     logo_url: Mapped[str | None] = mapped_column(String(500))
     tax_number: Mapped[str | None] = mapped_column(String(50))
     plan: Mapped[SubscriptionPlan] = mapped_column(
-        SAEnum(SubscriptionPlan), default=SubscriptionPlan.TRIAL
+        SAEnum(SubscriptionPlan, native_enum=False), default=SubscriptionPlan.TRIAL
     )
     status: Mapped[OrganizationStatus] = mapped_column(
-        SAEnum(OrganizationStatus), default=OrganizationStatus.TRIAL
+        SAEnum(OrganizationStatus, native_enum=False), default=OrganizationStatus.TRIAL
     )
     max_users: Mapped[int] = mapped_column(default=5)
     max_warehouses: Mapped[int] = mapped_column(default=2)

@@ -48,7 +48,7 @@ class AuditLog(BaseModel):
     org_slug: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
     # What
-    action: Mapped[AuditAction] = mapped_column(SAEnum(AuditAction), nullable=False, index=True)
+    action: Mapped[AuditAction] = mapped_column(SAEnum(AuditAction, native_enum=False), nullable=False, index=True)
     resource: Mapped[str | None] = mapped_column(String(100), nullable=True)   # e.g. "user", "invoice"
     resource_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     detail: Mapped[str | None] = mapped_column(Text, nullable=True)            # human-readable summary

@@ -38,16 +38,19 @@ async def list_attendance(
         from datetime import date as date_type
         try:
             d = date_type.fromisoformat(date)
-            q = q.where(Attendance.date == d)
+            q = q.where(Attendance.attendance_date == d)
         except Exception:
             pass
     if employee_id:
         q = q.where(Attendance.employee_id == employee_id)
     total = (await db.execute(select(func.count()).select_from(q.subquery()))).scalar()
-    items = (await db.execute(q.order_by(Attendance.date.desc()).offset((page - 1) * page_size).limit(page_size))).scalars().all()
+    items = (await db.execute(
+        q.order_by(Attendance.attendance_date.desc()).offset((page - 1) * page_size).limit(page_size)
+    )).scalars().all()
     return {
         "total": total, "page": page,
-        "items": [{"id": str(a.id), "employee_id": str(a.employee_id), "date": str(a.date),
+        "items": [{"id": str(a.id), "employee_id": str(a.employee_id),
+                   "date": str(a.attendance_date),
                    "check_in": str(a.check_in) if a.check_in else None,
                    "check_out": str(a.check_out) if a.check_out else None,
                    "status": a.status, "notes": a.notes} for a in items]

@@ -19,7 +19,7 @@ class Warehouse(TenantModel):
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     code: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
-    type: Mapped[WarehouseType] = mapped_column(SAEnum(WarehouseType), default=WarehouseType.MAIN)
+    type: Mapped[WarehouseType] = mapped_column(SAEnum(WarehouseType, native_enum=False), default=WarehouseType.MAIN)
     address: Mapped[str | None] = mapped_column(Text)
     city: Mapped[str | None] = mapped_column(String(100))
     manager_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)

@@ -69,8 +69,8 @@ class Employee(TenantModel):
     reports_to_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("employees.id"))
     user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))  # Link to auth user
 
-    employment_type: Mapped[EmploymentType] = mapped_column(SAEnum(EmploymentType), default=EmploymentType.FULL_TIME)
-    status: Mapped[EmployeeStatus] = mapped_column(SAEnum(EmployeeStatus), default=EmployeeStatus.PROBATION)
+    employment_type: Mapped[EmploymentType] = mapped_column(SAEnum(EmploymentType, native_enum=False), default=EmploymentType.FULL_TIME)
+    status: Mapped[EmployeeStatus] = mapped_column(SAEnum(EmployeeStatus, native_enum=False), default=EmployeeStatus.PROBATION)
     joining_date: Mapped[date] = mapped_column(Date, nullable=False)
     confirmation_date: Mapped[date | None] = mapped_column(Date)
     termination_date: Mapped[date | None] = mapped_column(Date)
