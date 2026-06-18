@@ -15,6 +15,7 @@ interface User {
   is_superuser: boolean;
   industry: string;
   enabled_modules: string[];
+  is_platform_admin?: boolean;
 }
 
 interface AuthState {
