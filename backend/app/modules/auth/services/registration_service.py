@@ -13,6 +13,40 @@ from app.modules.auth.models.user import User, UserStatus
 from app.shared.exceptions import BusinessRuleError
 from app.core.modules.registry import get_modules_for_industry, INDUSTRY_LABELS, Industry
 
+# Disposable/temp email domains — blocked from registering
+BLOCKED_EMAIL_DOMAINS = {
+    "mailinator.com", "tempmail.com", "guerrillamail.com", "throwam.com",
+    "yopmail.com", "trashmail.com", "fakeinbox.com", "sharklasers.com",
+    "guerrillamailblock.com", "grr.la", "guerrillamail.info", "spam4.me",
+    "dispostable.com", "mailnull.com", "spamgourmet.com", "trashmail.me",
+    "discard.email", "spamfree24.org", "maildrop.cc", "tempinbox.com",
+    "getnada.com", "temp-mail.org", "throwaway.email", "mailnesia.com",
+    "spamherelots.com", "trbvm.com", "mt2015.com", "binkmail.com",
+    "bob.email", "clrmail.com", "coieo.com", "dontreg.com",
+    "filzmail.com", "h8s.org", "ieatspam.eu", "inboxproxy.com",
+    "jetable.org", "kasmail.com", "klassmaster.com", "klzlk.com",
+    "letthemeatspam.com", "lol.ovpn.to", "lovemeleaveme.com",
+    "maxmail.in", "meltmail.com", "mierdamail.com", "mintemail.com",
+    "moncourrier.fr.nf", "monemail.fr.nf", "monmail.fr.nf",
+    "nowmymail.com", "objectmail.com", "obobbo.com", "odnorazovoe.ru",
+    "oneoffmail.com", "pookmail.com", "proxymail.eu", "rcpt.at",
+    "rklips.com", "rmqkr.net", "s0ny.net", "safe-mail.net",
+    "selfdestructingmail.com", "sendspamhere.com", "sharedmailbox.org",
+    "skeefmail.com", "slopsbox.com", "smellfear.com", "snkmail.com",
+    "sofimail.com", "sogetthis.com", "soodonims.com", "spam.la",
+    "spamavert.com", "spambob.com", "spambog.com", "spambox.us",
+    "spamcannon.com", "spamcero.com", "spamcon.org", "spamcorptastic.com",
+    "spamcowboy.com", "spamday.com", "spamex.com", "spamfighter.cf",
+    "tempsky.com", "tempr.email", "tmail.com", "tmailinator.com",
+    "turual.com", "uggsrock.com", "uroid.com", "venompen.com",
+    "veryrealemail.com", "vidchart.com", "wetrainbayarea.com",
+    "wimsg.com", "xagloo.com", "xemaps.com", "xents.com",
+    "xmaily.com", "xoxy.net", "xtram.com", "xwaretech.com",
+    "yapped.net", "yopmail.fr", "yourdomain.com", "yppm.net",
+    "yuurok.com", "z1p.biz", "za.com", "zehnminuten.de",
+    "zippymail.info", "zoemail.net", "zomg.info",
+}
+
 
 class RegisterRequest(BaseModel):
     # Company info
@@ -42,6 +76,14 @@ class RegisterRequest(BaseModel):
         v = v.lower().strip()
         if not re.match(r'^[a-z0-9][a-z0-9\-]{1,48}[a-z0-9]$', v):
             raise ValueError("Slug must be 3-50 chars, lowercase letters, numbers and hyphens only")
+        return v
+
+    @field_validator("email")
+    @classmethod
+    def validate_email_domain(cls, v: str) -> str:
+        domain = v.split("@")[-1].lower()
+        if domain in BLOCKED_EMAIL_DOMAINS:
+            raise ValueError("Please use a real business or personal email address. Temporary email services are not allowed.")
         return v
 
     @field_validator("password")
