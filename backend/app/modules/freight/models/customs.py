@@ -30,8 +30,8 @@ class CustomsDeclaration(BaseModel):
 
     organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
     declaration_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    declaration_type: Mapped[DeclarationType] = mapped_column(SAEnum(DeclarationType), nullable=False)
-    status: Mapped[DeclarationStatus] = mapped_column(SAEnum(DeclarationStatus), default=DeclarationStatus.DRAFT)
+    declaration_type: Mapped[DeclarationType] = mapped_column(SAEnum(DeclarationType, native_enum=False), nullable=False)
+    status: Mapped[DeclarationStatus] = mapped_column(SAEnum(DeclarationStatus, native_enum=False), default=DeclarationStatus.DRAFT)
 
     # Linked shipment (optional)
     shipment_ref: Mapped[str | None] = mapped_column(String(50))
@@ -93,7 +93,7 @@ class CustomsDocument(BaseModel):
     organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
     declaration_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     shipment_ref: Mapped[str | None] = mapped_column(String(50))
-    document_type: Mapped[DocumentType] = mapped_column(SAEnum(DocumentType), nullable=False)
+    document_type: Mapped[DocumentType] = mapped_column(SAEnum(DocumentType, native_enum=False), nullable=False)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     reference_no: Mapped[str | None] = mapped_column(String(100))
     file_url: Mapped[str | None] = mapped_column(String(1000))
