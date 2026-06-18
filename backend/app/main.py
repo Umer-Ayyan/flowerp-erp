@@ -343,6 +343,31 @@ async def fix_user_columns():
     return results
 
 
+@app.get("/debug/check-user")
+async def check_user(email: str):
+    """Debug: check user record by email using raw SQL."""
+    from app.core.database.base import engine
+    from sqlalchemy import text
+    async with engine.connect() as conn:
+        result = await conn.execute(text(
+            "SELECT id, email, status, failed_login_attempts, is_superuser, email_verified, hashed_password "
+            "FROM users WHERE email = :email LIMIT 1"
+        ), {"email": email.lower().strip()})
+        row = result.fetchone()
+        if not row:
+            return {"found": False}
+        return {
+            "found": True,
+            "id": str(row[0]),
+            "email": row[1],
+            "status": row[2],
+            "failed_login_attempts": row[3],
+            "is_superuser": row[4],
+            "email_verified": row[5],
+            "hash_prefix": row[6][:20] if row[6] else None,
+        }
+
+
 @app.get("/")
 async def root():
     return {"message": f"Welcome to {settings.APP_NAME} API", "docs": "/api/docs"}
