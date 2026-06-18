@@ -13,7 +13,7 @@ import {
   Zap, Eye, EyeOff, ArrowRight, ArrowLeft,
   BarChart3, Package, Users, CreditCard, Truck, ShoppingCart, Shield
 } from "lucide-react";
-import { apiClient } from "@/lib/api-client";
+import { api } from "@/lib/api";
 
 const loginSchema = z.object({
   email: z.string().email("Valid email required"),
@@ -67,7 +67,7 @@ export default function LoginPage() {
   const onForgot = async (data: { email: string }) => {
     setLoading(true);
     try {
-      await apiClient.post("/auth/forgot-password", { email: data.email });
+      await api.post("/auth/forgot-password", { email: data.email });
       setResetEmail(data.email);
       toast.success("Reset code sent to your email!");
       setScreen("reset");
@@ -81,7 +81,7 @@ export default function LoginPage() {
   const onReset = async (data: { otp: string; new_password: string }) => {
     setLoading(true);
     try {
-      await apiClient.post("/auth/reset-password", {
+      await api.post("/auth/reset-password", {
         email: resetEmail,
         otp: data.otp,
         new_password: data.new_password,
