@@ -343,6 +343,31 @@ async def fix_user_columns():
     return results
 
 
+@app.get("/debug/check-org")
+async def check_org(email: str):
+    """Debug: check org modules for a user email."""
+    from app.core.database.base import engine
+    from sqlalchemy import text
+    async with engine.connect() as conn:
+        result = await conn.execute(text("""
+            SELECT o.id, o.slug, o.industry, o.enabled_modules, o.plan, o.status
+            FROM organizations o
+            JOIN users u ON u.organization_id = o.id
+            WHERE u.email = :email LIMIT 1
+        """), {"email": email.lower().strip()})
+        row = result.fetchone()
+        if not row:
+            return {"found": False}
+        return {
+            "org_id": str(row[0]),
+            "slug": row[1],
+            "industry": row[2],
+            "enabled_modules": row[3],
+            "plan": row[4],
+            "status": row[5],
+        }
+
+
 @app.get("/debug/check-user")
 async def check_user(email: str):
     """Debug: check user record by email using raw SQL."""
