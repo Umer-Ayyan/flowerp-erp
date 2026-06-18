@@ -106,6 +106,8 @@ async def lifespan(app: FastAPI):
                     )
                 """))
             logging.info("✅ Org owners set as superuser")
+        except Exception as e2:
+            logging.warning(f"Owner superuser migration warning: {e2}")
         # ── NIC + email_verified columns ─────────────────────────────────────
         try:
             async with engine.begin() as cx:
@@ -125,8 +127,6 @@ async def lifespan(app: FastAPI):
             logging.info("✅ NIC + email_verified columns added")
         except Exception as e2:
             logging.warning(f"NIC migration warning: {e2}")
-        except Exception as e2:
-            logging.warning(f"Owner superuser migration warning: {e2}")
     except Exception as e:
         logging.warning(f"DB migration warning (non-fatal): {e}")
     yield
