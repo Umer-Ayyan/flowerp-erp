@@ -21,6 +21,39 @@ class LeaveActionRequest(BaseModel):
     reason: Optional[str] = None
 
 
+@router.get("")
+async def list_attendance(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    date: Optional[str] = None,
+    employee_id: Optional[uuid.UUID] = None,
+    current_user: User = Depends(require_permissions(Permission.VIEW_ATTENDANCE)),
+    db: AsyncSession = Depends(get_db),
+):
+    from sqlalchemy import select, func
+    from app.modules.hr.models.attendance import Attendance
+    org_id = current_user.organization_id
+    q = select(Attendance).where(Attendance.organization_id == org_id)
+    if date:
+        from datetime import date as date_type
+        try:
+            d = date_type.fromisoformat(date)
+            q = q.where(Attendance.date == d)
+        except Exception:
+            pass
+    if employee_id:
+        q = q.where(Attendance.employee_id == employee_id)
+    total = (await db.execute(select(func.count()).select_from(q.subquery()))).scalar()
+    items = (await db.execute(q.order_by(Attendance.date.desc()).offset((page - 1) * page_size).limit(page_size))).scalars().all()
+    return {
+        "total": total, "page": page,
+        "items": [{"id": str(a.id), "employee_id": str(a.employee_id), "date": str(a.date),
+                   "check_in": str(a.check_in) if a.check_in else None,
+                   "check_out": str(a.check_out) if a.check_out else None,
+                   "status": a.status, "notes": a.notes} for a in items]
+    }
+
+
 @router.post("", response_model=AttendanceResponse, status_code=201)
 async def mark_attendance(
     data: AttendanceCreate,
