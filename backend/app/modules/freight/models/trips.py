@@ -24,7 +24,7 @@ class FleetTrip(BaseModel):
     vehicle_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("fleet_vehicles.id"), nullable=True)
     driver_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("fleet_drivers.id"), nullable=True)
 
-    status: Mapped[TripStatus] = mapped_column(SAEnum(TripStatus), default=TripStatus.PLANNED)
+    status: Mapped[TripStatus] = mapped_column(SAEnum(TripStatus, native_enum=False), default=TripStatus.PLANNED)
 
     origin: Mapped[str | None] = mapped_column(String(200))
     destination: Mapped[str | None] = mapped_column(String(200))
@@ -64,8 +64,8 @@ class FleetMaintenance(BaseModel):
     organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
     vehicle_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("fleet_vehicles.id"), nullable=False, index=True)
 
-    maintenance_type: Mapped[MaintenanceType] = mapped_column(SAEnum(MaintenanceType), nullable=False)
-    status: Mapped[MaintenanceStatus] = mapped_column(SAEnum(MaintenanceStatus), default=MaintenanceStatus.SCHEDULED)
+    maintenance_type: Mapped[MaintenanceType] = mapped_column(SAEnum(MaintenanceType, native_enum=False), nullable=False)
+    status: Mapped[MaintenanceStatus] = mapped_column(SAEnum(MaintenanceStatus, native_enum=False), default=MaintenanceStatus.SCHEDULED)
 
     description: Mapped[str | None] = mapped_column(Text)
     vendor: Mapped[str | None] = mapped_column(String(200))

@@ -48,9 +48,9 @@ class Shipment(BaseModel):
     booking_ref: Mapped[str | None] = mapped_column(String(50))
 
     # Mode & Type
-    mode: Mapped[ShipmentMode] = mapped_column(SAEnum(ShipmentMode), nullable=False)
-    freight_type: Mapped[FreightType | None] = mapped_column(SAEnum(FreightType))
-    status: Mapped[ShipmentStatus] = mapped_column(SAEnum(ShipmentStatus), default=ShipmentStatus.DRAFT)
+    mode: Mapped[ShipmentMode] = mapped_column(SAEnum(ShipmentMode, native_enum=False), nullable=False)
+    freight_type: Mapped[FreightType | None] = mapped_column(SAEnum(FreightType, native_enum=False))
+    status: Mapped[ShipmentStatus] = mapped_column(SAEnum(ShipmentStatus, native_enum=False), default=ShipmentStatus.DRAFT)
 
     # Parties
     shipper_name: Mapped[str | None] = mapped_column(String(200))

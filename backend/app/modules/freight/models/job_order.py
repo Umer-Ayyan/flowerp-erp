@@ -32,8 +32,8 @@ class JobOrder(BaseModel):
 
     # Identity
     job_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    job_type: Mapped[JobType] = mapped_column(SAEnum(JobType), nullable=False)
-    status: Mapped[JobStatus] = mapped_column(SAEnum(JobStatus), default=JobStatus.DRAFT)
+    job_type: Mapped[JobType] = mapped_column(SAEnum(JobType, native_enum=False), nullable=False)
+    status: Mapped[JobStatus] = mapped_column(SAEnum(JobStatus, native_enum=False), default=JobStatus.DRAFT)
 
     # Links to other modules (stored as refs, not FK to keep it flexible)
     shipment_ref: Mapped[str | None] = mapped_column(String(50))

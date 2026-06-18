@@ -38,8 +38,8 @@ class Container(BaseModel):
 
     container_no: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     seal_no: Mapped[str | None] = mapped_column(String(30))
-    container_type: Mapped[ContainerType] = mapped_column(SAEnum(ContainerType), nullable=False)
-    status: Mapped[ContainerStatus] = mapped_column(SAEnum(ContainerStatus), default=ContainerStatus.EMPTY)
+    container_type: Mapped[ContainerType] = mapped_column(SAEnum(ContainerType, native_enum=False), nullable=False)
+    status: Mapped[ContainerStatus] = mapped_column(SAEnum(ContainerStatus, native_enum=False), default=ContainerStatus.EMPTY)
 
     # Linked shipment
     shipment_ref: Mapped[str | None] = mapped_column(String(50))

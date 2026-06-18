@@ -23,7 +23,7 @@ class Quotation(BaseModel):
     organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
 
     quote_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    status: Mapped[QuoteStatus] = mapped_column(SAEnum(QuoteStatus), default=QuoteStatus.DRAFT)
+    status: Mapped[QuoteStatus] = mapped_column(SAEnum(QuoteStatus, native_enum=False), default=QuoteStatus.DRAFT)
 
     # Customer
     customer_name: Mapped[str | None] = mapped_column(String(200))

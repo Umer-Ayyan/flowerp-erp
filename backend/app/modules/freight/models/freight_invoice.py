@@ -32,8 +32,8 @@ class FreightInvoice(BaseModel):
     organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
 
     invoice_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    invoice_type: Mapped[InvoiceType] = mapped_column(SAEnum(InvoiceType), default=InvoiceType.FREIGHT_INVOICE)
-    status: Mapped[InvoiceStatus] = mapped_column(SAEnum(InvoiceStatus), default=InvoiceStatus.DRAFT)
+    invoice_type: Mapped[InvoiceType] = mapped_column(SAEnum(InvoiceType, native_enum=False), default=InvoiceType.FREIGHT_INVOICE)
+    status: Mapped[InvoiceStatus] = mapped_column(SAEnum(InvoiceStatus, native_enum=False), default=InvoiceStatus.DRAFT)
 
     # Links
     job_no: Mapped[str | None] = mapped_column(String(50))
