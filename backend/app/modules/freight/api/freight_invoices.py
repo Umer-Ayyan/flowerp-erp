@@ -46,6 +46,9 @@ def _idict(i: FreightInvoice) -> dict:
         "paid_date": i.paid_date.isoformat() if i.paid_date else None,
         "notes": i.notes, "payment_terms": i.payment_terms,
         "created_at": i.created_at.isoformat() if i.created_at else None,
+        # Frontend-friendly aliases
+        "customer_name": i.billed_to_name,
+        "job_ref": i.job_no,
     }
 
 
@@ -54,9 +57,11 @@ class InvoiceCreate(BaseModel):
     invoice_type: InvoiceType = InvoiceType.FREIGHT_INVOICE
     status: InvoiceStatus = InvoiceStatus.DRAFT
     job_no: Optional[str] = None
+    job_ref: Optional[str] = None       # alias for job_no (frontend)
     shipment_ref: Optional[str] = None
     quotation_ref: Optional[str] = None
     billed_to_name: Optional[str] = None
+    customer_name: Optional[str] = None  # alias for billed_to_name (frontend)
     billed_to_address: Optional[str] = None
     billed_to_email: Optional[str] = None
     origin: Optional[str] = None
@@ -100,7 +105,21 @@ async def list_invoices(
 async def create_invoice(data: InvoiceCreate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     org_id = _org(current_user)
     inv_no = data.invoice_no or _auto_inv_no()
-    payload = data.model_dump(exclude={"invoice_no"})
+    payload = data.model_dump(exclude={"invoice_no"}, exclude_none=True)
+    # Normalize aliased fields
+    payload["billed_to_name"] = payload.pop("customer_name", None) or payload.get("billed_to_name")
+    payload["job_no"] = payload.pop("job_ref", None) or payload.get("job_no")
+    # Remove alias keys not in model
+    for f in ["customer_name", "job_ref"]:
+        payload.pop(f, None)
+    # Auto-calc from line_items if no total
+    if not payload.get("total_amount") and payload.get("line_items"):
+        payload["total_amount"] = sum(
+            float(li.get("quantity", 1)) * float(li.get("unit_price", 0))
+            for li in payload["line_items"]
+        )
+    if not payload.get("subtotal"):
+        payload["subtotal"] = payload.get("total_amount")
     # Auto-calc balance
     if payload.get("total_amount") is not None:
         paid = payload.get("paid_amount") or 0
