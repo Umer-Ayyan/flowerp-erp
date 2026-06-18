@@ -106,6 +106,25 @@ async def lifespan(app: FastAPI):
                     )
                 """))
             logging.info("✅ Org owners set as superuser")
+        # ── NIC + email_verified columns ─────────────────────────────────────
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text(
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS nic_hash VARCHAR(64)"
+                ))
+                await cx.execute(text(
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN DEFAULT TRUE"
+                ))
+                # Existing users are already verified
+                await cx.execute(text(
+                    "UPDATE users SET email_verified = TRUE WHERE email_verified IS NULL"
+                ))
+                await cx.execute(text(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS ix_users_nic_hash ON users(nic_hash) WHERE nic_hash IS NOT NULL"
+                ))
+            logging.info("✅ NIC + email_verified columns added")
+        except Exception as e2:
+            logging.warning(f"NIC migration warning: {e2}")
         except Exception as e2:
             logging.warning(f"Owner superuser migration warning: {e2}")
     except Exception as e:

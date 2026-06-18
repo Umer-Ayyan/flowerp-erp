@@ -45,12 +45,15 @@ class Settings(BaseSettings):
     ELASTICSEARCH_USERNAME: Optional[str] = None
     ELASTICSEARCH_PASSWORD: Optional[str] = None
 
-    # Email
+    # Email (Resend — resend.com free tier: 3000/mo)
+    RESEND_API_KEY: Optional[str] = None
+    EMAILS_FROM: str = "noreply@flowerp.com"
+    EMAILS_FROM_NAME: str = "FlowERP"
+    # Legacy SMTP fallback
     SMTP_HOST: Optional[str] = None
     SMTP_PORT: int = 587
     SMTP_USERNAME: Optional[str] = None
     SMTP_PASSWORD: Optional[str] = None
-    EMAILS_FROM: str = "noreply@flowerp.com"
 
     # Sentry
     SENTRY_DSN: Optional[str] = None

@@ -179,6 +179,44 @@ async def register(db: AsyncSession = Depends(get_db), request: Request = None):
         raise
 
 
+@router.post("/verify-email", status_code=200)
+async def verify_email(db: AsyncSession = Depends(get_db), request: Request = None):
+    """Verify email OTP after registration."""
+    from app.modules.auth.services.registration_service import verify_email_otp
+    from fastapi import HTTPException
+    body = await request.json()
+    email = body.get("email", "").strip().lower()
+    otp = body.get("otp", "").strip()
+    if not email or not otp:
+        raise HTTPException(422, "email and otp are required")
+    try:
+        return await verify_email_otp(db, email, otp)
+    except Exception as e:
+        from app.shared.exceptions import BusinessRuleError
+        if isinstance(e, BusinessRuleError):
+            raise HTTPException(400, detail=str(e.detail))
+        raise
+
+
+@router.post("/resend-otp", status_code=200)
+async def resend_otp_endpoint(request: Request = None):
+    """Resend email OTP (max 3 times per session)."""
+    from app.modules.auth.services.registration_service import resend_otp
+    from fastapi import HTTPException
+    body = await request.json()
+    email = body.get("email", "").strip().lower()
+    first_name = body.get("first_name", "there")
+    if not email:
+        raise HTTPException(422, "email is required")
+    try:
+        return await resend_otp(email, first_name)
+    except Exception as e:
+        from app.shared.exceptions import BusinessRuleError
+        if isinstance(e, BusinessRuleError):
+            raise HTTPException(400, detail=str(e.detail))
+        raise
+
+
 @router.get("/trial-status")
 async def trial_status(
     current_user: User = Depends(get_current_user),
