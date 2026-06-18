@@ -39,6 +39,8 @@ def _qdict(q: Quotation) -> dict:
         "volume_cbm": float(q.volume_cbm) if q.volume_cbm else None,
         "rate_lines": q.rate_lines or [],
         "total_amount": float(q.total_amount) if q.total_amount else None,
+        "total_selling": float(q.total_amount) if q.total_amount else None,
+        "origin": q.origin_port, "destination": q.destination_port,
         "currency": q.currency,
         "valid_until": q.valid_until.isoformat() if q.valid_until else None,
         "transit_days": q.transit_days, "notes": q.notes, "terms": q.terms,
@@ -53,11 +55,15 @@ class QuoteCreate(BaseModel):
     customer_email: Optional[str] = None
     customer_ref: Optional[str] = None
     mode: Optional[str] = None
+    # Accept both origin/destination (frontend) and origin_port/destination_port (model)
+    origin: Optional[str] = None
+    destination: Optional[str] = None
     origin_port: Optional[str] = None
     destination_port: Optional[str] = None
     origin_country: Optional[str] = None
     destination_country: Optional[str] = None
     carrier: Optional[str] = None
+    incoterms: Optional[str] = None
     freight_type: Optional[str] = None
     description: Optional[str] = None
     packages: Optional[int] = None
@@ -65,6 +71,7 @@ class QuoteCreate(BaseModel):
     volume_cbm: Optional[float] = None
     rate_lines: Optional[list] = None
     total_amount: Optional[float] = None
+    total_selling: Optional[float] = None  # alias for total_amount
     currency: str = "USD"
     valid_until: Optional[datetime] = None
     transit_days: Optional[int] = None
@@ -96,8 +103,18 @@ async def list_quotes(
 async def create_quote(data: QuoteCreate, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     org_id = _org(current_user)
     qno = data.quote_no or _auto_quote_no()
-    payload = data.model_dump(exclude={"quote_no"})
-    qt = Quotation(organization_id=org_id, quote_no=qno, **payload)
+    payload = data.model_dump(exclude={"quote_no"}, exclude_none=True)
+    # Normalize aliased fields
+    payload["origin_port"] = payload.pop("origin", None) or payload.get("origin_port")
+    payload["destination_port"] = payload.pop("destination", None) or payload.get("destination_port")
+    payload["total_amount"] = payload.pop("total_selling", None) or payload.get("total_amount")
+    # Auto-calc total from rate_lines if not provided
+    if not payload.get("total_amount") and payload.get("rate_lines"):
+        payload["total_amount"] = sum(float(r.get("rate", 0)) for r in payload["rate_lines"])
+    # Remove fields not in model
+    for f in ["incoterms", "origin", "destination", "total_selling"]:
+        payload.pop(f, None)
+    qt = Quotation(organization_id=org_id, quote_no=qno, **{k: v for k, v in payload.items() if v is not None})
     db.add(qt); await db.commit(); await db.refresh(qt)
     return _qdict(qt)
 
