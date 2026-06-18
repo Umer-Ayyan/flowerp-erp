@@ -206,6 +206,32 @@ async def general_exception_handler(request: Request, exc: Exception):
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
 
+@app.get("/debug/fix-ff-tables")
+async def debug_fix_ff_tables():
+    """Add deleted_at to all FF tables that are missing it."""
+    import traceback
+    results = {}
+    try:
+        from app.core.database.base import engine
+        from sqlalchemy import text
+        ff_tables = ["job_orders", "quotations", "rate_cards", "freight_invoices",
+                     "containers", "shipments", "fleet_vehicles", "fleet_drivers",
+                     "fleet_trips", "fleet_maintenance", "customs_declarations",
+                     "hs_codes", "customs_documents"]
+        for tbl in ff_tables:
+            try:
+                async with engine.begin() as cx:
+                    await cx.execute(text(
+                        f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ"
+                    ))
+                results[tbl] = "ok"
+            except Exception as e:
+                results[tbl] = str(e)
+    except Exception as e:
+        return {"error": str(e)}
+    return {"results": results}
+
+
 @app.get("/debug/job-test")
 async def debug_job_test():
     """Try inserting a test job and return real error."""
