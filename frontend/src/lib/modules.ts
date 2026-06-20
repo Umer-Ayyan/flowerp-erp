@@ -41,6 +41,9 @@ export type Industry =
   | "chemical"
   | "retail"
   | "restaurant"
+  | "rice"
+  | "paint"
+  | "indenting"
   | "general";
 
 export const INDUSTRY_LABELS: Record<Industry, string> = {
@@ -58,6 +61,9 @@ export const INDUSTRY_LABELS: Record<Industry, string> = {
   chemical:           "Chemical Industry",
   retail:             "Retail / Wholesale",
   restaurant:         "Restaurant / F&B",
+  rice:               "Rice / Commodity Trading",
+  paint:              "Paint & Coatings",
+  indenting:          "Indenting / Commission Agent",
   general:            "General / Other",
 };
 
@@ -76,6 +82,9 @@ export const INDUSTRY_ICONS: Record<Industry, string> = {
   chemical:           "🧪",
   retail:             "🏪",
   restaurant:         "🍽️",
+  rice:               "🌾",
+  paint:              "🎨",
+  indenting:          "📋",
   general:            "🏢",
 };
 
@@ -94,6 +103,9 @@ export const INDUSTRY_DESCRIPTIONS: Record<Industry, string> = {
   chemical:           "Formula management, safety compliance, batch production, distribution",
   retail:             "POS, inventory, suppliers, CRM & finance",
   restaurant:         "Menu, kitchen display, orders & suppliers",
+  rice:               "Paddy procurement, milling, grade-wise stock, commodity sales & dispatch",
+  paint:              "Formula/recipe management, batch production, QC, raw material costing",
+  indenting:          "Principal management, indent orders, commission tracking, buyer/seller billing",
   general:            "Full suite — all modules for any business type",
 };
 
@@ -326,6 +338,18 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Reports",      href: "/assets/reports",       icon: BarChart3 },
     ],
   },
+  indenting: {
+    moduleKey: "indenting",
+    label: "Indenting",
+    href: "/indenting",
+    icon: FileCheck,
+    children: [
+      { label: "Dashboard",   href: "/indenting",              icon: LayoutDashboard },
+      { label: "Indent Orders", href: "/indenting/orders",     icon: ClipboardList },
+      { label: "Principals",  href: "/indenting/principals",   icon: Building2 },
+      { label: "Commission",  href: "/indenting/commission",   icon: DollarSign },
+    ],
+  },
   bi: {
     moduleKey: "bi",
     label: "Business Intelligence",
@@ -363,6 +387,7 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
     "quotations", "freight_invoices",
     "restaurant",
     "manufacturing",
+    "indenting",
     "crm",
     "inventory", "purchasing", "sales",
     "distribution", "finance", "hr",
@@ -393,5 +418,8 @@ export const INDUSTRY_MODULES: Record<Industry, string[]> = {
   chemical:           [..._CORE, "manufacturing", "crm", "assets", "distribution"],
   retail:             [..._CORE, "distribution", "crm"],
   restaurant:         ["dashboard", "restaurant", "inventory", "purchasing", "finance", "hr", "bi", "reports", "settings"],
+  rice:               [..._CORE, "manufacturing", "crm", "assets", "distribution"],
+  paint:              [..._CORE, "manufacturing", "crm", "assets", "distribution", "services"],
+  indenting:          ["dashboard", "indenting", "purchasing", "sales", "finance", "hr", "crm", "bi", "reports", "settings"],
   general:            [..._CORE, "distribution", "crm", "assets", "services"],
 };

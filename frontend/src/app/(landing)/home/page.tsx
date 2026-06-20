@@ -24,10 +24,32 @@ const NAV_LINKS = [
 ];
 
 const STATS = [
-  { value: '10+', label: 'Modules', icon: Layers },
+  { value: '18', label: 'Industries', icon: Layers },
   { value: '99.9%', label: 'Uptime', icon: Zap },
   { value: 'Real-time', label: 'Analytics', icon: BarChart3 },
   { value: 'Multi', label: 'Tenant', icon: Globe },
+];
+
+const INDUSTRY_LOGOS = [
+  "Textile & Garments", "Pharmaceutical", "Freight Forwarding",
+  "Manufacturing", "Restaurant / F&B", "Steel & Metal",
+  "Trading", "Real Estate", "Rice / Commodity", "Paint & Coatings",
+  "Indenting", "Retail / Wholesale",
+];
+
+const TESTIMONIALS = [
+  {
+    quote: "FlowERP replaced 3 separate systems. Our indenting team now tracks every commission in real-time.",
+    name: "Tariq Mehmood", title: "MD, Crescent Trading Co.", industry: "Indenting",
+  },
+  {
+    quote: "The freight module handles our entire job order cycle — from quotation to invoice in one place.",
+    name: "Sana Ali", title: "Operations Head, Swift Logistics", industry: "Freight",
+  },
+  {
+    quote: "Restaurant POS + kitchen display + supplier orders — everything synced. Game changer.",
+    name: "Ahmed Raza", title: "Owner, Dine Fine Restaurants", industry: "Restaurant",
+  },
 ];
 
 const FEATURES = [
@@ -592,6 +614,56 @@ export default function LandingPage() {
                   {cta}
                 </a>
               </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Industries Served ── */}
+      <section className="py-20 px-6 bg-white/[0.015]">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12 gsap-fade-up">
+            <p className="text-xs font-semibold text-violet-400 uppercase tracking-widest mb-3">Industries We Serve</p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">Built for Every Business Type</h2>
+            <p className="text-gray-400 max-w-xl mx-auto">18 industry presets — your modules, workflows, and reports auto-configure at signup.</p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            {INDUSTRY_LOGOS.map((ind) => (
+              <div key={ind}
+                className="px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-sm text-gray-300 hover:border-violet-500/40 hover:text-white hover:bg-violet-500/5 transition-all duration-200 cursor-default">
+                {ind}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Testimonials ── */}
+      <section className="py-24 px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12 gsap-fade-up">
+            <p className="text-xs font-semibold text-violet-400 uppercase tracking-widest mb-3">Customer Stories</p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">Trusted by Real Businesses</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {TESTIMONIALS.map(({ quote, name, title, industry }) => (
+              <div key={name}
+                className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 hover:border-violet-500/20 transition-colors">
+                <div className="flex gap-1 mb-4">
+                  {[...Array(5)].map((_, i) => <Star key={i} className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />)}
+                </div>
+                <p className="text-gray-300 text-sm leading-relaxed mb-5">&ldquo;{quote}&rdquo;</p>
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-600 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
+                    {name.split(" ").map(n => n[0]).join("")}
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-white">{name}</p>
+                    <p className="text-xs text-gray-500">{title}</p>
+                  </div>
+                  <span className="ml-auto text-xs text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded-full">{industry}</span>
+                </div>
+              </div>
             ))}
           </div>
         </div>

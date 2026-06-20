@@ -1,3 +1,10 @@
+import { SupportChat } from "@/components/SupportChat";
+
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <SupportChat />
+    </>
+  );
 }

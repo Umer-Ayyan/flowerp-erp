@@ -20,6 +20,7 @@ from app.modules.restaurant.api import router as restaurant_router
 from app.modules.crm.api import router as crm_router
 from app.modules.assets.api import router as assets_router
 from app.modules.services.api import router as services_router
+from app.modules.indenting.api import router as indenting_router
 
 api_router = APIRouter()
 
@@ -44,3 +45,4 @@ api_router.include_router(restaurant_router, prefix="/restaurant", tags=["Restau
 api_router.include_router(crm_router, prefix="/crm", tags=["CRM"])
 api_router.include_router(assets_router, prefix="/assets", tags=["Assets"])
 api_router.include_router(services_router, prefix="/services", tags=["Services"])
+api_router.include_router(indenting_router, prefix="/indenting", tags=["Indenting"])

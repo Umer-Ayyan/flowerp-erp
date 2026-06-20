@@ -25,6 +25,9 @@ class Industry(str, Enum):
     SERVICES = "services_industry"
     AUTOMOTIVE = "automotive"
     CHEMICAL = "chemical"
+    RICE = "rice"
+    PAINT = "paint"
+    INDENTING = "indenting"
 
 
 # All available modules in the system
@@ -60,6 +63,8 @@ ALL_MODULES = [
     "assets",
     # Services
     "services",
+    # Indenting
+    "indenting",
 ]
 
 # ── Core modules every industry gets ──────────────────────────────────────────
@@ -84,30 +89,24 @@ INDUSTRY_MODULES: dict[str, list[str]] = {
     Industry.MANUFACTURING: _CORE + ["manufacturing", "crm", "assets", "bi"],
 
     # ── Textile Industry ──────────────────────────────────────────────────
-    # Weaving/Stitching: production, raw material, dispatch, HR
     Industry.TEXTILE: _CORE + ["manufacturing", "crm", "assets", "distribution"],
 
     # ── Pharmaceutical ────────────────────────────────────────────────────
-    # Batch tracking, QC, compliance, distribution
     Industry.PHARMACEUTICAL: _CORE + ["manufacturing", "crm", "assets", "distribution", "services"],
 
     # ── Food & Beverage ───────────────────────────────────────────────────
-    # Production + restaurant POS + distribution
     Industry.FOOD_BEVERAGE: _CORE + ["restaurant", "manufacturing", "distribution", "crm"],
 
     # ── Steel / Metal ─────────────────────────────────────────────────────
-    # Heavy manufacturing, large inventory, B2B sales
     Industry.STEEL: _CORE + ["manufacturing", "crm", "assets", "distribution"],
 
     # ── Trading / Import-Export ───────────────────────────────────────────
-    # Buy-sell, multiple suppliers, distribution
     Industry.TRADING: _CORE_FULL,
 
     # ── Real Estate / Construction ────────────────────────────────────────
     Industry.REAL_ESTATE: _CORE + ["crm", "assets", "services", "hr"],
 
     # ── Services Industry ─────────────────────────────────────────────────
-    # IT, consulting, maintenance companies
     Industry.SERVICES: _CORE + ["crm", "services", "assets", "hr"],
 
     # ── Automotive ────────────────────────────────────────────────────────
@@ -121,6 +120,15 @@ INDUSTRY_MODULES: dict[str, list[str]] = {
 
     # ── Restaurant / F&B ─────────────────────────────────────────────────
     Industry.RESTAURANT: ["dashboard", "restaurant", "inventory", "purchasing", "finance", "hr", "bi", "reports", "settings"],
+
+    # ── Rice / Commodity ──────────────────────────────────────────────────
+    Industry.RICE: _CORE + ["manufacturing", "crm", "assets", "distribution"],
+
+    # ── Paint / Coatings ──────────────────────────────────────────────────
+    Industry.PAINT: _CORE + ["manufacturing", "crm", "assets", "distribution", "services"],
+
+    # ── Indenting / Commission Agent ──────────────────────────────────────
+    Industry.INDENTING: ["dashboard", "indenting", "purchasing", "sales", "finance", "hr", "crm", "bi", "reports", "settings"],
 
     # ── General / Other ───────────────────────────────────────────────────
     Industry.GENERAL: _CORE_FULL + ["services", "crm", "assets"],
@@ -142,6 +150,9 @@ INDUSTRY_LABELS: dict[str, str] = {
     Industry.CHEMICAL:           "Chemical Industry",
     Industry.RETAIL:             "Retail / Wholesale",
     Industry.RESTAURANT:         "Restaurant / F&B",
+    Industry.RICE:               "Rice / Commodity Trading",
+    Industry.PAINT:              "Paint & Coatings",
+    Industry.INDENTING:          "Indenting / Commission Agent",
     Industry.GENERAL:            "General / Other",
 }
 
@@ -161,6 +172,9 @@ INDUSTRY_DESCRIPTIONS: dict[str, str] = {
     Industry.CHEMICAL:           "Formula management, safety compliance, batch production, distribution",
     Industry.RETAIL:             "POS sales, multi-branch stock, customer loyalty, supplier orders",
     Industry.RESTAURANT:         "Menu, table management, kitchen display, receipts, daily reports",
+    Industry.RICE:               "Paddy procurement, milling, grade-wise stock, commodity sales & dispatch",
+    Industry.PAINT:              "Formula/recipe management, batch production, QC, raw material costing",
+    Industry.INDENTING:          "Principal management, indent orders, commission tracking, buyer/seller billing",
     Industry.GENERAL:            "Full suite — all modules available for any business type",
 }
 
