@@ -285,17 +285,16 @@ class AuthService:
         org_id = payload.get("org_id")
 
         try:
+            # Find user by id only (org may not exist for platform admin)
             result = await self.db.execute(
                 select(User).where(
                     User.id == uuid.UUID(user_id),
-                    User.organization_id == uuid.UUID(org_id),
                     User.is_deleted == False,
                 )
             )
             user = result.scalar_one_or_none()
         except Exception:
             await self.db.rollback()
-            # Fallback: raw SQL to bypass missing column issues
             from sqlalchemy import text as sa_text
             raw = await self.db.execute(
                 sa_text("SELECT id FROM users WHERE id = :uid AND is_deleted = false LIMIT 1"),
