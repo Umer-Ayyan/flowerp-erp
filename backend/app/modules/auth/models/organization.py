@@ -48,6 +48,7 @@ class Organization(BaseModel):
     trial_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     industry: Mapped[str] = mapped_column(String(50), default="general")
     enabled_modules: Mapped[list] = mapped_column(JSON, default=list)
+    enabled_features: Mapped[list] = mapped_column(JSON, default=list)
 
     @property
     def trial_days_left(self) -> int:

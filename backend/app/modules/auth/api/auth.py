@@ -187,6 +187,7 @@ async def get_me(
     user_data = UserResponse.model_validate(current_user).model_dump()
     user_data["industry"] = industry
     user_data["enabled_modules"] = enabled_modules
+    user_data["enabled_features"] = org.enabled_features if org else []
     user_data["is_platform_admin"] = False
     return user_data
 

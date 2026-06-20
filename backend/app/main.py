@@ -77,6 +77,13 @@ async def lifespan(app: FastAPI):
             await conn.execute(text(
                 "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_modules JSONB DEFAULT '[]'::jsonb"
             ))
+        try:
+            await db.execute(text(
+                "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_features JSONB DEFAULT '[]'::jsonb"
+            ))
+            await db.commit()
+        except Exception:
+            await db.rollback()
         # ── Add missing deleted_at column to FF tables (SoftDeleteMixin) ──
         ff_tables = ["job_orders", "quotations", "rate_cards", "freight_invoices",
                      "containers", "shipments", "fleet_vehicles", "fleet_drivers",
