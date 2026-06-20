@@ -409,6 +409,41 @@ async def delete_org(org_id: str, secret: str):
     return {"deleted": True, "org_id": org_id}
 
 
+@app.post("/debug/create-platform-admin")
+async def create_platform_admin(request: Request):
+    """Create platform admin user (no org). Requires admin secret."""
+    from app.core.database.base import engine
+    from sqlalchemy import text
+    from app.core.security import get_password_hash
+    body = await request.json()
+    secret = body.get("secret", "")
+    if secret != settings.PLATFORM_ADMIN_SECRET:
+        return {"error": "Unauthorized"}
+    email = body.get("email", "").strip().lower()
+    password = body.get("password", "")
+    first_name = body.get("first_name", "Admin")
+    last_name = body.get("last_name", "User")
+    if not email or not password:
+        return {"error": "email and password required"}
+    hashed = get_password_hash(password)
+    import uuid as _uuid
+    user_id = str(_uuid.uuid4())
+    async with engine.begin() as cx:
+        # Check if exists
+        existing = await cx.execute(text("SELECT id FROM users WHERE email = :e LIMIT 1"), {"e": email})
+        row = existing.fetchone()
+        if row:
+            # Update password
+            await cx.execute(text("UPDATE users SET hashed_password = :h WHERE email = :e"), {"h": hashed, "e": email})
+            return {"updated": True, "email": email}
+        # Create without org
+        await cx.execute(text("""
+            INSERT INTO users (id, email, hashed_password, first_name, last_name, is_superuser, status, failed_login_attempts, email_verified, preferences, created_at, updated_at, is_deleted)
+            VALUES (:id, :email, :hash, :fn, :ln, true, 'ACTIVE', 0, true, '{}', NOW(), NOW(), false)
+        """), {"id": user_id, "email": email, "hash": hashed, "fn": first_name, "ln": last_name})
+    return {"created": True, "email": email, "id": user_id}
+
+
 @app.get("/")
 async def root():
     return {"message": f"Welcome to {settings.APP_NAME} API", "docs": "/api/docs"}
