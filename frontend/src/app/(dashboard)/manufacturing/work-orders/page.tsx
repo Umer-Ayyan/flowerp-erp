@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, getErrorMessage } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Modal } from '@/components/ui/Modal';
-import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
+import { FormField, Input, Textarea } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
 import { Plus, Pencil, Trash2, Search, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -182,7 +182,7 @@ export default function WorkOrdersPage() {
       <PageHeader
         title="Work Orders"
         subtitle="Schedule and track production runs"
-        action={<Button onClick={openCreate}><Plus size={16} className="mr-1" /> New Work Order</Button>}
+        actions={<Button onClick={openCreate}><Plus size={16} className="mr-1" /> New Work Order</Button>}
       />
 
       {/* Filters */}
@@ -259,19 +259,19 @@ export default function WorkOrdersPage() {
       </div>
 
       {/* Create/Edit Modal */}
-      <Modal isOpen={modal === 'create' || modal === 'edit'} onClose={closeModal} title={modal === 'create' ? 'Create Work Order' : 'Edit Work Order'} size="xl">
+      <Modal open={modal === 'create' || modal === 'edit'} onClose={closeModal} title={modal === 'create' ? 'Create Work Order' : 'Edit Work Order'} size="xl">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormField label="WO Number">
               <Input placeholder="Auto-generated" value={form.wo_no} onChange={e => setForm(p => ({ ...p, wo_no: e.target.value }))} />
             </FormField>
             <FormField label="From BOM (optional)">
-              <Select value={form.bom_id} onChange={e => handleBOMChange(e.target.value)}>
+              <select className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white" value={form.bom_id} onChange={e => handleBOMChange(e.target.value)}>
                 <option value="">— Select BOM —</option>
                 {(boms || []).filter((b: any) => b.status === 'active').map((b: any) => (
                   <option key={b.id} value={b.id}>{b.bom_no} — {b.product_name}</option>
                 ))}
-              </Select>
+              </select>
             </FormField>
           </div>
           <FormField label="Product Name" required>
@@ -331,7 +331,7 @@ export default function WorkOrdersPage() {
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={closeModal}>Cancel</Button>
+            <Button type="button" variant="secondary" onClick={closeModal}>Cancel</Button>
             <Button type="submit" loading={save.isPending}>
               {modal === 'create' ? 'Create Work Order' : 'Save Changes'}
             </Button>
@@ -340,17 +340,17 @@ export default function WorkOrdersPage() {
       </Modal>
 
       {/* Status Modal */}
-      <Modal isOpen={modal === 'status'} onClose={closeModal} title="Update Status" size="sm">
+      <Modal open={modal === 'status'} onClose={closeModal} title="Update Status" size="sm">
         {selected && (
           <div className="space-y-4">
             <p className="text-sm text-gray-600">
               Change status of <strong>{selected.wo_no}</strong> from <strong>{selected.status.replace('_', ' ')}</strong> to:
             </p>
-            <Select value={newStatus} onChange={e => setNewStatus(e.target.value)}>
+            <select className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white" value={newStatus} onChange={e => setNewStatus(e.target.value)}>
               {STATUS_TRANSITIONS[selected.status]?.map((s: string) => (
                 <option key={s} value={s}>{s.replace('_', ' ')}</option>
               ))}
-            </Select>
+            </select>
             {newStatus === 'completed' && (
               <div className="space-y-3">
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
@@ -374,7 +374,7 @@ export default function WorkOrdersPage() {
               </div>
             )}
             <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={closeModal}>Cancel</Button>
+              <Button variant="secondary" onClick={closeModal}>Cancel</Button>
               <Button
                 loading={updateStatus.isPending}
                 onClick={() => updateStatus.mutate({
@@ -396,10 +396,10 @@ export default function WorkOrdersPage() {
       </Modal>
 
       {/* Delete Confirm */}
-      <Modal isOpen={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Work Order" size="sm">
+      <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Work Order" size="sm">
         <p className="text-gray-600 mb-4">Delete this work order? This cannot be undone.</p>
         <div className="flex justify-end gap-3">
-          <Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button>
+          <Button variant="secondary" onClick={() => setDeleteId(null)}>Cancel</Button>
           <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate(deleteId!)}>Delete</Button>
         </div>
       </Modal>

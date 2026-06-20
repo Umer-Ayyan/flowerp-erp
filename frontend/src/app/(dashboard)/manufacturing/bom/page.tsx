@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, getErrorMessage } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Modal } from '@/components/ui/Modal';
-import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
+import { FormField, Input, Textarea } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
 import { Plus, Pencil, Trash2, Search, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -120,7 +120,7 @@ export default function BOMPage() {
       <PageHeader
         title="Bill of Materials"
         subtitle="Manage product recipes and component lists"
-        action={<Button onClick={openCreate}><Plus size={16} className="mr-1" /> New BOM</Button>}
+        actions={<Button onClick={openCreate}><Plus size={16} className="mr-1" /> New BOM</Button>}
       />
 
       {/* Search */}
@@ -176,18 +176,18 @@ export default function BOMPage() {
       </div>
 
       {/* Create/Edit Modal */}
-      <Modal isOpen={!!modal} onClose={closeModal} title={modal === 'create' ? 'Create BOM' : 'Edit BOM'} size="xl">
+      <Modal open={!!modal} onClose={closeModal} title={modal === 'create' ? 'Create BOM' : 'Edit BOM'} size="xl">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormField label="BOM Number">
               <Input placeholder="Auto-generated" value={form.bom_no} onChange={e => setForm(p => ({ ...p, bom_no: e.target.value }))} />
             </FormField>
             <FormField label="Status">
-              <Select value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))}>
+              <select className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white" value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))}>
                 <option value="draft">Draft</option>
                 <option value="active">Active</option>
                 <option value="obsolete">Obsolete</option>
-              </Select>
+              </select>
             </FormField>
           </div>
           <FormField label="Finished Product Name" required>
@@ -254,7 +254,7 @@ export default function BOMPage() {
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={closeModal}>Cancel</Button>
+            <Button type="button" variant="secondary" onClick={closeModal}>Cancel</Button>
             <Button type="submit" loading={save.isPending}>
               {modal === 'create' ? 'Create BOM' : 'Save Changes'}
             </Button>
@@ -263,10 +263,10 @@ export default function BOMPage() {
       </Modal>
 
       {/* Delete Confirm */}
-      <Modal isOpen={!!deleteId} onClose={() => setDeleteId(null)} title="Delete BOM" size="sm">
+      <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Delete BOM" size="sm">
         <p className="text-gray-600 mb-4">Are you sure you want to delete this BOM? This action cannot be undone.</p>
         <div className="flex justify-end gap-3">
-          <Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button>
+          <Button variant="secondary" onClick={() => setDeleteId(null)}>Cancel</Button>
           <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate(deleteId!)}>Delete</Button>
         </div>
       </Modal>

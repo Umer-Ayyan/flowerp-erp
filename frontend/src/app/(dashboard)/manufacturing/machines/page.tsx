@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, getErrorMessage } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Modal } from '@/components/ui/Modal';
-import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
+import { FormField, Input, Textarea } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
 import { Plus, Pencil, Trash2, Wrench, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -113,7 +113,7 @@ export default function MachinesPage() {
       <PageHeader
         title="Machines & Workstations"
         subtitle="Track equipment, capacity and maintenance schedules"
-        action={<Button onClick={openCreate}><Plus size={16} className="mr-1" /> Add Machine</Button>}
+        actions={<Button onClick={openCreate}><Plus size={16} className="mr-1" /> Add Machine</Button>}
       />
 
       {/* Stats */}
@@ -201,19 +201,19 @@ export default function MachinesPage() {
       </div>
 
       {/* Create/Edit Modal */}
-      <Modal isOpen={!!modal} onClose={closeModal} title={modal === 'create' ? 'Add Machine' : 'Edit Machine'} size="lg">
+      <Modal open={!!modal} onClose={closeModal} title={modal === 'create' ? 'Add Machine' : 'Edit Machine'} size="lg">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Machine Number">
               <Input placeholder="Auto-generated" value={form.machine_no} onChange={e => setForm(p => ({ ...p, machine_no: e.target.value }))} />
             </FormField>
             <FormField label="Status">
-              <Select value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))}>
+              <select className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white" value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))}>
                 <option value="active">Active</option>
                 <option value="idle">Idle</option>
                 <option value="maintenance">Maintenance</option>
                 <option value="retired">Retired</option>
-              </Select>
+              </select>
             </FormField>
           </div>
           <FormField label="Machine / Workstation Name" required>
@@ -250,7 +250,7 @@ export default function MachinesPage() {
             <Textarea value={form.notes} onChange={e => setForm(p => ({ ...p, notes: e.target.value }))} rows={2} />
           </FormField>
           <div className="flex justify-end gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={closeModal}>Cancel</Button>
+            <Button type="button" variant="secondary" onClick={closeModal}>Cancel</Button>
             <Button type="submit" loading={save.isPending}>
               {modal === 'create' ? 'Add Machine' : 'Save Changes'}
             </Button>
@@ -259,10 +259,10 @@ export default function MachinesPage() {
       </Modal>
 
       {/* Delete Confirm */}
-      <Modal isOpen={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Machine" size="sm">
+      <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Machine" size="sm">
         <p className="text-gray-600 mb-4">Delete this machine? This cannot be undone.</p>
         <div className="flex justify-end gap-3">
-          <Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button>
+          <Button variant="secondary" onClick={() => setDeleteId(null)}>Cancel</Button>
           <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate(deleteId!)}>Delete</Button>
         </div>
       </Modal>
