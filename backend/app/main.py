@@ -463,34 +463,49 @@ async def clear_all_data(request: Request):
     if body.get("secret") != settings.PLATFORM_ADMIN_SECRET:
         return {"error": "Unauthorized"}
     keep_user_id = body.get("keep_user_id")  # platform admin user id to keep
-    async with engine.begin() as cx:
-        # Delete all module data
-        for tbl in [
-            "user_sessions", "user_roles", "role_permissions", "roles",
-            "organization_settings",
-            "sales_orders", "sales_order_items", "customers", "invoices", "invoice_items",
-            "payments", "price_lists", "price_list_items",
-            "purchase_orders", "purchase_order_items", "vendors", "grns", "grn_items",
-            "employees", "attendance", "payroll_runs", "payroll_items",
-            "products", "product_variants", "stock_movements", "warehouses", "stock_levels",
-            "accounts", "journal_entries", "journal_lines", "expenses",
-            "job_orders", "quotations", "rate_cards", "freight_invoices",
-            "containers", "shipments", "fleet_vehicles", "fleet_drivers",
-            "fleet_trips", "fleet_maintenance", "customs_declarations",
-            "hs_codes", "customs_documents", "audit_logs",
-        ]:
-            try:
+    results = {}
+    tables = [
+        "audit_logs", "user_sessions", "user_roles", "role_permissions", "roles",
+        "organization_settings",
+        "sales_order_items", "sales_orders", "invoices", "invoice_items",
+        "payments", "price_list_items", "price_lists", "customers",
+        "purchase_order_items", "purchase_orders", "grn_items", "grns", "vendors",
+        "attendance", "payroll_items", "payroll_runs", "employees",
+        "stock_movements", "stock_levels", "product_variants", "products", "warehouses",
+        "journal_lines", "journal_entries", "accounts", "expenses",
+        "job_orders", "quotations", "rate_cards", "freight_invoices",
+        "containers", "shipments", "fleet_trips", "fleet_maintenance",
+        "fleet_vehicles", "fleet_drivers",
+        "customs_documents", "customs_declarations", "hs_codes",
+    ]
+    for tbl in tables:
+        try:
+            async with engine.begin() as cx:
                 await cx.execute(text(f"DELETE FROM {tbl}"))
-            except Exception:
-                pass
-        # Delete all users except platform admin
-        if keep_user_id:
-            await cx.execute(text("DELETE FROM users WHERE id != :uid"), {"uid": keep_user_id})
-        else:
-            await cx.execute(text("DELETE FROM users"))
-        # Delete all orgs
-        await cx.execute(text("DELETE FROM organizations"))
-    return {"cleared": True, "kept_user": keep_user_id}
+            results[tbl] = "ok"
+        except Exception as e:
+            results[tbl] = str(e)[:60]
+
+    # Delete users except platform admin
+    try:
+        async with engine.begin() as cx:
+            if keep_user_id:
+                await cx.execute(text("DELETE FROM users WHERE id != :uid"), {"uid": keep_user_id})
+            else:
+                await cx.execute(text("DELETE FROM users"))
+        results["users"] = "ok"
+    except Exception as e:
+        results["users"] = str(e)[:60]
+
+    # Delete all orgs
+    try:
+        async with engine.begin() as cx:
+            await cx.execute(text("DELETE FROM organizations"))
+        results["organizations"] = "ok"
+    except Exception as e:
+        results["organizations"] = str(e)[:60]
+
+    return {"cleared": True, "kept_user": keep_user_id, "results": results}
 
 
 @app.get("/")
