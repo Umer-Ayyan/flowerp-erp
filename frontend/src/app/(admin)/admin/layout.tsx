@@ -24,6 +24,9 @@ export default function AdminPanelLayout({ children }: { children: React.ReactNo
   const { user, logout } = useAuthStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  // Login page — no sidebar
+  if (pathname === "/admin/login") return <>{children}</>;
+
   const handleLogout = () => { logout(); router.replace("/login"); };
 
   const SidebarContent = () => (
