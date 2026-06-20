@@ -5,7 +5,7 @@ from typing import Optional
 import uuid
 
 from app.core.database import get_db
-from app.core.security.auth import get_current_user
+from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.crm.models.crm import CRMCompany
 
