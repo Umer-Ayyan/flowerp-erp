@@ -8,7 +8,7 @@ import {
   Wallet, Receipt, MapPin, Building2, ArrowLeftRight,
   Ship, FileText, Container, Briefcase, FileCheck, ScrollText,
   Factory, Layers, CheckSquare, Wrench, UtensilsCrossed, TableProperties, ChefHat,
-  UserSquare2, Landmark, HeadphonesIcon,
+  UserSquare2, Landmark, HeadphonesIcon, TrendingUp,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -30,35 +30,71 @@ export type Industry =
   | "freight_forwarding"
   | "ecommerce"
   | "manufacturing"
+  | "textile"
+  | "pharmaceutical"
+  | "food_beverage"
+  | "steel"
+  | "trading"
+  | "real_estate"
+  | "services_industry"
+  | "automotive"
+  | "chemical"
   | "retail"
   | "restaurant"
   | "general";
 
 export const INDUSTRY_LABELS: Record<Industry, string> = {
-  freight_forwarding: "Freight Forwarding",
-  ecommerce: "E-commerce",
-  manufacturing: "Manufacturing",
-  retail: "Retail / Wholesale",
-  restaurant: "Restaurant / F&B",
-  general: "General / Other",
+  freight_forwarding: "Freight Forwarding / Logistics",
+  ecommerce:          "E-commerce / Online Retail",
+  manufacturing:      "Manufacturing (General)",
+  textile:            "Textile & Garments",
+  pharmaceutical:     "Pharmaceutical",
+  food_beverage:      "Food & Beverage",
+  steel:              "Steel / Metal Industry",
+  trading:            "Trading / Import-Export",
+  real_estate:        "Real Estate & Construction",
+  services_industry:  "Services / IT / Consulting",
+  automotive:         "Automotive",
+  chemical:           "Chemical Industry",
+  retail:             "Retail / Wholesale",
+  restaurant:         "Restaurant / F&B",
+  general:            "General / Other",
 };
 
 export const INDUSTRY_ICONS: Record<Industry, string> = {
   freight_forwarding: "🚢",
-  ecommerce: "🛒",
-  manufacturing: "🏭",
-  retail: "🏪",
-  restaurant: "🍽️",
-  general: "🏢",
+  ecommerce:          "🛒",
+  manufacturing:      "🏭",
+  textile:            "🧵",
+  pharmaceutical:     "💊",
+  food_beverage:      "🍔",
+  steel:              "⚙️",
+  trading:            "📦",
+  real_estate:        "🏗️",
+  services_industry:  "💼",
+  automotive:         "🚗",
+  chemical:           "🧪",
+  retail:             "🏪",
+  restaurant:         "🍽️",
+  general:            "🏢",
 };
 
 export const INDUSTRY_DESCRIPTIONS: Record<Industry, string> = {
   freight_forwarding: "Air, sea & land freight, customs clearance, fleet management",
-  ecommerce: "Products, orders, inventory, returns & analytics",
-  manufacturing: "Production, BOM, quality control & procurement",
-  retail: "POS, inventory, suppliers, CRM & finance",
-  restaurant: "Menu, kitchen display, orders & suppliers",
-  general: "All core ERP modules for any business",
+  ecommerce:          "Products, orders, inventory, returns & delivery tracking",
+  manufacturing:      "Production, BOM, quality control & procurement",
+  textile:            "Fabric/yarn inventory, weaving orders, finishing & dispatch",
+  pharmaceutical:     "Batch tracking, expiry mgmt, regulatory compliance, QC",
+  food_beverage:      "Production, recipe management, restaurant POS, distribution",
+  steel:              "Raw material, production orders, weight-based billing, dispatch",
+  trading:            "Multi-supplier sourcing, import costing, B2B sales, distribution",
+  real_estate:        "Project tracking, contractor management, asset portfolio, CRM",
+  services_industry:  "Job cards, AMC contracts, technician dispatch, client billing",
+  automotive:         "Parts inventory, service jobs, assembly orders, warranty tracking",
+  chemical:           "Formula management, safety compliance, batch production, distribution",
+  retail:             "POS, inventory, suppliers, CRM & finance",
+  restaurant:         "Menu, kitchen display, orders & suppliers",
+  general:            "Full suite — all modules for any business type",
 };
 
 /** All possible nav items — keyed by moduleKey */
@@ -290,6 +326,12 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Reports",      href: "/assets/reports",       icon: BarChart3 },
     ],
   },
+  bi: {
+    moduleKey: "bi",
+    label: "Business Intelligence",
+    href: "/bi",
+    icon: TrendingUp,
+  },
   services: {
     moduleKey: "services",
     label: "Services",
@@ -325,7 +367,7 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
     "inventory", "purchasing", "sales",
     "distribution", "finance", "hr",
     "assets", "services",
-    "reports", "settings",
+    "bi", "reports", "settings",
   ];
 
   return ORDER
@@ -334,11 +376,22 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
 }
 
 /** Industry presets — must match backend registry.py */
+const _CORE = ["dashboard", "inventory", "purchasing", "sales", "finance", "hr", "bi", "reports", "settings"];
+
 export const INDUSTRY_MODULES: Record<Industry, string[]> = {
-  freight_forwarding: ["dashboard", "jobs", "shipments", "containers", "customs", "fleet", "quotations", "freight_invoices", "inventory", "finance", "hr", "reports", "settings"],
-  ecommerce:          ["dashboard", "inventory", "sales", "purchasing", "distribution", "finance", "reports", "settings"],
-  manufacturing:      ["dashboard", "manufacturing", "inventory", "purchasing", "sales", "finance", "hr", "reports", "settings"],
-  retail:             ["dashboard", "inventory", "sales", "purchasing", "finance", "hr", "reports", "settings"],
-  restaurant:         ["dashboard", "restaurant", "inventory", "purchasing", "finance", "hr", "reports", "settings"],
-  general:            ["dashboard", "inventory", "purchasing", "sales", "distribution", "finance", "hr", "reports", "settings"],
+  freight_forwarding: ["dashboard", "jobs", "shipments", "containers", "customs", "fleet", "quotations", "freight_invoices", "inventory", "finance", "hr", "crm", "bi", "reports", "settings"],
+  ecommerce:          [..._CORE, "distribution", "crm", "assets", "services"],
+  manufacturing:      [..._CORE, "manufacturing", "crm", "assets"],
+  textile:            [..._CORE, "manufacturing", "crm", "assets", "distribution"],
+  pharmaceutical:     [..._CORE, "manufacturing", "crm", "assets", "distribution", "services"],
+  food_beverage:      [..._CORE, "restaurant", "manufacturing", "distribution", "crm"],
+  steel:              [..._CORE, "manufacturing", "crm", "assets", "distribution"],
+  trading:            [..._CORE, "distribution", "crm", "assets"],
+  real_estate:        [..._CORE, "crm", "assets", "services"],
+  services_industry:  [..._CORE, "crm", "services", "assets"],
+  automotive:         [..._CORE, "manufacturing", "services", "crm", "assets"],
+  chemical:           [..._CORE, "manufacturing", "crm", "assets", "distribution"],
+  retail:             [..._CORE, "distribution", "crm"],
+  restaurant:         ["dashboard", "restaurant", "inventory", "purchasing", "finance", "hr", "bi", "reports", "settings"],
+  general:            [..._CORE, "distribution", "crm", "assets", "services"],
 };
