@@ -702,6 +702,61 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── Complete Software Suite (SEO) ── */}
+      <section className="py-20 px-6 bg-[#0a0a0f] border-t border-white/5">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-3">Complete Business Software Suite</h2>
+            <p className="text-gray-400 max-w-2xl mx-auto">FlowERP replaces dozens of separate software tools. One system for your entire business — built for Pakistan.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 mb-12">
+            {[
+              { icon: "🍽️", title: "Restaurant Management System", desc: "Table management, KOT, kitchen display, waiter app, daily sales, recipe costing and delivery management for Pakistani restaurants.", href: "/industries/restaurant" },
+              { icon: "🏥", title: "Hospital Management System", desc: "OPD, IPD, patient records, pharmacy, lab, billing and doctor scheduling — complete healthcare software for clinics and hospitals in Pakistan.", href: "/industries/hospital" },
+              { icon: "🚢", title: "Freight Forwarding Software", desc: "Shipment tracking, job costing, BL management, customs documentation, agent commissions and multi-currency invoicing for freight forwarders.", href: "/industries/freight-forwarding" },
+              { icon: "🖥️", title: "POS / Point of Sale Software", desc: "Fast point of sale software for retail shops, pharmacies and restaurants in Pakistan. Barcode scanning, cash drawer, receipt printing.", href: "/industries/pos" },
+              { icon: "🎓", title: "School Management System", desc: "Student records, fee collection, attendance, timetable, exam results and parent portal for schools and colleges in Pakistan.", href: "/industries/school" },
+              { icon: "🧵", title: "Textile ERP Software", desc: "Fabric inventory, weaving orders, production tracking, quality control and payroll for textile mills and garment factories.", href: "/industries/textile" },
+              { icon: "💊", title: "Pharmaceutical Software", desc: "Batch tracking, expiry management, DRAP compliance, sales rep tracking for pharmaceutical manufacturers and distributors.", href: "/industries/pharmaceutical" },
+              { icon: "🏭", title: "Manufacturing ERP", desc: "Bill of materials, production orders, raw material planning, quality control and cost tracking for manufacturers.", href: "/industries/manufacturing" },
+              { icon: "📦", title: "Inventory Management System", desc: "Real-time stock tracking, multi-warehouse, barcode scanning, low stock alerts for all types of businesses in Pakistan.", href: "/industries/trading" },
+              { icon: "🏢", title: "Real Estate Software", desc: "Project tracking, unit inventory, payment plans, contractor management and commission tracking for real estate developers.", href: "/industries/real-estate" },
+              { icon: "🌾", title: "Rice Mill ERP", desc: "Paddy procurement, grade-wise stock, milling orders, commodity sales and export documentation for rice mills.", href: "/industries/rice" },
+              { icon: "🛒", title: "Retail & Wholesale Software", desc: "Multi-branch POS, customer loyalty, supplier management and stock control for retail and wholesale businesses.", href: "/industries/retail" },
+            ].map(s => (
+              <Link key={s.title} href={s.href}
+                className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 hover:border-violet-500/30 transition-all group">
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="text-2xl">{s.icon}</span>
+                  <h3 className="font-semibold text-white text-sm group-hover:text-violet-300 transition-colors">{s.title}</h3>
+                </div>
+                <p className="text-gray-500 text-xs leading-relaxed">{s.desc}</p>
+              </Link>
+            ))}
+          </div>
+          <div className="text-center">
+            <p className="text-gray-500 text-sm mb-4">All modules included. One subscription. PKR pricing.</p>
+            <Link href="/register" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white transition-colors">
+              Start Free Trial <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Suvora Tech Credit (SEO cross-link) ── */}
+      <section className="py-10 px-6 bg-[#07070d] border-t border-white/5">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <p className="text-gray-400 text-sm">FlowERP is built by <a href="https://suvora.tech" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300 font-semibold">Suvora Tech</a> — Best Software House in Karachi, Pakistan</p>
+            <p className="text-gray-600 text-xs mt-1">Web development · ERP software · Mobile apps · AI solutions · SaaS development · Karachi, Pakistan</p>
+          </div>
+          <a href="https://suvora.tech" target="_blank" rel="noopener noreferrer"
+            className="px-4 py-2 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-violet-500/30 text-sm transition-colors flex-shrink-0">
+            Visit Suvora Tech →
+          </a>
+        </div>
+      </section>
+
       {/* ── Footer ── */}
       <footer className="border-t border-white/5 py-16 px-6">
         <div className="max-w-6xl mx-auto">

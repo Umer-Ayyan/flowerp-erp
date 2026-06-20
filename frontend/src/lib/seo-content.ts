@@ -558,6 +558,128 @@ export const INDUSTRY_SEO: Record<string, IndustryContent> = {
     ],
     cities: ["Lahore", "Karachi", "Islamabad", "Faisalabad", "Multan", "Peshawar"],
   },
+
+  "hospital": {
+    slug: "hospital",
+    name: "Hospital & Healthcare",
+    urdu: "ہسپتال مینجمنٹ",
+    icon: "🏥",
+    heroTitle: "Best Hospital Management System in Pakistan | Healthcare Software | FlowERP",
+    heroDesc: "Complete hospital management system for Pakistani clinics and hospitals — OPD, IPD, pharmacy, lab, billing, doctor schedules and patient records in one cloud system.",
+    metaTitle: "Hospital Management System Pakistan | Clinic Software | FlowERP",
+    metaDesc: "Pakistan's best hospital management software. OPD, IPD, pharmacy, lab, billing, patient records. Cloud-based. Free trial.",
+    keywords: [
+      "hospital management system Pakistan", "hospital software Pakistan",
+      "clinic management system Pakistan", "healthcare software Pakistan",
+      "OPD management software Pakistan", "hospital billing software Pakistan",
+      "patient management system Pakistan", "medical software Pakistan",
+      "hospital management system Karachi", "clinic software Lahore",
+    ],
+    problems: [
+      { title: "Patient Records on Paper", desc: "Patient history, prescriptions and test results lost or hard to find. No digital record system." },
+      { title: "OPD Queues Unmanaged", desc: "Patients waiting without token system — complaints and long wait times." },
+      { title: "Pharmacy Inventory Lost", desc: "Medicines going out of stock without alerts, expiry not tracked." },
+      { title: "Billing Errors", desc: "Manual billing leads to errors, missed charges and revenue leakage." },
+    ],
+    features: [
+      { title: "OPD Management", desc: "Token system, doctor scheduling, patient queue, consultation notes and prescription printing." },
+      { title: "IPD / Ward Management", desc: "Bed allocation, admission, discharge, ward rounds and daily charges." },
+      { title: "Patient Records (EMR)", desc: "Complete electronic medical records — history, diagnosis, prescriptions, lab results, visits." },
+      { title: "Pharmacy Module", desc: "Medicine inventory, dispensing against prescription, expiry alerts, purchase orders." },
+      { title: "Lab & Diagnostics", desc: "Test orders, sample collection, result entry and report printing." },
+      { title: "Billing & Accounts", desc: "Itemized bills, insurance claims, payment collection, daily revenue reports." },
+    ],
+    modules: ["OPD", "IPD", "Pharmacy", "Lab", "Billing", "HR", "Finance", "Inventory"],
+    faqs: [
+      { q: "Is FlowERP a hospital management system?", a: "Yes. FlowERP includes a complete hospital management module covering OPD, IPD, pharmacy, laboratory, billing, patient records and doctor scheduling." },
+      { q: "Does it work for small clinics in Pakistan?", a: "Yes. FlowERP works for single-doctor clinics as well as large hospitals. The hospital preset auto-configures everything you need." },
+      { q: "Can it manage pharmacy inventory?", a: "Yes. The pharmacy module tracks medicine stock, alerts on low stock and expiry, and links dispensing to prescriptions." },
+      { q: "Does it handle lab reports?", a: "Yes. Lab module handles test orders, sample tracking, result entry and report printing." },
+    ],
+    cities: ["Karachi", "Lahore", "Islamabad", "Faisalabad", "Multan", "Peshawar"],
+  },
+
+  "pos": {
+    slug: "pos",
+    name: "POS / Point of Sale",
+    urdu: "پوائنٹ آف سیل",
+    icon: "🖥️",
+    heroTitle: "Best POS Software Pakistan | Point of Sale System | FlowERP",
+    heroDesc: "Fast, reliable POS software for Pakistani retailers, restaurants, pharmacies and shops. Barcode scanning, multiple payment methods, real-time inventory, daily closing — all in one cloud system.",
+    metaTitle: "POS Software Pakistan | Point of Sale System Pakistan | FlowERP",
+    metaDesc: "Best point of sale software in Pakistan. Fast POS for retail shops, restaurants, pharmacies. Barcode, cash drawer, receipt printing. Free trial.",
+    keywords: [
+      "POS software Pakistan", "point of sale software Pakistan",
+      "POS system Pakistan", "retail POS Pakistan",
+      "restaurant POS Pakistan", "pharmacy POS Pakistan",
+      "POS software Karachi", "point of sale system Lahore",
+      "cash register software Pakistan", "billing software Pakistan",
+      "shop management software Pakistan",
+    ],
+    problems: [
+      { title: "Slow Manual Billing", desc: "Writing receipts by hand or using basic calculators — errors, queues and unhappy customers." },
+      { title: "No Stock Visibility", desc: "No idea what's sold vs what's in stock. Stockouts discovered only when customer asks." },
+      { title: "Cash Reconciliation", desc: "Daily closing takes hours. Cash doesn't match receipts. Revenue leakage undetected." },
+      { title: "No Sales Reports", desc: "No data on best-selling products, peak hours or daily revenue trends." },
+    ],
+    features: [
+      { title: "Fast Checkout", desc: "Process a sale in under 10 seconds. Barcode scanning, search by name, touch screen optimized." },
+      { title: "Multiple Payment Methods", desc: "Cash, card, Easypaisa, JazzCash, bank transfer — all tracked separately." },
+      { title: "Real-Time Inventory", desc: "Every sale deducts from stock instantly. Low stock alerts before you run out." },
+      { title: "Receipt Printing", desc: "Thermal printer support. Print branded receipts or send via WhatsApp." },
+      { title: "Daily Closing Report", desc: "Cash summary, sales by payment method, voids and discounts — one click." },
+      { title: "Multi-Branch POS", desc: "Centralized inventory across all branches. See sales from any location in real time." },
+    ],
+    modules: ["POS", "Inventory", "Sales", "Finance", "CRM", "HR", "Purchasing"],
+    faqs: [
+      { q: "What is the best POS software in Pakistan?", a: "FlowERP offers one of the best POS systems in Pakistan with fast checkout, barcode scanning, multiple payment methods, real-time inventory and daily closing reports — at PKR pricing." },
+      { q: "Does FlowERP POS work for restaurants?", a: "Yes. Restaurant POS with table management, KOT printing, waiter app and kitchen display is included." },
+      { q: "Can it connect to a barcode scanner?", a: "Yes. FlowERP POS works with USB barcode scanners and also supports scanning via mobile phone camera." },
+      { q: "Does it work offline?", a: "FlowERP is cloud-based but has offline mode for POS — sales continue if internet drops and sync when back online." },
+      { q: "Is FlowERP POS affordable for small shops in Pakistan?", a: "Yes. FlowERP starts at PKR 4,999/month and includes POS, inventory, and accounts — much cheaper than dedicated POS-only software." },
+    ],
+    cities: ["Karachi", "Lahore", "Islamabad", "Faisalabad", "Multan", "Peshawar"],
+  },
+
+  "school": {
+    slug: "school",
+    name: "School Management System",
+    urdu: "اسکول مینجمنٹ",
+    icon: "🎓",
+    heroTitle: "Best School Management System in Pakistan | FlowERP",
+    heroDesc: "Complete school management software for Pakistani schools and colleges — student records, fee collection, attendance, timetable, results and parent portal in one cloud system.",
+    metaTitle: "School Management System Pakistan | School Software | FlowERP",
+    metaDesc: "Best school management system in Pakistan. Student records, fee management, attendance, timetable, results. Cloud-based, PKR pricing. Free trial.",
+    keywords: [
+      "school management system Pakistan", "school software Pakistan",
+      "student management system Pakistan", "school ERP Pakistan",
+      "fee management software Pakistan", "school management Karachi",
+      "school management system Lahore", "college management software Pakistan",
+      "madrasa management software", "school billing software Pakistan",
+    ],
+    problems: [
+      { title: "Fee Collection Chaos", desc: "Manual receipts, no tracking of pending fees, defaulters unknown until end of term." },
+      { title: "Attendance on Paper", desc: "Class registers lost, no summary of student attendance, parents not informed." },
+      { title: "Result Cards Manual", desc: "Marks entered in Excel, result cards typed one by one — takes weeks." },
+      { title: "No Parent Communication", desc: "Parents call to ask about fees, results, attendance — staff time wasted." },
+    ],
+    features: [
+      { title: "Student Admission", desc: "Online enrollment, student profile, documents, sibling linking, section allocation." },
+      { title: "Fee Management", desc: "Fee structures, monthly billing, concessions, receipts, defaulter reports." },
+      { title: "Attendance Tracking", desc: "Class-wise attendance, student-wise summary, SMS alerts to parents on absence." },
+      { title: "Timetable Management", desc: "Period-wise timetable per class, teacher allocation, room scheduling." },
+      { title: "Exam & Results", desc: "Marks entry, auto grading, result cards generation and printing." },
+      { title: "Parent Portal", desc: "Parents check fees, attendance and results from their phone." },
+    ],
+    modules: ["Admissions", "Fee Management", "Attendance", "Timetable", "Exams", "HR", "Accounts"],
+    faqs: [
+      { q: "Is FlowERP a school management system?", a: "Yes. FlowERP includes a complete school management module covering admissions, fee collection, attendance, timetable, exams and a parent portal." },
+      { q: "Does it work for colleges and academies too?", a: "Yes. The school preset works for schools, colleges, academies, coaching centers and madrasas." },
+      { q: "Can parents check fees and attendance?", a: "Yes. FlowERP includes a parent portal where parents can view outstanding fees, attendance records and exam results from their phone." },
+      { q: "Is it affordable for small schools in Pakistan?", a: "Yes. FlowERP starts at PKR 4,999/month — much more affordable than dedicated school management software that charges per student." },
+    ],
+    cities: ["Karachi", "Lahore", "Islamabad", "Faisalabad", "Multan", "Peshawar"],
+  },
 };
 
 export const BLOG_POSTS = [
@@ -1125,6 +1247,176 @@ Auto-calculate agent commission on each sale. Generate commission statements.
 [Start Free Trial](/register)
 
 From Karachi importers to Lahore distributors — FlowERP handles the full trading workflow.
+`,
+  },
+  {
+    slug: "restaurant-management-system-pakistan",
+    title: "Best Restaurant Management System in Pakistan 2025",
+    metaTitle: "Restaurant Management System Pakistan | Restaurant Software | FlowERP",
+    metaDesc: "Best restaurant management system in Pakistan. Table management, KOT, POS, kitchen display, delivery, daily sales reports. Free trial.",
+    keywords: ["restaurant management system Pakistan", "restaurant software Pakistan", "restaurant POS Pakistan", "cafe management software Pakistan", "food business software Pakistan"],
+    date: "2025-09-10",
+    readTime: "6 min",
+    category: "Industry Guides",
+    excerpt: "Pakistani restaurants face unique challenges — table management, kitchen coordination, delivery orders and daily cash management. Here's how restaurant management software solves them all.",
+    content: `
+## Why Pakistani Restaurants Need Management Software
+
+Whether you run a small dhaba, a fast food chain, or a fine dining restaurant — managing orders, kitchen, staff and accounts manually leads to errors, lost revenue and unhappy customers.
+
+## Key Problems Restaurant Software Solves
+
+- **Order confusion** — paper chits lost between waiter and kitchen
+- **Table management** — no visibility of occupied vs free tables
+- **Cash leakage** — daily sales don't match kitchen production
+- **Delivery management** — rider assignments and order status chaos
+- **Recipe costing** — no idea of actual food cost per dish
+
+## FlowERP Restaurant Module Features
+
+### Table Management
+Visual floor plan. See which tables are occupied, reserved or free in real time.
+
+### KOT (Kitchen Order Ticket)
+Orders printed directly in kitchen the moment waiter takes them. No paper chits.
+
+### Fast POS Billing
+Merge tables, split bills, apply discounts, multiple payment methods. Print receipt in seconds.
+
+### Kitchen Display System
+Replace kitchen printer with digital display. Orders appear instantly, chef marks done.
+
+### Delivery Management
+Assign riders, track delivery status, update customer via WhatsApp.
+
+### Recipe & Food Costing
+Add recipes with ingredients. Know exact food cost per dish and ideal selling price.
+
+### Daily Sales Report
+Cash, card, delivery — all reconciled automatically. Know your revenue before you close.
+
+## Why Restaurant Owners in Pakistan Choose FlowERP
+
+- ✅ Easy for waiters — works on tablets and phones
+- ✅ Urdu menu support
+- ✅ PKR pricing — affordable for small restaurants
+- ✅ Multi-branch — manage all locations from one screen
+- ✅ 14-day free trial
+
+[Start Free Trial](/register)
+
+From Karachi cafes to Lahore restaurants and Islamabad chains — FlowERP handles the full restaurant workflow.
+`,
+  },
+  {
+    slug: "hospital-management-system-pakistan",
+    title: "Best Hospital Management System in Pakistan 2025",
+    metaTitle: "Hospital Management System Pakistan | Clinic Software | FlowERP",
+    metaDesc: "Best hospital management system in Pakistan. OPD, IPD, patient records, pharmacy, lab, billing. Cloud-based, PKR pricing. Free trial.",
+    keywords: ["hospital management system Pakistan", "clinic software Pakistan", "hospital software Pakistan", "OPD management Pakistan", "patient management system Pakistan"],
+    date: "2025-09-20",
+    readTime: "6 min",
+    category: "Industry Guides",
+    excerpt: "Pakistani hospitals and clinics still manage patient records on paper. Hospital management software fixes this — here's what to look for and how FlowERP helps.",
+    content: `
+## Healthcare Software in Pakistan — The Gap
+
+Despite Pakistan having 1,000+ hospitals and 10,000+ clinics, most still run on paper registers or basic Excel sheets. This causes lost patient records, billing errors, medicine stockouts and regulatory issues.
+
+## What a Hospital Management System Does
+
+A hospital management system (HMS) digitizes every department:
+- **OPD** — patient registration, token, doctor consultation, prescription
+- **IPD** — admission, ward, bed, daily rounds, discharge summary
+- **Pharmacy** — stock, dispensing, expiry tracking
+- **Laboratory** — test orders, results, reports
+- **Billing** — itemized bills, insurance, receipts
+
+## FlowERP Hospital Module
+
+### OPD Management
+Register patients, issue tokens, assign to doctors, record consultation notes and print prescription — all in under 2 minutes.
+
+### Patient Records (EMR)
+Every visit, diagnosis, prescription and test result stored digitally. Any doctor can access full history.
+
+### Pharmacy Management
+Track medicine inventory with expiry dates. Dispense against prescription. Auto-alerts when stock is low.
+
+### Lab & Diagnostics
+Order tests from OPD, collect samples, enter results, print reports with hospital letterhead.
+
+### Billing
+Auto-generate itemized bills from services rendered. Multiple payment methods. Daily revenue summary.
+
+## Compliance & Privacy
+
+FlowERP stores patient data on secure cloud servers. Role-based access ensures only authorized staff can view patient records.
+
+## Why Hospitals in Pakistan Choose FlowERP
+
+- ✅ Complete HMS — OPD, IPD, Pharmacy, Lab, Billing
+- ✅ Works on tablets at reception and nurses' stations
+- ✅ PKR pricing — affordable for small clinics
+- ✅ 14-day free trial — no implementation fee
+
+[Start Free Trial](/register)
+`,
+  },
+  {
+    slug: "pos-software-pakistan",
+    title: "Best POS Software in Pakistan 2025 | Point of Sale System",
+    metaTitle: "POS Software Pakistan 2025 | Point of Sale System | FlowERP",
+    metaDesc: "Best point of sale software in Pakistan. Fast POS for retail, pharmacy, restaurant. Barcode scanning, inventory, daily closing. Free trial.",
+    keywords: ["POS software Pakistan", "point of sale software Pakistan", "POS system Pakistan", "retail software Pakistan", "billing software Pakistan", "shop management software Pakistan"],
+    date: "2025-10-01",
+    readTime: "5 min",
+    category: "Features",
+    excerpt: "Every shop in Pakistan needs POS software. Here's what to look for, what to avoid, and why FlowERP is the best point of sale system for Pakistani businesses.",
+    content: `
+## What is POS Software?
+
+POS (Point of Sale) software is the system you use when a customer buys something — it processes the sale, prints the receipt, deducts from stock and records the payment. Modern POS replaces cash registers and manual receipts.
+
+## Why Pakistani Businesses Need POS Software
+
+- Manual receipts take 2-3 minutes per customer — long queues
+- No stock visibility — you find out items are out of stock when customer asks
+- Cash reconciliation takes hours at end of day
+- No data on what's selling and what's not
+
+## What to Look for in POS Software for Pakistan
+
+### Speed
+A good POS should process a sale in under 30 seconds. Barcode scanning is essential for shops with large inventory.
+
+### PKR Pricing
+Avoid software priced in USD — costs fluctuate and become expensive. Choose PKR-priced software.
+
+### Offline Mode
+Power outages and internet drops are common in Pakistan. Your POS must keep working offline.
+
+### Inventory Integration
+POS should be linked to inventory — every sale deducts stock automatically.
+
+### Multi-Branch
+If you have more than one shop, centralized POS with branch-wise reporting is essential.
+
+## FlowERP POS — Built for Pakistan
+
+- ✅ Fast checkout — under 10 seconds per sale
+- ✅ Barcode scanning via USB scanner or mobile camera
+- ✅ Cash, card, Easypaisa, JazzCash payment methods
+- ✅ Offline mode — works without internet
+- ✅ Real-time inventory deduction
+- ✅ Thermal receipt printer support
+- ✅ Daily closing report — one click
+- ✅ Multi-branch with centralized reporting
+- ✅ PKR 4,999/month — all included
+
+[Start Free Trial](/register)
+
+FlowERP POS works for retail shops, pharmacies, restaurants, bakeries, and any business that sells to customers directly.
 `,
   },
 ];
