@@ -7,7 +7,7 @@ import {
   Users, BarChart3, Settings, Boxes, ClipboardList, UserCheck,
   Wallet, Receipt, MapPin, Building2, ArrowLeftRight,
   Ship, FileText, Container, Briefcase, FileCheck, ScrollText,
-  Factory, Layers, CheckSquare, Wrench,
+  Factory, Layers, CheckSquare, Wrench, UtensilsCrossed, TableProperties, ChefHat,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -215,6 +215,22 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Payroll",         href: "/hr/payroll",             icon: Wallet },
     ],
   },
+  // ── Restaurant ───────────────────────────────────────────
+  restaurant: {
+    moduleKey: "restaurant",
+    label: "Restaurant",
+    href: "/restaurant",
+    icon: UtensilsCrossed,
+    children: [
+      { label: "Dashboard",        href: "/restaurant",          icon: LayoutDashboard },
+      { label: "Menu",             href: "/restaurant/menu",     icon: UtensilsCrossed },
+      { label: "Tables",           href: "/restaurant/tables",   icon: TableProperties },
+      { label: "Orders / POS",     href: "/restaurant/orders",   icon: ClipboardList },
+      { label: "Kitchen Display",  href: "/restaurant/kitchen",  icon: ChefHat },
+      { label: "Reports",          href: "/restaurant/reports",  icon: BarChart3 },
+    ],
+  },
+
   // ── Manufacturing ────────────────────────────────────────
   manufacturing: {
     moduleKey: "manufacturing",
@@ -260,6 +276,7 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
     "dashboard",
     "jobs", "shipments", "containers", "customs", "fleet",
     "quotations", "freight_invoices",
+    "restaurant",
     "manufacturing",
     "inventory", "purchasing", "sales",
     "distribution", "finance", "hr",
@@ -277,6 +294,6 @@ export const INDUSTRY_MODULES: Record<Industry, string[]> = {
   ecommerce:          ["dashboard", "inventory", "sales", "purchasing", "distribution", "finance", "reports", "settings"],
   manufacturing:      ["dashboard", "manufacturing", "inventory", "purchasing", "sales", "finance", "hr", "reports", "settings"],
   retail:             ["dashboard", "inventory", "sales", "purchasing", "finance", "hr", "reports", "settings"],
-  restaurant:         ["dashboard", "inventory", "purchasing", "finance", "hr", "reports", "settings"],
+  restaurant:         ["dashboard", "restaurant", "inventory", "purchasing", "finance", "hr", "reports", "settings"],
   general:            ["dashboard", "inventory", "purchasing", "sales", "distribution", "finance", "hr", "reports", "settings"],
 };
