@@ -436,11 +436,16 @@ async def create_platform_admin(request: Request):
             # Update password
             await cx.execute(text("UPDATE users SET hashed_password = :h WHERE email = :e"), {"h": hashed, "e": email})
             return {"updated": True, "email": email}
-        # Create without org
+        # Create a dummy org for platform admin
+        org_id = str(_uuid.uuid4())
         await cx.execute(text("""
-            INSERT INTO users (id, email, hashed_password, first_name, last_name, is_superuser, status, failed_login_attempts, email_verified, preferences, created_at, updated_at, is_deleted)
-            VALUES (:id, :email, :hash, :fn, :ln, true, 'ACTIVE', 0, true, '{}', NOW(), NOW(), false)
-        """), {"id": user_id, "email": email, "hash": hashed, "fn": first_name, "ln": last_name})
+            INSERT INTO organizations (id, name, slug, email, country, currency, plan, status, max_users, max_warehouses, is_demo, created_at, updated_at, is_deleted)
+            VALUES (:id, 'Platform Admin', 'platform-admin', :email, 'Pakistan', 'PKR', 'TRIAL', 'TRIAL', 1, 1, false, NOW(), NOW(), false)
+        """), {"id": org_id, "email": email})
+        await cx.execute(text("""
+            INSERT INTO users (id, organization_id, email, hashed_password, first_name, last_name, is_superuser, status, failed_login_attempts, email_verified, preferences, created_at, updated_at, is_deleted)
+            VALUES (:id, :org_id, :email, :hash, :fn, :ln, true, 'ACTIVE', 0, true, '{}', NOW(), NOW(), false)
+        """), {"id": user_id, "org_id": org_id, "email": email, "hash": hashed, "fn": first_name, "ln": last_name})
     return {"created": True, "email": email, "id": user_id}
 
 
