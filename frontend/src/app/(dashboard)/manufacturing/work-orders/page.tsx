@@ -43,6 +43,7 @@ export default function WorkOrdersPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [newStatus, setNewStatus] = useState('');
+  const [producedQty, setProducedQty] = useState('');
 
   const { data: wos, isLoading } = useQuery({
     queryKey: ['work-orders'],
@@ -68,8 +69,8 @@ export default function WorkOrdersPage() {
   });
 
   const updateStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: string }) =>
-      api.put(`/manufacturing/work-orders/${id}`, { status }),
+    mutationFn: ({ id, status, produced_qty }: { id: string; status: string; produced_qty?: number }) =>
+      api.put(`/manufacturing/work-orders/${id}`, { status, ...(produced_qty !== undefined ? { produced_qty } : {}) }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['work-orders'] });
       toast.success('Status updated');
@@ -119,6 +120,7 @@ export default function WorkOrdersPage() {
     setSelected(wo);
     const transitions = STATUS_TRANSITIONS[wo.status] || [];
     setNewStatus(transitions[0] || '');
+    setProducedQty(String(wo.planned_qty));
     setModal('status');
   };
 
@@ -344,15 +346,29 @@ export default function WorkOrdersPage() {
               ))}
             </Select>
             {newStatus === 'completed' && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
-                Completing this work order will record the actual end time automatically.
+              <div className="space-y-3">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
+                  ✅ Completing will automatically deduct raw materials and add finished goods to inventory.
+                </div>
+                <FormField label={`Produced Quantity (${selected.unit})`}>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={producedQty}
+                    onChange={e => setProducedQty(e.target.value)}
+                  />
+                </FormField>
               </div>
             )}
             <div className="flex justify-end gap-3">
               <Button variant="outline" onClick={closeModal}>Cancel</Button>
               <Button
                 loading={updateStatus.isPending}
-                onClick={() => updateStatus.mutate({ id: selected.id, status: newStatus })}
+                onClick={() => updateStatus.mutate({
+                  id: selected.id,
+                  status: newStatus,
+                  ...(newStatus === 'completed' ? { produced_qty: parseFloat(producedQty) || 0 } : {}),
+                })}
               >
                 Update Status
               </Button>
