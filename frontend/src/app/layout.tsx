@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s | FlowERP",
   },
   description:
-    "FlowERP is Pakistan's modern cloud ERP software — Sales, Inventory, Finance, HR, CRM, Manufacturing, Freight, Restaurant, Indenting & more. 18 industry presets. Start free trial.",
+    "FlowERP — Pakistan's cloud ERP. Sales, Inventory, Finance, HR, CRM, Manufacturing, Freight & more. 18 industry presets. 14-day free trial.",
   keywords: [
     // Core ERP
     "ERP software Pakistan", "ERP system Pakistan", "cloud ERP Pakistan",
@@ -54,13 +54,12 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "FlowERP",
     title: "FlowERP — Best ERP Software in Pakistan",
-    description:
-      "Modern cloud ERP for Pakistani businesses — 18 industry presets, 14-day free trial. Textile, Pharma, Freight, Manufacturing, Restaurant, Indenting & more.",
+    description: "Cloud ERP for Pakistani businesses — 18 industry presets, PKR pricing, 14-day free trial. Textile, Pharma, Freight, Indenting & more.",
     url: "https://flowerp.suvora.tech",
     locale: "en_PK",
     images: [
       {
-        url: "/og-image.png",
+        url: "https://flowerp.suvora.tech/opengraph-image",
         width: 1200,
         height: 630,
         alt: "FlowERP — Best ERP Software in Pakistan",
@@ -71,7 +70,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "FlowERP — Best ERP Software in Pakistan",
     description: "Modern cloud ERP for Pakistani SMEs — 18 industries, free trial",
-    images: ["/og-image.png"],
+    images: ["https://flowerp.suvora.tech/opengraph-image"],
   },
   robots: {
     index: true,
