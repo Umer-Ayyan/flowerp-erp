@@ -20,14 +20,6 @@ export default function AdminLoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      // Small delay to let /auth/me finish
-      await new Promise(r => setTimeout(r, 500));
-      const user = useAuthStore.getState().user;
-      if (!user?.is_platform_admin) {
-        await useAuthStore.getState().logout();
-        toast.error("Access denied. Platform admin only.");
-        return;
-      }
       router.replace("/admin");
     } catch {
       toast.error("Invalid email or password");

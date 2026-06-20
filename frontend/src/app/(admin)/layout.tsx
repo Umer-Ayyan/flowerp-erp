@@ -1,32 +1,51 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useAuthStore } from "@/store/auth.store";
-
-const PLATFORM_ADMIN_EMAIL = process.env.NEXT_PUBLIC_PLATFORM_ADMIN_EMAIL || "";
+import { api } from "@/lib/api";
+import Cookies from "js-cookie";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const user = useAuthStore((s) => s.user);
-  const [hydrated, setHydrated] = useState(false);
+  const setUser = useAuthStore((s) => s.setAuth);
+  const [checked, setChecked] = useState(false);
 
-  useEffect(() => { setHydrated(true); }, []);
-
-  const pathname = typeof window !== "undefined" ? window.location.pathname : "";
   const isLoginPage = pathname === "/admin/login";
 
   useEffect(() => {
-    if (!hydrated || isLoginPage) return;
-    if (!isAuthenticated) { router.replace("/admin/login"); return; }
-    if (!user?.is_platform_admin) { router.replace("/admin/login"); return; }
-  }, [hydrated, isAuthenticated, user, isLoginPage]);
+    if (isLoginPage) { setChecked(true); return; }
 
-  // Always render login page without checks
+    const verify = async () => {
+      const token = Cookies.get("access_token");
+      if (!token) { router.replace("/admin/login"); return; }
+
+      try {
+        // Always re-fetch /auth/me to get fresh is_platform_admin
+        const { data } = await api.get("/auth/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!data.is_platform_admin) {
+          router.replace("/admin/login");
+          return;
+        }
+        // Update store with fresh data
+        useAuthStore.setState({ user: { ...user, ...data }, isAuthenticated: true });
+        setChecked(true);
+      } catch {
+        router.replace("/admin/login");
+      }
+    };
+
+    verify();
+  }, [pathname]);
+
   if (isLoginPage) return <>{children}</>;
 
-  if (!hydrated || !isAuthenticated || !user?.is_platform_admin) {
+  if (!checked) {
     return (
       <div className="flex h-screen items-center justify-center bg-[#060612]">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-500" />
