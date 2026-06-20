@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/privacy`, priority: 0.3, changeFrequency: "yearly" as const },
     { url: `${BASE}/terms`, priority: 0.3, changeFrequency: "yearly" as const },
     { url: `${BASE}/support`, priority: 0.5, changeFrequency: "monthly" as const },
+    { url: `${BASE}/vs/gluon-erp`, priority: 0.8, changeFrequency: "monthly" as const },
   ];
 
   const industryPages = Object.keys(INDUSTRY_SEO).map(slug => ({

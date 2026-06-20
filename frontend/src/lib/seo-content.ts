@@ -309,6 +309,255 @@ export const INDUSTRY_SEO: Record<string, IndustryContent> = {
     ],
     cities: ["Karachi", "Lahore", "Islamabad", "Faisalabad", "Sialkot"],
   },
+
+  "rice": {
+    slug: "rice",
+    name: "Rice / Commodity Trading",
+    urdu: "رائس مل",
+    icon: "🌾",
+    heroTitle: "Best ERP Software for Rice Mills & Commodity Trading in Pakistan",
+    heroDesc: "Paddy procurement, milling, grade-wise stock, commodity sales & dispatch — purpose-built for rice mills and commodity traders in Pakistan.",
+    metaTitle: "Rice Mill ERP Software Pakistan | Commodity ERP | FlowERP",
+    metaDesc: "Pakistan's best ERP for rice mills. Paddy procurement, milling, grade-wise stock management, commodity sales & dispatch. Free trial.",
+    keywords: [
+      "rice mill ERP software Pakistan", "rice mill software Pakistan",
+      "paddy procurement software", "commodity trading ERP Pakistan",
+      "rice mill management system", "grain trading software Pakistan",
+      "rice mill software Gujranwala Sialkot", "basmati rice ERP",
+    ],
+    problems: [
+      { title: "Paddy Procurement Tracking", desc: "Buying paddy from hundreds of farmers at different rates with no systematic record." },
+      { title: "Grade-wise Stock", desc: "Different rice grades (1121, Super Kernel, IRRI) mixed up in single stock — wrong dispatches to exporters." },
+      { title: "Milling Yield Calculation", desc: "No tracking of paddy input vs milled rice output — yield loss unaccounted." },
+      { title: "Export Documentation", desc: "Manual export invoices, packing lists and phyto certificates taking days to prepare." },
+    ],
+    features: [
+      { title: "Paddy Procurement", desc: "Record every paddy purchase with farmer, weight, moisture content, rate and grade." },
+      { title: "Grade-wise Inventory", desc: "Separate stock for each rice grade and variety. Prevent mixing and wrong dispatch." },
+      { title: "Milling Orders", desc: "Track paddy input, milled rice output, bran and husk — calculate yield per lot." },
+      { title: "Commodity Sales", desc: "Bulk sales with weight-based billing, export invoicing, LC tracking." },
+      { title: "Dispatch Management", desc: "Truck-wise dispatch with weight, grade, bags. Auto generate challan and delivery note." },
+    ],
+    modules: ["Inventory", "Manufacturing", "Purchasing", "Sales", "Distribution", "Finance", "HR"],
+    faqs: [
+      { q: "Does FlowERP work for rice mills in Pakistan?", a: "Yes. FlowERP's Rice preset is configured for paddy procurement, grade-wise stock management, milling orders and export sales." },
+      { q: "Can I track different rice varieties separately?", a: "Yes. You can maintain separate inventory for each variety and grade — Super Kernel, 1121, IRRI, Basmati etc." },
+      { q: "Does it calculate milling yield?", a: "Yes. You can create milling orders with paddy input and track rice output, bran and husk separately to calculate yield percentage." },
+    ],
+    cities: ["Gujranwala", "Sialkot", "Sheikhupura", "Hafizabad", "Narowal"],
+  },
+
+  "paint": {
+    slug: "paint",
+    name: "Paint & Coatings",
+    urdu: "پینٹ انڈسٹری",
+    icon: "🎨",
+    heroTitle: "Best ERP Software for Paint & Coatings Industry in Pakistan",
+    heroDesc: "Formula/recipe management, batch production, raw material costing, quality control and distribution — purpose-built for paint manufacturers in Pakistan.",
+    metaTitle: "Paint Industry ERP Software Pakistan | Coatings ERP | FlowERP",
+    metaDesc: "Pakistan's best ERP for paint and coatings industry. Formula management, batch production, QC, raw material costing & distribution. Free trial.",
+    keywords: [
+      "paint industry ERP Pakistan", "paint manufacturing software Pakistan",
+      "coatings ERP Pakistan", "paint factory software",
+      "formula management software Pakistan", "paint batch production software",
+      "paint company ERP Lahore Karachi",
+    ],
+    problems: [
+      { title: "Formula/Recipe Management", desc: "Paint formulas stored in personal notebooks, no version control, production inconsistency." },
+      { title: "Raw Material Costing", desc: "Pigments, resins, solvents — daily price fluctuations, actual batch cost unknown." },
+      { title: "Batch Production Tracking", desc: "Which batch failed QC? Which is ready for filling? No systematic tracking." },
+      { title: "Distribution to Dealers", desc: "Hundreds of hardware stores, no route optimization, credit management manual." },
+    ],
+    features: [
+      { title: "Formula Management", desc: "Store and version-control paint formulas. Auto-calculate raw material requirements per batch." },
+      { title: "Batch Production", desc: "Create production batches, track mixing, filling, labeling stages." },
+      { title: "Quality Control", desc: "QC checkpoints at each stage — viscosity, color, pH. Approve/reject batches." },
+      { title: "Raw Material Costing", desc: "Auto-calculate actual cost per batch based on current raw material prices." },
+      { title: "Dealer Distribution", desc: "Route-wise delivery to hardware dealers. Credit limits, aging, collection tracking." },
+    ],
+    modules: ["Manufacturing", "Inventory", "Quality Control", "Sales", "Distribution", "Finance", "CRM"],
+    faqs: [
+      { q: "Does FlowERP handle paint formula management?", a: "Yes. You can store paint formulas as Bill of Materials with version control. FlowERP auto-calculates raw material requirements for each production batch." },
+      { q: "Can it track batch-wise quality control?", a: "Yes. Define QC parameters for each paint type and record test results at each production stage." },
+    ],
+    cities: ["Karachi", "Lahore", "Faisalabad", "Islamabad", "Multan"],
+  },
+
+  "real-estate": {
+    slug: "real-estate",
+    name: "Real Estate & Construction",
+    urdu: "رئیل اسٹیٹ",
+    icon: "🏗️",
+    heroTitle: "Best ERP Software for Real Estate & Construction in Pakistan",
+    heroDesc: "Project tracking, contractor management, asset portfolio, payment plans and CRM for real estate developers and construction companies in Pakistan.",
+    metaTitle: "Real Estate ERP Software Pakistan | Construction ERP | FlowERP",
+    metaDesc: "Pakistan's best ERP for real estate and construction. Project tracking, contractor management, payment plans, asset portfolio & CRM. Free trial.",
+    keywords: [
+      "real estate ERP software Pakistan", "construction ERP Pakistan",
+      "property management software Pakistan", "real estate developer software",
+      "construction project management software Pakistan",
+      "housing society software Pakistan", "contractor management software",
+    ],
+    problems: [
+      { title: "Project Cost Overruns", desc: "Construction costs not tracked against budget — overruns discovered at project end." },
+      { title: "Contractor Payments", desc: "Multiple contractors, multiple payment milestones, manual bill verification causing delays." },
+      { title: "Customer Payment Plans", desc: "Installment schedules in Excel, late payment follow-ups done manually on WhatsApp." },
+      { title: "Asset Portfolio", desc: "No centralized record of owned properties, their status (sold/available/held) and valuations." },
+    ],
+    features: [
+      { title: "Project Tracking", desc: "Create projects with phases, track actual vs budgeted cost in real-time." },
+      { title: "Contractor Management", desc: "Register contractors, track work orders, verify bills against milestones, release payments." },
+      { title: "Payment Plan Management", desc: "Set installment schedules per unit, auto-generate payment reminders, track collections." },
+      { title: "Asset Register", desc: "Complete property portfolio with status, area, floor, customer allocation and valuation." },
+      { title: "Customer CRM", desc: "Lead tracking, site visits, follow-ups, booking and handover management." },
+    ],
+    modules: ["CRM", "Assets", "Finance", "HR", "Services", "Inventory", "Purchasing"],
+    faqs: [
+      { q: "Does FlowERP work for housing societies in Pakistan?", a: "Yes. FlowERP's Real Estate preset handles property asset register, customer installment plans, contractor payments and project cost tracking." },
+      { q: "Can I manage customer payment installments?", a: "Yes. You can define custom installment schedules per unit and track collections with overdue alerts." },
+    ],
+    cities: ["Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad", "Multan"],
+  },
+
+  "chemical": {
+    slug: "chemical",
+    name: "Chemical Industry",
+    urdu: "کیمیکل",
+    icon: "🧪",
+    heroTitle: "Best ERP Software for Chemical Industry in Pakistan",
+    heroDesc: "Formula management, safety compliance, batch production, quality control and distribution for chemical manufacturers in Pakistan.",
+    metaTitle: "Chemical Industry ERP Software Pakistan | Chemical ERP | FlowERP",
+    metaDesc: "Pakistan's best ERP for chemical manufacturers. Formula management, batch production, QC, safety compliance & distribution. Free trial.",
+    keywords: [
+      "chemical ERP software Pakistan", "chemical manufacturing ERP Pakistan",
+      "chemical industry software Pakistan", "batch production software chemicals",
+      "chemical formula management software", "chemical distribution ERP",
+    ],
+    problems: [
+      { title: "Formula & Recipe Secrecy", desc: "Proprietary formulas stored in personal files with no access control or version management." },
+      { title: "Hazardous Material Compliance", desc: "SDS documentation, handling procedures not systematically maintained." },
+      { title: "Batch Traceability", desc: "Customer complaint about a batch — no way to trace raw material sources or production parameters." },
+    ],
+    features: [
+      { title: "Formula Management", desc: "Store chemical formulas with access controls. Version history, approval workflows." },
+      { title: "Batch Production", desc: "Track each production batch from raw material to finished product with parameters." },
+      { title: "Quality Control", desc: "Define QC specifications, record test results, certificate of analysis generation." },
+      { title: "Safety Compliance", desc: "SDS document management, hazardous material handling records." },
+      { title: "Distribution", desc: "Route-wise delivery, customer-wise pricing, regulatory documentation." },
+    ],
+    modules: ["Manufacturing", "Inventory", "Quality Control", "Distribution", "Sales", "Finance", "Assets"],
+    faqs: [
+      { q: "Does FlowERP support batch traceability for chemicals?", a: "Yes. Every batch is tracked from raw material input to finished product, with full traceability for quality investigations." },
+      { q: "Can I manage safety data sheets (SDS) in FlowERP?", a: "Yes. You can attach SDS documents to raw materials and finished products in the inventory module." },
+    ],
+    cities: ["Karachi", "Lahore", "Faisalabad", "Hub (Balochistan)", "Port Qasim"],
+  },
+
+  "automotive": {
+    slug: "automotive",
+    name: "Automotive",
+    urdu: "آٹوموٹیو",
+    icon: "🚗",
+    heroTitle: "Best ERP Software for Automotive Industry in Pakistan",
+    heroDesc: "Parts inventory, service jobs, assembly orders, warranty tracking and multi-branch management for auto dealers and spare parts businesses in Pakistan.",
+    metaTitle: "Automotive ERP Software Pakistan | Auto Parts ERP | FlowERP",
+    metaDesc: "Pakistan's best ERP for automotive businesses. Parts inventory, service jobs, assembly, warranty tracking & multi-branch. Free trial.",
+    keywords: [
+      "automotive ERP software Pakistan", "auto parts ERP Pakistan",
+      "car service management software Pakistan", "spare parts inventory software Pakistan",
+      "workshop management software Pakistan", "auto dealer ERP Pakistan",
+    ],
+    problems: [
+      { title: "Parts Inventory Complexity", desc: "Thousands of SKUs, multiple brands, compatibility issues — wrong parts dispatched causing returns." },
+      { title: "Service Job Tracking", desc: "Vehicle service history not maintained, technician assignment manual, job status unknown." },
+      { title: "Warranty Management", desc: "Warranty claims not tracked, customer disputes about warranty coverage frequent." },
+    ],
+    features: [
+      { title: "Parts Inventory", desc: "Parts with brand, model compatibility. Barcode scanning, reorder alerts, multi-branch stock." },
+      { title: "Service Job Cards", desc: "Vehicle-wise service history, technician assignment, parts used, labor charges." },
+      { title: "Warranty Tracking", desc: "Record warranty at sale, auto-alert when warranty expires, claim management." },
+      { title: "Assembly Orders", desc: "For assemblers — track component kits, assembly progress, finished unit." },
+      { title: "Multi-Branch", desc: "Centralized inventory and reporting across multiple service centers and showrooms." },
+    ],
+    modules: ["Inventory", "Services", "Manufacturing", "Sales", "Purchasing", "Finance", "CRM"],
+    faqs: [
+      { q: "Does FlowERP work for auto spare parts businesses in Pakistan?", a: "Yes. FlowERP manages thousands of spare part SKUs with brand and model compatibility, barcode scanning and reorder alerts." },
+      { q: "Can it manage vehicle service history?", a: "Yes. The Services module maintains complete vehicle service history with job cards, parts used and technician records." },
+    ],
+    cities: ["Lahore", "Karachi", "Islamabad", "Rawalpindi", "Peshawar"],
+  },
+
+  "ecommerce": {
+    slug: "ecommerce",
+    name: "E-commerce & Online Retail",
+    urdu: "ای کامرس",
+    icon: "🛒",
+    heroTitle: "Best ERP Software for E-commerce Businesses in Pakistan",
+    heroDesc: "Orders, warehouse management, returns, delivery tracking and customer management — all in one system for Pakistani e-commerce sellers.",
+    metaTitle: "E-commerce ERP Software Pakistan | Online Store ERP | FlowERP",
+    metaDesc: "Pakistan's best ERP for e-commerce. Order management, warehouse, returns, delivery tracking & CRM. Daraz, website, social media sellers. Free trial.",
+    keywords: [
+      "ecommerce ERP software Pakistan", "online store ERP Pakistan",
+      "Daraz seller software Pakistan", "ecommerce inventory management Pakistan",
+      "order management software Pakistan", "ecommerce warehouse software",
+      "online retail ERP Pakistan",
+    ],
+    problems: [
+      { title: "Multi-Channel Order Chaos", desc: "Orders from website, Daraz, Instagram, WhatsApp — all tracked separately, overselling common." },
+      { title: "Return Management", desc: "High return rates, no systematic process to receive, inspect and restock returned items." },
+      { title: "Delivery Tracking", desc: "Multiple courier companies, no central view of delivery status, customer complaints about missing orders." },
+      { title: "Inventory Sync", desc: "Stock updated in one place, oversold on another channel — customer disappointment." },
+    ],
+    features: [
+      { title: "Order Management", desc: "All orders in one place regardless of channel. Process, pick, pack, dispatch workflow." },
+      { title: "Warehouse Management", desc: "Multi-warehouse stock, picking lists, packing stations, dispatch management." },
+      { title: "Returns Processing", desc: "Receive returns, inspect condition, restock or write off. Customer refund tracking." },
+      { title: "Delivery Tracking", desc: "Courier-wise dispatch with tracking numbers. Delivery status updates." },
+      { title: "Customer CRM", desc: "Complete customer purchase history, RFM analysis, repeat customer identification." },
+    ],
+    modules: ["Inventory", "Sales", "Distribution", "CRM", "Finance", "HR", "Assets"],
+    faqs: [
+      { q: "Does FlowERP work for Daraz sellers in Pakistan?", a: "Yes. You can manage your Daraz, website, and social media orders centrally in FlowERP with unified inventory." },
+      { q: "Can FlowERP handle ecommerce returns?", a: "Yes. The returns management module handles receiving, inspecting, restocking and customer refund tracking." },
+    ],
+    cities: ["Lahore", "Karachi", "Islamabad", "Faisalabad", "Multan"],
+  },
+
+  "retail": {
+    slug: "retail",
+    name: "Retail & Wholesale",
+    urdu: "ریٹیل",
+    icon: "🏪",
+    heroTitle: "Best ERP & POS Software for Retail Business in Pakistan",
+    heroDesc: "POS sales, multi-branch stock, customer loyalty, supplier orders and finance for retail stores and wholesale businesses in Pakistan.",
+    metaTitle: "Retail ERP & POS Software Pakistan | Wholesale ERP | FlowERP",
+    metaDesc: "Pakistan's best retail ERP and POS software. Multi-branch stock, POS, customer loyalty, supplier management & finance. Free trial.",
+    keywords: [
+      "retail ERP software Pakistan", "POS software Pakistan",
+      "retail management software Pakistan", "wholesale ERP Pakistan",
+      "shop management software Pakistan", "inventory POS Pakistan",
+      "multi branch retail ERP", "retail billing software Pakistan",
+    ],
+    problems: [
+      { title: "No Real-time Stock Visibility", desc: "Stock checked manually, stockouts discovered only when customer asks for the item." },
+      { title: "Slow Billing", desc: "Manual billing or slow software causing queues at checkout, customer dissatisfaction." },
+      { title: "Multi-Branch Headache", desc: "Each branch managed separately, no consolidated view of total stock and sales." },
+      { title: "Supplier Credit Confusion", desc: "Outstanding payables to multiple suppliers not tracked, payments delayed or doubled." },
+    ],
+    features: [
+      { title: "Fast POS", desc: "Barcode scanner, touch screen, quick search. Process a sale in under 30 seconds." },
+      { title: "Real-time Stock", desc: "Stock updated instantly on every sale, purchase and return. Low stock alerts." },
+      { title: "Multi-Branch", desc: "Centralized inventory across all branches. Transfer stock between branches." },
+      { title: "Customer Loyalty", desc: "Points system, customer purchase history, special pricing for regular customers." },
+      { title: "Supplier Management", desc: "Purchase orders, GRN, supplier ledger, payment scheduling." },
+    ],
+    modules: ["Inventory", "Sales", "Purchasing", "Distribution", "Finance", "CRM", "HR"],
+    faqs: [
+      { q: "Does FlowERP have POS software for retail in Pakistan?", a: "Yes. FlowERP includes a fast POS for retail with barcode scanning, multiple payment methods and instant receipts." },
+      { q: "Can it manage multiple retail branches?", a: "Yes. Multi-branch inventory, sales, and reporting with stock transfers between branches." },
+    ],
+    cities: ["Lahore", "Karachi", "Islamabad", "Faisalabad", "Multan", "Peshawar"],
+  },
 };
 
 export const BLOG_POSTS = [
@@ -586,6 +835,298 @@ FlowERP — Pakistan's modern cloud ERP.
 [Start Free Trial](/register)
     `,
   },
+  {
+    slug: "erp-software-faisalabad-textile",
+    title: "ERP Software for Faisalabad Textile Mills — Complete 2025 Guide",
+    metaTitle: "ERP Software Faisalabad Textile 2025 | FlowERP",
+    metaDesc: "Best ERP for Faisalabad textile mills, yarn traders and garment manufacturers. Fabric inventory, production tracking, payroll in PKR.",
+    keywords: ["ERP software Faisalabad", "textile ERP Faisalabad", "yarn ERP Pakistan", "garment ERP Faisalabad"],
+    date: "2025-07-10",
+    readTime: "6 min",
+    category: "City Guides",
+    excerpt: "Faisalabad is Pakistan's textile capital. If you run a mill, yarn trading house or garment factory here, here's how ERP software can transform your operations.",
+    content: `
+## Faisalabad — The Manchester of Pakistan
+
+Faisalabad produces over 45% of Pakistan's total textile output. With hundreds of mills, weaving units, and yarn trading houses, managing production without software is nearly impossible at scale.
+
+## Challenges Textile Businesses Face in Faisalabad
+
+- Fabric inventory tracked on paper or Excel
+- Multiple yarn qualities and lot numbers getting mixed
+- Payroll for hundreds of daily-wage workers every Friday
+- No visibility into production vs target
+- Delayed customer invoicing
+
+## How FlowERP Solves These Problems
+
+### Fabric & Yarn Inventory
+Track inventory by lot, count, quality grade and location. Get alerts when stock falls below reorder level.
+
+### Production Management
+Set shift-wise production targets. Compare actual vs planned output. Identify bottlenecks.
+
+### Daily Payroll
+Calculate daily wages, attendance deductions, overtime in seconds. Print salary slips.
+
+### Customer Accounts
+Maintain party-wise ledgers, outstanding balances and aging reports. Never lose a receivable.
+
+## Why Faisalabad Businesses Choose FlowERP
+
+- ✅ Urdu-language reports for factory floor
+- ✅ Works on mobile — check production from anywhere
+- ✅ PKR pricing — affordable for all mill sizes
+- ✅ 14-day free trial — no commitment
+
+[Start Free Trial](/register)
+
+FlowERP has helped dozens of Faisalabad textile businesses go paperless and recover outstanding payments faster.
+`,
+  },
+  {
+    slug: "cloud-erp-vs-desktop-erp-pakistan",
+    title: "Cloud ERP vs Desktop ERP for Pakistani Businesses — Which is Better?",
+    metaTitle: "Cloud ERP vs Desktop ERP Pakistan 2025 | Which Should You Choose?",
+    metaDesc: "Cloud ERP or desktop ERP for your Pakistani business? Compare cost, features, setup time and risks. Full guide for SMEs in Pakistan.",
+    keywords: ["cloud ERP Pakistan", "desktop ERP Pakistan", "online ERP software Pakistan", "ERP comparison Pakistan"],
+    date: "2025-07-20",
+    readTime: "7 min",
+    category: "Guides",
+    excerpt: "Most Pakistani businesses still run desktop software. But cloud ERP is changing everything. Here's an honest comparison to help you decide.",
+    content: `
+## The Big Question: Cloud or Desktop?
+
+Pakistani businesses have traditionally used desktop software (locally installed on one PC). But cloud ERP runs in the browser — no installation, no backups, accessible from anywhere.
+
+## Desktop ERP: Pros and Cons
+
+**Pros:**
+- Works without internet
+- One-time purchase (no monthly fee)
+- Data stays on your premises
+
+**Cons:**
+- Only accessible from one computer
+- Requires IT setup and maintenance
+- No automatic updates
+- Data lost if hard drive crashes
+- Can't access remotely
+
+## Cloud ERP: Pros and Cons
+
+**Pros:**
+- Access from any device, anywhere
+- Automatic backups (your data is safe)
+- No IT team needed
+- Always up to date
+- Monthly subscription = low upfront cost
+- Multi-user access for your whole team
+
+**Cons:**
+- Requires internet connection
+- Monthly fee (ongoing cost)
+
+## Cost Comparison for Pakistani SMEs
+
+| | Desktop ERP | Cloud ERP (FlowERP) |
+|---|---|---|
+| Upfront cost | PKR 50,000–200,000 | PKR 0 |
+| Monthly cost | PKR 0 | PKR 4,999–12,999 |
+| IT setup | Required | None |
+| Yearly total | PKR 50,000+ | PKR 60,000–156,000 |
+
+At first glance desktop looks cheaper — but add the IT cost, lost data risk, and inability to work from multiple locations, and cloud wins for most SMEs.
+
+## When Desktop Still Makes Sense
+
+- Your business has zero internet connectivity
+- You only need 1 user on 1 PC
+- Data privacy concerns are extreme (e.g. classified government data)
+
+For 95% of Pakistani SMEs, **cloud ERP is the better choice in 2025.**
+
+[Start Free Trial](/register)
+`,
+  },
+  {
+    slug: "erp-software-pharmaceutical-pakistan",
+    title: "Best ERP Software for Pharmaceutical Companies in Pakistan 2025",
+    metaTitle: "ERP Software Pharmaceutical Pakistan | Pharma ERP | FlowERP",
+    metaDesc: "Purpose-built ERP for pharmaceutical companies in Pakistan. Batch tracking, expiry management, DRAP compliance, sales rep tracking. Free trial.",
+    keywords: ["pharma ERP Pakistan", "pharmaceutical ERP Pakistan", "DRAP compliance software", "medicine inventory software Pakistan"],
+    date: "2025-08-01",
+    readTime: "6 min",
+    category: "Industry Guides",
+    excerpt: "Pakistani pharmaceutical companies need strict batch tracking, expiry management and DRAP compliance. Here's how ERP software helps.",
+    content: `
+## Pharmaceutical Industry in Pakistan — The Software Challenge
+
+With 700+ pharmaceutical manufacturers in Pakistan and strict DRAP regulations, managing without proper software creates serious compliance and financial risks.
+
+## Key Challenges for Pakistani Pharma Companies
+
+- **Batch traceability** — DRAP requires complete lot tracking from raw material to finished product
+- **Expiry management** — medicines nearing expiry need early alerts
+- **Temperature-sensitive storage** — cold chain visibility
+- **Sales rep tracking** — doctor visits, sample distribution
+- **Credit control** — pharmacies often on 30-60 day credit
+
+## How FlowERP Handles Pharmaceutical Needs
+
+### Batch & Lot Tracking
+Every purchase and production batch is tracked separately. Full traceability from supplier to patient.
+
+### Expiry Alerts
+Get automatic alerts 90 / 60 / 30 days before product expiry. Never sell expired medicine.
+
+### DRAP-Ready Reporting
+Generate batch release certificates, return records, and audit trails for DRAP inspections.
+
+### Sales Rep Management
+Assign territories, track doctor visits, control sample budgets per rep.
+
+### Distributor Credit Control
+Set credit limits per distributor. Auto-hold orders when limit is exceeded.
+
+## Why Pharmaceutical Companies Choose FlowERP
+
+- ✅ Full batch traceability (DRAP compliant)
+- ✅ Expiry alerts — automated
+- ✅ Works for manufacturers AND distributors
+- ✅ Mobile app for sales reps
+- ✅ PKR pricing — affordable for all sizes
+
+[Start Free Trial](/register)
+
+From Karachi to Islamabad, FlowERP serves pharmaceutical manufacturers, distributors and wholesalers across Pakistan.
+`,
+  },
+  {
+    slug: "inventory-management-software-pakistan",
+    title: "Best Inventory Management Software in Pakistan 2025",
+    metaTitle: "Inventory Management Software Pakistan 2025 | FlowERP",
+    metaDesc: "Best inventory management software for Pakistani businesses. Real-time stock tracking, multi-warehouse, barcode scanning. Free 14-day trial.",
+    keywords: ["inventory management software Pakistan", "stock management software Pakistan", "warehouse software Pakistan", "inventory system Pakistan"],
+    date: "2025-08-15",
+    readTime: "5 min",
+    category: "Features",
+    excerpt: "Poor inventory management costs Pakistani businesses millions every year in overstocking, stockouts and theft. Here's how to fix it.",
+    content: `
+## Why Inventory Management is Critical for Pakistani Businesses
+
+Pakistani businesses typically lose 5-15% of inventory value annually due to:
+- Theft and pilferage (undetected without systems)
+- Overstocking slow-moving items
+- Stockouts on fast-moving items
+- Expired goods (pharma, food, paint)
+- Inaccurate stock counts
+
+## Key Features to Look For
+
+### Real-Time Stock Tracking
+Every sale, purchase, transfer and return should instantly update stock levels. No end-of-day counting.
+
+### Multi-Warehouse Support
+If you have multiple godowns, branches or cities — track stock separately and move between locations.
+
+### Barcode Scanning
+Scan barcodes on purchase receipt, goods transfer and sale. Eliminates manual entry errors.
+
+### Low Stock Alerts
+Set reorder points per item. Get alerted before you run out.
+
+### Batch & Expiry Tracking
+For pharmaceutical, food, paint industries — track by batch and get expiry alerts.
+
+## FlowERP Inventory Features
+
+- ✅ Real-time stock with every transaction
+- ✅ Multi-warehouse (unlimited locations)
+- ✅ Barcode scanning via mobile camera
+- ✅ Low stock alerts via SMS/email
+- ✅ Batch tracking with expiry alerts
+- ✅ Stock aging reports
+- ✅ Stocktake (physical count) module
+- ✅ FIFO / LIFO / Average cost methods
+
+## How Much Does Inventory Software Cost in Pakistan?
+
+| Software | Monthly Cost |
+|---|---|
+| Excel (manual) | Free + error risk |
+| Basic stock software | PKR 2,000–5,000 |
+| FlowERP (full ERP) | PKR 4,999–12,999 |
+| SAP / Oracle | PKR 100,000+ |
+
+FlowERP gives you enterprise-grade inventory at SME prices.
+
+[Start Free Trial](/register)
+`,
+  },
+  {
+    slug: "erp-for-trading-companies-pakistan",
+    title: "Best ERP Software for Trading Companies in Pakistan 2025",
+    metaTitle: "ERP Software Trading Companies Pakistan | Trading ERP | FlowERP",
+    metaDesc: "Best ERP for import/export traders, commission agents and distributors in Pakistan. Multi-currency, party ledgers, landed cost tracking.",
+    keywords: ["ERP trading company Pakistan", "import export ERP Pakistan", "distribution ERP Pakistan", "trading software Pakistan"],
+    date: "2025-09-01",
+    readTime: "6 min",
+    category: "Industry Guides",
+    excerpt: "Trading companies in Pakistan handle complex multi-currency transactions, supplier relationships and distribution networks. ERP software built for traders changes everything.",
+    content: `
+## Trading Companies in Pakistan — Unique ERP Needs
+
+Pakistani trading companies — whether importing goods from China, Europe or Middle East, or distributing domestically — have needs that generic software doesn't handle well.
+
+## Key Challenges for Pakistani Traders
+
+**Import trading:**
+- Multi-currency purchases (USD/CNY/EUR) with PKR conversion
+- Landed cost calculation (duty, freight, clearing charges)
+- LC (Letter of Credit) tracking
+- Long lead times and shipment tracking
+
+**Distribution:**
+- Multiple customers with different credit terms
+- Route-wise daily van sales
+- Returns and damaged goods
+- Commission agent payments
+
+## How FlowERP Handles Trading
+
+### Multi-Currency with Auto Rates
+Set up USD, EUR, CNY rate. All purchases in foreign currency auto-convert to PKR landed cost.
+
+### Landed Cost Calculator
+Add duty, freight, clearing charges, bank charges to each import — distributed across items automatically.
+
+### LC & Import Tracking
+Track each LC from opening to retirement. Know exactly where each shipment stands.
+
+### Party Ledgers
+Maintain supplier and customer ledgers with complete payment history and outstanding balance.
+
+### Van Sales (Distribution)
+Assign daily route loads, track sales vs returns, reconcile cash at day-end.
+
+### Commission Tracking
+Auto-calculate agent commission on each sale. Generate commission statements.
+
+## Why Trading Companies Choose FlowERP
+
+- ✅ Multi-currency — PKR, USD, EUR, CNY
+- ✅ Landed cost automatically distributed
+- ✅ Party-wise outstanding and aging
+- ✅ LC tracking
+- ✅ Mobile app for sales reps
+- ✅ PKR pricing
+
+[Start Free Trial](/register)
+
+From Karachi importers to Lahore distributors — FlowERP handles the full trading workflow.
+`,
+  },
 ];
 
 export const CITY_SEO: Record<string, { name: string; headline: string; desc: string; industries: string[] }> = {
@@ -624,5 +1165,23 @@ export const CITY_SEO: Record<string, { name: string; headline: string; desc: st
     headline: "Best ERP Software for Gujranwala Industries",
     desc: "ERP for steel, ceramics, food processing and trading companies in Gujranwala. Free trial.",
     industries: ["steel", "manufacturing", "trading"],
+  },
+  multan: {
+    name: "Multan",
+    headline: "Best ERP Software for Multan Businesses",
+    desc: "Cloud ERP for cotton traders, rice mills, food processors and agricultural businesses in Multan. Free 14-day trial.",
+    industries: ["rice", "trading", "manufacturing", "restaurant"],
+  },
+  peshawar: {
+    name: "Peshawar",
+    headline: "Best ERP Software for Peshawar & KPK Businesses",
+    desc: "Cloud ERP for traders, retailers, construction companies and service businesses in Peshawar and KPK. Free trial.",
+    industries: ["trading", "retail", "real-estate", "restaurant"],
+  },
+  hyderabad: {
+    name: "Hyderabad",
+    headline: "Best ERP Software for Hyderabad Sindh Businesses",
+    desc: "ERP for textile, trading, pharmaceutical and agricultural businesses in Hyderabad Sindh. PKR pricing, free trial.",
+    industries: ["textile", "trading", "pharmaceutical", "manufacturing"],
   },
 };

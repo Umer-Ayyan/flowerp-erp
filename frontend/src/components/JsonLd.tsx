@@ -56,6 +56,38 @@ export function JsonLd() {
     ],
   };
 
+  const localBusiness = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareCompany",
+    name: "FlowERP by Suvora Tech",
+    url: "https://flowerp.suvora.tech",
+    logo: "https://flowerp.suvora.tech/icons/icon-192x192.png",
+    description: "Cloud ERP software for Pakistani SMEs — 18 industry presets, PKR pricing, 14-day free trial.",
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: "support@flowerp.com",
+      availableLanguage: ["English", "Urdu"],
+    },
+    areaServed: {
+      "@type": "Country",
+      name: "Pakistan",
+    },
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "PK",
+    },
+    priceRange: "PKR 4,999 - PKR 12,999/month",
+    knowsAbout: [
+      "ERP Software Pakistan",
+      "Textile ERP Pakistan",
+      "Indenting Software Pakistan",
+      "Freight Forwarding ERP Pakistan",
+      "Pharmaceutical ERP Pakistan",
+      "Restaurant POS Pakistan",
+    ],
+  };
+
   const faq = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -112,6 +144,10 @@ export function JsonLd() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(software) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }}
       />
       <script
         type="application/ld+json"
