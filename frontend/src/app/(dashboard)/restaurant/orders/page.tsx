@@ -7,8 +7,9 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Modal } from '@/components/ui/Modal';
 import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
-import { Plus, Minus, Trash2, Receipt, Search, X } from 'lucide-react';
+import { Plus, Minus, Trash2, Receipt, Search, X, Printer } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { printKOT, printReceipt, getPrinterSettings } from '@/lib/print';
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-gray-100 text-gray-600',
@@ -65,13 +66,45 @@ export default function OrdersPage() {
 
   const createOrder = useMutation({
     mutationFn: (p: any) => api.post('/restaurant/orders', p),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['restaurant-orders'] }); qc.invalidateQueries({ queryKey: ['restaurant-tables'] }); toast.success('Order created!'); setPosModal(false); resetPOS(); },
+    onSuccess: async (res) => {
+      qc.invalidateQueries({ queryKey: ['restaurant-orders'] });
+      qc.invalidateQueries({ queryKey: ['restaurant-tables'] });
+      toast.success('Order created!');
+      setPosModal(false);
+
+      // Auto-print KOT if enabled
+      const printerSettings = getPrinterSettings();
+      if (printerSettings.autoPrintKOT) {
+        const order = res.data;
+        const table = (tables || []).find((t: any) => t.id === order.table_id);
+        await printKOT(order, table?.table_no);
+      }
+
+      resetPOS();
+    },
     onError: (e: any) => toast.error(getErrorMessage(e)),
   });
 
   const updateStatus = useMutation({
     mutationFn: ({ id, status, ...rest }: any) => api.put(`/restaurant/orders/${id}/status`, { status, ...rest }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['restaurant-orders'] }); qc.invalidateQueries({ queryKey: ['restaurant-tables'] }); toast.success('Updated'); setStatusModal(null); setPayModal(null); },
+    onSuccess: async (res, vars) => {
+      qc.invalidateQueries({ queryKey: ['restaurant-orders'] });
+      qc.invalidateQueries({ queryKey: ['restaurant-tables'] });
+      toast.success('Updated');
+
+      // Auto-print receipt on payment if enabled
+      if (vars.status === 'paid') {
+        const printerSettings = getPrinterSettings();
+        if (printerSettings.autoPrintReceipt) {
+          const order = res.data;
+          const table = (tables || []).find((t: any) => t.id === order.table_id);
+          await printReceipt(order, table?.table_no);
+        }
+      }
+
+      setStatusModal(null);
+      setPayModal(null);
+    },
     onError: (e: any) => toast.error(getErrorMessage(e)),
   });
 
@@ -175,11 +208,35 @@ export default function OrdersPage() {
                   </td>
                   <td className="px-4 py-3 text-gray-400 text-xs">{new Date(o.created_at).toLocaleTimeString()}</td>
                   <td className="px-4 py-3">
-                    {!['paid','cancelled'].includes(o.status) && (
-                      <button onClick={() => setPayModal(o)} className="flex items-center gap-1 text-green-600 hover:text-green-800 text-xs font-medium">
-                        <Receipt size={13} /> Bill
+                    <div className="flex gap-2">
+                      {!['paid','cancelled'].includes(o.status) && (
+                        <button onClick={() => setPayModal(o)} className="flex items-center gap-1 text-green-600 hover:text-green-800 text-xs font-medium">
+                          <Receipt size={13} /> Bill
+                        </button>
+                      )}
+                      <button
+                        onClick={async () => {
+                          const table = (tables || []).find((t: any) => t.id === o.table_id);
+                          await printKOT(o, table?.table_no);
+                        }}
+                        className="flex items-center gap-1 text-blue-500 hover:text-blue-700 text-xs font-medium"
+                        title="Reprint KOT"
+                      >
+                        <Printer size={13} /> KOT
                       </button>
-                    )}
+                      {o.status === 'paid' && (
+                        <button
+                          onClick={async () => {
+                            const table = (tables || []).find((t: any) => t.id === o.table_id);
+                            await printReceipt(o, table?.table_no);
+                          }}
+                          className="flex items-center gap-1 text-purple-500 hover:text-purple-700 text-xs font-medium"
+                          title="Reprint Receipt"
+                        >
+                          <Printer size={13} /> Receipt
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -323,6 +380,15 @@ export default function OrdersPage() {
             </FormField>
             <div className="flex justify-end gap-3">
               <Button variant="outline" onClick={() => setPayModal(null)}>Cancel</Button>
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  const table = (tables || []).find((t: any) => t.id === payModal.table_id);
+                  await printReceipt({ ...payModal, payment_method: payMethod, paid_at: new Date().toISOString() }, table?.table_no);
+                }}
+              >
+                <Printer size={14} className="mr-1" /> Print Receipt
+              </Button>
               <Button loading={updateStatus.isPending} onClick={() => updateStatus.mutate({ id: payModal.id, status: 'paid', paid_amount: payModal.total, payment_method: payMethod })}>
                 Confirm Payment
               </Button>

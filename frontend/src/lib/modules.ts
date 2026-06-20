@@ -226,8 +226,9 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Menu",             href: "/restaurant/menu",     icon: UtensilsCrossed },
       { label: "Tables",           href: "/restaurant/tables",   icon: TableProperties },
       { label: "Orders / POS",     href: "/restaurant/orders",   icon: ClipboardList },
-      { label: "Kitchen Display",  href: "/restaurant/kitchen",  icon: ChefHat },
-      { label: "Reports",          href: "/restaurant/reports",  icon: BarChart3 },
+      { label: "Kitchen Display",  href: "/restaurant/kitchen",   icon: ChefHat },
+      { label: "Reports",          href: "/restaurant/reports",   icon: BarChart3 },
+      { label: "Printer Settings", href: "/restaurant/settings",  icon: Wrench },
     ],
   },
 
