@@ -33,14 +33,14 @@ export function Input({ error, className = '', ...props }: InputProps) {
 
 interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   error?: boolean;
-  options: { value: string; label: string }[];
+  options?: { value: string; label: string }[];
   placeholder?: string;
 }
-export function Select({ error, options, placeholder, className = '', ...props }: SelectProps) {
+export function Select({ error, options, placeholder, className = '', children, ...props }: SelectProps) {
   return (
     <select className={`${inputCls(error)} ${className} cursor-pointer`} {...props}>
       {placeholder && <option value="">{placeholder}</option>}
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options ? options.map(o => <option key={o.value} value={o.value}>{o.label}</option>) : children}
     </select>
   );
 }

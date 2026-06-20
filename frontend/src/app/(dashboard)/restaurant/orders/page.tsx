@@ -160,7 +160,7 @@ export default function OrdersPage() {
       <PageHeader
         title="Orders"
         subtitle="Manage restaurant orders"
-        action={<Button onClick={() => setPosModal(true)}><Plus size={16} className="mr-1" /> New Order</Button>}
+        actions={<Button onClick={() => setPosModal(true)}><Plus size={16} className="mr-1" /> New Order</Button>}
       />
 
       {/* Filters */}
@@ -246,7 +246,7 @@ export default function OrdersPage() {
       </div>
 
       {/* POS Modal */}
-      <Modal isOpen={posModal} onClose={() => { setPosModal(false); resetPOS(); }} title="New Order" size="xl">
+      <Modal open={posModal} onClose={() => { setPosModal(false); resetPOS(); }} title="New Order" size="xl">
         <div className="flex gap-4 h-[70vh]">
           {/* Left: Menu */}
           <div className="flex-1 flex flex-col overflow-hidden">
@@ -339,14 +339,14 @@ export default function OrdersPage() {
       </Modal>
 
       {/* Status Update Modal */}
-      <Modal isOpen={!!statusModal} onClose={() => setStatusModal(null)} title={`Update Order ${statusModal?.order_no}`} size="sm">
+      <Modal open={!!statusModal} onClose={() => setStatusModal(null)} title={`Update Order ${statusModal?.order_no}`} size="sm">
         {statusModal && (
           <div className="space-y-4">
             <Select value={newStatus} onChange={e => setNewStatus(e.target.value)}>
               {STATUS_FLOW[statusModal.status]?.map((s: string) => <option key={s} value={s}>{s}</option>)}
             </Select>
             <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setStatusModal(null)}>Cancel</Button>
+              <Button variant="secondary" onClick={() => setStatusModal(null)}>Cancel</Button>
               <Button loading={updateStatus.isPending} onClick={() => updateStatus.mutate({ id: statusModal.id, status: newStatus })}>Update</Button>
             </div>
           </div>
@@ -354,7 +354,7 @@ export default function OrdersPage() {
       </Modal>
 
       {/* Payment Modal */}
-      <Modal isOpen={!!payModal} onClose={() => setPayModal(null)} title={`Bill — ${payModal?.order_no}`} size="sm">
+      <Modal open={!!payModal} onClose={() => setPayModal(null)} title={`Bill — ${payModal?.order_no}`} size="sm">
         {payModal && (
           <div className="space-y-4">
             <div className="bg-gray-50 rounded-lg p-4 space-y-2 text-sm">
@@ -379,9 +379,9 @@ export default function OrdersPage() {
               </Select>
             </FormField>
             <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setPayModal(null)}>Cancel</Button>
+              <Button variant="secondary" onClick={() => setPayModal(null)}>Cancel</Button>
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={async () => {
                   const table = (tables || []).find((t: any) => t.id === payModal.table_id);
                   await printReceipt({ ...payModal, payment_method: payMethod, paid_at: new Date().toISOString() }, table?.table_no);

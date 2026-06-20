@@ -1,4 +1,4 @@
-import { useAuth } from "@/hooks/useAuth";
+import { useAuthStore } from "@/store/auth.store";
 
 /**
  * Check if a specific feature is enabled for the current organization.
@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
  *   const hasLoyalty = useFeature("loyalty_points");
  */
 export function useFeature(featureKey: string): boolean {
-  const { user } = useAuth();
+  const user = useAuthStore((s) => s.user);
   const enabledFeatures: string[] = (user as any)?.enabled_features ?? [];
   return enabledFeatures.includes(featureKey);
 }
@@ -17,6 +17,6 @@ export function useFeature(featureKey: string): boolean {
  * Return all enabled feature keys for the current org.
  */
 export function useEnabledFeatures(): string[] {
-  const { user } = useAuth();
+  const user = useAuthStore((s) => s.user);
   return (user as any)?.enabled_features ?? [];
 }
