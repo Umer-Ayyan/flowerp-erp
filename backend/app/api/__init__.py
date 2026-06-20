@@ -17,6 +17,9 @@ from app.modules.freight.api.freight_invoices import router as freight_invoices_
 from app.modules.freight.api.containers import router as containers_router
 from app.modules.manufacturing.api import router as manufacturing_router
 from app.modules.restaurant.api import router as restaurant_router
+from app.modules.crm.api import router as crm_router
+from app.modules.assets.api import router as assets_router
+from app.modules.services.api import router as services_router
 
 api_router = APIRouter()
 
@@ -38,3 +41,6 @@ api_router.include_router(freight_invoices_router, tags=["Freight Invoices"])
 api_router.include_router(containers_router, tags=["Containers"])
 api_router.include_router(manufacturing_router, prefix="/manufacturing", tags=["Manufacturing"])
 api_router.include_router(restaurant_router, prefix="/restaurant", tags=["Restaurant"])
+api_router.include_router(crm_router, prefix="/crm", tags=["CRM"])
+api_router.include_router(assets_router, prefix="/assets", tags=["Assets"])
+api_router.include_router(services_router, prefix="/services", tags=["Services"])

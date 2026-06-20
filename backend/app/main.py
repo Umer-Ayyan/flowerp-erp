@@ -350,6 +350,298 @@ async def lifespan(app: FastAPI):
             logging.info("✅ Restaurant tables created")
         except Exception as e:
             logging.warning(f"Restaurant migration warning: {e}")
+        # ── CRM tables ────────────────────────────────────────────────────────
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS crm_companies (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        name VARCHAR(200) NOT NULL,
+                        industry VARCHAR(100),
+                        website VARCHAR(255),
+                        phone VARCHAR(30),
+                        email VARCHAR(255),
+                        address TEXT,
+                        city VARCHAR(100),
+                        country VARCHAR(100) DEFAULT 'Pakistan',
+                        annual_revenue FLOAT,
+                        employee_count INTEGER,
+                        notes TEXT,
+                        tags JSONB DEFAULT '[]'::jsonb,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS crm_contacts (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        first_name VARCHAR(100) NOT NULL,
+                        last_name VARCHAR(100),
+                        email VARCHAR(255),
+                        phone VARCHAR(30),
+                        mobile VARCHAR(30),
+                        position VARCHAR(100),
+                        department VARCHAR(100),
+                        company_id UUID REFERENCES crm_companies(id),
+                        contact_type VARCHAR(20) DEFAULT 'prospect',
+                        linkedin VARCHAR(255),
+                        notes TEXT,
+                        is_primary BOOLEAN DEFAULT FALSE,
+                        tags JSONB DEFAULT '[]'::jsonb,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS leads (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        lead_no VARCHAR(30) NOT NULL,
+                        title VARCHAR(255) NOT NULL,
+                        company_name VARCHAR(200),
+                        contact_name VARCHAR(200),
+                        email VARCHAR(255),
+                        phone VARCHAR(30),
+                        company_id UUID REFERENCES crm_companies(id),
+                        contact_id UUID REFERENCES crm_contacts(id),
+                        assigned_to_id UUID REFERENCES users(id),
+                        source VARCHAR(30) DEFAULT 'other',
+                        status VARCHAR(20) DEFAULT 'new',
+                        pipeline_stage INTEGER DEFAULT 0,
+                        value FLOAT DEFAULT 0,
+                        currency VARCHAR(10) DEFAULT 'PKR',
+                        probability INTEGER DEFAULT 20,
+                        expected_close_date DATE,
+                        actual_close_date DATE,
+                        description TEXT,
+                        notes TEXT,
+                        lost_reason VARCHAR(255),
+                        tags JSONB DEFAULT '[]'::jsonb,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS crm_activities (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        lead_id UUID REFERENCES leads(id),
+                        contact_id UUID REFERENCES crm_contacts(id),
+                        assigned_to_id UUID REFERENCES users(id),
+                        activity_type VARCHAR(20) DEFAULT 'task',
+                        status VARCHAR(20) DEFAULT 'pending',
+                        subject VARCHAR(255) NOT NULL,
+                        description TEXT,
+                        outcome TEXT,
+                        due_date TIMESTAMPTZ,
+                        completed_at TIMESTAMPTZ,
+                        duration_minutes INTEGER,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+            logging.info("✅ CRM tables created")
+        except Exception as e:
+            logging.warning(f"CRM migration warning: {e}")
+        # ── Assets tables ──────────────────────────────────────────────────────
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS asset_categories (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        name VARCHAR(150) NOT NULL,
+                        description TEXT,
+                        depreciation_method VARCHAR(20) DEFAULT 'straight_line',
+                        useful_life_years INTEGER DEFAULT 5,
+                        salvage_percent FLOAT DEFAULT 10.0,
+                        depreciation_rate FLOAT DEFAULT 20.0,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS assets (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        asset_code VARCHAR(50) NOT NULL,
+                        name VARCHAR(255) NOT NULL,
+                        description TEXT,
+                        category_id UUID REFERENCES asset_categories(id),
+                        status VARCHAR(20) DEFAULT 'active',
+                        purchase_date DATE NOT NULL,
+                        purchase_price FLOAT DEFAULT 0,
+                        supplier VARCHAR(200),
+                        invoice_no VARCHAR(100),
+                        current_value FLOAT DEFAULT 0,
+                        accumulated_depreciation FLOAT DEFAULT 0,
+                        last_depreciation_date DATE,
+                        location VARCHAR(200),
+                        department VARCHAR(100),
+                        assigned_to_id UUID REFERENCES users(id),
+                        serial_number VARCHAR(100),
+                        model_number VARCHAR(100),
+                        brand VARCHAR(100),
+                        warranty_expiry DATE,
+                        disposal_date DATE,
+                        disposal_value FLOAT,
+                        disposal_reason TEXT,
+                        notes TEXT,
+                        image_url VARCHAR(500),
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS asset_depreciations (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        asset_id UUID NOT NULL REFERENCES assets(id),
+                        period_year INTEGER NOT NULL,
+                        period_month INTEGER NOT NULL,
+                        depreciation_amount FLOAT NOT NULL,
+                        book_value_before FLOAT NOT NULL,
+                        book_value_after FLOAT NOT NULL,
+                        depreciation_date DATE NOT NULL,
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS asset_maintenance (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        asset_id UUID NOT NULL REFERENCES assets(id),
+                        maintenance_type VARCHAR(20) DEFAULT 'scheduled',
+                        status VARCHAR(20) DEFAULT 'pending',
+                        description TEXT NOT NULL,
+                        done_by VARCHAR(200),
+                        cost FLOAT DEFAULT 0,
+                        scheduled_date DATE NOT NULL,
+                        completed_date DATE,
+                        next_maintenance_date DATE,
+                        findings TEXT,
+                        parts_replaced TEXT,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+            logging.info("✅ Assets tables created")
+        except Exception as e:
+            logging.warning(f"Assets migration warning: {e}")
+        # ── Services tables ────────────────────────────────────────────────────
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS service_contracts (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        contract_no VARCHAR(50) NOT NULL,
+                        customer_name VARCHAR(200) NOT NULL,
+                        customer_phone VARCHAR(30),
+                        customer_email VARCHAR(255),
+                        customer_address TEXT,
+                        contract_type VARCHAR(20) DEFAULT 'amc',
+                        status VARCHAR(20) DEFAULT 'draft',
+                        title VARCHAR(255) NOT NULL,
+                        description TEXT,
+                        scope_of_work TEXT,
+                        start_date DATE NOT NULL,
+                        end_date DATE NOT NULL,
+                        value FLOAT DEFAULT 0,
+                        billing_cycle VARCHAR(20) DEFAULT 'monthly',
+                        payment_terms INTEGER DEFAULT 30,
+                        covered_items JSONB DEFAULT '[]'::jsonb,
+                        inclusions TEXT,
+                        exclusions TEXT,
+                        visits_per_year INTEGER,
+                        response_time_hours INTEGER,
+                        assigned_team VARCHAR(200),
+                        notes TEXT,
+                        attachments JSONB DEFAULT '[]'::jsonb,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS job_cards (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        job_no VARCHAR(50) NOT NULL,
+                        contract_id UUID REFERENCES service_contracts(id),
+                        assigned_to_id UUID REFERENCES users(id),
+                        status VARCHAR(20) DEFAULT 'open',
+                        priority VARCHAR(10) DEFAULT 'medium',
+                        customer_name VARCHAR(200) NOT NULL,
+                        customer_phone VARCHAR(30),
+                        customer_email VARCHAR(255),
+                        customer_address TEXT,
+                        title VARCHAR(255) NOT NULL,
+                        problem_description TEXT,
+                        equipment_name VARCHAR(200),
+                        equipment_serial VARCHAR(100),
+                        equipment_model VARCHAR(100),
+                        reported_date DATE NOT NULL,
+                        scheduled_date DATE,
+                        started_at TIMESTAMPTZ,
+                        completed_at TIMESTAMPTZ,
+                        diagnosis TEXT,
+                        resolution TEXT,
+                        technician_notes TEXT,
+                        is_billable BOOLEAN DEFAULT TRUE,
+                        labour_cost FLOAT DEFAULT 0,
+                        parts_cost FLOAT DEFAULT 0,
+                        travel_cost FLOAT DEFAULT 0,
+                        other_cost FLOAT DEFAULT 0,
+                        discount FLOAT DEFAULT 0,
+                        tax_amount FLOAT DEFAULT 0,
+                        total_amount FLOAT DEFAULT 0,
+                        invoice_no VARCHAR(50),
+                        is_invoiced BOOLEAN DEFAULT FALSE,
+                        customer_signature TEXT,
+                        customer_rating INTEGER,
+                        customer_feedback TEXT,
+                        attachments JSONB DEFAULT '[]'::jsonb,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS job_card_items (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        job_card_id UUID NOT NULL REFERENCES job_cards(id),
+                        item_type VARCHAR(20) DEFAULT 'labour',
+                        name VARCHAR(255) NOT NULL,
+                        description TEXT,
+                        qty FLOAT DEFAULT 1,
+                        unit VARCHAR(20) DEFAULT 'unit',
+                        unit_price FLOAT DEFAULT 0,
+                        discount FLOAT DEFAULT 0,
+                        line_total FLOAT DEFAULT 0,
+                        from_inventory BOOLEAN DEFAULT FALSE,
+                        product_id UUID,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now(),
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+            logging.info("✅ Services tables created")
+        except Exception as e:
+            logging.warning(f"Services migration warning: {e}")
         # ── Make org owners superusers (fix for permission system) ────────
         # Each org's first/only user (the owner who registered) should be superuser
         try:
