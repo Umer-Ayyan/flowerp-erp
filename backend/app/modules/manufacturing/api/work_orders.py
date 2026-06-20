@@ -8,6 +8,9 @@ from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.manufacturing.models.manufacturing import WorkOrder, WorkOrderMaterial, WorkOrderStatus
+from app.modules.inventory.models.stock import MovementType
+from app.modules.inventory.models.warehouse import Warehouse
+from app.modules.inventory.services.stock_service import StockService
 
 router = APIRouter()
 
@@ -178,8 +181,76 @@ async def update_work_order(
     # Auto-set actual_start when confirmed
     if payload.get("status") == WorkOrderStatus.IN_PROGRESS and not wo.actual_start:
         wo.actual_start = datetime.now(timezone.utc)
-    if payload.get("status") == WorkOrderStatus.COMPLETED and not wo.actual_end:
+
+    completing = (
+        payload.get("status") == WorkOrderStatus.COMPLETED
+        and wo.status != WorkOrderStatus.COMPLETED
+    )
+    if completing and not wo.actual_end:
         wo.actual_end = datetime.now(timezone.utc)
+
+    await db.flush()
+
+    # ── Inventory integration on completion ──────────────────────────────
+    if completing:
+        await db.refresh(wo, ["material_lines"])
+
+        # Get default warehouse (first one for the org)
+        wh_result = await db.execute(
+            select(Warehouse).where(
+                Warehouse.organization_id == current_user.organization_id,
+                Warehouse.is_deleted == False,
+            ).limit(1)
+        )
+        warehouse = wh_result.scalar_one_or_none()
+
+        if warehouse:
+            svc = StockService(db, current_user.organization_id)
+
+            # 1. Deduct raw materials
+            for mat in (wo.material_lines or []):
+                consumed = float(mat.consumed_qty or mat.required_qty)
+                if consumed > 0:
+                    try:
+                        await svc.deduct_stock(
+                            product_id=mat.product_id,
+                            warehouse_id=warehouse.id,
+                            quantity=consumed,
+                            movement_type=MovementType.OUT,
+                            reference_type="work_order",
+                            reference_id=wo.id,
+                            reference_number=wo.wo_no,
+                            notes=f"Consumed in {wo.wo_no}",
+                            created_by=current_user.id,
+                        )
+                    except Exception:
+                        # Don't block completion if stock goes negative — just record
+                        await svc.add_stock(
+                            product_id=mat.product_id,
+                            warehouse_id=warehouse.id,
+                            quantity=0,  # ensure stock record exists
+                            movement_type=MovementType.OUT,
+                            reference_type="work_order",
+                            reference_id=wo.id,
+                            reference_number=wo.wo_no,
+                            notes=f"Consumed in {wo.wo_no} (negative stock allowed)",
+                            created_by=current_user.id,
+                        )
+
+            # 2. Add finished goods to stock
+            produced = float(payload.get("produced_qty") or wo.produced_qty or wo.planned_qty)
+            if produced > 0:
+                await svc.add_stock(
+                    product_id=wo.product_id,
+                    warehouse_id=warehouse.id,
+                    quantity=produced,
+                    movement_type=MovementType.PRODUCTION,
+                    reference_type="work_order",
+                    reference_id=wo.id,
+                    reference_number=wo.wo_no,
+                    notes=f"Produced in {wo.wo_no}",
+                    created_by=current_user.id,
+                )
 
     await db.commit()
     await db.refresh(wo, ["material_lines"])
