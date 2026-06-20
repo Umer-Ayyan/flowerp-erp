@@ -1,0 +1,206 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, func
+from datetime import datetime, timezone
+import uuid
+
+from app.core.database import get_db
+from app.modules.auth.api.deps import get_current_user
+from app.modules.auth.models.user import User
+from app.modules.manufacturing.models.manufacturing import WorkOrder, WorkOrderMaterial, WorkOrderStatus
+
+router = APIRouter()
+
+
+def _wo_dict(w: WorkOrder) -> dict:
+    return {
+        "id": str(w.id),
+        "wo_no": w.wo_no,
+        "bom_id": str(w.bom_id) if w.bom_id else None,
+        "product_id": str(w.product_id),
+        "product_name": w.product_name,
+        "planned_qty": w.planned_qty,
+        "produced_qty": w.produced_qty,
+        "rejected_qty": w.rejected_qty,
+        "unit": w.unit,
+        "status": w.status,
+        "planned_start": w.planned_start.isoformat() if w.planned_start else None,
+        "planned_end": w.planned_end.isoformat() if w.planned_end else None,
+        "actual_start": w.actual_start.isoformat() if w.actual_start else None,
+        "actual_end": w.actual_end.isoformat() if w.actual_end else None,
+        "notes": w.notes,
+        "materials": [
+            {
+                "id": str(m.id),
+                "product_id": str(m.product_id),
+                "product_name": m.product_name,
+                "required_qty": m.required_qty,
+                "consumed_qty": m.consumed_qty,
+                "unit": m.unit,
+                "unit_cost": m.unit_cost,
+            }
+            for m in (w.material_lines or [])
+        ],
+        "created_at": w.created_at.isoformat() if w.created_at else None,
+    }
+
+
+@router.get("")
+async def list_work_orders(
+    status: str | None = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    q = select(WorkOrder).where(
+        WorkOrder.organization_id == current_user.organization_id,
+        WorkOrder.is_deleted == False,
+    )
+    if status:
+        q = q.where(WorkOrder.status == status)
+    q = q.order_by(WorkOrder.created_at.desc())
+    result = await db.execute(q)
+    wos = result.scalars().all()
+    for w in wos:
+        await db.refresh(w, ["material_lines"])
+    return [_wo_dict(w) for w in wos]
+
+
+@router.post("", status_code=201)
+async def create_work_order(
+    payload: dict,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    count = await db.execute(
+        select(func.count()).where(WorkOrder.organization_id == current_user.organization_id)
+    )
+    n = (count.scalar() or 0) + 1
+    wo_no = payload.get("wo_no") or f"WO-{n:04d}"
+
+    materials_data = payload.pop("materials", [])
+
+    # If BOM provided, auto-fill materials
+    if payload.get("bom_id") and not materials_data:
+        from app.modules.manufacturing.models.manufacturing import BillOfMaterials
+        bom_result = await db.execute(
+            select(BillOfMaterials).where(BillOfMaterials.id == uuid.UUID(payload["bom_id"]))
+        )
+        bom = bom_result.scalar_one_or_none()
+        if bom:
+            await db.refresh(bom, ["items"])
+            qty_factor = float(payload.get("planned_qty", 1)) / (bom.quantity or 1)
+            materials_data = [
+                {
+                    "product_id": str(i.product_id),
+                    "product_name": i.product_name,
+                    "required_qty": i.quantity * qty_factor,
+                    "unit": i.unit,
+                    "unit_cost": i.unit_cost,
+                }
+                for i in bom.items
+            ]
+
+    wo = WorkOrder(
+        organization_id=current_user.organization_id,
+        wo_no=wo_no,
+        bom_id=uuid.UUID(payload["bom_id"]) if payload.get("bom_id") else None,
+        product_id=uuid.UUID(payload["product_id"]),
+        product_name=payload["product_name"],
+        planned_qty=float(payload.get("planned_qty", 1)),
+        unit=payload.get("unit", "pcs"),
+        status=WorkOrderStatus.DRAFT,
+        notes=payload.get("notes"),
+        planned_start=datetime.fromisoformat(payload["planned_start"]) if payload.get("planned_start") else None,
+        planned_end=datetime.fromisoformat(payload["planned_end"]) if payload.get("planned_end") else None,
+    )
+    db.add(wo)
+    await db.flush()
+
+    for m in materials_data:
+        db.add(WorkOrderMaterial(
+            organization_id=current_user.organization_id,
+            work_order_id=wo.id,
+            product_id=uuid.UUID(m["product_id"]),
+            product_name=m["product_name"],
+            required_qty=float(m["required_qty"]),
+            unit=m.get("unit", "pcs"),
+            unit_cost=float(m.get("unit_cost", 0)),
+        ))
+
+    await db.commit()
+    await db.refresh(wo, ["material_lines"])
+    return _wo_dict(wo)
+
+
+@router.get("/{wo_id}")
+async def get_work_order(
+    wo_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(WorkOrder).where(
+            WorkOrder.id == uuid.UUID(wo_id),
+            WorkOrder.organization_id == current_user.organization_id,
+        )
+    )
+    wo = result.scalar_one_or_none()
+    if not wo:
+        raise HTTPException(404, "Work order not found")
+    await db.refresh(wo, ["material_lines", "qc_checks"])
+    return _wo_dict(wo)
+
+
+@router.put("/{wo_id}")
+async def update_work_order(
+    wo_id: str,
+    payload: dict,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(WorkOrder).where(
+            WorkOrder.id == uuid.UUID(wo_id),
+            WorkOrder.organization_id == current_user.organization_id,
+        )
+    )
+    wo = result.scalar_one_or_none()
+    if not wo:
+        raise HTTPException(404, "Work order not found")
+
+    for field in ["status", "produced_qty", "rejected_qty", "notes", "actual_start", "actual_end"]:
+        if field in payload:
+            val = payload[field]
+            if field in ["actual_start", "actual_end"] and val:
+                val = datetime.fromisoformat(val)
+            setattr(wo, field, val)
+
+    # Auto-set actual_start when confirmed
+    if payload.get("status") == WorkOrderStatus.IN_PROGRESS and not wo.actual_start:
+        wo.actual_start = datetime.now(timezone.utc)
+    if payload.get("status") == WorkOrderStatus.COMPLETED and not wo.actual_end:
+        wo.actual_end = datetime.now(timezone.utc)
+
+    await db.commit()
+    await db.refresh(wo, ["material_lines"])
+    return _wo_dict(wo)
+
+
+@router.delete("/{wo_id}")
+async def delete_work_order(
+    wo_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(WorkOrder).where(
+            WorkOrder.id == uuid.UUID(wo_id),
+            WorkOrder.organization_id == current_user.organization_id,
+        )
+    )
+    wo = result.scalar_one_or_none()
+    if not wo:
+        raise HTTPException(404, "Work order not found")
+    wo.is_deleted = True
+    await db.commit()
+    return {"deleted": True}

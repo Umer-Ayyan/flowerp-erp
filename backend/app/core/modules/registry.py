@@ -35,8 +35,11 @@ ALL_MODULES = [
     "jobs",
     "quotations",
     "freight_invoices",
-    # Future modules
-    # "crm", "pos", "production", "quality"
+    # Manufacturing
+    "manufacturing",
+    "bom",
+    "work_orders",
+    "quality",
 ]
 
 # Industry → default enabled modules mapping
@@ -68,6 +71,7 @@ INDUSTRY_MODULES: dict[str, list[str]] = {
     ],
     Industry.MANUFACTURING: [
         "dashboard",
+        "manufacturing",
         "inventory",
         "purchasing",
         "sales",

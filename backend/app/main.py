@@ -91,6 +91,111 @@ async def lifespan(app: FastAPI):
             except Exception:
                 pass  # table may not exist yet, that's fine
         logging.info("✅ deleted_at columns ensured on FF tables")
+        # ── Manufacturing tables ──────────────────────────────────────────────
+        try:
+            from app.modules.manufacturing.models.manufacturing import BillOfMaterials, BOMItem, WorkOrder, WorkOrderMaterial, QualityCheck
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS bill_of_materials (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        bom_no VARCHAR(50) NOT NULL,
+                        product_id UUID NOT NULL,
+                        product_name VARCHAR(255) NOT NULL,
+                        quantity FLOAT DEFAULT 1.0,
+                        unit VARCHAR(50) DEFAULT 'pcs',
+                        status VARCHAR(20) DEFAULT 'draft',
+                        version VARCHAR(20) DEFAULT '1.0',
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS bom_items (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        bom_id UUID NOT NULL REFERENCES bill_of_materials(id),
+                        product_id UUID NOT NULL,
+                        product_name VARCHAR(255) NOT NULL,
+                        quantity FLOAT NOT NULL,
+                        unit VARCHAR(50) DEFAULT 'pcs',
+                        unit_cost FLOAT DEFAULT 0,
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS work_orders (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        wo_no VARCHAR(50) NOT NULL,
+                        bom_id UUID REFERENCES bill_of_materials(id),
+                        product_id UUID NOT NULL,
+                        product_name VARCHAR(255) NOT NULL,
+                        planned_qty FLOAT NOT NULL,
+                        produced_qty FLOAT DEFAULT 0,
+                        rejected_qty FLOAT DEFAULT 0,
+                        unit VARCHAR(50) DEFAULT 'pcs',
+                        status VARCHAR(20) DEFAULT 'draft',
+                        planned_start TIMESTAMPTZ,
+                        planned_end TIMESTAMPTZ,
+                        actual_start TIMESTAMPTZ,
+                        actual_end TIMESTAMPTZ,
+                        warehouse_id UUID,
+                        sales_order_id UUID,
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS work_order_materials (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        work_order_id UUID NOT NULL REFERENCES work_orders(id),
+                        product_id UUID NOT NULL,
+                        product_name VARCHAR(255) NOT NULL,
+                        required_qty FLOAT NOT NULL,
+                        consumed_qty FLOAT DEFAULT 0,
+                        unit VARCHAR(50) DEFAULT 'pcs',
+                        unit_cost FLOAT DEFAULT 0,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS quality_checks (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        qc_no VARCHAR(50) NOT NULL,
+                        work_order_id UUID NOT NULL REFERENCES work_orders(id),
+                        product_name VARCHAR(255) NOT NULL,
+                        checked_qty FLOAT DEFAULT 0,
+                        passed_qty FLOAT DEFAULT 0,
+                        failed_qty FLOAT DEFAULT 0,
+                        status VARCHAR(20) DEFAULT 'pending',
+                        checked_by VARCHAR(255),
+                        notes TEXT,
+                        parameters JSONB DEFAULT '{}',
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+            logging.info("✅ Manufacturing tables created")
+        except Exception as e:
+            logging.warning(f"Manufacturing migration warning: {e}")
         # ── Make org owners superusers (fix for permission system) ────────
         # Each org's first/only user (the owner who registered) should be superuser
         try:
