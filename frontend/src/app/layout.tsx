@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     locale: "en_PK",
     images: [
       {
-        url: "https://flowerp.suvora.tech/opengraph-image",
+        url: "https://flowerp.suvora.tech/og-image.png",
         width: 1200,
         height: 630,
         alt: "FlowERP — Best ERP Software in Pakistan",
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "FlowERP — Best ERP Software in Pakistan",
     description: "Modern cloud ERP for Pakistani SMEs — 18 industries, free trial",
-    images: ["https://flowerp.suvora.tech/opengraph-image"],
+    images: ["https://flowerp.suvora.tech/og-image.png"],
   },
   robots: {
     index: true,
