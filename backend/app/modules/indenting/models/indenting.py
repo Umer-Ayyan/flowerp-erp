@@ -7,8 +7,8 @@ from datetime import date, datetime
 from decimal import Decimal
 from sqlalchemy import String, Text, Numeric, Date, DateTime, ForeignKey, Integer, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.core.database import Base
-from app.shared.models import TenantModel, SoftDeleteMixin
+
+from app.core.database import Base, TenantModel, SoftDeleteMixin
 from sqlalchemy import Enum as SAEnum
 import enum
 
