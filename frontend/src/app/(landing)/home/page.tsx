@@ -703,9 +703,63 @@ export default function LandingPage() {
       </section>
 
       {/* ── Footer ── */}
-      <footer className="border-t border-white/5 py-12 px-6">
+      <footer className="border-t border-white/5 py-16 px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          {/* SEO link grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+            <div>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">Industries</p>
+              <div className="space-y-2">
+                {[
+                  { href: "/industries/textile", label: "Textile ERP" },
+                  { href: "/industries/freight-forwarding", label: "Freight ERP" },
+                  { href: "/industries/manufacturing", label: "Manufacturing ERP" },
+                  { href: "/industries/restaurant", label: "Restaurant POS" },
+                  { href: "/industries/indenting", label: "Indenting ERP" },
+                  { href: "/industries/pharmaceutical", label: "Pharma ERP" },
+                ].map(l => <Link key={l.href} href={l.href} className="block text-sm text-gray-600 hover:text-gray-300 transition-colors">{l.label}</Link>)}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">More Industries</p>
+              <div className="space-y-2">
+                {[
+                  { href: "/industries/steel", label: "Steel ERP" },
+                  { href: "/industries/trading", label: "Trading ERP" },
+                  { href: "/industries/rice", label: "Rice Mill ERP" },
+                  { href: "/industries/paint", label: "Paint Industry ERP" },
+                ].map(l => <Link key={l.href} href={l.href} className="block text-sm text-gray-600 hover:text-gray-300 transition-colors">{l.label}</Link>)}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">By City</p>
+              <div className="space-y-2">
+                {[
+                  { href: "/cities/lahore", label: "ERP Lahore" },
+                  { href: "/cities/karachi", label: "ERP Karachi" },
+                  { href: "/cities/faisalabad", label: "ERP Faisalabad" },
+                  { href: "/cities/sialkot", label: "ERP Sialkot" },
+                  { href: "/cities/islamabad", label: "ERP Islamabad" },
+                  { href: "/cities/gujranwala", label: "ERP Gujranwala" },
+                ].map(l => <Link key={l.href} href={l.href} className="block text-sm text-gray-600 hover:text-gray-300 transition-colors">{l.label}</Link>)}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">Resources</p>
+              <div className="space-y-2">
+                {[
+                  { href: "/blog", label: "Blog" },
+                  { href: "/blog/best-erp-software-pakistan-2025", label: "Best ERP Pakistan 2025" },
+                  { href: "/blog/indenting-software-pakistan", label: "Indenting Software Guide" },
+                  { href: "/support", label: "Support" },
+                  { href: "/privacy", label: "Privacy Policy" },
+                  { href: "/terms", label: "Terms of Service" },
+                ].map(l => <Link key={l.href} href={l.href} className="block text-sm text-gray-600 hover:text-gray-300 transition-colors">{l.label}</Link>)}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-white/5">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-xl flex items-center justify-center"
                 style={{ background: 'linear-gradient(135deg, #7c3aed, #f97316)' }}>
@@ -714,12 +768,7 @@ export default function LandingPage() {
               <span className="font-bold text-white">Flow<span className="text-violet-400">ERP</span></span>
               <span className="text-gray-600 text-sm ml-2">by Suvora Tech</span>
             </div>
-            <div className="flex items-center gap-6 text-sm text-gray-600">
-              <Link href="/privacy" className="hover:text-gray-400 transition-colors">Privacy</Link>
-              <Link href="/terms" className="hover:text-gray-400 transition-colors">Terms</Link>
-              <Link href="/support" className="hover:text-gray-400 transition-colors">Support</Link>
-              <Link href="/login" className="hover:text-gray-400 transition-colors">Login</Link>
-            </div>
+            <p className="text-gray-600 text-xs text-center">Best ERP Software in Pakistan · Lahore · Karachi · Faisalabad · Sialkot</p>
             <p className="text-gray-700 text-xs">© 2026 Suvora Tech. All rights reserved.</p>
           </div>
         </div>

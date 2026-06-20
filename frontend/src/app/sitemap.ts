@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { INDUSTRY_SEO, BLOG_POSTS, CITY_SEO } from "@/lib/seo-content";
 
 const BASE = "https://flowerp.suvora.tech";
 
@@ -9,25 +10,37 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: BASE, priority: 1.0, changeFrequency: "weekly" as const },
     { url: `${BASE}/register`, priority: 0.9, changeFrequency: "monthly" as const },
     { url: `${BASE}/login`, priority: 0.7, changeFrequency: "monthly" as const },
+    { url: `${BASE}/blog`, priority: 0.8, changeFrequency: "weekly" as const },
     { url: `${BASE}/privacy`, priority: 0.3, changeFrequency: "yearly" as const },
     { url: `${BASE}/terms`, priority: 0.3, changeFrequency: "yearly" as const },
     { url: `${BASE}/support`, priority: 0.5, changeFrequency: "monthly" as const },
   ];
 
-  // Industry landing pages (future — add as you build them)
-  const industries = [
-    "textile", "pharmaceutical", "freight-forwarding", "manufacturing",
-    "restaurant", "steel", "trading", "real-estate", "rice",
-    "paint", "indenting", "retail", "chemical", "automotive",
-  ];
+  const industryPages = Object.keys(INDUSTRY_SEO).map(slug => ({
+    url: `${BASE}/industries/${slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+  }));
+
+  const blogPages = BLOG_POSTS.map(post => ({
+    url: `${BASE}/blog/${post.slug}`,
+    lastModified: new Date(post.date),
+    changeFrequency: "monthly" as const,
+    priority: 0.75,
+  }));
+
+  const cityPages = Object.keys(CITY_SEO).map(city => ({
+    url: `${BASE}/cities/${city}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
 
   return [
-    ...staticPages.map((p) => ({ ...p, lastModified: now })),
-    ...industries.map((ind) => ({
-      url: `${BASE}/#industries`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
+    ...staticPages.map(p => ({ ...p, lastModified: now })),
+    ...industryPages,
+    ...blogPages,
+    ...cityPages,
   ];
 }

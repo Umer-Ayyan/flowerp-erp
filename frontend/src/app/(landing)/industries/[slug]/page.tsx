@@ -1,0 +1,217 @@
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { INDUSTRY_SEO } from "@/lib/seo-content";
+import { Check, ArrowRight, Star } from "lucide-react";
+
+interface Props { params: { slug: string } }
+
+export async function generateStaticParams() {
+  return Object.keys(INDUSTRY_SEO).map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const ind = INDUSTRY_SEO[params.slug];
+  if (!ind) return {};
+  return {
+    title: ind.metaTitle,
+    description: ind.metaDesc,
+    keywords: ind.keywords,
+    openGraph: {
+      title: ind.metaTitle,
+      description: ind.metaDesc,
+      url: `https://flowerp.suvora.tech/industries/${ind.slug}`,
+    },
+    alternates: { canonical: `https://flowerp.suvora.tech/industries/${ind.slug}` },
+  };
+}
+
+export default function IndustryPage({ params }: Props) {
+  const ind = INDUSTRY_SEO[params.slug];
+  if (!ind) notFound();
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: ind.metaTitle,
+    description: ind.metaDesc,
+    url: `https://flowerp.suvora.tech/industries/${ind.slug}`,
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://flowerp.suvora.tech" },
+        { "@type": "ListItem", position: 2, name: "Industries", item: "https://flowerp.suvora.tech/#industries" },
+        { "@type": "ListItem", position: 3, name: ind.name, item: `https://flowerp.suvora.tech/industries/${ind.slug}` },
+      ],
+    },
+    mainEntity: {
+      "@type": "FAQPage",
+      mainEntity: ind.faqs.map(f => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <div className="min-h-screen bg-[#0a0a0f] text-white">
+        {/* Nav */}
+        <nav className="fixed top-0 inset-x-0 z-50 border-b border-white/5 bg-[#0a0a0f]/90 backdrop-blur-xl">
+          <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <Link href="/" className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg,#7c3aed,#f97316)" }}>
+                <span className="text-white text-xs font-bold">F</span>
+              </div>
+              <span className="font-bold text-white">FlowERP</span>
+            </Link>
+            <div className="flex items-center gap-4">
+              <Link href="/#pricing" className="text-sm text-gray-400 hover:text-white transition-colors">Pricing</Link>
+              <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors">
+                Free Trial
+              </Link>
+            </div>
+          </div>
+        </nav>
+
+        {/* Hero */}
+        <section className="pt-32 pb-20 px-6">
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/25 text-violet-300 text-xs font-semibold px-4 py-2 rounded-full mb-6">
+              <span className="text-2xl">{ind.icon}</span>
+              {ind.name} ERP Software
+            </div>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight mb-6">
+              {ind.heroTitle}
+            </h1>
+            <p className="text-gray-400 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
+              {ind.heroDesc}
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link href="/register"
+                className="flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-semibold text-base shadow-xl shadow-violet-500/25 transition-all hover:scale-105">
+                Start Free Trial
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <p className="text-sm text-gray-500">14-day free trial · No credit card · Setup in 30 minutes</p>
+            </div>
+            {/* Cities */}
+            <p className="text-xs text-gray-600 mt-6">
+              Used by businesses in: {ind.cities.join(" · ")}
+            </p>
+          </div>
+        </section>
+
+        {/* Problems */}
+        <section className="py-16 px-6 bg-white/[0.015]">
+          <div className="max-w-5xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white text-center mb-3">
+              Common Problems in {ind.name} Business
+            </h2>
+            <p className="text-gray-400 text-center mb-12">Problems we solve for {ind.name.toLowerCase()} businesses in Pakistan</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {ind.problems.map((p) => (
+                <div key={p.title} className="bg-red-500/5 border border-red-500/15 rounded-2xl p-6">
+                  <h3 className="font-semibold text-white mb-2">❌ {p.title}</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed">{p.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Features */}
+        <section className="py-20 px-6">
+          <div className="max-w-5xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white text-center mb-3">
+              How FlowERP Solves This
+            </h2>
+            <p className="text-gray-400 text-center mb-12">Purpose-built features for {ind.name.toLowerCase()} businesses</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {ind.features.map((f) => (
+                <div key={f.title} className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 hover:border-violet-500/30 transition-colors">
+                  <div className="w-8 h-8 rounded-lg bg-green-500/15 flex items-center justify-center mb-3">
+                    <Check className="w-4 h-4 text-green-400" />
+                  </div>
+                  <h3 className="font-semibold text-white mb-2">{f.title}</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed">{f.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Modules included */}
+        <section className="py-16 px-6 bg-white/[0.015]">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-2xl font-extrabold text-white mb-3">Modules Included in {ind.name} Preset</h2>
+            <p className="text-gray-400 mb-8">All pre-configured when you select {ind.name} at signup</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              {ind.modules.map((m) => (
+                <span key={m} className="px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-300 text-sm font-medium">
+                  ✓ {m}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section className="py-20 px-6">
+          <div className="max-w-3xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white text-center mb-12">
+              Frequently Asked Questions
+            </h2>
+            <div className="space-y-4">
+              {ind.faqs.map((faq) => (
+                <div key={faq.q} className="bg-white/[0.03] border border-white/10 rounded-2xl p-6">
+                  <h3 className="font-semibold text-white mb-3">{faq.q}</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed">{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="py-24 px-6">
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="flex justify-center gap-1 mb-4">
+              {[...Array(5)].map((_, i) => <Star key={i} className="w-5 h-5 text-amber-400 fill-amber-400" />)}
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+              Start Your {ind.name} ERP Free Trial
+            </h2>
+            <p className="text-gray-400 mb-8">
+              Set up in 30 minutes. {ind.name} preset auto-configures everything. No credit card required.
+            </p>
+            <Link href="/register"
+              className="inline-flex items-center gap-2 px-10 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-bold text-base shadow-2xl shadow-violet-500/30 transition-all hover:scale-105">
+              Start Free 14-Day Trial
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <p className="text-xs text-gray-600 mt-4">PKR 4,999/month after trial · Cancel anytime</p>
+          </div>
+        </section>
+
+        {/* Other industries */}
+        <section className="py-12 px-6 border-t border-white/5">
+          <div className="max-w-5xl mx-auto">
+            <p className="text-center text-sm text-gray-500 mb-6">Also available for:</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              {Object.values(INDUSTRY_SEO).filter(i => i.slug !== params.slug).map(i => (
+                <Link key={i.slug} href={`/industries/${i.slug}`}
+                  className="text-xs px-3 py-1.5 rounded-full border border-white/10 text-gray-400 hover:text-white hover:border-violet-500/30 transition-colors">
+                  {i.icon} {i.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
