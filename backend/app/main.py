@@ -454,6 +454,45 @@ async def create_platform_admin(request: Request):
     return {"created": True, "email": email, "id": user_id}
 
 
+@app.post("/debug/clear-all-data")
+async def clear_all_data(request: Request):
+    """Delete ALL orgs, users, and related data except platform admin user."""
+    from app.core.database.base import engine
+    from sqlalchemy import text
+    body = await request.json()
+    if body.get("secret") != settings.PLATFORM_ADMIN_SECRET:
+        return {"error": "Unauthorized"}
+    keep_user_id = body.get("keep_user_id")  # platform admin user id to keep
+    async with engine.begin() as cx:
+        # Delete all module data
+        for tbl in [
+            "user_sessions", "user_roles", "role_permissions", "roles",
+            "organization_settings",
+            "sales_orders", "sales_order_items", "customers", "invoices", "invoice_items",
+            "payments", "price_lists", "price_list_items",
+            "purchase_orders", "purchase_order_items", "vendors", "grns", "grn_items",
+            "employees", "attendance", "payroll_runs", "payroll_items",
+            "products", "product_variants", "stock_movements", "warehouses", "stock_levels",
+            "accounts", "journal_entries", "journal_lines", "expenses",
+            "job_orders", "quotations", "rate_cards", "freight_invoices",
+            "containers", "shipments", "fleet_vehicles", "fleet_drivers",
+            "fleet_trips", "fleet_maintenance", "customs_declarations",
+            "hs_codes", "customs_documents", "audit_logs",
+        ]:
+            try:
+                await cx.execute(text(f"DELETE FROM {tbl}"))
+            except Exception:
+                pass
+        # Delete all users except platform admin
+        if keep_user_id:
+            await cx.execute(text("DELETE FROM users WHERE id != :uid"), {"uid": keep_user_id})
+        else:
+            await cx.execute(text("DELETE FROM users"))
+        # Delete all orgs
+        await cx.execute(text("DELETE FROM organizations"))
+    return {"cleared": True, "kept_user": keep_user_id}
+
+
 @app.get("/")
 async def root():
     return {"message": f"Welcome to {settings.APP_NAME} API", "docs": "/api/docs"}
