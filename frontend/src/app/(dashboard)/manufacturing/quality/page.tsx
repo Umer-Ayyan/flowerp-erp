@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, getErrorMessage } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Modal } from '@/components/ui/Modal';
-import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
+import { FormField, Input, Textarea } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
 import { Plus, Pencil, Search, CheckCircle, XCircle, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -121,7 +121,7 @@ export default function QualityPage() {
       <PageHeader
         title="Quality Control"
         subtitle="Inspect and record quality checks"
-        action={<Button onClick={openCreate}><Plus size={16} className="mr-1" /> New QC Check</Button>}
+        actions={<Button onClick={openCreate}><Plus size={16} className="mr-1" /> New QC Check</Button>}
       />
 
       {/* Stats */}
@@ -216,19 +216,19 @@ export default function QualityPage() {
       </div>
 
       {/* Create/Edit Modal */}
-      <Modal isOpen={!!modal} onClose={closeModal} title={modal === 'create' ? 'New QC Check' : 'Edit QC Check'} size="lg">
+      <Modal open={!!modal} onClose={closeModal} title={modal === 'create' ? 'New QC Check' : 'Edit QC Check'} size="lg">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormField label="QC Number">
               <Input placeholder="Auto-generated" value={form.qc_no} onChange={e => setForm(p => ({ ...p, qc_no: e.target.value }))} />
             </FormField>
             <FormField label="Work Order" required>
-              <Select value={form.work_order_id} onChange={e => handleWOChange(e.target.value)} required>
+              <select className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white" value={form.work_order_id} onChange={e => handleWOChange(e.target.value)} required>
                 <option value="">— Select Work Order —</option>
                 {(wos || []).filter((w: any) => ['in_progress', 'completed'].includes(w.status)).map((w: any) => (
                   <option key={w.id} value={w.id}>{w.wo_no} — {w.product_name}</option>
                 ))}
-              </Select>
+              </select>
             </FormField>
           </div>
           <FormField label="Product Name" required>
@@ -247,12 +247,12 @@ export default function QualityPage() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Status">
-              <Select value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))}>
+              <select className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 bg-white" value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value }))}>
                 <option value="pending">Pending</option>
                 <option value="passed">Passed</option>
                 <option value="failed">Failed</option>
                 <option value="partial">Partial</option>
-              </Select>
+              </select>
             </FormField>
             <FormField label="Inspector / Checked By">
               <Input value={form.checked_by} onChange={e => setForm(p => ({ ...p, checked_by: e.target.value }))} placeholder="Name of inspector" />
@@ -262,7 +262,7 @@ export default function QualityPage() {
             <Textarea value={form.notes} onChange={e => setForm(p => ({ ...p, notes: e.target.value }))} rows={2} />
           </FormField>
           <div className="flex justify-end gap-3 pt-2">
-            <Button type="button" variant="outline" onClick={closeModal}>Cancel</Button>
+            <Button type="button" variant="secondary" onClick={closeModal}>Cancel</Button>
             <Button type="submit" loading={save.isPending}>
               {modal === 'create' ? 'Create QC Check' : 'Save Changes'}
             </Button>

@@ -53,7 +53,7 @@ export default function KitchenPage() {
         <PageHeader title="Kitchen Display" subtitle="Live orders for kitchen staff" />
         <div className="flex items-center gap-3">
           <span className="text-xs text-gray-400">Auto-refresh every 15s</span>
-          <Button variant="outline" onClick={() => refetch()}>
+          <Button variant="secondary" onClick={() => refetch()}>
             <RefreshCw size={14} className="mr-1" /> Refresh
           </Button>
         </div>
