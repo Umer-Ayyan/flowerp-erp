@@ -14,6 +14,68 @@ from app.core.security.auth import verify_password, get_password_hash
 router = APIRouter()
 
 
+@router.post("/admin-login", status_code=200)
+async def admin_login(request: Request, db: AsyncSession = Depends(get_db)):
+    """Dedicated platform admin login — email must match PLATFORM_ADMIN_EMAIL env var."""
+    from sqlalchemy import text
+    from app.core.config import settings
+    from app.core.security import create_access_token, create_refresh_token
+
+    body = await request.json()
+    email = body.get("email", "").strip().lower()
+    password = body.get("password", "")
+
+    # Check platform admin email
+    platform_email = (settings.PLATFORM_ADMIN_EMAIL or "").strip().lower()
+    if not platform_email or email != platform_email:
+        raise HTTPException(403, "Access denied")
+
+    # Find user by email via raw SQL (no ORM column issues)
+    result = await db.execute(
+        text("SELECT id, email, hashed_password, first_name, last_name, status FROM users WHERE email = :e AND is_deleted = false LIMIT 1"),
+        {"e": email}
+    )
+    row = result.fetchone()
+    if not row:
+        raise HTTPException(401, "Invalid credentials")
+
+    if not verify_password(password, row.hashed_password):
+        raise HTTPException(401, "Invalid credentials")
+
+    if str(row.status).upper() == "LOCKED":
+        raise HTTPException(403, "Account is locked")
+
+    # Update last login
+    await db.execute(text("UPDATE users SET last_login_at = NOW() WHERE id = :uid"), {"uid": str(row.id)})
+    await db.commit()
+
+    access_token = create_access_token(str(row.id), {
+        "org_id": "platform",
+        "org_slug": "platform",
+        "is_platform_admin": True,
+    })
+    refresh_token = create_refresh_token(str(row.id))
+
+    return {
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "token_type": "bearer",
+        "user": {
+            "id": str(row.id),
+            "email": row.email,
+            "first_name": row.first_name,
+            "last_name": row.last_name,
+            "full_name": f"{row.first_name} {row.last_name}",
+            "is_superuser": True,
+            "is_platform_admin": True,
+            "enabled_modules": ["admin"],
+            "industry": "general",
+            "permissions": [],
+            "avatar_url": None,
+        }
+    }
+
+
 class ChangePasswordRequest(BaseModel):
     current_password: str
     new_password: str
@@ -61,13 +123,56 @@ async def logout(
 
 @router.get("/me")
 async def get_me(
-    current_user: User = Depends(get_current_user),
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ):
-    from sqlalchemy import select
+    from sqlalchemy import select, text
     from app.modules.auth.models.organization import Organization
     from app.core.modules.registry import get_modules_for_industry
+    from app.core.security.auth import verify_token
+    from fastapi.security import HTTPBearer
+    from app.core.config import settings
 
+    # Extract token manually
+    auth_header = request.headers.get("Authorization", "")
+    if not auth_header.startswith("Bearer "):
+        raise HTTPException(401, "Not authenticated")
+    token = auth_header[7:]
+    payload = verify_token(token)
+    if not payload:
+        raise HTTPException(401, "Invalid or expired token")
+
+    # Platform admin token
+    if payload.get("is_platform_admin") or payload.get("org_id") == "platform":
+        user_id = payload.get("sub")
+        row = await db.execute(
+            text("SELECT id, email, first_name, last_name FROM users WHERE id = :uid LIMIT 1"),
+            {"uid": user_id}
+        )
+        u = row.fetchone()
+        if not u:
+            raise HTTPException(401, "User not found")
+        return {
+            "id": str(u.id),
+            "email": u.email,
+            "first_name": u.first_name,
+            "last_name": u.last_name,
+            "full_name": f"{u.first_name} {u.last_name}",
+            "is_superuser": True,
+            "is_platform_admin": True,
+            "enabled_modules": ["admin"],
+            "industry": "general",
+            "permissions": [],
+            "avatar_url": None,
+            "organization_id": None,
+        }
+
+    # Normal org user
+    from fastapi.security import HTTPAuthorizationCredentials
+    from app.modules.auth.services.auth_service import AuthService
+    creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+    svc = AuthService(db)
+    current_user = await svc.get_current_user(token)
     org_result = await db.execute(
         select(Organization).where(Organization.id == current_user.organization_id)
     )
@@ -82,17 +187,7 @@ async def get_me(
     user_data = UserResponse.model_validate(current_user).model_dump()
     user_data["industry"] = industry
     user_data["enabled_modules"] = enabled_modules
-    # Platform admin = email matches PLATFORM_ADMIN_EMAIL env var
-    platform_admin_email = settings.PLATFORM_ADMIN_EMAIL or ""
-    is_platform_admin = (
-        bool(platform_admin_email) and
-        current_user.email.lower() == platform_admin_email.lower()
-    )
-    user_data["is_platform_admin"] = is_platform_admin
-    # Platform admin has no org — override with empty modules
-    if is_platform_admin and not org:
-        user_data["enabled_modules"] = ["admin"]
-        user_data["industry"] = "general"
+    user_data["is_platform_admin"] = False
     return user_data
 
 
