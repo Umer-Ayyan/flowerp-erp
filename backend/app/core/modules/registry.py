@@ -42,6 +42,12 @@ ALL_MODULES = [
     "quality",
     # Restaurant
     "restaurant",
+    # CRM
+    "crm",
+    # Assets
+    "assets",
+    # Services
+    "services",
 ]
 
 # Industry → default enabled modules mapping

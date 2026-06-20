@@ -8,6 +8,7 @@ import {
   Wallet, Receipt, MapPin, Building2, ArrowLeftRight,
   Ship, FileText, Container, Briefcase, FileCheck, ScrollText,
   Factory, Layers, CheckSquare, Wrench, UtensilsCrossed, TableProperties, ChefHat,
+  UserSquare2, Landmark, HeadphonesIcon,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -260,6 +261,47 @@ export const MODULE_NAV: Record<string, NavItem> = {
     href: "/settings",
     icon: Settings,
   },
+  crm: {
+    moduleKey: "crm",
+    label: "CRM",
+    href: "/crm",
+    icon: UserSquare2,
+    children: [
+      { label: "Dashboard",   href: "/crm",              icon: LayoutDashboard },
+      { label: "Pipeline",    href: "/crm/pipeline",     icon: Layers },
+      { label: "Leads",       href: "/crm/leads",        icon: ClipboardList },
+      { label: "Contacts",    href: "/crm/contacts",     icon: Users },
+      { label: "Companies",   href: "/crm/companies",    icon: Building2 },
+      { label: "Activities",  href: "/crm/activities",   icon: CheckSquare },
+      { label: "Reports",     href: "/crm/reports",      icon: BarChart3 },
+    ],
+  },
+  assets: {
+    moduleKey: "assets",
+    label: "Assets",
+    href: "/assets",
+    icon: Landmark,
+    children: [
+      { label: "Dashboard",    href: "/assets",                icon: LayoutDashboard },
+      { label: "Asset Register", href: "/assets/register",    icon: Package },
+      { label: "Categories",   href: "/assets/categories",    icon: Boxes },
+      { label: "Depreciation", href: "/assets/depreciation",  icon: DollarSign },
+      { label: "Maintenance",  href: "/assets/maintenance",   icon: Wrench },
+      { label: "Reports",      href: "/assets/reports",       icon: BarChart3 },
+    ],
+  },
+  services: {
+    moduleKey: "services",
+    label: "Services",
+    href: "/services",
+    icon: HeadphonesIcon,
+    children: [
+      { label: "Dashboard",   href: "/services",              icon: LayoutDashboard },
+      { label: "Job Cards",   href: "/services/job-cards",    icon: ClipboardList },
+      { label: "Contracts",   href: "/services/contracts",    icon: FileText },
+      { label: "Reports",     href: "/services/reports",      icon: BarChart3 },
+    ],
+  },
 };
 
 /**
@@ -279,8 +321,10 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
     "quotations", "freight_invoices",
     "restaurant",
     "manufacturing",
+    "crm",
     "inventory", "purchasing", "sales",
     "distribution", "finance", "hr",
+    "assets", "services",
     "reports", "settings",
   ];
 
