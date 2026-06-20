@@ -16,10 +16,15 @@ router = APIRouter()
 
 
 def _wo_dict(w: WorkOrder) -> dict:
+    materials = w.material_lines or []
+    mat_cost = sum(float(m.consumed_qty or m.required_qty) * float(m.unit_cost or 0) for m in materials)
+    total_cost = mat_cost + float(w.machine_cost or 0) + float(w.labour_cost or 0) + float(w.overhead_cost or 0)
+    produced = float(w.produced_qty or 0)
     return {
         "id": str(w.id),
         "wo_no": w.wo_no,
         "bom_id": str(w.bom_id) if w.bom_id else None,
+        "machine_id": str(w.machine_id) if w.machine_id else None,
         "product_id": str(w.product_id),
         "product_name": w.product_name,
         "planned_qty": w.planned_qty,
@@ -32,6 +37,13 @@ def _wo_dict(w: WorkOrder) -> dict:
         "actual_start": w.actual_start.isoformat() if w.actual_start else None,
         "actual_end": w.actual_end.isoformat() if w.actual_end else None,
         "notes": w.notes,
+        # Cost breakdown
+        "material_cost": round(mat_cost, 2),
+        "machine_cost": round(float(w.machine_cost or 0), 2),
+        "labour_cost": round(float(w.labour_cost or 0), 2),
+        "overhead_cost": round(float(w.overhead_cost or 0), 2),
+        "total_cost": round(total_cost, 2),
+        "cost_per_unit": round(total_cost / produced, 2) if produced > 0 else 0,
         "materials": [
             {
                 "id": str(m.id),
@@ -41,8 +53,9 @@ def _wo_dict(w: WorkOrder) -> dict:
                 "consumed_qty": m.consumed_qty,
                 "unit": m.unit,
                 "unit_cost": m.unit_cost,
+                "line_cost": round(float(m.consumed_qty or m.required_qty) * float(m.unit_cost or 0), 2),
             }
-            for m in (w.material_lines or [])
+            for m in materials
         ],
         "created_at": w.created_at.isoformat() if w.created_at else None,
     }
@@ -171,7 +184,8 @@ async def update_work_order(
     if not wo:
         raise HTTPException(404, "Work order not found")
 
-    for field in ["status", "produced_qty", "rejected_qty", "notes", "actual_start", "actual_end"]:
+    for field in ["status", "produced_qty", "rejected_qty", "notes", "actual_start", "actual_end",
+                  "machine_id", "machine_cost", "labour_cost", "overhead_cost"]:
         if field in payload:
             val = payload[field]
             if field in ["actual_start", "actual_end"] and val:
@@ -194,6 +208,9 @@ async def update_work_order(
     # ── Inventory integration on completion ──────────────────────────────
     if completing:
         await db.refresh(wo, ["material_lines"])
+        # Save total material cost
+        mat_cost = sum(float(m.consumed_qty or m.required_qty) * float(m.unit_cost or 0) for m in wo.material_lines)
+        wo.total_material_cost = mat_cost
 
         # Get default warehouse (first one for the org)
         wh_result = await db.execute(

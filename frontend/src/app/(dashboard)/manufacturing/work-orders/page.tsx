@@ -44,6 +44,9 @@ export default function WorkOrdersPage() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [newStatus, setNewStatus] = useState('');
   const [producedQty, setProducedQty] = useState('');
+  const [labourCost, setLabourCost] = useState('0');
+  const [machineCost, setMachineCost] = useState('0');
+  const [overheadCost, setOverheadCost] = useState('0');
 
   const { data: wos, isLoading } = useQuery({
     queryKey: ['work-orders'],
@@ -121,6 +124,9 @@ export default function WorkOrdersPage() {
     const transitions = STATUS_TRANSITIONS[wo.status] || [];
     setNewStatus(transitions[0] || '');
     setProducedQty(String(wo.planned_qty));
+    setLabourCost('0');
+    setMachineCost('0');
+    setOverheadCost('0');
     setModal('status');
   };
 
@@ -351,13 +357,20 @@ export default function WorkOrdersPage() {
                   ✅ Completing will automatically deduct raw materials and add finished goods to inventory.
                 </div>
                 <FormField label={`Produced Quantity (${selected.unit})`}>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    value={producedQty}
-                    onChange={e => setProducedQty(e.target.value)}
-                  />
+                  <Input type="number" step="0.01" value={producedQty} onChange={e => setProducedQty(e.target.value)} />
                 </FormField>
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Additional Costs (PKR)</p>
+                <div className="grid grid-cols-3 gap-3">
+                  <FormField label="Labour Cost">
+                    <Input type="number" step="0.01" value={labourCost} onChange={e => setLabourCost(e.target.value)} />
+                  </FormField>
+                  <FormField label="Machine Cost">
+                    <Input type="number" step="0.01" value={machineCost} onChange={e => setMachineCost(e.target.value)} />
+                  </FormField>
+                  <FormField label="Overhead Cost">
+                    <Input type="number" step="0.01" value={overheadCost} onChange={e => setOverheadCost(e.target.value)} />
+                  </FormField>
+                </div>
               </div>
             )}
             <div className="flex justify-end gap-3">
@@ -367,7 +380,12 @@ export default function WorkOrdersPage() {
                 onClick={() => updateStatus.mutate({
                   id: selected.id,
                   status: newStatus,
-                  ...(newStatus === 'completed' ? { produced_qty: parseFloat(producedQty) || 0 } : {}),
+                  ...(newStatus === 'completed' ? {
+                    produced_qty: parseFloat(producedQty) || 0,
+                    labour_cost: parseFloat(labourCost) || 0,
+                    machine_cost: parseFloat(machineCost) || 0,
+                    overhead_cost: parseFloat(overheadCost) || 0,
+                  } : {}),
                 })}
               >
                 Update Status

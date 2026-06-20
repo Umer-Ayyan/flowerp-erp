@@ -7,7 +7,7 @@ import {
   Users, BarChart3, Settings, Boxes, ClipboardList, UserCheck,
   Wallet, Receipt, MapPin, Building2, ArrowLeftRight,
   Ship, FileText, Container, Briefcase, FileCheck, ScrollText,
-  Factory, Layers, CheckSquare,
+  Factory, Layers, CheckSquare, Wrench,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -223,9 +223,11 @@ export const MODULE_NAV: Record<string, NavItem> = {
     icon: Factory,
     children: [
       { label: "Dashboard",     href: "/manufacturing",              icon: Factory },
-      { label: "Bill of Materials", href: "/manufacturing/bom",      icon: Layers },
-      { label: "Work Orders",   href: "/manufacturing/work-orders",  icon: ClipboardList },
-      { label: "Quality Control", href: "/manufacturing/quality",    icon: CheckSquare },
+      { label: "Bill of Materials", href: "/manufacturing/bom",        icon: Layers },
+      { label: "Work Orders",      href: "/manufacturing/work-orders", icon: ClipboardList },
+      { label: "Quality Control",  href: "/manufacturing/quality",     icon: CheckSquare },
+      { label: "Machines",         href: "/manufacturing/machines",    icon: Wrench },
+      { label: "Reports",          href: "/manufacturing/reports",     icon: BarChart3 },
     ],
   },
 

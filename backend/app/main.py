@@ -93,7 +93,29 @@ async def lifespan(app: FastAPI):
         logging.info("✅ deleted_at columns ensured on FF tables")
         # ── Manufacturing tables ──────────────────────────────────────────────
         try:
-            from app.modules.manufacturing.models.manufacturing import BillOfMaterials, BOMItem, WorkOrder, WorkOrderMaterial, QualityCheck
+            from app.modules.manufacturing.models.manufacturing import BillOfMaterials, BOMItem, WorkOrder, WorkOrderMaterial, QualityCheck, Machine
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS machines (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        machine_no VARCHAR(50) NOT NULL,
+                        name VARCHAR(255) NOT NULL,
+                        machine_type VARCHAR(100),
+                        location VARCHAR(255),
+                        status VARCHAR(20) DEFAULT 'active',
+                        capacity_per_hour FLOAT,
+                        capacity_unit VARCHAR(50),
+                        last_maintenance TIMESTAMPTZ,
+                        next_maintenance TIMESTAMPTZ,
+                        hourly_cost FLOAT DEFAULT 0,
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
             async with engine.begin() as cx:
                 await cx.execute(text("""
                     CREATE TABLE IF NOT EXISTS bill_of_materials (
@@ -196,6 +218,20 @@ async def lifespan(app: FastAPI):
             logging.info("✅ Manufacturing tables created")
         except Exception as e:
             logging.warning(f"Manufacturing migration warning: {e}")
+        # ── Manufacturing schema upgrades ─────────────────────────────────────
+        for alter_sql in [
+            "ALTER TABLE work_orders ADD COLUMN IF NOT EXISTS machine_id UUID REFERENCES machines(id)",
+            "ALTER TABLE work_orders ADD COLUMN IF NOT EXISTS total_material_cost FLOAT DEFAULT 0",
+            "ALTER TABLE work_orders ADD COLUMN IF NOT EXISTS machine_cost FLOAT DEFAULT 0",
+            "ALTER TABLE work_orders ADD COLUMN IF NOT EXISTS labour_cost FLOAT DEFAULT 0",
+            "ALTER TABLE work_orders ADD COLUMN IF NOT EXISTS overhead_cost FLOAT DEFAULT 0",
+        ]:
+            try:
+                async with engine.begin() as cx:
+                    await cx.execute(text(alter_sql))
+            except Exception:
+                pass
+        logging.info("✅ Manufacturing schema upgrades done")
         # ── Make org owners superusers (fix for permission system) ────────
         # Each org's first/only user (the owner who registered) should be superuser
         try:

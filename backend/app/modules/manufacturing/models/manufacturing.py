@@ -29,6 +29,32 @@ class QCStatus(str, enum.Enum):
     PARTIAL = "partial"
 
 
+class MachineStatus(str, enum.Enum):
+    ACTIVE = "active"
+    IDLE = "idle"
+    MAINTENANCE = "maintenance"
+    RETIRED = "retired"
+
+
+# ── Machine / Workstation ─────────────────────────────────────────────────────
+class Machine(TenantModel):
+    __tablename__ = "machines"
+
+    machine_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    machine_type: Mapped[str | None] = mapped_column(String(100))   # e.g. CNC, Press, Mixer
+    location: Mapped[str | None] = mapped_column(String(255))
+    status: Mapped[MachineStatus] = mapped_column(SAEnum(MachineStatus, native_enum=False), default=MachineStatus.ACTIVE)
+    capacity_per_hour: Mapped[float | None] = mapped_column(Float)
+    capacity_unit: Mapped[str | None] = mapped_column(String(50))
+    last_maintenance: Mapped[datetime | None] = mapped_column(nullable=True)
+    next_maintenance: Mapped[datetime | None] = mapped_column(nullable=True)
+    hourly_cost: Mapped[float] = mapped_column(Float, default=0.0)
+    notes: Mapped[str | None] = mapped_column(Text)
+
+    work_orders: Mapped[list["WorkOrder"]] = relationship("WorkOrder", back_populates="machine")
+
+
 # ── Bill of Materials ─────────────────────────────────────────────────────────
 class BillOfMaterials(TenantModel):
     __tablename__ = "bill_of_materials"
@@ -69,6 +95,7 @@ class WorkOrder(TenantModel):
 
     wo_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     bom_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("bill_of_materials.id"), nullable=True)
+    machine_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("machines.id"), nullable=True)
     product_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("products.id"), nullable=False)
     product_name: Mapped[str] = mapped_column(String(255), nullable=False)
     planned_qty: Mapped[float] = mapped_column(Float, nullable=False)
@@ -83,8 +110,13 @@ class WorkOrder(TenantModel):
     warehouse_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text)
     sales_order_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    total_material_cost: Mapped[float] = mapped_column(Float, default=0.0)
+    machine_cost: Mapped[float] = mapped_column(Float, default=0.0)
+    labour_cost: Mapped[float] = mapped_column(Float, default=0.0)
+    overhead_cost: Mapped[float] = mapped_column(Float, default=0.0)
 
     bom: Mapped["BillOfMaterials | None"] = relationship("BillOfMaterials", back_populates="work_orders")
+    machine: Mapped["Machine | None"] = relationship("Machine", back_populates="work_orders")
     material_lines: Mapped[list["WorkOrderMaterial"]] = relationship("WorkOrderMaterial", back_populates="work_order", cascade="all, delete-orphan")
     qc_checks: Mapped[list["QualityCheck"]] = relationship("QualityCheck", back_populates="work_order", cascade="all, delete-orphan")
 
