@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "FlowERP",
     title: "FlowERP — Best ERP Software in Pakistan",
-    description: "Cloud ERP for Pakistani businesses — 18 industry presets, PKR pricing, 14-day free trial. Textile, Pharma, Freight, Indenting & more.",
+    description: "Cloud ERP for Pakistani businesses. 18 industry presets, PKR pricing, free trial. Textile, Pharma, Freight, Indenting & more.",
     url: "https://flowerp.suvora.tech",
     locale: "en_PK",
     images: [
