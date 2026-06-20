@@ -394,3 +394,10 @@ async def trial_status(
         "is_trial_expired": org.is_trial_expired,
         "is_demo": org.is_demo,
     }
+
+
+@router.get("/industries")
+async def list_industries():
+    """Return all supported industries with their module presets."""
+    from app.core.modules.registry import list_industries as _list
+    return _list()

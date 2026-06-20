@@ -8,12 +8,23 @@ from typing import Optional
 
 
 class Industry(str, Enum):
+    # Original
     FREIGHT_FORWARDING = "freight_forwarding"
     ECOMMERCE = "ecommerce"
     MANUFACTURING = "manufacturing"
     RETAIL = "retail"
     RESTAURANT = "restaurant"
     GENERAL = "general"
+    # New industries
+    TEXTILE = "textile"
+    PHARMACEUTICAL = "pharmaceutical"
+    FOOD_BEVERAGE = "food_beverage"
+    STEEL = "steel"
+    TRADING = "trading"
+    REAL_ESTATE = "real_estate"
+    SERVICES = "services_industry"
+    AUTOMOTIVE = "automotive"
+    CHEMICAL = "chemical"
 
 
 # All available modules in the system
@@ -25,6 +36,7 @@ ALL_MODULES = [
     "distribution",
     "finance",
     "hr",
+    "bi",
     "reports",
     "settings",
     # Freight Forwarding specific
@@ -50,85 +62,106 @@ ALL_MODULES = [
     "services",
 ]
 
+# ── Core modules every industry gets ──────────────────────────────────────────
+_CORE = ["dashboard", "inventory", "purchasing", "sales", "finance", "hr", "bi", "reports", "settings"]
+_CORE_CRM = _CORE + ["crm"]
+_CORE_ASSETS = _CORE + ["assets"]
+_CORE_FULL = _CORE + ["crm", "assets", "distribution"]
+
 # Industry → default enabled modules mapping
 INDUSTRY_MODULES: dict[str, list[str]] = {
+    # ── Freight / Logistics ────────────────────────────────────────────────
     Industry.FREIGHT_FORWARDING: [
-        "dashboard",
-        "jobs",             # Job Orders — central dossier
-        "shipments",        # Bookings, tracking, AWB/BL
-        "containers",       # Container management
-        "customs",          # Customs clearance, HS codes
-        "fleet",            # Trucks, drivers, trips
-        "quotations",       # Rate cards, customer quotes
-        "freight_invoices", # Debit notes, invoicing
-        "inventory",        # Warehousing / cargo storage
-        "finance",          # Finance
-        "hr",               # Staff
-        "reports",
-        "settings",
+        "dashboard", "jobs", "shipments", "containers", "customs", "fleet",
+        "quotations", "freight_invoices", "inventory", "finance", "hr",
+        "crm", "bi", "reports", "settings",
     ],
-    Industry.ECOMMERCE: [
-        "dashboard",
-        "inventory",
-        "sales",
-        "purchasing",
-        "distribution",
-        "finance",
-        "reports",
-        "settings",
-    ],
-    Industry.MANUFACTURING: [
-        "dashboard",
-        "manufacturing",
-        "inventory",
-        "purchasing",
-        "sales",
-        "finance",
-        "hr",
-        "reports",
-        "settings",
-    ],
-    Industry.RETAIL: [
-        "dashboard",
-        "inventory",
-        "sales",
-        "purchasing",
-        "finance",
-        "hr",
-        "reports",
-        "settings",
-    ],
-    Industry.RESTAURANT: [
-        "dashboard",
-        "restaurant",
-        "inventory",
-        "purchasing",
-        "finance",
-        "hr",
-        "reports",
-        "settings",
-    ],
-    Industry.GENERAL: [
-        "dashboard",
-        "inventory",
-        "purchasing",
-        "sales",
-        "distribution",
-        "finance",
-        "hr",
-        "reports",
-        "settings",
-    ],
+
+    # ── E-commerce ────────────────────────────────────────────────────────
+    Industry.ECOMMERCE: _CORE_FULL + ["services"],
+
+    # ── Manufacturing (General) ───────────────────────────────────────────
+    Industry.MANUFACTURING: _CORE + ["manufacturing", "crm", "assets", "bi"],
+
+    # ── Textile Industry ──────────────────────────────────────────────────
+    # Weaving/Stitching: production, raw material, dispatch, HR
+    Industry.TEXTILE: _CORE + ["manufacturing", "crm", "assets", "distribution"],
+
+    # ── Pharmaceutical ────────────────────────────────────────────────────
+    # Batch tracking, QC, compliance, distribution
+    Industry.PHARMACEUTICAL: _CORE + ["manufacturing", "crm", "assets", "distribution", "services"],
+
+    # ── Food & Beverage ───────────────────────────────────────────────────
+    # Production + restaurant POS + distribution
+    Industry.FOOD_BEVERAGE: _CORE + ["restaurant", "manufacturing", "distribution", "crm"],
+
+    # ── Steel / Metal ─────────────────────────────────────────────────────
+    # Heavy manufacturing, large inventory, B2B sales
+    Industry.STEEL: _CORE + ["manufacturing", "crm", "assets", "distribution"],
+
+    # ── Trading / Import-Export ───────────────────────────────────────────
+    # Buy-sell, multiple suppliers, distribution
+    Industry.TRADING: _CORE_FULL,
+
+    # ── Real Estate / Construction ────────────────────────────────────────
+    Industry.REAL_ESTATE: _CORE + ["crm", "assets", "services", "hr"],
+
+    # ── Services Industry ─────────────────────────────────────────────────
+    # IT, consulting, maintenance companies
+    Industry.SERVICES: _CORE + ["crm", "services", "assets", "hr"],
+
+    # ── Automotive ────────────────────────────────────────────────────────
+    Industry.AUTOMOTIVE: _CORE + ["manufacturing", "services", "crm", "assets"],
+
+    # ── Chemical ──────────────────────────────────────────────────────────
+    Industry.CHEMICAL: _CORE + ["manufacturing", "crm", "assets", "distribution"],
+
+    # ── Retail / Wholesale ────────────────────────────────────────────────
+    Industry.RETAIL: _CORE + ["distribution", "crm"],
+
+    # ── Restaurant / F&B ─────────────────────────────────────────────────
+    Industry.RESTAURANT: ["dashboard", "restaurant", "inventory", "purchasing", "finance", "hr", "bi", "reports", "settings"],
+
+    # ── General / Other ───────────────────────────────────────────────────
+    Industry.GENERAL: _CORE_FULL + ["services", "crm", "assets"],
 }
 
 # Human-readable industry labels
 INDUSTRY_LABELS: dict[str, str] = {
-    Industry.FREIGHT_FORWARDING: "Freight Forwarding",
-    Industry.ECOMMERCE: "E-commerce",
-    Industry.MANUFACTURING: "Manufacturing",
-    Industry.RETAIL: "Retail / Wholesale",
-    Industry.RESTAURANT: "Restaurant / F&B",
-    Industry.GENERAL: "General / Other",
+    Industry.FREIGHT_FORWARDING: "Freight Forwarding / Logistics",
+    Industry.ECOMMERCE:          "E-commerce / Online Retail",
+    Industry.MANUFACTURING:      "Manufacturing (General)",
+    Industry.TEXTILE:            "Textile & Garments",
+    Industry.PHARMACEUTICAL:     "Pharmaceutical",
+    Industry.FOOD_BEVERAGE:      "Food & Beverage",
+    Industry.STEEL:              "Steel / Metal Industry",
+    Industry.TRADING:            "Trading / Import-Export",
+    Industry.REAL_ESTATE:        "Real Estate & Construction",
+    Industry.SERVICES:           "Services / IT / Consulting",
+    Industry.AUTOMOTIVE:         "Automotive",
+    Industry.CHEMICAL:           "Chemical Industry",
+    Industry.RETAIL:             "Retail / Wholesale",
+    Industry.RESTAURANT:         "Restaurant / F&B",
+    Industry.GENERAL:            "General / Other",
+}
+
+# Industry descriptions (shown on onboarding)
+INDUSTRY_DESCRIPTIONS: dict[str, str] = {
+    Industry.FREIGHT_FORWARDING: "Shipment tracking, customs clearance, fleet management, job orders",
+    Industry.ECOMMERCE:          "Online orders, warehouse, returns, delivery tracking",
+    Industry.MANUFACTURING:      "Bill of materials, work orders, quality control, machines",
+    Industry.TEXTILE:            "Fabric/yarn inventory, weaving orders, finishing, dispatch",
+    Industry.PHARMACEUTICAL:     "Batch tracking, expiry management, regulatory compliance, QC",
+    Industry.FOOD_BEVERAGE:      "Production, recipe management, restaurant POS, distribution",
+    Industry.STEEL:              "Raw material, production orders, weight-based billing, dispatch",
+    Industry.TRADING:            "Multi-supplier sourcing, import costing, B2B sales, distribution",
+    Industry.REAL_ESTATE:        "Project tracking, contractor management, asset portfolio, CRM",
+    Industry.SERVICES:           "Job cards, AMC contracts, technician dispatch, client billing",
+    Industry.AUTOMOTIVE:         "Parts inventory, service jobs, assembly orders, warranty tracking",
+    Industry.CHEMICAL:           "Formula management, safety compliance, batch production, distribution",
+    Industry.RETAIL:             "POS sales, multi-branch stock, customer loyalty, supplier orders",
+    Industry.RESTAURANT:         "Menu, table management, kitchen display, receipts, daily reports",
+    Industry.GENERAL:            "Full suite — all modules available for any business type",
 }
 
 
@@ -137,5 +170,18 @@ def get_modules_for_industry(industry: str) -> list[str]:
     return INDUSTRY_MODULES.get(industry, INDUSTRY_MODULES[Industry.GENERAL])
 
 
+def get_industry_info(industry: str) -> dict:
+    return {
+        "key": industry,
+        "label": INDUSTRY_LABELS.get(industry, industry),
+        "description": INDUSTRY_DESCRIPTIONS.get(industry, ""),
+        "modules": get_modules_for_industry(industry),
+    }
+
+
 def validate_module(module_key: str) -> bool:
     return module_key in ALL_MODULES
+
+
+def list_industries() -> list[dict]:
+    return [get_industry_info(i.value) for i in Industry]
