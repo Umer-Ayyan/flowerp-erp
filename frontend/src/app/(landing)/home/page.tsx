@@ -588,7 +588,7 @@ export default function LandingPage() {
                       <span className="text-3xl font-extrabold text-white">Custom</span>
                     ) : (
                       <>
-                        <span className="text-2xl font-bold text-white">$</span>
+                        <span className="text-2xl font-bold text-white">PKR</span>
                         <span className="text-4xl font-extrabold text-white">{price}</span>
                         <span className="text-gray-500 text-sm mb-1">/mo</span>
                       </>
