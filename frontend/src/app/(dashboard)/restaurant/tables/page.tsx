@@ -74,7 +74,7 @@ export default function TablesPage() {
       <PageHeader
         title="Tables"
         subtitle="Manage restaurant floor layout"
-        action={<Button onClick={() => { setForm({ ...emptyForm }); setModal('create'); }}><Plus size={16} className="mr-1" /> Add Table</Button>}
+        actions={<Button onClick={() => { setForm({ ...emptyForm }); setModal('create'); }}><Plus size={16} className="mr-1" /> Add Table</Button>}
       />
 
       {/* Stats */}
@@ -126,7 +126,7 @@ export default function TablesPage() {
       )}
 
       {/* Add/Edit Modal */}
-      <Modal isOpen={modal === 'create' || modal === 'edit'} onClose={() => setModal(null)} title={modal === 'create' ? 'Add Table' : 'Edit Table'} size="sm">
+      <Modal open={modal === 'create' || modal === 'edit'} onClose={() => setModal(null)} title={modal === 'create' ? 'Add Table' : 'Edit Table'} size="sm">
         <form onSubmit={e => { e.preventDefault(); save.mutate({ ...form, capacity: parseInt(form.capacity) }); }} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Table Number" required>
@@ -145,14 +145,14 @@ export default function TablesPage() {
             </FormField>
           </div>
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="outline" onClick={() => setModal(null)}>Cancel</Button>
+            <Button type="button" variant="secondary" onClick={() => setModal(null)}>Cancel</Button>
             <Button type="submit" loading={save.isPending}>Save</Button>
           </div>
         </form>
       </Modal>
 
       {/* Status Modal */}
-      <Modal isOpen={modal === 'status'} onClose={() => setModal(null)} title={`Table ${selected?.table_no}`} size="sm">
+      <Modal open={modal === 'status'} onClose={() => setModal(null)} title={`Table ${selected?.table_no}`} size="sm">
         {selected && (
           <div className="space-y-4">
             <p className="text-sm text-gray-500">Capacity: {selected.capacity} persons · {selected.floor || 'No floor'}</p>
@@ -165,7 +165,7 @@ export default function TablesPage() {
               </Select>
             </FormField>
             <div className="flex justify-end gap-3">
-              <Button variant="outline" onClick={() => setModal(null)}>Cancel</Button>
+              <Button variant="secondary" onClick={() => setModal(null)}>Cancel</Button>
               <Button loading={changeStatus.isPending} onClick={() => changeStatus.mutate({ id: selected.id, status: newStatus })}>Update</Button>
             </div>
           </div>
@@ -173,10 +173,10 @@ export default function TablesPage() {
       </Modal>
 
       {/* Delete Confirm */}
-      <Modal isOpen={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Table" size="sm">
+      <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Delete Table" size="sm">
         <p className="text-gray-600 mb-4">Delete this table? Cannot be undone.</p>
         <div className="flex justify-end gap-3">
-          <Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button>
+          <Button variant="secondary" onClick={() => setDeleteId(null)}>Cancel</Button>
           <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate(deleteId!)}>Delete</Button>
         </div>
       </Modal>

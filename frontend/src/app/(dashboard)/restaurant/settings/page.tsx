@@ -101,10 +101,10 @@ export default function PrintSettingsPage() {
         <Button onClick={handleSave} className="flex-1">
           {saved ? '✓ Saved!' : 'Save Settings'}
         </Button>
-        <Button variant="outline" onClick={() => printKOT(DEMO_ORDER, 'T-5')}>
+        <Button variant="secondary" onClick={() => printKOT(DEMO_ORDER, 'T-5')}>
           <Printer size={14} className="mr-1" /> Test KOT
         </Button>
-        <Button variant="outline" onClick={() => printReceipt(DEMO_ORDER, 'T-5')}>
+        <Button variant="secondary" onClick={() => printReceipt(DEMO_ORDER, 'T-5')}>
           <Printer size={14} className="mr-1" /> Test Receipt
         </Button>
       </div>

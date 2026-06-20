@@ -72,9 +72,9 @@ export default function MenuPage() {
       <PageHeader
         title="Menu Management"
         subtitle="Categories and menu items"
-        action={
+        actions={
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => { setCatForm({ ...emptyCategory }); setCatModal('create'); }}>
+            <Button variant="secondary" onClick={() => { setCatForm({ ...emptyCategory }); setCatModal('create'); }}>
               <Plus size={15} className="mr-1" /> Category
             </Button>
             <Button onClick={() => { setItemForm({ ...emptyItem, category_id: activeCat || '' }); setItemModal('create'); }}>
@@ -148,7 +148,7 @@ export default function MenuPage() {
       </div>
 
       {/* Category Modal */}
-      <Modal isOpen={!!catModal} onClose={() => setCatModal(null)} title={catModal === 'create' ? 'Add Category' : 'Edit Category'} size="sm">
+      <Modal open={!!catModal} onClose={() => setCatModal(null)} title={catModal === 'create' ? 'Add Category' : 'Edit Category'} size="sm">
         <form onSubmit={e => { e.preventDefault(); saveCategory.mutate({ ...catForm, sort_order: parseInt(catForm.sort_order) }); }} className="space-y-4">
           <FormField label="Category Name" required>
             <Input value={catForm.name} onChange={e => setCatForm(p => ({ ...p, name: e.target.value }))} required />
@@ -166,14 +166,14 @@ export default function MenuPage() {
             </div>
           </FormField>
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="outline" onClick={() => setCatModal(null)}>Cancel</Button>
+            <Button type="button" variant="secondary" onClick={() => setCatModal(null)}>Cancel</Button>
             <Button type="submit" loading={saveCategory.isPending}>Save</Button>
           </div>
         </form>
       </Modal>
 
       {/* Item Modal */}
-      <Modal isOpen={!!itemModal} onClose={() => setItemModal(null)} title={itemModal === 'create' ? 'Add Menu Item' : 'Edit Menu Item'} size="lg">
+      <Modal open={!!itemModal} onClose={() => setItemModal(null)} title={itemModal === 'create' ? 'Add Menu Item' : 'Edit Menu Item'} size="lg">
         <form onSubmit={e => { e.preventDefault(); saveItem.mutate({ ...itemForm, price: parseFloat(itemForm.price), cost: parseFloat(itemForm.cost || '0'), tax_rate: parseFloat(itemForm.tax_rate || '0'), preparation_time: itemForm.preparation_time ? parseInt(itemForm.preparation_time) : null, sort_order: parseInt(itemForm.sort_order || '0') }); }} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Category" required>
@@ -219,17 +219,17 @@ export default function MenuPage() {
             </label>
           </div>
           <div className="flex justify-end gap-3">
-            <Button type="button" variant="outline" onClick={() => setItemModal(null)}>Cancel</Button>
+            <Button type="button" variant="secondary" onClick={() => setItemModal(null)}>Cancel</Button>
             <Button type="submit" loading={saveItem.isPending}>Save Item</Button>
           </div>
         </form>
       </Modal>
 
       {/* Delete Confirm */}
-      <Modal isOpen={!!deleteId} onClose={() => setDeleteId(null)} title="Confirm Delete" size="sm">
+      <Modal open={!!deleteId} onClose={() => setDeleteId(null)} title="Confirm Delete" size="sm">
         <p className="text-gray-600 mb-4">Are you sure? This cannot be undone.</p>
         <div className="flex justify-end gap-3">
-          <Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button>
+          <Button variant="secondary" onClick={() => setDeleteId(null)}>Cancel</Button>
           <Button variant="danger" loading={deleteItem.isPending} onClick={() => deleteItem.mutate(deleteId!)}>Delete</Button>
         </div>
       </Modal>
