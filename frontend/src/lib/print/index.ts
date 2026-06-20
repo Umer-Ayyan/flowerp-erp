@@ -1,86 +1,88 @@
 /**
  * FlowERP Print Service
- * High-level print functions used throughout the app
+ * Uses browser window.print() — works with any printer, no setup required
  */
 
-import { printRaw, getPrinterSettings, connectQZ } from './qz-service';
-import { buildKOT, buildReceipt } from './escpos';
+import { printKOT as _printKOT, printReceipt as _printReceipt } from './browser-print';
 import toast from 'react-hot-toast';
 
-export { connectQZ, getAvailablePrinters, getPrinterSettings, savePrinterSettings, onStatusChange } from './qz-service';
-export type { PrinterSettings, QZStatus } from './qz-service';
-
-/** Print KOT to kitchen printer */
-export async function printKOT(order: any, tableNo?: string): Promise<void> {
-  const settings = getPrinterSettings();
-
-  if (!settings.kitchenPrinter) {
-    toast.error('Kitchen printer not configured. Go to Restaurant → Settings.');
-    return;
-  }
-
-  const doc = buildKOT({
-    order_no: order.order_no,
-    order_type: order.order_type,
-    table_no: tableNo,
-    waiter: order.waiter,
-    items: order.items || [],
-    notes: order.notes,
-    created_at: order.created_at || new Date().toISOString(),
-  });
-
-  try {
-    await printRaw(settings.kitchenPrinter, doc);
-    toast.success('KOT sent to kitchen printer ✓');
-  } catch (e: any) {
-    if (e.message?.includes('not connected')) {
-      toast.error('QZ Tray not running. Please start QZ Tray on this device.');
-    } else {
-      toast.error('Print failed: ' + e.message);
-    }
-  }
+export interface PrintSettings {
+  restaurantName: string;
+  restaurantAddress: string;
+  restaurantPhone: string;
+  footerText: string;
+  autoPrintKOT: boolean;
+  autoPrintReceipt: boolean;
 }
 
-/** Print receipt/bill to counter printer */
-export async function printReceipt(order: any, tableNo?: string): Promise<void> {
-  const settings = getPrinterSettings();
+const SETTINGS_KEY = 'flowerp_print_settings';
 
-  if (!settings.receiptPrinter) {
-    toast.error('Receipt printer not configured. Go to Restaurant → Settings.');
-    return;
-  }
+export function getPrintSettings(): PrintSettings {
+  if (typeof window === 'undefined') return defaultSettings();
+  try {
+    const s = localStorage.getItem(SETTINGS_KEY);
+    return s ? { ...defaultSettings(), ...JSON.parse(s) } : defaultSettings();
+  } catch { return defaultSettings(); }
+}
 
-  const doc = buildReceipt(
-    {
+export function savePrintSettings(s: PrintSettings): void {
+  if (typeof window !== 'undefined')
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+}
+
+function defaultSettings(): PrintSettings {
+  return {
+    restaurantName: 'Restaurant',
+    restaurantAddress: '',
+    restaurantPhone: '',
+    footerText: 'Thank you for dining with us!',
+    autoPrintKOT: true,
+    autoPrintReceipt: false,
+  };
+}
+
+export function printKOT(order: any, tableNo?: string): void {
+  try {
+    _printKOT({
       order_no: order.order_no,
       order_type: order.order_type,
       table_no: tableNo,
-      customer_name: order.customer_name,
+      waiter: order.waiter,
+      notes: order.notes,
+      created_at: order.created_at || new Date().toISOString(),
       items: order.items || [],
-      subtotal: order.subtotal,
-      discount_pct: order.discount_pct,
-      discount_amount: order.discount_amount,
-      tax_amount: order.tax_amount,
-      total: order.total,
-      payment_method: order.payment_method,
-      paid_at: order.paid_at,
-    },
-    {
-      restaurantName: settings.restaurantName,
-      restaurantAddress: settings.restaurantAddress,
-      restaurantPhone: settings.restaurantPhone,
-      footerText: settings.footerText,
-    }
-  );
+    });
+  } catch (e) {
+    toast.error('Print failed');
+  }
+}
 
+export function printReceipt(order: any, tableNo?: string): void {
+  const settings = getPrintSettings();
   try {
-    await printRaw(settings.receiptPrinter, doc);
-    toast.success('Receipt printed ✓');
-  } catch (e: any) {
-    if (e.message?.includes('not connected')) {
-      toast.error('QZ Tray not running. Please start QZ Tray on this device.');
-    } else {
-      toast.error('Print failed: ' + e.message);
-    }
+    _printReceipt(
+      {
+        order_no: order.order_no,
+        order_type: order.order_type,
+        table_no: tableNo,
+        customer_name: order.customer_name,
+        items: order.items || [],
+        subtotal: order.subtotal,
+        discount_pct: order.discount_pct,
+        discount_amount: order.discount_amount,
+        tax_amount: order.tax_amount,
+        total: order.total,
+        payment_method: order.payment_method,
+        paid_at: order.paid_at,
+      },
+      {
+        name: settings.restaurantName,
+        address: settings.restaurantAddress,
+        phone: settings.restaurantPhone,
+        footer: settings.footerText,
+      }
+    );
+  } catch (e) {
+    toast.error('Print failed');
   }
 }

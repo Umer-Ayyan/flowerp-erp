@@ -9,7 +9,7 @@ import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
 import { Button } from '@/components/ui/Button';
 import { Plus, Minus, Trash2, Receipt, Search, X, Printer } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { printKOT, printReceipt, getPrinterSettings } from '@/lib/print';
+import { printKOT, printReceipt, getPrintSettings } from '@/lib/print';
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-gray-100 text-gray-600',
@@ -73,7 +73,7 @@ export default function OrdersPage() {
       setPosModal(false);
 
       // Auto-print KOT if enabled
-      const printerSettings = getPrinterSettings();
+      const printerSettings = getPrintSettings();
       if (printerSettings.autoPrintKOT) {
         const order = res.data;
         const table = (tables || []).find((t: any) => t.id === order.table_id);
@@ -94,7 +94,7 @@ export default function OrdersPage() {
 
       // Auto-print receipt on payment if enabled
       if (vars.status === 'paid') {
-        const printerSettings = getPrinterSettings();
+        const printerSettings = getPrintSettings();
         if (printerSettings.autoPrintReceipt) {
           const order = res.data;
           const table = (tables || []).find((t: any) => t.id === order.table_id);
