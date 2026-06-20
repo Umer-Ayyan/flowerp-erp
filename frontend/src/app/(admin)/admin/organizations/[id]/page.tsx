@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 import {
   ArrowLeft, Building2, Users, Warehouse, ShoppingCart, FileText,
   Clock, CheckCircle, XCircle, AlertTriangle, Edit3, Save, X,
-  Shield, Lock, Unlock, Trash2, RefreshCw, CalendarPlus, ExternalLink,
+  Shield, Lock, Unlock, Trash2, RefreshCw, CalendarPlus, ExternalLink, Zap,
   Mail, Phone, Globe, CreditCard,
 } from "lucide-react";
 
@@ -200,6 +200,10 @@ export default function OrgDetailPage() {
               <Lock className="w-4 h-4" /> Suspend
             </button>
           )}
+          <Link href={`/admin/organizations/${id}/features`}
+            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm hover:bg-amber-500/20 transition-all">
+            <Zap className="w-4 h-4" /> Features
+          </Link>
           <button onClick={() => setEditing(!editing)}
             className="flex items-center gap-2 px-3 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-400 text-sm hover:bg-violet-500/20 transition-all">
             <Edit3 className="w-4 h-4" /> {editing ? "Cancel" : "Edit"}

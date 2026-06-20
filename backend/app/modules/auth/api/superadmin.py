@@ -507,6 +507,107 @@ async def admin_reset_password(
     return {"success": True}
 
 
+# ── Features ─────────────────────────────────────────────────────────────────
+
+@router.get("/features")
+async def list_all_features(
+    current_user: User = Depends(require_superadmin),
+):
+    """Return all available features from the registry."""
+    from app.core.features.registry import ALL_FEATURES
+    return ALL_FEATURES
+
+
+@router.get("/organizations/{org_id}/features")
+async def get_org_features(
+    org_id: uuid.UUID,
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(Organization).where(Organization.id == org_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(404, "Organization not found")
+    return {
+        "org_id": str(org.id),
+        "org_name": org.name,
+        "enabled_features": org.enabled_features or [],
+    }
+
+
+@router.post("/organizations/{org_id}/features/enable")
+async def enable_feature(
+    org_id: uuid.UUID,
+    body: dict,
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+):
+    from app.core.features.registry import validate_feature
+    feature_key = body.get("feature_key")
+    if not feature_key or not validate_feature(feature_key):
+        raise HTTPException(400, f"Invalid feature key: {feature_key}")
+
+    result = await db.execute(select(Organization).where(Organization.id == org_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(404, "Organization not found")
+
+    features = list(org.enabled_features or [])
+    if feature_key not in features:
+        features.append(feature_key)
+        org.enabled_features = features
+        await db.commit()
+
+    return {"success": True, "enabled_features": org.enabled_features}
+
+
+@router.post("/organizations/{org_id}/features/disable")
+async def disable_feature(
+    org_id: uuid.UUID,
+    body: dict,
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+):
+    feature_key = body.get("feature_key")
+    result = await db.execute(select(Organization).where(Organization.id == org_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(404, "Organization not found")
+
+    features = list(org.enabled_features or [])
+    if feature_key in features:
+        features.remove(feature_key)
+        org.enabled_features = features
+        await db.commit()
+
+    return {"success": True, "enabled_features": org.enabled_features}
+
+
+@router.put("/organizations/{org_id}/features")
+async def set_org_features(
+    org_id: uuid.UUID,
+    body: dict,
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Set all features at once (bulk update)."""
+    from app.core.features.registry import validate_feature
+    feature_keys = body.get("feature_keys", [])
+
+    invalid = [k for k in feature_keys if not validate_feature(k)]
+    if invalid:
+        raise HTTPException(400, f"Invalid feature keys: {invalid}")
+
+    result = await db.execute(select(Organization).where(Organization.id == org_id))
+    org = result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(404, "Organization not found")
+
+    org.enabled_features = feature_keys
+    await db.commit()
+    return {"success": True, "enabled_features": org.enabled_features}
+
+
 # ── System ────────────────────────────────────────────────────────────────────
 
 @router.post("/cleanup-demo")
