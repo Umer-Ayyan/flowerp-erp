@@ -642,6 +642,71 @@ async def lifespan(app: FastAPI):
             logging.info("✅ Services tables created")
         except Exception as e:
             logging.warning(f"Services migration warning: {e}")
+        # ── Indenting tables ──────────────────────────────────────────────
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS indent_principals (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        name VARCHAR(200) NOT NULL,
+                        country VARCHAR(100),
+                        contact_person VARCHAR(150),
+                        email VARCHAR(200),
+                        phone VARCHAR(50),
+                        commission_rate NUMERIC(5,2) DEFAULT 5.00,
+                        currency VARCHAR(10) DEFAULT 'USD',
+                        payment_terms VARCHAR(200),
+                        notes TEXT,
+                        is_active BOOLEAN DEFAULT TRUE,
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now()
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS indent_orders (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        indent_number VARCHAR(50) NOT NULL,
+                        principal_id UUID NOT NULL REFERENCES indent_principals(id),
+                        buyer_name VARCHAR(200) NOT NULL,
+                        buyer_contact VARCHAR(150),
+                        buyer_email VARCHAR(200),
+                        buyer_phone VARCHAR(50),
+                        order_date DATE DEFAULT CURRENT_DATE,
+                        expected_shipment DATE,
+                        actual_shipment DATE,
+                        status VARCHAR(30) DEFAULT 'draft',
+                        currency VARCHAR(10) DEFAULT 'USD',
+                        exchange_rate NUMERIC(10,4) DEFAULT 1.0000,
+                        commission_rate NUMERIC(5,2) DEFAULT 5.00,
+                        commission_status VARCHAR(20) DEFAULT 'pending',
+                        commission_received_date DATE,
+                        shipping_terms VARCHAR(50),
+                        port_of_loading VARCHAR(100),
+                        port_of_discharge VARCHAR(100),
+                        notes TEXT,
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        created_at TIMESTAMPTZ DEFAULT now(),
+                        updated_at TIMESTAMPTZ DEFAULT now()
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS indent_items (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        order_id UUID NOT NULL REFERENCES indent_orders(id),
+                        description VARCHAR(300) NOT NULL,
+                        specification TEXT,
+                        quantity NUMERIC(12,3) DEFAULT 0,
+                        unit VARCHAR(30),
+                        unit_price NUMERIC(14,4) DEFAULT 0,
+                        total_price NUMERIC(14,2) DEFAULT 0
+                    )
+                """))
+            logging.info("✅ Indenting tables created")
+        except Exception as e:
+            logging.warning(f"Indenting migration warning: {e}")
         # ── Make org owners superusers (fix for permission system) ────────
         # Each org's first/only user (the owner who registered) should be superuser
         try:
