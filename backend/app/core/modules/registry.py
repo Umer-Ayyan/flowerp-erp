@@ -40,6 +40,8 @@ ALL_MODULES = [
     "bom",
     "work_orders",
     "quality",
+    # Restaurant
+    "restaurant",
 ]
 
 # Industry → default enabled modules mapping
@@ -92,6 +94,7 @@ INDUSTRY_MODULES: dict[str, list[str]] = {
     ],
     Industry.RESTAURANT: [
         "dashboard",
+        "restaurant",
         "inventory",
         "purchasing",
         "finance",

@@ -232,6 +232,117 @@ async def lifespan(app: FastAPI):
             except Exception:
                 pass
         logging.info("✅ Manufacturing schema upgrades done")
+        # ── Restaurant tables ─────────────────────────────────────────────────
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS menu_categories (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        name VARCHAR(100) NOT NULL,
+                        description TEXT,
+                        sort_order INTEGER DEFAULT 0,
+                        is_active BOOLEAN DEFAULT TRUE,
+                        color VARCHAR(20),
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS menu_items (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        category_id UUID NOT NULL REFERENCES menu_categories(id),
+                        name VARCHAR(255) NOT NULL,
+                        description TEXT,
+                        price FLOAT NOT NULL,
+                        cost FLOAT DEFAULT 0,
+                        tax_rate FLOAT DEFAULT 0,
+                        is_available BOOLEAN DEFAULT TRUE,
+                        is_vegetarian BOOLEAN DEFAULT FALSE,
+                        preparation_time INTEGER,
+                        image_url VARCHAR(500),
+                        variants JSONB DEFAULT '[]',
+                        allergens VARCHAR(255),
+                        sort_order INTEGER DEFAULT 0,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS restaurant_tables (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        table_no VARCHAR(20) NOT NULL,
+                        floor VARCHAR(50),
+                        zone VARCHAR(50),
+                        capacity INTEGER DEFAULT 4,
+                        status VARCHAR(20) DEFAULT 'available',
+                        current_order_id UUID,
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS restaurant_orders (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        order_no VARCHAR(50) NOT NULL,
+                        table_id UUID REFERENCES restaurant_tables(id),
+                        order_type VARCHAR(20) DEFAULT 'dine_in',
+                        status VARCHAR(20) DEFAULT 'pending',
+                        customer_name VARCHAR(255),
+                        customer_phone VARCHAR(30),
+                        delivery_address TEXT,
+                        waiter VARCHAR(100),
+                        guests INTEGER DEFAULT 1,
+                        notes TEXT,
+                        subtotal FLOAT DEFAULT 0,
+                        discount_pct FLOAT DEFAULT 0,
+                        discount_amount FLOAT DEFAULT 0,
+                        tax_amount FLOAT DEFAULT 0,
+                        total FLOAT DEFAULT 0,
+                        paid_amount FLOAT DEFAULT 0,
+                        payment_method VARCHAR(20),
+                        paid_at TIMESTAMPTZ,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS order_items (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL,
+                        order_id UUID NOT NULL REFERENCES restaurant_orders(id),
+                        menu_item_id UUID REFERENCES menu_items(id),
+                        item_name VARCHAR(255) NOT NULL,
+                        variant VARCHAR(100),
+                        qty FLOAT NOT NULL,
+                        unit_price FLOAT NOT NULL,
+                        discount FLOAT DEFAULT 0,
+                        tax_rate FLOAT DEFAULT 0,
+                        line_total FLOAT NOT NULL,
+                        notes VARCHAR(255),
+                        status VARCHAR(20) DEFAULT 'pending',
+                        kot_sent BOOLEAN DEFAULT FALSE,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+            logging.info("✅ Restaurant tables created")
+        except Exception as e:
+            logging.warning(f"Restaurant migration warning: {e}")
         # ── Make org owners superusers (fix for permission system) ────────
         # Each org's first/only user (the owner who registered) should be superuser
         try:

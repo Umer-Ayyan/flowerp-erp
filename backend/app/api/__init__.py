@@ -16,6 +16,7 @@ from app.modules.freight.api.quotations import router as quotations_router
 from app.modules.freight.api.freight_invoices import router as freight_invoices_router
 from app.modules.freight.api.containers import router as containers_router
 from app.modules.manufacturing.api import router as manufacturing_router
+from app.modules.restaurant.api import router as restaurant_router
 
 api_router = APIRouter()
 
@@ -36,3 +37,4 @@ api_router.include_router(quotations_router, tags=["Quotations"])
 api_router.include_router(freight_invoices_router, tags=["Freight Invoices"])
 api_router.include_router(containers_router, tags=["Containers"])
 api_router.include_router(manufacturing_router, prefix="/manufacturing", tags=["Manufacturing"])
+api_router.include_router(restaurant_router, prefix="/restaurant", tags=["Restaurant"])
