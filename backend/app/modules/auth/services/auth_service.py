@@ -76,10 +76,17 @@ class AuthService:
             if status_val.upper() == "INACTIVE":
                 raise ForbiddenError("Account is inactive. Contact your administrator.")
 
-            org_result = await self.db.execute(
-                select(Organization).where(Organization.id == _uuid.UUID(str(row.organization_id)))
-            )
-            organization = org_result.scalar_one_or_none()
+            # Org may not exist (platform admin with no org)
+            organization = None
+            org_id_str = str(row.organization_id) if row.organization_id else str(_uuid.uuid4())
+            if row.organization_id:
+                try:
+                    org_result = await self.db.execute(
+                        select(Organization).where(Organization.id == _uuid.UUID(org_id_str))
+                    )
+                    organization = org_result.scalar_one_or_none()
+                except Exception:
+                    await self.db.rollback()
 
             # Update last_login via raw SQL
             await self.db.execute(
@@ -89,16 +96,17 @@ class AuthService:
             await self.db.commit()
 
             extra_claims = {
-                "org_id": str(organization.id) if organization else str(row.organization_id),
+                "org_id": organization.id if organization else org_id_str,
                 "org_slug": organization.slug if organization else "",
             }
             access_token = create_access_token(str(row.id), extra_claims)
             refresh_token = create_refresh_token(str(row.id))
 
             refresh_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
+            fake_org_id = _uuid.UUID(org_id_str) if not organization else organization.id
             session = UserSession(
                 user_id=_uuid.UUID(str(row.id)),
-                organization_id=_uuid.UUID(str(row.organization_id)),
+                organization_id=fake_org_id,
                 refresh_token_hash=refresh_hash,
                 ip_address=request.client.host if request else None,
                 user_agent=request.headers.get("user-agent") if request else None,
