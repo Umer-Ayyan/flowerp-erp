@@ -7,6 +7,7 @@ import {
   Users, BarChart3, Settings, Boxes, ClipboardList, UserCheck,
   Wallet, Receipt, MapPin, Building2, ArrowLeftRight,
   Ship, FileText, Container, Briefcase, FileCheck, ScrollText,
+  Factory, Layers, CheckSquare,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -214,6 +215,20 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Payroll",         href: "/hr/payroll",             icon: Wallet },
     ],
   },
+  // ── Manufacturing ────────────────────────────────────────
+  manufacturing: {
+    moduleKey: "manufacturing",
+    label: "Manufacturing",
+    href: "/manufacturing",
+    icon: Factory,
+    children: [
+      { label: "Dashboard",     href: "/manufacturing",              icon: Factory },
+      { label: "Bill of Materials", href: "/manufacturing/bom",      icon: Layers },
+      { label: "Work Orders",   href: "/manufacturing/work-orders",  icon: ClipboardList },
+      { label: "Quality Control", href: "/manufacturing/quality",    icon: CheckSquare },
+    ],
+  },
+
   reports: {
     moduleKey: "reports",
     label: "Reports",
@@ -243,6 +258,7 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
     "dashboard",
     "jobs", "shipments", "containers", "customs", "fleet",
     "quotations", "freight_invoices",
+    "manufacturing",
     "inventory", "purchasing", "sales",
     "distribution", "finance", "hr",
     "reports", "settings",
@@ -257,7 +273,7 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
 export const INDUSTRY_MODULES: Record<Industry, string[]> = {
   freight_forwarding: ["dashboard", "jobs", "shipments", "containers", "customs", "fleet", "quotations", "freight_invoices", "inventory", "finance", "hr", "reports", "settings"],
   ecommerce:          ["dashboard", "inventory", "sales", "purchasing", "distribution", "finance", "reports", "settings"],
-  manufacturing:      ["dashboard", "inventory", "purchasing", "sales", "finance", "hr", "reports", "settings"],
+  manufacturing:      ["dashboard", "manufacturing", "inventory", "purchasing", "sales", "finance", "hr", "reports", "settings"],
   retail:             ["dashboard", "inventory", "sales", "purchasing", "finance", "hr", "reports", "settings"],
   restaurant:         ["dashboard", "inventory", "purchasing", "finance", "hr", "reports", "settings"],
   general:            ["dashboard", "inventory", "purchasing", "sales", "distribution", "finance", "hr", "reports", "settings"],
