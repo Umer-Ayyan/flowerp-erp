@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
-import { useAuthStore } from "@/store/auth.store";
 import { Shield, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { api } from "@/lib/api";
+import Cookies from "js-cookie";
+
+const isSecure = typeof window !== "undefined" && window.location.protocol === "https:";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const login = useAuthStore((s) => s.login);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
@@ -19,10 +21,21 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await login(email, password);
+      const { data } = await api.post("/auth/admin-login", { email, password });
+
+      // Store tokens
+      Cookies.set("access_token", data.access_token, { expires: 1, secure: isSecure, sameSite: "lax" });
+      Cookies.set("refresh_token", data.refresh_token, { expires: 30, secure: isSecure, sameSite: "lax" });
+      Cookies.set("is_platform_admin", "true", { expires: 1, sameSite: "lax" });
+
+      // Set user in store
+      const { useAuthStore } = await import("@/store/auth.store");
+      useAuthStore.setState({ user: data.user, isAuthenticated: true });
+
       router.replace("/admin");
-    } catch {
-      toast.error("Invalid email or password");
+    } catch (err: any) {
+      const msg = err?.response?.data?.detail || "Invalid credentials";
+      toast.error(msg === "Access denied" ? "Access denied. Platform admin only." : msg);
     } finally {
       setLoading(false);
     }
@@ -35,7 +48,6 @@ export default function AdminLoginPage() {
       <motion.div className="relative w-full max-w-sm px-8"
         initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
 
-        {/* Logo */}
         <div className="flex flex-col items-center mb-10">
           <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-violet-500/30"
             style={{ background: 'linear-gradient(135deg, #7c3aed, #4c1d95)' }}>
@@ -48,21 +60,17 @@ export default function AdminLoginPage() {
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">Email</label>
-            <input
-              type="email" value={email} onChange={e => setEmail(e.target.value)}
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)}
               placeholder="admin@company.com" required
-              className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all"
-            />
+              className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all" />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">Password</label>
             <div className="relative">
-              <input
-                type={showPass ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)}
+              <input type={showPass ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••••" required
-                className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-4 pr-11 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all"
-              />
+                className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-4 pr-11 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all" />
               <button type="button" onClick={() => setShowPass(p => !p)}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-400">
                 {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
