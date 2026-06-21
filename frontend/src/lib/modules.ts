@@ -9,6 +9,7 @@ import {
   Ship, FileText, Container, Briefcase, FileCheck, ScrollText,
   Factory, Layers, CheckSquare, Wrench, UtensilsCrossed, TableProperties, ChefHat,
   UserSquare2, Landmark, HeadphonesIcon, TrendingUp,
+  Monitor, Stethoscope, GraduationCap, Bell, Globe, Barcode, Shield, Upload,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -44,6 +45,8 @@ export type Industry =
   | "rice"
   | "paint"
   | "indenting"
+  | "hospital"
+  | "school"
   | "general";
 
 export const INDUSTRY_LABELS: Record<Industry, string> = {
@@ -64,6 +67,8 @@ export const INDUSTRY_LABELS: Record<Industry, string> = {
   rice:               "Rice / Commodity Trading",
   paint:              "Paint & Coatings",
   indenting:          "Indenting / Commission Agent",
+  hospital:           "Hospital & Healthcare",
+  school:             "School & Education",
   general:            "General / Other",
 };
 
@@ -85,6 +90,8 @@ export const INDUSTRY_ICONS: Record<Industry, string> = {
   rice:               "🌾",
   paint:              "🎨",
   indenting:          "📋",
+  hospital:           "🏥",
+  school:             "🎓",
   general:            "🏢",
 };
 
@@ -106,6 +113,8 @@ export const INDUSTRY_DESCRIPTIONS: Record<Industry, string> = {
   rice:               "Paddy procurement, milling, grade-wise stock, commodity sales & dispatch",
   paint:              "Formula/recipe management, batch production, QC, raw material costing",
   indenting:          "Principal management, indent orders, commission tracking, buyer/seller billing",
+  hospital:           "OPD, IPD, patient records, pharmacy, lab, billing, doctor scheduling",
+  school:             "Student records, fee management, attendance, timetable, exam results",
   general:            "Full suite — all modules for any business type",
 };
 
@@ -205,6 +214,7 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Stock Levels",    href: "/inventory/stock",        icon: ClipboardList },
       { label: "Adjustments",     href: "/inventory/adjustments",  icon: ClipboardList },
       { label: "Transfers",       href: "/inventory/transfers",    icon: ArrowLeftRight },
+      { label: "Barcodes",        href: "/inventory/barcodes",     icon: Barcode },
     ],
   },
   purchasing: {
@@ -225,6 +235,7 @@ export const MODULE_NAV: Record<string, NavItem> = {
     icon: ShoppingCart,
     children: [
       { label: "Orders",          href: "/sales/orders",           icon: ShoppingCart },
+      { label: "Quotations",      href: "/sales/quotations",       icon: FileCheck },
       { label: "Invoices",        href: "/sales/invoices",         icon: Receipt },
       { label: "Customers",       href: "/sales/customers",        icon: Users },
       { label: "Price Lists",     href: "/sales/pricelists",       icon: Wallet },
@@ -308,6 +319,12 @@ export const MODULE_NAV: Record<string, NavItem> = {
     label: "Settings",
     href: "/settings",
     icon: Settings,
+    children: [
+      { label: "General",         href: "/settings",                   icon: Settings },
+      { label: "Currency",        href: "/settings/currency",          icon: Globe },
+      { label: "Data Import",     href: "/settings/import",            icon: Upload },
+      { label: "Audit Log",       href: "/settings/audit-log",         icon: Shield },
+    ],
   },
   crm: {
     moduleKey: "crm",
@@ -350,6 +367,55 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Commission",  href: "/indenting/commission",   icon: DollarSign },
     ],
   },
+  // ── POS ─────────────────────────────────────────────────
+  pos: {
+    moduleKey: "pos",
+    label: "POS",
+    href: "/pos",
+    icon: Monitor,
+    children: [
+      { label: "POS Terminal",    href: "/pos",              icon: Monitor },
+      { label: "Sessions",        href: "/pos/sessions",     icon: ClipboardList },
+    ],
+  },
+
+  // ── Hospital ─────────────────────────────────────────────
+  hospital: {
+    moduleKey: "hospital",
+    label: "Hospital",
+    href: "/hospital",
+    icon: Stethoscope,
+    children: [
+      { label: "Dashboard",       href: "/hospital",              icon: LayoutDashboard },
+      { label: "Patients",        href: "/hospital/patients",     icon: Users },
+      { label: "OPD",             href: "/hospital/opd",          icon: ClipboardList },
+      { label: "IPD / Wards",     href: "/hospital/ipd",          icon: Building2 },
+      { label: "Laboratory",      href: "/hospital/lab",          icon: CheckSquare },
+    ],
+  },
+
+  // ── School ───────────────────────────────────────────────
+  school: {
+    moduleKey: "school",
+    label: "School",
+    href: "/school",
+    icon: GraduationCap,
+    children: [
+      { label: "Dashboard",       href: "/school",                icon: LayoutDashboard },
+      { label: "Students",        href: "/school/students",       icon: Users },
+      { label: "Fee Collection",  href: "/school/fees",           icon: Wallet },
+      { label: "Attendance",      href: "/school/attendance",     icon: UserCheck },
+    ],
+  },
+
+  // ── Notifications ────────────────────────────────────────
+  notifications: {
+    moduleKey: "notifications",
+    label: "Notifications",
+    href: "/notifications",
+    icon: Bell,
+  },
+
   bi: {
     moduleKey: "bi",
     label: "Business Intelligence",
@@ -383,15 +449,19 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
   // Preserve a sensible display order
   const ORDER = [
     "dashboard",
+    "pos",
     "jobs", "shipments", "containers", "customs", "fleet",
     "quotations", "freight_invoices",
     "restaurant",
     "manufacturing",
     "indenting",
+    "hospital",
+    "school",
     "crm",
     "inventory", "purchasing", "sales",
     "distribution", "finance", "hr",
     "assets", "services",
+    "notifications",
     "bi", "reports", "settings",
   ];
 
@@ -421,5 +491,7 @@ export const INDUSTRY_MODULES: Record<Industry, string[]> = {
   rice:               [..._CORE, "manufacturing", "crm", "assets", "distribution"],
   paint:              [..._CORE, "manufacturing", "crm", "assets", "distribution", "services"],
   indenting:          ["dashboard", "indenting", "purchasing", "sales", "finance", "hr", "crm", "bi", "reports", "settings"],
-  general:            [..._CORE, "distribution", "crm", "assets", "services"],
+  hospital:           ["dashboard", "hospital", "inventory", "purchasing", "finance", "hr", "bi", "reports", "settings"],
+  school:             ["dashboard", "school", "finance", "hr", "bi", "reports", "settings"],
+  general:            [..._CORE, "distribution", "crm", "assets", "services", "pos", "notifications"],
 };
