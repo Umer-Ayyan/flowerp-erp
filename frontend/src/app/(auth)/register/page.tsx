@@ -15,7 +15,9 @@ import {
   Zap, ArrowRight, ArrowLeft, Eye, EyeOff,
   Building2, User, Mail, Lock, Globe, Check, Sparkles,
   Ship, ShoppingCart, Factory, Store, UtensilsCrossed, Briefcase,
-  CreditCard, MailCheck, RefreshCw,
+  CreditCard, MailCheck, RefreshCw, Shirt, Pill, FileText,
+  Stethoscope, GraduationCap, Monitor, Layers, Wheat,
+  Car, Home, FlaskConical, PaintBucket, Tag,
 } from "lucide-react";
 import { INDUSTRY_DESCRIPTIONS, type Industry } from "@/lib/modules";
 
@@ -62,12 +64,23 @@ interface IndustryOption {
 }
 
 const INDUSTRY_OPTIONS: IndustryOption[] = [
-  { key: "freight_forwarding", label: "Freight Forwarding", icon: Ship,             color: "#3b82f6" },
-  { key: "ecommerce",          label: "E-commerce",         icon: ShoppingCart,     color: "#f97316" },
-  { key: "manufacturing",      label: "Manufacturing",      icon: Factory,          color: "#10b981" },
-  { key: "retail",             label: "Retail / Wholesale", icon: Store,            color: "#a855f7" },
-  { key: "restaurant",         label: "Restaurant / F&B",   icon: UtensilsCrossed,  color: "#ef4444" },
-  { key: "general",            label: "General / Other",    icon: Briefcase,        color: "#6b7280" },
+  { key: "restaurant",         label: "Restaurant / F&B",       icon: UtensilsCrossed, color: "#ef4444" },
+  { key: "retail",             label: "Retail / POS",           icon: Store,           color: "#a855f7" },
+  { key: "freight_forwarding", label: "Freight Forwarding",     icon: Ship,            color: "#3b82f6" },
+  { key: "manufacturing",      label: "Manufacturing",          icon: Factory,         color: "#10b981" },
+  { key: "ecommerce",          label: "E-commerce",             icon: ShoppingCart,    color: "#f97316" },
+  { key: "textile",            label: "Textile",                icon: Shirt,           color: "#06b6d4" },
+  { key: "pharmaceutical",     label: "Pharmaceutical",         icon: Pill,            color: "#22c55e" },
+  { key: "indenting",          label: "Indenting / Commission", icon: FileText,        color: "#8b5cf6" },
+  { key: "hospital",           label: "Hospital / Clinic",      icon: Stethoscope,     color: "#f43f5e" },
+  { key: "school",             label: "School / Academy",       icon: GraduationCap,   color: "#eab308" },
+  { key: "steel",              label: "Steel / Metal",          icon: Layers,          color: "#64748b" },
+  { key: "rice",               label: "Rice Mill / Flour Mill", icon: Wheat,           color: "#d97706" },
+  { key: "automotive",         label: "Automotive / Workshop",  icon: Car,             color: "#dc2626" },
+  { key: "real_estate",        label: "Real Estate",            icon: Home,            color: "#0ea5e9" },
+  { key: "chemical",           label: "Chemical / Paint",       icon: FlaskConical,    color: "#7c3aed" },
+  { key: "trading",            label: "Trading / Import-Export",icon: Tag,             color: "#f59e0b" },
+  { key: "general",            label: "General / Other",        icon: Briefcase,       color: "#6b7280" },
 ];
 
 // ── OTP Input Component ───────────────────────────────────────────────────────
@@ -382,7 +395,7 @@ export default function RegisterPage() {
                   <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
                     Select Your Industry
                   </label>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
                     {INDUSTRY_OPTIONS.map(({ key, label, icon: Icon, color }) => {
                       const isSelected = selectedIndustry === key;
                       return (
