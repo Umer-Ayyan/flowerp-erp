@@ -180,7 +180,7 @@ export default function RegisterPage() {
     Cookies.set("org_slug", org_slug, { expires: 30, sameSite: "lax" });
     setAuth({ ...user, enabled_modules: enabled_modules ?? [], industry: industry ?? "general" }, access_token, org_slug);
     toast.success(`Welcome! Your ${trial_days}-day trial has started. 🎉`);
-    router.push("/dashboard");
+    router.push("/onboarding");
   };
 
   const handleVerifyOtp = async () => {
