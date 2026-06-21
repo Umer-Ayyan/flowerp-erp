@@ -7,36 +7,58 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Link from 'next/link';
 
 const emptyForm = {
-  patient_id: '', doctor_id: '', ward: '', bed_number: '', diagnosis: '', notes: '', daily_rate: '',
+  patient_id: '', attending_doctor_id: '', ward_id: '', bed_id: '', diagnosis: '', notes: '', daily_rate: '',
 };
 
 export default function IPDPage() {
   const [admissions, setAdmissions] = useState<any[]>([]);
   const [patients, setPatients] = useState<any[]>([]);
+  const [doctors, setDoctors] = useState<any[]>([]);
+  const [wards, setWards] = useState<any[]>([]);
+  const [beds, setBeds] = useState<any[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ ...emptyForm });
   const [loading, setLoading] = useState(false);
 
-  const fetch = () => {
+  const fetchAdmissions = () => {
     api.get('/hospital/ipd').then(r => setAdmissions(r.data || []));
   };
 
   useEffect(() => {
-    fetch();
+    fetchAdmissions();
     api.get('/hospital/patients').then(r => setPatients(r.data || []));
+    api.get('/hospital/doctors').then(r => setDoctors(r.data || []));
+    api.get('/hospital/wards').then(r => setWards(r.data || []));
   }, []);
+
+  const onWardChange = (wardId: string) => {
+    setForm(f => ({ ...f, ward_id: wardId, bed_id: '' }));
+    if (wardId) {
+      api.get('/hospital/beds', { params: { ward_id: wardId } }).then(r => setBeds((r.data || []).filter((b: any) => b.status === 'available')));
+    } else {
+      setBeds([]);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await api.post('/hospital/ipd', { ...form, daily_rate: parseFloat(form.daily_rate) || 0 });
+      const selectedWard = wards.find((w: any) => w.id === form.ward_id);
+      const selectedBed = beds.find((b: any) => b.id === form.bed_id);
+      await api.post('/hospital/ipd', {
+        ...form,
+        ward: selectedWard?.name,
+        bed_number: selectedBed?.bed_number,
+        daily_rate: parseFloat(form.daily_rate) || (selectedWard?.daily_rate || 0),
+      });
       toast.success('Admission created');
       setShowModal(false);
       setForm({ ...emptyForm });
-      fetch();
+      fetchAdmissions();
     } catch {
       toast.error('Failed to create admission');
     } finally {
@@ -48,9 +70,18 @@ export default function IPDPage() {
     try {
       await api.put(`/hospital/ipd/${id}`, { status: 'discharged' });
       toast.success('Patient discharged');
-      fetch();
+      fetchAdmissions();
     } catch {
       toast.error('Failed');
+    }
+  };
+
+  const generateBill = async (admissionId: string) => {
+    try {
+      const res = await api.post('/hospital/bills/generate-ipd', { admission_id: admissionId });
+      toast.success(`Bill ${res.data.bill_number} generated — PKR ${res.data.total?.toLocaleString()}`);
+    } catch {
+      toast.error('Failed to generate bill');
     }
   };
 
@@ -73,6 +104,7 @@ export default function IPDPage() {
             <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Admission #</th>
               <th className="px-4 py-3 text-left">Patient</th>
+              <th className="px-4 py-3 text-left">Doctor</th>
               <th className="px-4 py-3 text-left">Ward</th>
               <th className="px-4 py-3 text-left">Bed</th>
               <th className="px-4 py-3 text-left">Daily Rate</th>
@@ -82,12 +114,13 @@ export default function IPDPage() {
           </thead>
           <tbody>
             {admissions.length === 0 ? (
-              <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500">No admissions yet</td></tr>
+              <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No admissions yet</td></tr>
             ) : (
               admissions.map((a: any) => (
                 <tr key={a.id} className="border-b border-white/5 hover:bg-white/5">
                   <td className="px-4 py-3 font-mono text-gray-300">{a.admission_number}</td>
                   <td className="px-4 py-3 text-white">{a.patient_name}</td>
+                  <td className="px-4 py-3 text-blue-300">{a.attending_doctor_name || a.doctor_id || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{a.ward || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{a.bed_number || '—'}</td>
                   <td className="px-4 py-3 text-gray-300">PKR {a.daily_rate?.toLocaleString()}</td>
@@ -99,11 +132,15 @@ export default function IPDPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    {a.status === 'admitted' && (
-                      <button onClick={() => discharge(a.id)} className="text-xs text-yellow-400 hover:underline">
-                        Discharge
-                      </button>
-                    )}
+                    <div className="flex gap-3 text-xs">
+                      {a.status === 'admitted' && (
+                        <>
+                          <button onClick={() => discharge(a.id)} className="text-yellow-400 hover:underline">Discharge</button>
+                          <button onClick={() => generateBill(a.id)} className="text-green-400 hover:underline">Bill</button>
+                          <Link href={`/hospital/vitals?patient_id=${a.patient_id}`} className="text-purple-400 hover:underline">Vitals</Link>
+                        </>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -122,21 +159,30 @@ export default function IPDPage() {
               {patients.map((p: any) => <option key={p.id} value={p.id}>{p.name} ({p.patient_number})</option>)}
             </select>
           </div>
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">Attending Doctor</label>
+            <select value={form.attending_doctor_id} onChange={e => set('attending_doctor_id', e.target.value)}
+              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              <option value="">Select doctor...</option>
+              {doctors.filter((d: any) => d.status === 'active').map((d: any) => <option key={d.id} value={d.id}>{d.name} — {d.specialization}</option>)}
+            </select>
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm text-gray-400 mb-1">Ward</label>
-              <input value={form.ward} onChange={e => set('ward', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <select value={form.ward_id} onChange={e => onWardChange(e.target.value)}
+                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                <option value="">Select ward...</option>
+                {wards.map((w: any) => <option key={w.id} value={w.id}>{w.name} ({w.available_beds} available)</option>)}
+              </select>
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Bed Number</label>
-              <input value={form.bed_number} onChange={e => set('bed_number', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-400 mb-1">Doctor</label>
-              <input value={form.doctor_id} onChange={e => set('doctor_id', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <label className="block text-sm text-gray-400 mb-1">Bed</label>
+              <select value={form.bed_id} onChange={e => set('bed_id', e.target.value)} disabled={!form.ward_id}
+                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50">
+                <option value="">Select bed...</option>
+                {beds.map((b: any) => <option key={b.id} value={b.id}>{b.bed_number}</option>)}
+              </select>
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Daily Rate (PKR)</label>

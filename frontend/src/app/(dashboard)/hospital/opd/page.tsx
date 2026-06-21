@@ -7,6 +7,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Link from 'next/link';
 
 const emptyForm = {
   patient_id: '', chief_complaint: '', diagnosis: '', prescription: '', notes: '', fee_amount: '', doctor_id: '',
@@ -21,17 +22,19 @@ const statusColor: Record<string, string> = {
 export default function OPDPage() {
   const [visits, setVisits] = useState<any[]>([]);
   const [patients, setPatients] = useState<any[]>([]);
+  const [doctors, setDoctors] = useState<any[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ ...emptyForm });
   const [loading, setLoading] = useState(false);
 
-  const fetch = () => {
+  const fetchVisits = () => {
     api.get('/hospital/opd').then(r => setVisits(r.data || []));
   };
 
   useEffect(() => {
-    fetch();
+    fetchVisits();
     api.get('/hospital/patients').then(r => setPatients(r.data || []));
+    api.get('/hospital/doctors').then(r => setDoctors(r.data || []));
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,7 +45,7 @@ export default function OPDPage() {
       toast.success('OPD visit created');
       setShowModal(false);
       setForm({ ...emptyForm });
-      fetch();
+      fetchVisits();
     } catch {
       toast.error('Failed to create visit');
     } finally {
@@ -53,7 +56,7 @@ export default function OPDPage() {
   const updateStatus = async (id: string, status: string) => {
     try {
       await api.put(`/hospital/opd/${id}`, { status });
-      fetch();
+      fetchVisits();
     } catch {
       toast.error('Update failed');
     }
@@ -96,7 +99,7 @@ export default function OPDPage() {
                   <td className="px-4 py-3 text-white">{v.patient_name}</td>
                   <td className="px-4 py-3 text-gray-400">{v.chief_complaint || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{v.diagnosis || '—'}</td>
-                  <td className="px-4 py-3 text-gray-400">{v.doctor_id || '—'}</td>
+                  <td className="px-4 py-3 text-blue-300">{v.doctor_name || v.referring_doctor || '—'}</td>
                   <td className="px-4 py-3 text-gray-300">{v.fee_amount ? `PKR ${v.fee_amount}` : '—'}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[v.status] || 'bg-gray-700 text-gray-300'}`}>
@@ -104,14 +107,15 @@ export default function OPDPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    {v.status !== 'completed' && (
-                      <button
-                        onClick={() => updateStatus(v.id, v.status === 'waiting' ? 'in_progress' : 'completed')}
-                        className="text-xs text-blue-400 hover:underline"
-                      >
-                        {v.status === 'waiting' ? 'Start' : 'Complete'}
-                      </button>
-                    )}
+                    <div className="flex gap-3 text-xs">
+                      {v.status !== 'completed' && (
+                        <button onClick={() => updateStatus(v.id, v.status === 'waiting' ? 'in_progress' : 'completed')} className="text-blue-400 hover:underline">
+                          {v.status === 'waiting' ? 'Start' : 'Complete'}
+                        </button>
+                      )}
+                      <Link href={`/hospital/vitals?patient_id=${v.patient_id}`} className="text-gray-400 hover:underline">Vitals</Link>
+                      <Link href={`/hospital/prescriptions?patient_id=${v.patient_id}`} className="text-purple-400 hover:underline">Rx</Link>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -132,9 +136,11 @@ export default function OPDPage() {
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Doctor</label>
-            <input value={form.doctor_id} onChange={e => set('doctor_id', e.target.value)}
-              placeholder="Doctor name / ID"
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+            <select value={form.doctor_id} onChange={e => set('doctor_id', e.target.value)}
+              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              <option value="">Select doctor...</option>
+              {doctors.filter((d: any) => d.status === 'active').map((d: any) => <option key={d.id} value={d.id}>{d.name} — {d.specialization}</option>)}
+            </select>
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Chief Complaint</label>
@@ -147,7 +153,7 @@ export default function OPDPage() {
               className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Prescription</label>
+            <label className="block text-sm text-gray-400 mb-1">Prescription Notes</label>
             <textarea value={form.prescription} onChange={e => set('prescription', e.target.value)} rows={3}
               className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
           </div>

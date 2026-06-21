@@ -896,6 +896,249 @@ async def lifespan(app: FastAPI):
             logging.info("✅ Hospital tables created")
         except Exception as e:
             logging.warning(f"Hospital migration warning: {e}")
+        # ── Hospital enterprise tables ─────────────────────────────────────────
+        try:
+            async with engine.begin() as cx:
+                # Patient new columns
+                for col_sql in [
+                    "ALTER TABLE hospital_patients ADD COLUMN IF NOT EXISTS date_of_birth DATE",
+                    "ALTER TABLE hospital_patients ADD COLUMN IF NOT EXISTS mrn VARCHAR(30)",
+                    "ALTER TABLE hospital_patients ADD COLUMN IF NOT EXISTS allergies TEXT",
+                ]:
+                    await cx.execute(text(col_sql))
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_doctors (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        doctor_number VARCHAR(20) NOT NULL,
+                        name VARCHAR(255) NOT NULL,
+                        specialization VARCHAR(200),
+                        phone VARCHAR(30),
+                        email VARCHAR(200),
+                        qualification VARCHAR(300),
+                        consultation_fee FLOAT DEFAULT 0,
+                        availability TEXT,
+                        status VARCHAR(20) DEFAULT 'active',
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                # OPD new columns
+                await cx.execute(text("ALTER TABLE hospital_opd_visits ADD COLUMN IF NOT EXISTS referring_doctor VARCHAR(255)"))
+                await cx.execute(text("ALTER TABLE hospital_opd_visits ADD COLUMN IF NOT EXISTS doctor_uuid UUID REFERENCES hospital_doctors(id)"))
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_wards (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        name VARCHAR(100) NOT NULL,
+                        ward_type VARCHAR(50),
+                        total_beds INTEGER DEFAULT 0,
+                        daily_rate FLOAT DEFAULT 0,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_beds (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        bed_number VARCHAR(20) NOT NULL,
+                        ward_id UUID NOT NULL REFERENCES hospital_wards(id),
+                        status VARCHAR(20) DEFAULT 'available',
+                        patient_id UUID REFERENCES hospital_patients(id),
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                # IPD new columns
+                await cx.execute(text("ALTER TABLE hospital_ipd_admissions ADD COLUMN IF NOT EXISTS ward_id UUID REFERENCES hospital_wards(id)"))
+                await cx.execute(text("ALTER TABLE hospital_ipd_admissions ADD COLUMN IF NOT EXISTS bed_id UUID REFERENCES hospital_beds(id)"))
+                await cx.execute(text("ALTER TABLE hospital_ipd_admissions ADD COLUMN IF NOT EXISTS attending_doctor_id UUID REFERENCES hospital_doctors(id)"))
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_appointments (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        appointment_number VARCHAR(20) NOT NULL,
+                        patient_id UUID NOT NULL REFERENCES hospital_patients(id),
+                        doctor_id UUID NOT NULL REFERENCES hospital_doctors(id),
+                        appointment_date DATE,
+                        appointment_time VARCHAR(10),
+                        type VARCHAR(30) DEFAULT 'opd',
+                        status VARCHAR(20) DEFAULT 'scheduled',
+                        notes TEXT,
+                        fee FLOAT DEFAULT 0,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_pharmacy (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        medicine_name VARCHAR(255) NOT NULL,
+                        generic_name VARCHAR(255),
+                        category VARCHAR(100),
+                        unit VARCHAR(30),
+                        stock_qty FLOAT DEFAULT 0,
+                        reorder_level FLOAT DEFAULT 10,
+                        unit_price FLOAT DEFAULT 0,
+                        expiry_date DATE,
+                        batch_number VARCHAR(50),
+                        manufacturer VARCHAR(200),
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_prescriptions (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        prescription_number VARCHAR(20) NOT NULL,
+                        patient_id UUID NOT NULL REFERENCES hospital_patients(id),
+                        doctor_id UUID REFERENCES hospital_doctors(id),
+                        visit_id UUID REFERENCES hospital_opd_visits(id),
+                        prescribed_date DATE,
+                        notes TEXT,
+                        status VARCHAR(20) DEFAULT 'active',
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_prescription_items (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        prescription_id UUID NOT NULL REFERENCES hospital_prescriptions(id),
+                        medicine_id UUID REFERENCES hospital_pharmacy(id),
+                        medicine_name VARCHAR(255) NOT NULL,
+                        dosage VARCHAR(100),
+                        duration VARCHAR(50),
+                        qty_dispensed FLOAT DEFAULT 0,
+                        dispensed BOOLEAN DEFAULT FALSE,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_bills (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        bill_number VARCHAR(20) NOT NULL,
+                        patient_id UUID NOT NULL REFERENCES hospital_patients(id),
+                        admission_id UUID REFERENCES hospital_ipd_admissions(id),
+                        bill_date DATE,
+                        subtotal FLOAT DEFAULT 0,
+                        discount FLOAT DEFAULT 0,
+                        tax FLOAT DEFAULT 0,
+                        total FLOAT DEFAULT 0,
+                        paid_amount FLOAT DEFAULT 0,
+                        balance FLOAT DEFAULT 0,
+                        payment_method VARCHAR(30) DEFAULT 'cash',
+                        status VARCHAR(20) DEFAULT 'pending',
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_bill_items (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        bill_id UUID NOT NULL REFERENCES hospital_bills(id),
+                        description VARCHAR(300) NOT NULL,
+                        category VARCHAR(50),
+                        qty FLOAT DEFAULT 1,
+                        unit_price FLOAT DEFAULT 0,
+                        total FLOAT DEFAULT 0,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_vitals (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        patient_id UUID NOT NULL REFERENCES hospital_patients(id),
+                        admission_id UUID REFERENCES hospital_ipd_admissions(id),
+                        recorded_at TIMESTAMPTZ DEFAULT NOW(),
+                        blood_pressure VARCHAR(20),
+                        pulse INTEGER,
+                        temperature FLOAT,
+                        oxygen_saturation FLOAT,
+                        weight FLOAT,
+                        height FLOAT,
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_doctor_payroll (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        doctor_id UUID NOT NULL REFERENCES hospital_doctors(id),
+                        month VARCHAR(20) NOT NULL,
+                        consultations_count INTEGER DEFAULT 0,
+                        consultation_revenue FLOAT DEFAULT 0,
+                        fixed_salary FLOAT DEFAULT 0,
+                        total_amount FLOAT DEFAULT 0,
+                        status VARCHAR(20) DEFAULT 'pending',
+                        payment_date DATE,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_ot_schedule (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        ot_number VARCHAR(20) NOT NULL,
+                        patient_id UUID NOT NULL REFERENCES hospital_patients(id),
+                        doctor_id UUID NOT NULL REFERENCES hospital_doctors(id),
+                        procedure_name VARCHAR(300) NOT NULL,
+                        scheduled_date DATE,
+                        scheduled_time VARCHAR(10),
+                        duration_minutes INTEGER DEFAULT 60,
+                        anesthesia_type VARCHAR(100),
+                        status VARCHAR(20) DEFAULT 'scheduled',
+                        pre_op_notes TEXT,
+                        post_op_notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+            logging.info("✅ Hospital enterprise tables created")
+        except Exception as e:
+            logging.warning(f"Hospital enterprise migration warning: {e}")
         # ── School tables ──────────────────────────────────────────────────────
         try:
             async with engine.begin() as cx:
