@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, getErrorMessage } from '@/lib/api';
+import { useAuthStore } from '@/store/auth.store';
 import toast from 'react-hot-toast';
 import {
   Search, Plus, Minus, Trash2, X, ShoppingCart, ChevronDown,
@@ -111,6 +112,8 @@ const TABLE_COLORS: Record<string, string> = {
 
 export default function POSPage() {
   const qc = useQueryClient();
+  const user = useAuthStore(s => s.user);
+  const isRestaurant = ['restaurant', 'pos'].includes(user?.industry || '');
 
   // UI state
   const [search, setSearch] = useState('');
@@ -372,13 +375,15 @@ export default function POSPage() {
             )}
           </button>
 
-          <button
-            onClick={() => setShowTablesModal(true)}
-            className="text-xs bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-lg border border-white/10 transition-colors flex items-center gap-1.5"
-          >
-            <Table2 size={14} className="text-blue-400" />
-            Tables
-          </button>
+          {isRestaurant && (
+            <button
+              onClick={() => setShowTablesModal(true)}
+              className="text-xs bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-lg border border-white/10 transition-colors flex items-center gap-1.5"
+            >
+              <Table2 size={14} className="text-blue-400" />
+              Tables
+            </button>
+          )}
 
           <a href="/pos/sessions" className="text-gray-400 hover:text-white p-1.5 rounded-lg border border-white/10 transition-colors">
             <Settings size={14} />
@@ -503,8 +508,8 @@ export default function POSPage() {
                 </div>
               </div>
             )}
-            {/* Table selector */}
-            <div className="relative">
+            {/* Table selector — restaurant/cafe only */}
+            {isRestaurant && <div className="relative">
               <button
                 onClick={() => setShowTableDropdown(!showTableDropdown)}
                 className="w-full text-left bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-xs text-white flex items-center justify-between"
@@ -531,7 +536,7 @@ export default function POSPage() {
                   ))}
                 </div>
               )}
-            </div>
+            </div>}
           </div>
 
           {/* Cart items */}
