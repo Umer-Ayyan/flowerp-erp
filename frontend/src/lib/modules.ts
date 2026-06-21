@@ -10,7 +10,8 @@ import {
   Factory, Layers, CheckSquare, Wrench, UtensilsCrossed, TableProperties, ChefHat,
   UserSquare2, Landmark, HeadphonesIcon, TrendingUp,
   Monitor, Stethoscope, GraduationCap, Bell, Globe, Barcode, Shield, Upload, Tag,
-  CreditCard,
+  CreditCard, Pill, FlaskConical, Thermometer, ShieldAlert, CheckCircle2,
+  Car, Home, Grid2X2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -427,6 +428,80 @@ export const MODULE_NAV: Record<string, NavItem> = {
     ],
   },
 
+  // ── Textile ──────────────────────────────────────────────
+  textile: {
+    moduleKey: "textile",
+    label: "Textile",
+    href: "/textile",
+    icon: Layers,
+    children: [
+      { label: "Dashboard",         href: "/textile",                 icon: LayoutDashboard },
+      { label: "Yarn Lots",         href: "/textile/yarn",            icon: Package },
+      { label: "Production Orders", href: "/textile/orders",          icon: ClipboardList },
+      { label: "Dyeing",            href: "/textile/dyeing",          icon: Boxes },
+      { label: "Finishing",         href: "/textile/finishing",       icon: Layers },
+      { label: "Machines",          href: "/textile/machines",        icon: Settings },
+      { label: "Fabric Stock",      href: "/textile/fabric-stock",    icon: Boxes },
+    ],
+  },
+
+  // ── Pharmaceutical ───────────────────────────────────────
+  pharma: {
+    moduleKey: "pharma",
+    label: "Pharmaceutical",
+    href: "/pharma",
+    icon: Pill,
+    children: [
+      { label: "Dashboard",          href: "/pharma",              icon: LayoutDashboard },
+      { label: "Batch / Lot Tracking", href: "/pharma/batches",   icon: Package },
+      { label: "Drug Formulas",      href: "/pharma/formulas",     icon: FlaskConical },
+      { label: "Quality Control",    href: "/pharma/quality",      icon: CheckCircle2 },
+      { label: "Recalls",            href: "/pharma/recalls",      icon: ShieldAlert },
+      { label: "Cold Chain",         href: "/pharma/cold-chain",   icon: Thermometer },
+    ],
+  },
+
+  // ── Automotive Workshop ──────────────────────────────────
+  automotive: {
+    moduleKey: "automotive",
+    label: "Automotive",
+    href: "/automotive",
+    icon: Car,
+    children: [
+      { label: "Dashboard",    href: "/automotive",             icon: LayoutDashboard },
+      { label: "Job Cards",    href: "/automotive/job-cards",   icon: ClipboardList },
+      { label: "Vehicles",     href: "/automotive/vehicles",    icon: Car },
+      { label: "Spare Parts",  href: "/automotive/spare-parts", icon: Package },
+    ],
+  },
+
+  // ── Steel Trading ────────────────────────────────────────
+  steel: {
+    moduleKey: "steel",
+    label: "Steel Trading",
+    href: "/steel",
+    icon: Layers,
+    children: [
+      { label: "Dashboard", href: "/steel",          icon: LayoutDashboard },
+      { label: "Products",  href: "/steel/products", icon: Package },
+      { label: "Orders",    href: "/steel/orders",   icon: ShoppingCart },
+    ],
+  },
+
+  // ── Real Estate ──────────────────────────────────────────
+  real_estate: {
+    moduleKey: "real_estate",
+    label: "Real Estate",
+    href: "/real-estate",
+    icon: Home,
+    children: [
+      { label: "Dashboard",   href: "/real-estate",              icon: LayoutDashboard },
+      { label: "Properties",  href: "/real-estate/properties",   icon: Building2 },
+      { label: "Units",       href: "/real-estate/units",        icon: Grid2X2 },
+      { label: "Bookings",    href: "/real-estate/bookings",     icon: FileText },
+    ],
+  },
+
   // ── Notifications ────────────────────────────────────────
   notifications: {
     moduleKey: "notifications",
@@ -476,6 +551,7 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
     "indenting",
     "hospital",
     "school",
+    "textile",
     "crm",
     "inventory", "purchasing", "sales",
     "distribution", "finance", "hr",
@@ -496,14 +572,14 @@ export const INDUSTRY_MODULES: Record<Industry, string[]> = {
   freight_forwarding: ["dashboard", "jobs", "shipments", "containers", "customs", "fleet", "quotations", "freight_invoices", "inventory", "finance", "hr", "crm", "bi", "reports", "settings"],
   ecommerce:          [..._CORE, "distribution", "crm", "assets", "services"],
   manufacturing:      [..._CORE, "manufacturing", "crm", "assets"],
-  textile:            [..._CORE, "manufacturing", "crm", "assets", "distribution"],
-  pharmaceutical:     [..._CORE, "manufacturing", "crm", "assets", "distribution", "services"],
+  textile:            [..._CORE, "textile", "crm", "assets"],
+  pharmaceutical:     [..._CORE, "pharma", "crm", "assets"],
   food_beverage:      [..._CORE, "restaurant", "manufacturing", "distribution", "crm"],
-  steel:              [..._CORE, "manufacturing", "crm", "assets", "distribution"],
+  steel:              [..._CORE, "steel", "crm"],
   trading:            [..._CORE, "distribution", "crm", "assets"],
-  real_estate:        [..._CORE, "crm", "assets", "services"],
+  real_estate:        [..._CORE, "real_estate", "crm"],
   services_industry:  [..._CORE, "crm", "services", "assets"],
-  automotive:         [..._CORE, "manufacturing", "services", "crm", "assets"],
+  automotive:         [..._CORE, "automotive", "crm"],
   chemical:           [..._CORE, "manufacturing", "crm", "assets", "distribution"],
   retail:             [..._CORE, "distribution", "crm"],
   restaurant:         ["dashboard", "restaurant", "inventory", "purchasing", "finance", "hr", "bi", "reports", "settings"],

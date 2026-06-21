@@ -25,6 +25,11 @@ from app.modules.pos.api.pos import router as pos_router
 from app.modules.hospital.api.hospital import router as hospital_router
 from app.modules.school.api.school import router as school_router
 from app.modules.portal.api.portal import router as portal_router
+from app.modules.textile.api.textile import router as textile_router
+from app.modules.pharma.api.pharma import router as pharma_router
+from app.modules.automotive.api.automotive import router as automotive_router
+from app.modules.steel.api.steel import router as steel_router
+from app.modules.real_estate.api.real_estate import router as real_estate_router
 
 api_router = APIRouter()
 
@@ -54,3 +59,8 @@ api_router.include_router(pos_router, prefix="/pos", tags=["POS"])
 api_router.include_router(hospital_router, prefix="/hospital", tags=["Hospital"])
 api_router.include_router(school_router, prefix="/school", tags=["School"])
 api_router.include_router(portal_router, tags=["Customer Portal"])
+api_router.include_router(textile_router, prefix="/textile", tags=["Textile"])
+api_router.include_router(pharma_router, prefix="/pharma", tags=["Pharmaceutical"])
+api_router.include_router(automotive_router, prefix="/automotive", tags=["Automotive Workshop"])
+api_router.include_router(steel_router, prefix="/steel", tags=["Steel Trading"])
+api_router.include_router(real_estate_router, prefix="/real-estate", tags=["Real Estate"])
