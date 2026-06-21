@@ -31,6 +31,7 @@ class OrganizationUpdate(BaseModel):
     city: Optional[str] = None
     tax_number: Optional[str] = None
     fiscal_year_start: Optional[int] = None
+    website: Optional[str] = None
 
 
 class OrganizationResponse(BaseModel):

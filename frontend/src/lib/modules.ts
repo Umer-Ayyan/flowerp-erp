@@ -10,6 +10,7 @@ import {
   Factory, Layers, CheckSquare, Wrench, UtensilsCrossed, TableProperties, ChefHat,
   UserSquare2, Landmark, HeadphonesIcon, TrendingUp,
   Monitor, Stethoscope, GraduationCap, Bell, Globe, Barcode, Shield, Upload, Tag,
+  CreditCard,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -320,10 +321,12 @@ export const MODULE_NAV: Record<string, NavItem> = {
     href: "/settings",
     icon: Settings,
     children: [
-      { label: "General",         href: "/settings",                   icon: Settings },
-      { label: "Currency",        href: "/settings/currency",          icon: Globe },
-      { label: "Data Import",     href: "/settings/import",            icon: Upload },
-      { label: "Audit Log",       href: "/settings/audit-log",         icon: Shield },
+      { label: "General",             href: "/settings",                        icon: Settings },
+      { label: "Currency",            href: "/settings/currency",               icon: Globe },
+      { label: "Data Import",         href: "/settings/import",                 icon: Upload },
+      { label: "Audit Log",           href: "/settings/audit-log",              icon: Shield },
+      { label: "Billing & Plans",     href: "/settings/billing",                icon: CreditCard },
+      { label: "Payment Requests",    href: "/settings/payment-requests",       icon: Receipt },
     ],
   },
   crm: {
