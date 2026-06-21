@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { Building2, Bell, Shield, Palette } from "lucide-react";
+import { Building2, Bell, Shield, Palette, Database } from "lucide-react";
 import toast from "react-hot-toast";
 
 interface OrgSettings {
@@ -22,6 +22,7 @@ const TABS = [
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "security", label: "Security", icon: Shield },
   { id: "appearance", label: "Appearance", icon: Palette },
+  { id: "demo", label: "Demo Data", icon: Database },
 ];
 
 const CURRENCIES = ["PKR", "USD", "AED", "GBP", "EUR"];
@@ -43,6 +44,19 @@ export default function SettingsPage() {
     mutationFn: (body: any) => api.put("/auth/organization/settings", body),
     onSuccess: () => toast.success("Settings saved"),
     onError: (e: any) => toast.error(e?.response?.data?.detail || "Failed to save"),
+  });
+
+  const seedDemoMut = useMutation({
+    mutationFn: () => api.post("/auth/demo-data/seed", { industry: "default" }),
+    onSuccess: (res) => {
+      const data = res.data;
+      if (data.seeded) {
+        toast.success(data.message || "Demo data loaded!");
+      } else {
+        toast.error(data.message || "Demo data already exists.");
+      }
+    },
+    onError: (e: any) => toast.error(e?.response?.data?.detail || "Failed to load demo data"),
   });
 
   const changePwMut = useMutation({
@@ -187,6 +201,53 @@ export default function SettingsPage() {
                 ))}
               </div>
               <p className="text-xs text-gray-400">Dark mode coming soon</p>
+            </div>
+          )}
+
+          {activeTab === "demo" && (
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-6">
+              <div>
+                <h2 className="text-base font-bold text-gray-900">Load Sample Data</h2>
+                <p className="text-sm text-gray-500 mt-1">
+                  Populate your workspace with realistic sample products, customers, suppliers, orders, and employees to explore FlowERP without entering your own data first.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <p className="text-sm font-medium text-amber-800">Before you load demo data</p>
+                <ul className="mt-1.5 text-sm text-amber-700 space-y-1 list-disc list-inside">
+                  <li>Demo data will only be added if your workspace is currently empty (no products).</li>
+                  <li>Includes products, customers, suppliers, a sales order, a purchase order, and 5 employees.</li>
+                  <li>You can delete this data anytime from the respective modules.</li>
+                </ul>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                {[
+                  { label: "5 Products", desc: "With categories & stock" },
+                  { label: "3 Customers", desc: "Pakistani CRM contacts" },
+                  { label: "3 Suppliers", desc: "Vendor records" },
+                  { label: "1 Sales Order", desc: "Confirmed with 2 lines" },
+                  { label: "1 Purchase Order", desc: "Submitted to supplier" },
+                  { label: "5 Employees", desc: "HR records with salaries" },
+                ].map(({ label, desc }) => (
+                  <div key={label} className="rounded-xl border border-gray-100 bg-gray-50 p-3">
+                    <p className="text-sm font-semibold text-gray-800">{label}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <button
+                  onClick={() => seedDemoMut.mutate()}
+                  disabled={seedDemoMut.isPending}
+                  className="px-6 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center gap-2"
+                >
+                  <Database className="h-4 w-4" />
+                  {seedDemoMut.isPending ? "Loading Demo Data..." : "Load Demo Data"}
+                </button>
+              </div>
             </div>
           )}
         </div>
