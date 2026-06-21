@@ -405,6 +405,10 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Students",        href: "/school/students",       icon: Users },
       { label: "Fee Collection",  href: "/school/fees",           icon: Wallet },
       { label: "Attendance",      href: "/school/attendance",     icon: UserCheck },
+      { label: "Teachers",        href: "/school/teachers",       icon: UserCheck },
+      { label: "Payroll",         href: "/school/payroll",        icon: DollarSign },
+      { label: "Timetable",       href: "/school/timetable",      icon: ClipboardList },
+      { label: "Exams",           href: "/school/exams",          icon: CheckSquare },
     ],
   },
 

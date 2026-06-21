@@ -954,6 +954,142 @@ async def lifespan(app: FastAPI):
                         deleted_at TIMESTAMPTZ
                     )
                 """))
+            # New school tables
+            await cx.execute(text("""
+                CREATE TABLE IF NOT EXISTS school_teachers (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    organization_id UUID NOT NULL REFERENCES organizations(id),
+                    teacher_number VARCHAR(20) NOT NULL,
+                    name VARCHAR(200) NOT NULL,
+                    subject VARCHAR(100),
+                    phone VARCHAR(20),
+                    email VARCHAR(200),
+                    qualification VARCHAR(200),
+                    join_date DATE,
+                    salary FLOAT DEFAULT 0,
+                    status VARCHAR(20) DEFAULT 'active',
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    is_deleted BOOLEAN DEFAULT FALSE,
+                    deleted_at TIMESTAMPTZ
+                )
+            """))
+            await cx.execute(text("""
+                CREATE TABLE IF NOT EXISTS school_classes (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    organization_id UUID NOT NULL REFERENCES organizations(id),
+                    name VARCHAR(50) NOT NULL,
+                    section VARCHAR(20),
+                    class_teacher_id UUID REFERENCES school_teachers(id),
+                    capacity INTEGER DEFAULT 40,
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    is_deleted BOOLEAN DEFAULT FALSE,
+                    deleted_at TIMESTAMPTZ
+                )
+            """))
+            await cx.execute(text("""
+                ALTER TABLE school_students ADD COLUMN IF NOT EXISTS class_id UUID REFERENCES school_classes(id)
+            """))
+            await cx.execute(text("""
+                ALTER TABLE school_students ADD COLUMN IF NOT EXISTS roll_number VARCHAR(20)
+            """))
+            await cx.execute(text("""
+                ALTER TABLE school_students ADD COLUMN IF NOT EXISTS photo_url VARCHAR(500)
+            """))
+            await cx.execute(text("""
+                ALTER TABLE school_fee_collections ADD COLUMN IF NOT EXISTS voucher_number VARCHAR(30)
+            """))
+            await cx.execute(text("""
+                ALTER TABLE school_fee_collections ADD COLUMN IF NOT EXISTS due_date DATE
+            """))
+            await cx.execute(text("""
+                ALTER TABLE school_fee_collections ADD COLUMN IF NOT EXISTS fee_type VARCHAR(30) DEFAULT 'tuition'
+            """))
+            await cx.execute(text("""
+                CREATE TABLE IF NOT EXISTS school_teacher_payroll (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    organization_id UUID NOT NULL REFERENCES organizations(id),
+                    teacher_id UUID NOT NULL REFERENCES school_teachers(id),
+                    month VARCHAR(20) NOT NULL,
+                    basic_salary FLOAT DEFAULT 0,
+                    allowances FLOAT DEFAULT 0,
+                    deductions FLOAT DEFAULT 0,
+                    net_salary FLOAT DEFAULT 0,
+                    payment_date DATE,
+                    payment_method VARCHAR(30) DEFAULT 'bank',
+                    status VARCHAR(20) DEFAULT 'pending',
+                    notes TEXT,
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    is_deleted BOOLEAN DEFAULT FALSE,
+                    deleted_at TIMESTAMPTZ
+                )
+            """))
+            await cx.execute(text("""
+                CREATE TABLE IF NOT EXISTS school_subjects (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    organization_id UUID NOT NULL REFERENCES organizations(id),
+                    name VARCHAR(100) NOT NULL,
+                    code VARCHAR(20),
+                    class_id UUID REFERENCES school_classes(id),
+                    teacher_id UUID REFERENCES school_teachers(id),
+                    marks_total INTEGER DEFAULT 100,
+                    passing_marks INTEGER DEFAULT 40,
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    is_deleted BOOLEAN DEFAULT FALSE,
+                    deleted_at TIMESTAMPTZ
+                )
+            """))
+            await cx.execute(text("""
+                CREATE TABLE IF NOT EXISTS school_timetable (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    organization_id UUID NOT NULL REFERENCES organizations(id),
+                    class_id UUID NOT NULL REFERENCES school_classes(id),
+                    day VARCHAR(20) NOT NULL,
+                    period_number INTEGER NOT NULL,
+                    start_time VARCHAR(10),
+                    end_time VARCHAR(10),
+                    subject_id UUID REFERENCES school_subjects(id),
+                    teacher_id UUID REFERENCES school_teachers(id),
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    is_deleted BOOLEAN DEFAULT FALSE,
+                    deleted_at TIMESTAMPTZ
+                )
+            """))
+            await cx.execute(text("""
+                CREATE TABLE IF NOT EXISTS school_exams (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    organization_id UUID NOT NULL REFERENCES organizations(id),
+                    name VARCHAR(200) NOT NULL,
+                    class_id UUID REFERENCES school_classes(id),
+                    start_date DATE,
+                    end_date DATE,
+                    status VARCHAR(20) DEFAULT 'upcoming',
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    is_deleted BOOLEAN DEFAULT FALSE,
+                    deleted_at TIMESTAMPTZ
+                )
+            """))
+            await cx.execute(text("""
+                CREATE TABLE IF NOT EXISTS school_exam_results (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    organization_id UUID NOT NULL REFERENCES organizations(id),
+                    exam_id UUID NOT NULL REFERENCES school_exams(id),
+                    student_id UUID NOT NULL REFERENCES school_students(id),
+                    subject_id UUID NOT NULL REFERENCES school_subjects(id),
+                    marks_obtained FLOAT DEFAULT 0,
+                    grade VARCHAR(5),
+                    remarks VARCHAR(200),
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    is_deleted BOOLEAN DEFAULT FALSE,
+                    deleted_at TIMESTAMPTZ
+                )
+            """))
             logging.info("✅ School tables created")
         except Exception as e:
             logging.warning(f"School migration warning: {e}")
