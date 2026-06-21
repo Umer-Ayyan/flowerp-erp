@@ -1,6 +1,6 @@
 // FlowERP Service Worker — Offline support & caching
-const CACHE_NAME = "flowerp-v1";
-const STATIC_CACHE = "flowerp-static-v1";
+const CACHE_NAME = "flowerp-v2";
+const STATIC_CACHE = "flowerp-static-v2";
 
 // Resources to pre-cache (app shell)
 const APP_SHELL = [

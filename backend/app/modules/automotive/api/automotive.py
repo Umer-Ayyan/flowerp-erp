@@ -208,7 +208,8 @@ async def update_job_card(jc_id: str, data: dict, db: AsyncSession = Depends(get
     if not jc:
         raise HTTPException(404, "Job card not found")
     for field in ["customer_name", "customer_phone", "diagnosis", "technician_name", "odometer_in", "odometer_out",
-                  "estimated_cost", "total_parts_cost", "total_labour_cost", "discount", "total_amount", "is_paid", "notes"]:
+                  "estimated_cost", "total_parts_cost", "total_labour_cost", "discount", "total_amount", "is_paid",
+                  "notes", "status"]:
         if field in data:
             setattr(jc, field, data[field])
     if "date_out" in data and data["date_out"]:

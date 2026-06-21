@@ -217,6 +217,7 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Adjustments",     href: "/inventory/adjustments",  icon: ClipboardList },
       { label: "Transfers",       href: "/inventory/transfers",    icon: ArrowLeftRight },
       { label: "Barcodes",        href: "/inventory/barcodes",     icon: Barcode },
+      { label: "Order Picking",   href: "/inventory/picking",      icon: CheckSquare },
     ],
   },
   purchasing: {
@@ -425,6 +426,7 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Payroll",         href: "/school/payroll",        icon: DollarSign },
       { label: "Timetable",       href: "/school/timetable",      icon: ClipboardList },
       { label: "Exams",           href: "/school/exams",          icon: CheckSquare },
+      { label: "Fee Voucher",     href: "/school/voucher-template", icon: FileText },
     ],
   },
 
@@ -502,6 +504,50 @@ export const MODULE_NAV: Record<string, NavItem> = {
     ],
   },
 
+  // ── Rice Mill ────────────────────────────────────────────
+  rice: {
+    moduleKey: "rice",
+    label: "Rice Mill",
+    href: "/rice",
+    icon: LayoutDashboard,
+    children: [
+      { label: "Dashboard",   href: "/rice",              icon: LayoutDashboard },
+      { label: "Paddy Lots",  href: "/rice/paddy-lots",   icon: Layers },
+      { label: "Milling",     href: "/rice/milling",      icon: Factory },
+      { label: "Stock",       href: "/rice/stock",        icon: Package },
+      { label: "Orders",      href: "/rice/orders",       icon: ShoppingCart },
+    ],
+  },
+
+  // ── Chemical / Paint ─────────────────────────────────────
+  chemical: {
+    moduleKey: "chemical",
+    label: "Chemical / Paint",
+    href: "/chemical",
+    icon: FlaskConical,
+    children: [
+      { label: "Dashboard",      href: "/chemical",               icon: LayoutDashboard },
+      { label: "Products",       href: "/chemical/products",      icon: FlaskConical },
+      { label: "Production",     href: "/chemical/production",    icon: Factory },
+      { label: "Orders",         href: "/chemical/orders",        icon: ShoppingCart },
+      { label: "Raw Materials",  href: "/chemical/raw-materials", icon: Package },
+    ],
+  },
+
+  // ── Trading / Import-Export ───────────────────────────────
+  trading: {
+    moduleKey: "trading",
+    label: "Trading",
+    href: "/trading",
+    icon: Briefcase,
+    children: [
+      { label: "Dashboard", href: "/trading",          icon: LayoutDashboard },
+      { label: "Deals",     href: "/trading/deals",    icon: Briefcase },
+      { label: "Payments",  href: "/trading/payments", icon: DollarSign },
+      { label: "Prices",    href: "/trading/prices",   icon: TrendingUp },
+    ],
+  },
+
   // ── Notifications ────────────────────────────────────────
   notifications: {
     moduleKey: "notifications",
@@ -552,6 +598,9 @@ export function getNavForModules(enabledModules: string[]): NavItem[] {
     "hospital",
     "school",
     "textile",
+    "rice",
+    "chemical",
+    "trading",
     "crm",
     "inventory", "purchasing", "sales",
     "distribution", "finance", "hr",
@@ -576,14 +625,14 @@ export const INDUSTRY_MODULES: Record<Industry, string[]> = {
   pharmaceutical:     [..._CORE, "pharma", "crm", "assets"],
   food_beverage:      [..._CORE, "restaurant", "manufacturing", "distribution", "crm"],
   steel:              [..._CORE, "steel", "crm"],
-  trading:            [..._CORE, "distribution", "crm", "assets"],
+  trading:            ["dashboard", "trading", "crm", "finance", "bi", "reports", "settings"],
   real_estate:        [..._CORE, "real_estate", "crm"],
   services_industry:  [..._CORE, "crm", "services", "assets"],
   automotive:         [..._CORE, "automotive", "crm"],
-  chemical:           [..._CORE, "manufacturing", "crm", "assets", "distribution"],
+  chemical:           ["dashboard", "chemical", "inventory", "finance", "hr", "bi", "reports", "settings"],
   retail:             [..._CORE, "distribution", "crm"],
   restaurant:         ["dashboard", "restaurant", "inventory", "purchasing", "finance", "hr", "bi", "reports", "settings"],
-  rice:               [..._CORE, "manufacturing", "crm", "assets", "distribution"],
+  rice:               ["dashboard", "rice", "finance", "hr", "bi", "reports", "settings"],
   paint:              [..._CORE, "manufacturing", "crm", "assets", "distribution", "services"],
   indenting:          ["dashboard", "indenting", "purchasing", "sales", "finance", "hr", "crm", "bi", "reports", "settings"],
   hospital:           ["dashboard", "hospital", "inventory", "purchasing", "finance", "hr", "bi", "reports", "settings"],
