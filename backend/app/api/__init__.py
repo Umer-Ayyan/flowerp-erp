@@ -24,6 +24,7 @@ from app.modules.indenting.api import router as indenting_router
 from app.modules.pos.api.pos import router as pos_router
 from app.modules.hospital.api.hospital import router as hospital_router
 from app.modules.school.api.school import router as school_router
+from app.modules.portal.api.portal import router as portal_router
 
 api_router = APIRouter()
 
@@ -52,3 +53,4 @@ api_router.include_router(indenting_router, prefix="/indenting", tags=["Indentin
 api_router.include_router(pos_router, prefix="/pos", tags=["POS"])
 api_router.include_router(hospital_router, prefix="/hospital", tags=["Hospital"])
 api_router.include_router(school_router, prefix="/school", tags=["School"])
+api_router.include_router(portal_router, tags=["Customer Portal"])
