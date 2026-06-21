@@ -9,7 +9,7 @@ import {
   Ship, FileText, Container, Briefcase, FileCheck, ScrollText,
   Factory, Layers, CheckSquare, Wrench, UtensilsCrossed, TableProperties, ChefHat,
   UserSquare2, Landmark, HeadphonesIcon, TrendingUp,
-  Monitor, Stethoscope, GraduationCap, Bell, Globe, Barcode, Shield, Upload,
+  Monitor, Stethoscope, GraduationCap, Bell, Globe, Barcode, Shield, Upload, Tag,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -374,8 +374,11 @@ export const MODULE_NAV: Record<string, NavItem> = {
     href: "/pos",
     icon: Monitor,
     children: [
-      { label: "POS Terminal",    href: "/pos",              icon: Monitor },
-      { label: "Sessions",        href: "/pos/sessions",     icon: ClipboardList },
+      { label: "POS Terminal",  href: "/pos",              icon: Monitor },
+      { label: "Sessions",      href: "/pos/sessions",     icon: ClipboardList },
+      { label: "Customers",     href: "/pos/customers",    icon: Users },
+      { label: "Discounts",     href: "/pos/discounts",    icon: Tag },
+      { label: "Reports",       href: "/pos/reports",      icon: BarChart3 },
     ],
   },
 
