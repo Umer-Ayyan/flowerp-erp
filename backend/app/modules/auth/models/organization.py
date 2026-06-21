@@ -46,6 +46,8 @@ class Organization(BaseModel):
     max_warehouses: Mapped[int] = mapped_column(default=2)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
     trial_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    subscription_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    website: Mapped[str | None] = mapped_column(String(255), nullable=True)
     industry: Mapped[str] = mapped_column(String(50), default="general")
     enabled_modules: Mapped[list] = mapped_column(JSON, default=list)
     enabled_features: Mapped[list] = mapped_column(JSON, default=list)
