@@ -10,6 +10,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { FileDown, Search } from 'lucide-react';
+import { WhatsAppShare } from '@/components/WhatsAppShare';
 
 const STATUS_OPTIONS = ['', 'DRAFT', 'ISSUED', 'PARTIALLY_PAID', 'PAID', 'OVERDUE', 'CANCELLED'];
 
@@ -47,15 +48,21 @@ export default function InvoicesPage() {
     )},
     { key: 'status', header: 'Status', render: (row: any) => <StatusBadge status={row.status} /> },
     { key: 'pdf', header: '', render: (row: any) => (
-      <a
-        href={`/api/v1/sales/invoices/${row.id}/pdf`}
-        target="_blank"
-        onClick={(e) => e.stopPropagation()}
-        className="p-1.5 hover:bg-slate-100 rounded text-slate-400 hover:text-slate-700"
-        title="Download PDF"
-      >
-        <FileDown className="w-4 h-4" />
-      </a>
+      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+        <a
+          href={`/api/v1/sales/invoices/${row.id}/pdf`}
+          target="_blank"
+          className="p-1.5 hover:bg-slate-100 rounded text-slate-400 hover:text-slate-700"
+          title="Download PDF"
+        >
+          <FileDown className="w-4 h-4" />
+        </a>
+        <WhatsAppShare
+          phone={row.customer?.phone}
+          message={`Invoice ${row.number}\nCustomer: ${row.customer?.name || ''}\nAmount: ${row.total_amount}\nDue: ${row.due_date}\n\nThank you for your business!`}
+          label="Share"
+        />
+      </div>
     )},
   ];
 

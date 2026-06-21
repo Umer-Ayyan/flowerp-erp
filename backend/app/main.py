@@ -707,6 +707,79 @@ async def lifespan(app: FastAPI):
             logging.info("✅ Indenting tables created")
         except Exception as e:
             logging.warning(f"Indenting migration warning: {e}")
+        # ── POS tables ─────────────────────────────────────────────────────────
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS pos_sessions (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        session_number VARCHAR(50) NOT NULL,
+                        cashier_id UUID NOT NULL REFERENCES users(id),
+                        opened_at TIMESTAMPTZ,
+                        closed_at TIMESTAMPTZ,
+                        opening_cash NUMERIC(14,2) DEFAULT 0,
+                        closing_cash NUMERIC(14,2),
+                        total_sales NUMERIC(14,2) DEFAULT 0,
+                        status VARCHAR(20) DEFAULT 'open',
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text(
+                    "CREATE INDEX IF NOT EXISTS ix_pos_sessions_org ON pos_sessions(organization_id)"
+                ))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS pos_sales (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        sale_number VARCHAR(50) NOT NULL,
+                        session_id UUID NOT NULL REFERENCES pos_sessions(id),
+                        customer_id UUID,
+                        subtotal NUMERIC(14,2) DEFAULT 0,
+                        discount_amount NUMERIC(14,2) DEFAULT 0,
+                        tax_amount NUMERIC(14,2) DEFAULT 0,
+                        total NUMERIC(14,2) DEFAULT 0,
+                        paid_amount NUMERIC(14,2) DEFAULT 0,
+                        change_amount NUMERIC(14,2) DEFAULT 0,
+                        payment_method VARCHAR(20) DEFAULT 'cash',
+                        status VARCHAR(20) DEFAULT 'completed',
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text(
+                    "CREATE INDEX IF NOT EXISTS ix_pos_sales_org ON pos_sales(organization_id)"
+                ))
+                await cx.execute(text(
+                    "CREATE INDEX IF NOT EXISTS ix_pos_sales_session ON pos_sales(session_id)"
+                ))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS pos_sale_items (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        sale_id UUID NOT NULL REFERENCES pos_sales(id),
+                        product_id UUID NOT NULL,
+                        product_name VARCHAR(300) NOT NULL,
+                        product_sku VARCHAR(100),
+                        qty NUMERIC(12,3) NOT NULL,
+                        unit_price NUMERIC(14,2) NOT NULL,
+                        discount_pct NUMERIC(5,2) DEFAULT 0,
+                        line_total NUMERIC(14,2) NOT NULL,
+                        org_id UUID NOT NULL
+                    )
+                """))
+                await cx.execute(text(
+                    "CREATE INDEX IF NOT EXISTS ix_pos_sale_items_sale ON pos_sale_items(sale_id)"
+                ))
+            logging.info("✅ POS tables created")
+        except Exception as e:
+            logging.warning(f"POS migration warning: {e}")
         # ── Make org owners superusers (fix for permission system) ────────
         # Each org's first/only user (the owner who registered) should be superuser
         try:
@@ -737,6 +810,153 @@ async def lifespan(app: FastAPI):
                 logging.info(f"✅ {desc} done")
             except Exception as e2:
                 logging.warning(f"Migration warning ({desc}): {e2}")
+        # ── Hospital tables ────────────────────────────────────────────────────
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_patients (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        patient_number VARCHAR(20) NOT NULL,
+                        name VARCHAR(255) NOT NULL,
+                        age INTEGER,
+                        gender VARCHAR(10),
+                        phone VARCHAR(30),
+                        address TEXT,
+                        blood_group VARCHAR(10),
+                        emergency_contact VARCHAR(255),
+                        emergency_phone VARCHAR(30),
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_opd_visits (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        visit_number VARCHAR(20) NOT NULL,
+                        patient_id UUID NOT NULL REFERENCES hospital_patients(id),
+                        doctor_id VARCHAR(255),
+                        visit_date TIMESTAMPTZ,
+                        chief_complaint TEXT,
+                        diagnosis TEXT,
+                        prescription TEXT,
+                        notes TEXT,
+                        fee_amount FLOAT DEFAULT 0,
+                        status VARCHAR(20) DEFAULT 'waiting',
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_ipd_admissions (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        admission_number VARCHAR(20) NOT NULL,
+                        patient_id UUID NOT NULL REFERENCES hospital_patients(id),
+                        doctor_id VARCHAR(255),
+                        ward VARCHAR(100),
+                        bed_number VARCHAR(20),
+                        admission_date TIMESTAMPTZ,
+                        discharge_date TIMESTAMPTZ,
+                        diagnosis TEXT,
+                        notes TEXT,
+                        daily_rate FLOAT DEFAULT 0,
+                        total_charges FLOAT DEFAULT 0,
+                        status VARCHAR(20) DEFAULT 'admitted',
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS hospital_lab_tests (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        test_number VARCHAR(20) NOT NULL,
+                        patient_id UUID NOT NULL REFERENCES hospital_patients(id),
+                        visit_id UUID REFERENCES hospital_opd_visits(id),
+                        test_name VARCHAR(255) NOT NULL,
+                        test_date TIMESTAMPTZ,
+                        result TEXT,
+                        normal_range VARCHAR(100),
+                        status VARCHAR(20) DEFAULT 'pending',
+                        fee FLOAT DEFAULT 0,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+            logging.info("✅ Hospital tables created")
+        except Exception as e:
+            logging.warning(f"Hospital migration warning: {e}")
+        # ── School tables ──────────────────────────────────────────────────────
+        try:
+            async with engine.begin() as cx:
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS school_students (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        student_number VARCHAR(20) NOT NULL,
+                        name VARCHAR(255) NOT NULL,
+                        father_name VARCHAR(255),
+                        class_name VARCHAR(50),
+                        section VARCHAR(20),
+                        dob DATE,
+                        gender VARCHAR(10),
+                        phone VARCHAR(30),
+                        address TEXT,
+                        admission_date DATE,
+                        status VARCHAR(20) DEFAULT 'active',
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS school_fee_collections (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        receipt_number VARCHAR(20) NOT NULL,
+                        student_id UUID NOT NULL REFERENCES school_students(id),
+                        month VARCHAR(50) NOT NULL,
+                        amount FLOAT DEFAULT 0,
+                        paid_amount FLOAT DEFAULT 0,
+                        discount FLOAT DEFAULT 0,
+                        balance FLOAT DEFAULT 0,
+                        payment_date DATE,
+                        payment_method VARCHAR(50),
+                        status VARCHAR(20) DEFAULT 'unpaid',
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+                await cx.execute(text("""
+                    CREATE TABLE IF NOT EXISTS school_attendance (
+                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                        organization_id UUID NOT NULL REFERENCES organizations(id),
+                        student_id UUID NOT NULL REFERENCES school_students(id),
+                        date DATE NOT NULL,
+                        status VARCHAR(20) DEFAULT 'present',
+                        notes TEXT,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        updated_at TIMESTAMPTZ DEFAULT NOW(),
+                        is_deleted BOOLEAN DEFAULT FALSE,
+                        deleted_at TIMESTAMPTZ
+                    )
+                """))
+            logging.info("✅ School tables created")
+        except Exception as e:
+            logging.warning(f"School migration warning: {e}")
     except Exception as e:
         logging.warning(f"DB migration warning (non-fatal): {e}")
     yield

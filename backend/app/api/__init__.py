@@ -21,6 +21,9 @@ from app.modules.crm.api import router as crm_router
 from app.modules.assets.api import router as assets_router
 from app.modules.services.api import router as services_router
 from app.modules.indenting.api import router as indenting_router
+from app.modules.pos.api.pos import router as pos_router
+from app.modules.hospital.api.hospital import router as hospital_router
+from app.modules.school.api.school import router as school_router
 
 api_router = APIRouter()
 
@@ -46,3 +49,6 @@ api_router.include_router(crm_router, prefix="/crm", tags=["CRM"])
 api_router.include_router(assets_router, prefix="/assets", tags=["Assets"])
 api_router.include_router(services_router, prefix="/services", tags=["Services"])
 api_router.include_router(indenting_router, prefix="/indenting", tags=["Indenting"])
+api_router.include_router(pos_router, prefix="/pos", tags=["POS"])
+api_router.include_router(hospital_router, prefix="/hospital", tags=["Hospital"])
+api_router.include_router(school_router, prefix="/school", tags=["School"])
