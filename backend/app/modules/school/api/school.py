@@ -1054,3 +1054,286 @@ async def get_summary(
         "payroll_this_month": payroll_this_month,
         "exams_upcoming": exams_upcoming,
     }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# FEE VOUCHER TEMPLATE  (upload design → map fields → generate PDF)
+# ─────────────────────────────────────────────────────────────────────────────
+from fastapi import UploadFile, File, Form, Response
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+from typing import Any
+import base64, io, json as _json
+from app.modules.school.models.voucher_template import FeeVoucherTemplate
+
+
+class SaveMappingsBody(BaseModel):
+    name: str
+    field_mappings: dict[str, Any]
+    copy_labels: list[str] = ["School Copy", "Bank Copy", "Parent Copy"]
+    notes: str | None = None
+
+
+@router.get("/voucher-templates")
+async def list_voucher_templates(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    rows = (await db.execute(
+        select(FeeVoucherTemplate).where(
+            FeeVoucherTemplate.organization_id == current_user.organization_id,
+            FeeVoucherTemplate.is_deleted == False,
+        ).order_by(FeeVoucherTemplate.created_at.desc())
+    )).scalars().all()
+    return [{"id": str(r.id), "name": r.name, "is_active": r.is_active,
+             "image_width": r.image_width, "image_height": r.image_height,
+             "copy_labels": r.copy_labels, "notes": r.notes,
+             "has_image": bool(r.template_image),
+             "field_count": len(r.field_mappings or {})} for r in rows]
+
+
+@router.post("/voucher-templates/upload-image")
+async def upload_template_image(
+    file: UploadFile = File(...),
+    name: str = Form(...),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    from PIL import Image as PILImage
+    data = await file.read()
+    # Validate image
+    try:
+        img = PILImage.open(io.BytesIO(data))
+        w, h = img.size
+    except Exception:
+        raise HTTPException(400, "Invalid image file")
+
+    b64 = base64.b64encode(data).decode()
+    tpl = FeeVoucherTemplate(
+        organization_id=current_user.organization_id,
+        name=name,
+        template_image=b64,
+        image_width=w,
+        image_height=h,
+        field_mappings={},
+        copy_labels=["School Copy", "Bank Copy", "Parent Copy"],
+    )
+    db.add(tpl)
+    await db.commit()
+    await db.refresh(tpl)
+    return {"id": str(tpl.id), "name": tpl.name, "image_width": w, "image_height": h,
+            "image_data": f"data:{file.content_type};base64,{b64}"}
+
+
+@router.get("/voucher-templates/{tpl_id}")
+async def get_voucher_template(
+    tpl_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    tpl = (await db.execute(
+        select(FeeVoucherTemplate).where(
+            FeeVoucherTemplate.id == uuid.UUID(tpl_id),
+            FeeVoucherTemplate.organization_id == current_user.organization_id,
+        )
+    )).scalar_one_or_none()
+    if not tpl:
+        raise HTTPException(404)
+    b64 = tpl.template_image or ""
+    return {
+        "id": str(tpl.id), "name": tpl.name, "is_active": tpl.is_active,
+        "image_width": tpl.image_width, "image_height": tpl.image_height,
+        "copy_labels": tpl.copy_labels or ["School Copy", "Bank Copy", "Parent Copy"],
+        "field_mappings": tpl.field_mappings or {},
+        "notes": tpl.notes,
+        "image_data": f"data:image/png;base64,{b64}" if b64 else None,
+    }
+
+
+@router.put("/voucher-templates/{tpl_id}/mappings")
+async def save_field_mappings(
+    tpl_id: str,
+    body: SaveMappingsBody,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    tpl = (await db.execute(
+        select(FeeVoucherTemplate).where(
+            FeeVoucherTemplate.id == uuid.UUID(tpl_id),
+            FeeVoucherTemplate.organization_id == current_user.organization_id,
+        )
+    )).scalar_one_or_none()
+    if not tpl:
+        raise HTTPException(404)
+    tpl.name = body.name
+    tpl.field_mappings = body.field_mappings
+    tpl.copy_labels = body.copy_labels
+    tpl.notes = body.notes
+    await db.commit()
+    return {"ok": True}
+
+
+@router.delete("/voucher-templates/{tpl_id}")
+async def delete_voucher_template(
+    tpl_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    tpl = (await db.execute(
+        select(FeeVoucherTemplate).where(
+            FeeVoucherTemplate.id == uuid.UUID(tpl_id),
+            FeeVoucherTemplate.organization_id == current_user.organization_id,
+        )
+    )).scalar_one_or_none()
+    if not tpl:
+        raise HTTPException(404)
+    tpl.is_deleted = True
+    await db.commit()
+    return {"ok": True}
+
+
+@router.post("/voucher-templates/{tpl_id}/generate")
+async def generate_fee_vouchers(
+    tpl_id: str,
+    body: dict,   # {"student_ids": [...], "month": "January 2025", "due_date": "2025-01-15", "fee_items": [...]}
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Generate a PDF with 3-copy fee vouchers for each student, using the uploaded template.
+    body = {
+      student_ids: [str, ...],
+      month: "January 2025",
+      due_date: "2025-01-15",
+      fee_items: [{"label": "Tuition Fee", "amount": 5000}, ...],
+      total_amount: 7000,
+      fine: 0,
+    }
+    """
+    from PIL import Image as PILImage, ImageDraw, ImageFont
+    from reportlab.pdfgen import canvas as rl_canvas
+    from reportlab.lib.pagesizes import A4
+    import io as _io
+
+    tpl = (await db.execute(
+        select(FeeVoucherTemplate).where(
+            FeeVoucherTemplate.id == uuid.UUID(tpl_id),
+            FeeVoucherTemplate.organization_id == current_user.organization_id,
+        )
+    )).scalar_one_or_none()
+    if not tpl or not tpl.template_image:
+        raise HTTPException(400, "Template has no image uploaded")
+
+    mappings: dict = tpl.field_mappings or {}
+    copy_labels: list = tpl.copy_labels or ["School Copy", "Bank Copy", "Parent Copy"]
+
+    student_ids = body.get("student_ids", [])
+    students = []
+    for sid in student_ids:
+        s = (await db.execute(select(Student).where(Student.id == uuid.UUID(sid)))).scalar_one_or_none()
+        if s:
+            students.append(s)
+
+    if not students:
+        raise HTTPException(400, "No students found")
+
+    # Decode template image
+    tpl_bytes = base64.b64decode(tpl.template_image)
+    tpl_img_orig = PILImage.open(_io.BytesIO(tpl_bytes)).convert("RGBA")
+    tpl_w, tpl_h = tpl_img_orig.size
+
+    # Try to load a font
+    try:
+        font_reg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 18)
+        font_bold = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
+        font_sm = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
+    except Exception:
+        font_reg = ImageFont.load_default()
+        font_bold = font_reg
+        font_sm = font_reg
+
+    def _draw_voucher(student: Student, copy_label: str) -> PILImage.Image:
+        img = tpl_img_orig.copy()
+        draw = ImageDraw.Draw(img)
+        fee_items = body.get("fee_items", [])
+        total = body.get("total_amount", 0)
+        fine = body.get("fine", 0)
+
+        data_map = {
+            "voucher_no":    f"FV-{student.student_number}-{body.get('month','').replace(' ','-')}",
+            "student_name":  student.name or "",
+            "father_name":   student.father_name or "",
+            "class_section": f"{student.class_name or ''} {student.section or ''}".strip(),
+            "roll_no":       student.roll_number or "",
+            "month":         body.get("month", ""),
+            "due_date":      body.get("due_date", ""),
+            "total_amount":  f"PKR {total:,.0f}",
+            "fine":          f"PKR {fine:,.0f}" if fine else "—",
+            "copy_label":    copy_label,
+        }
+        # Add fee item lines
+        for i, fi in enumerate(fee_items[:6]):
+            data_map[f"fee_item_{i+1}_label"]  = fi.get("label", "")
+            data_map[f"fee_item_{i+1}_amount"] = f"PKR {fi.get('amount',0):,.0f}"
+
+        for field, cfg in mappings.items():
+            text = data_map.get(field, "")
+            if not text:
+                continue
+            x = int(cfg.get("x", 0) * tpl_w)
+            y = int(cfg.get("y", 0) * tpl_h)
+            fs = int(cfg.get("font_size", 14))
+            bold = cfg.get("bold", False)
+            color = cfg.get("color", "#000000")
+            try:
+                f = ImageFont.truetype(
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold
+                    else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                    fs
+                )
+            except Exception:
+                f = font_reg
+            draw.text((x, y), text, fill=color, font=f)
+        return img.convert("RGB")
+
+    # Build PDF — one page per student, 3 copies side by side (landscape A4) or stacked
+    pdf_buf = _io.BytesIO()
+    # Use A4 landscape for 3 side-by-side copies
+    PAGE_W, PAGE_H = A4[1], A4[0]   # landscape
+    c = rl_canvas.Canvas(pdf_buf, pagesize=(PAGE_W, PAGE_H))
+
+    for student in students:
+        # Draw 3 copies side by side
+        copy_imgs = [_draw_voucher(student, lbl) for lbl in copy_labels]
+        # Scale each copy to fit 1/3 of page width
+        slot_w = PAGE_W / 3
+        slot_h = PAGE_H
+        for ci, cimg in enumerate(copy_imgs):
+            img_w, img_h = cimg.size
+            scale = min(slot_w / img_w, slot_h / img_h) * 0.96
+            dw = img_w * scale
+            dh = img_h * scale
+            x_off = ci * slot_w + (slot_w - dw) / 2
+            y_off = (slot_h - dh) / 2
+            # Save copy img to bytes
+            tmp = _io.BytesIO()
+            cimg.save(tmp, format="PNG")
+            tmp.seek(0)
+            from reportlab.lib.utils import ImageReader
+            c.drawImage(ImageReader(tmp), x_off, y_off, width=dw, height=dh)
+            # Draw divider line
+            if ci < 2:
+                c.setStrokeColorRGB(0.7, 0.7, 0.7)
+                c.setDash(4, 4)
+                c.line((ci + 1) * slot_w, 10, (ci + 1) * slot_w, PAGE_H - 10)
+                c.setDash()
+        c.showPage()
+
+    c.save()
+    pdf_buf.seek(0)
+
+    return StreamingResponse(
+        pdf_buf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=fee-vouchers.pdf"}
+    )

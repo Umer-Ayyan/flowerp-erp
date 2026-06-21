@@ -30,6 +30,9 @@ from app.modules.pharma.api.pharma import router as pharma_router
 from app.modules.automotive.api.automotive import router as automotive_router
 from app.modules.steel.api.steel import router as steel_router
 from app.modules.real_estate.api.real_estate import router as real_estate_router
+from app.modules.rice.api.rice import router as rice_router
+from app.modules.chemical.api.chemical import router as chemical_router
+from app.modules.trading.api.trading import router as trading_router
 
 api_router = APIRouter()
 
@@ -64,3 +67,6 @@ api_router.include_router(pharma_router, prefix="/pharma", tags=["Pharmaceutical
 api_router.include_router(automotive_router, prefix="/automotive", tags=["Automotive Workshop"])
 api_router.include_router(steel_router, prefix="/steel", tags=["Steel Trading"])
 api_router.include_router(real_estate_router, prefix="/real-estate", tags=["Real Estate"])
+api_router.include_router(rice_router, tags=["Rice Mill"])
+api_router.include_router(chemical_router, tags=["Chemical / Paint"])
+api_router.include_router(trading_router, tags=["Trading / Import-Export"])
