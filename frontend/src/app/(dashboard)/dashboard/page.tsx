@@ -9,8 +9,10 @@ import { StatCard } from '@/components/ui/StatCard';
 import {
   ShoppingCart, Package, Users, TrendingUp,
   DollarSign, AlertTriangle, Truck, Clock,
+  Sparkles, X, ChevronRight,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
 
 const container: Variants = {
   hidden: {},
@@ -20,6 +22,68 @@ const item: Variants = {
   hidden: { opacity: 0, y: 16 },
   show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 300, damping: 24 } },
 };
+
+// ── Setup Checklist Banner ────────────────────────────────────────────────────
+function SetupBanner() {
+  const [dismissed, setDismissed] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const d = localStorage.getItem("setup_banner_dismissed");
+    if (d === "1") setDismissed(true);
+  }, []);
+
+  const dismiss = () => {
+    localStorage.setItem("setup_banner_dismissed", "1");
+    setDismissed(true);
+  };
+
+  if (!mounted || dismissed) return null;
+
+  const steps = [
+    { label: "Add your first product", href: "/inventory/products", done: false },
+    { label: "Create a customer", href: "/crm/contacts", done: false },
+    { label: "Make your first sale", href: "/sales/orders/new", done: false },
+    { label: "Add an employee", href: "/hr/employees", done: false },
+  ];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
+      className="relative rounded-2xl border border-violet-500/20 bg-gradient-to-r from-violet-500/10 to-purple-500/5 p-5 mb-6"
+    >
+      <button onClick={dismiss}
+        className="absolute top-4 right-4 text-gray-600 hover:text-gray-400 transition-colors">
+        <X className="w-4 h-4" />
+      </button>
+
+      <div className="flex items-center gap-3 mb-4">
+        <div className="w-8 h-8 rounded-xl bg-violet-500/20 flex items-center justify-center">
+          <Sparkles className="w-4 h-4 text-violet-400" />
+        </div>
+        <div>
+          <p className="text-sm font-bold text-white">Quick Setup</p>
+          <p className="text-xs text-gray-500">Complete these steps to get started</p>
+        </div>
+        <Link href="/onboarding"
+          className="ml-auto text-xs text-violet-400 hover:text-violet-300 font-medium flex items-center gap-1 transition-colors">
+          Full Setup <ChevronRight className="w-3 h-3" />
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        {steps.map((s, i) => (
+          <Link key={i} href={s.href}
+            className="flex items-center gap-2.5 p-3 rounded-xl bg-white/[0.04] border border-white/[0.06] hover:bg-white/[0.07] transition-all group">
+            <div className="w-5 h-5 rounded-full border-2 border-white/20 flex items-center justify-center shrink-0 group-hover:border-violet-500/50 transition-colors" />
+            <span className="text-xs text-gray-400 group-hover:text-gray-200 transition-colors leading-tight">{s.label}</span>
+          </Link>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
 
 export default function DashboardPage() {
   const user = useAuthStore(s => s.user);
@@ -55,6 +119,9 @@ export default function DashboardPage() {
           {new Date().toLocaleDateString('en-PK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </p>
       </motion.div>
+
+      {/* Setup Checklist */}
+      <SetupBanner />
 
       {/* Primary KPI Cards */}
       <motion.div
