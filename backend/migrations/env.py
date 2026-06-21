@@ -27,6 +27,25 @@ from app.modules.hr.models.employee import Employee, Department, Designation
 from app.modules.hr.models.attendance import Attendance, Leave, LeaveType
 from app.modules.hr.models.payroll import PayrollRun, Payslip, SalaryComponent
 from app.modules.distribution.models.route import Route, RouteStop, DeliveryOrder, DeliveryOrderItem
+from app.modules.auth.models.payment_request import PaymentRequest, PaymentRequestStatus
+from app.modules.freight.models.freight_invoice import FreightInvoice
+from app.modules.freight.models.quotation import Quotation, RateCard
+from app.modules.indenting.models.indenting import Principal, IndentOrder, IndentItem
+from app.modules.crm.models.crm import CRMCompany, CRMContact, Lead, CRMActivity
+from app.modules.services.models.services import ServiceContract, JobCard, JobCardItem
+from app.modules.hospital.models.hospital import (
+    Patient, OPDVisit, IPDAdmission, LabTest, Doctor, Appointment,
+    Ward, Bed, Pharmacy, Prescription, PrescriptionItem, Bill, BillItem,
+    Vitals, DoctorPayroll, OTSchedule,
+)
+from app.modules.school.models.school import (
+    Teacher, SchoolClass, Student, FeeCollection, StudentAttendance,
+    TeacherPayroll, Subject, TimetablePeriod, Exam, ExamResult,
+)
+from app.modules.pos.models.pos import (
+    POSSession, POSSale, POSSaleItem, POSTable, POSHold,
+    POSCustomer, POSCategory, POSDiscount, POSExpense, POSSplitPayment,
+)
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL_ASYNC)

@@ -77,6 +77,30 @@ async def lifespan(app: FastAPI):
             await conn.execute(text(
                 "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_modules JSONB DEFAULT '[]'::jsonb"
             ))
+            # ── Portal Customers table ─────────────────────────────────────
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS portal_customers (
+                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                    organization_id UUID NOT NULL REFERENCES organizations(id),
+                    crm_contact_id UUID,
+                    email VARCHAR(255) NOT NULL,
+                    name VARCHAR(300) NOT NULL,
+                    phone VARCHAR(20),
+                    password_hash VARCHAR(255) NOT NULL,
+                    is_active BOOLEAN DEFAULT TRUE,
+                    last_login TIMESTAMPTZ,
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ DEFAULT NOW(),
+                    is_deleted BOOLEAN DEFAULT FALSE,
+                    deleted_at TIMESTAMPTZ
+                )
+            """))
+            await conn.execute(text(
+                "CREATE INDEX IF NOT EXISTS ix_portal_customers_org_id ON portal_customers(organization_id)"
+            ))
+            await conn.execute(text(
+                "CREATE INDEX IF NOT EXISTS ix_portal_customers_email ON portal_customers(email)"
+            ))
         try:
             await db.execute(text(
                 "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_features JSONB DEFAULT '[]'::jsonb"

@@ -1,7 +1,7 @@
 """Billing & subscription payment API — manual payment verification flow (Easypaisa / Bank Transfer)."""
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, desc
+from sqlalchemy import select, desc, func
 from datetime import datetime, timezone, timedelta
 from pydantic import BaseModel as PydanticModel
 from typing import Optional
@@ -12,6 +12,10 @@ from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.auth.models.organization import Organization, OrganizationStatus, SubscriptionPlan
 from app.modules.auth.models.payment_request import PaymentRequest, PaymentRequestStatus
+from app.modules.auth.services.demo_data_service import seed_demo_data
+from app.modules.inventory.models.product import Product
+from app.core.email import send_email, payment_submitted_admin, payment_approved_user, payment_rejected_user
+from app.core.config import settings as _settings
 
 router = APIRouter()
 
@@ -88,6 +92,17 @@ async def submit_payment_request(
     db.add(pr)
     await db.commit()
     await db.refresh(pr)
+
+    # Notify admin about new payment
+    if _settings.PLATFORM_ADMIN_EMAIL:
+        org_result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
+        org = org_result.scalar_one_or_none()
+        org_name = org.name if org else str(current_user.organization_id)
+        review_url = "https://flowerp.suvora.tech/admin/billing"
+        await send_email(
+            _settings.PLATFORM_ADMIN_EMAIL,
+            *payment_submitted_admin(org_name, body.plan, body.amount, body.payment_method, body.transaction_id, review_url),
+        )
 
     return {
         "success": True,
@@ -257,6 +272,20 @@ async def approve_payment_request(
 
     await db.commit()
 
+    # Notify the org's admin user
+    admin_user_result = await db.execute(
+        select(User).where(
+            User.organization_id == org.id,
+            User.is_deleted == False,
+        ).order_by(User.created_at).limit(1)
+    )
+    org_admin = admin_user_result.scalar_one_or_none()
+    if org_admin and org_admin.email:
+        await send_email(
+            org_admin.email,
+            *payment_approved_user(org_admin.full_name or org_admin.email, pr.plan, 30),
+        )
+
     return {
         "success": True,
         "message": f"Plan upgraded to {pr.plan}. Subscription active until {org.subscription_ends_at.isoformat()}",
@@ -284,6 +313,9 @@ async def reject_payment_request(
     if pr.status != PaymentRequestStatus.PENDING:
         raise HTTPException(status_code=400, detail=f"Request is already {pr.status}")
 
+    org_result2 = await db.execute(select(Organization).where(Organization.id == pr.organization_id))
+    org2 = org_result2.scalar_one_or_none()
+
     now = datetime.now(timezone.utc)
     pr.status = PaymentRequestStatus.REJECTED
     pr.rejection_reason = body.reason
@@ -291,4 +323,73 @@ async def reject_payment_request(
     pr.reviewed_at = now
 
     await db.commit()
+
+    # Notify the org's admin user
+    if org2:
+        rej_user_result = await db.execute(
+            select(User).where(
+                User.organization_id == org2.id,
+                User.is_deleted == False,
+            ).order_by(User.created_at).limit(1)
+        )
+        rej_user = rej_user_result.scalar_one_or_none()
+        if rej_user and rej_user.email:
+            await send_email(
+                rej_user.email,
+                *payment_rejected_user(rej_user.full_name or rej_user.email, pr.plan, body.reason),
+            )
+
     return {"success": True, "message": "Payment request rejected."}
+
+
+# ── Demo Data Seeding ─────────────────────────────────────────────────────────
+
+class DemoSeedBody(PydanticModel):
+    industry: Optional[str] = "default"
+
+
+@router.post("/demo-data/seed")
+async def seed_demo_data_endpoint(
+    body: DemoSeedBody = DemoSeedBody(),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Seed demo/sample data for the current organization.
+    Returns early if the org already has products (to avoid duplicate data).
+    """
+    # Check if org already has products
+    product_count = await db.execute(
+        select(func.count(Product.id)).where(
+            Product.organization_id == current_user.organization_id,
+            Product.is_deleted == False,
+        )
+    )
+    count = product_count.scalar() or 0
+    if count > 0:
+        return {
+            "seeded": False,
+            "message": f"Your workspace already has {count} product(s). Demo data was not added to avoid duplicates.",
+        }
+
+    # Get org industry setting
+    org_result = await db.execute(
+        select(Organization).where(Organization.id == current_user.organization_id)
+    )
+    org = org_result.scalar_one_or_none()
+    if not org:
+        raise HTTPException(status_code=404, detail="Organization not found")
+
+    industry = body.industry or getattr(org, "industry", None) or "default"
+
+    summary = await seed_demo_data(
+        org_id=current_user.organization_id,
+        industry=industry,
+        db=db,
+    )
+
+    return {
+        "seeded": True,
+        "message": "Demo data loaded! Your workspace is ready to explore.",
+        "summary": summary,
+    }
