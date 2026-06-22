@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import api from "@/lib/api";
+import { api } from "@/lib/api";
 import { Briefcase, DollarSign, TrendingUp, Package } from "lucide-react";
 
 interface TradingDashboard {

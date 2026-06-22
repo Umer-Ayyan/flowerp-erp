@@ -48,14 +48,18 @@ export default function JobCardDetailPage() {
   const { data: jc, isLoading } = useQuery<JobCard>({
     queryKey: ["job-card", id],
     queryFn: () => api.get(`/automotive/job-cards/${id}`).then(r => r.data),
-    onSuccess: (d: JobCard) => {
-      setEditStatus(d.status);
-      setEditDiagnosis(d.diagnosis || "");
-      setEditTechnician(d.technician_name || "");
-      setEditNotes(d.notes || "");
-      setEditDiscount(d.discount || 0);
-    },
   });
+
+  // Sync edit state when data loads
+  useEffect(() => {
+    if (jc) {
+      setEditStatus(jc.status);
+      setEditDiagnosis(jc.diagnosis || "");
+      setEditTechnician(jc.technician_name || "");
+      setEditNotes(jc.notes || "");
+      setEditDiscount(jc.discount || 0);
+    }
+  }, [jc?.id]);
 
   const addItemMut = useMutation({
     mutationFn: (item: typeof newItem) => api.post(`/automotive/job-cards/${id}/items`, item),
