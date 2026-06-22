@@ -7,7 +7,7 @@ from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.manufacturing.models.manufacturing import (
-    WorkOrder, WorkOrderStatus, WorkOrderMaterial, QualityCheck, BillOfMaterials
+    WorkOrder, WorkOrderStatus, WorkOrderMaterial, ManufacturingQualityCheck as QualityCheck, BillOfMaterials
 )
 
 router = APIRouter()
