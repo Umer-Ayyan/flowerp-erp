@@ -283,8 +283,7 @@ async def register(db: AsyncSession = Depends(get_db), request: Request = None):
         from app.shared.exceptions import BusinessRuleError
         if isinstance(e, BusinessRuleError):
             raise HTTPException(status_code=400, detail=str(e.detail))
-        import traceback
-        raise HTTPException(status_code=500, detail=f"{type(e).__name__}: {str(e)[:300]} ||| {traceback.format_exc()[-600:]}")
+        raise
 
 
 @router.post("/verify-email", status_code=200)
