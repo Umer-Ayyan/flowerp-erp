@@ -124,7 +124,7 @@ async def lifespan(app: FastAPI):
         logging.info("✅ deleted_at columns ensured on FF tables")
         # ── Manufacturing tables ──────────────────────────────────────────────
         try:
-            from app.modules.manufacturing.models.manufacturing import BillOfMaterials, BOMItem, WorkOrder, WorkOrderMaterial, QualityCheck, Machine
+            from app.modules.manufacturing.models.manufacturing import BillOfMaterials, BOMItem, WorkOrder, WorkOrderMaterial, ManufacturingQualityCheck as QualityCheck, Machine
             async with engine.begin() as cx:
                 await cx.execute(text("""
                     CREATE TABLE IF NOT EXISTS machines (
