@@ -7,7 +7,7 @@ import uuid
 from app.core.database import TenantModel
 
 
-class Vehicle(TenantModel):
+class AutomotiveVehicle(TenantModel):
     __tablename__ = "automotive_vehicles"
 
     reg_number: Mapped[str] = mapped_column(String(30), nullable=False)
@@ -21,10 +21,10 @@ class Vehicle(TenantModel):
     customer_phone: Mapped[str | None] = mapped_column(String(30))
     notes: Mapped[str | None] = mapped_column(Text)
 
-    job_cards: Mapped[list["JobCard"]] = relationship("JobCard", back_populates="vehicle")
+    job_cards: Mapped[list["AutomotiveJobCard"]] = relationship("AutomotiveJobCard", back_populates="vehicle")
 
 
-class JobCard(TenantModel):
+class AutomotiveJobCard(TenantModel):
     __tablename__ = "automotive_job_cards"
 
     job_number: Mapped[str] = mapped_column(String(30), nullable=False)
@@ -47,11 +47,11 @@ class JobCard(TenantModel):
     is_paid: Mapped[bool] = mapped_column(Boolean, default=False)
     notes: Mapped[str | None] = mapped_column(Text)
 
-    vehicle: Mapped["Vehicle | None"] = relationship("Vehicle", back_populates="job_cards")
-    items: Mapped[list["JobCardItem"]] = relationship("JobCardItem", back_populates="job_card", cascade="all, delete-orphan")
+    vehicle: Mapped["AutomotiveVehicle | None"] = relationship("AutomotiveVehicle", back_populates="job_cards")
+    items: Mapped[list["AutomotiveJobCardItem"]] = relationship("AutomotiveJobCardItem", back_populates="job_card", cascade="all, delete-orphan")
 
 
-class JobCardItem(TenantModel):
+class AutomotiveJobCardItem(TenantModel):
     __tablename__ = "automotive_job_card_items"
 
     job_card_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("automotive_job_cards.id"), nullable=False)
@@ -62,7 +62,7 @@ class JobCardItem(TenantModel):
     unit_price: Mapped[float] = mapped_column(Float, default=0.0)
     total_price: Mapped[float] = mapped_column(Float, default=0.0)
 
-    job_card: Mapped["JobCard"] = relationship("JobCard", back_populates="items")
+    job_card: Mapped["AutomotiveJobCard"] = relationship("AutomotiveJobCard", back_populates="items")
 
 
 class SparePart(TenantModel):
