@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import api from "@/lib/api";
+import { api } from "@/lib/api";
 import { Plus, X, Loader2 } from "lucide-react";
 
 interface RiceOrder {
