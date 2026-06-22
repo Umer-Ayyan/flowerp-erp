@@ -7,7 +7,7 @@ import uuid
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
-from app.modules.automotive.models.automotive import Vehicle, JobCard, JobCardItem, SparePart
+from app.modules.automotive.models.automotive import AutomotiveVehicle as Vehicle, AutomotiveJobCard as JobCard, AutomotiveJobCardItem as JobCardItem, SparePart
 
 router = APIRouter()
 
