@@ -118,7 +118,7 @@ class WorkOrder(TenantModel):
     bom: Mapped["BillOfMaterials | None"] = relationship("BillOfMaterials", back_populates="work_orders")
     machine: Mapped["Machine | None"] = relationship("Machine", back_populates="work_orders")
     material_lines: Mapped[list["WorkOrderMaterial"]] = relationship("WorkOrderMaterial", back_populates="work_order", cascade="all, delete-orphan")
-    qc_checks: Mapped[list["QualityCheck"]] = relationship("QualityCheck", back_populates="work_order", cascade="all, delete-orphan")
+    qc_checks: Mapped[list["ManufacturingQualityCheck"]] = relationship("ManufacturingQualityCheck", back_populates="work_order", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<WorkOrder {self.wo_no}>"
@@ -139,7 +139,7 @@ class WorkOrderMaterial(TenantModel):
 
 
 # ── Quality Control ───────────────────────────────────────────────────────────
-class QualityCheck(TenantModel):
+class ManufacturingQualityCheck(TenantModel):
     __tablename__ = "quality_checks"
 
     qc_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
