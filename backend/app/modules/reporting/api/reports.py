@@ -319,7 +319,7 @@ async def get_balance_sheet(
             StockMovement.organization_id == org_id,
             StockMovement.movement_type == "out",
             StockMovement.reference_type == "sales_order",
-            StockMovement.created_at.cast(date) <= today,
+            func.date(StockMovement.created_at) <= today,
         )
     )
     cogs = float(cogs_res.scalar() or 0)
