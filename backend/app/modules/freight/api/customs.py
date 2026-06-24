@@ -1,5 +1,5 @@
 """Customs Management API — Declarations, HS Codes, Documents."""
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
 from pydantic import BaseModel
@@ -297,6 +297,42 @@ async def create_document(
     return _doc_dict(d)
 
 
+@router.post("/customs/documents/upload", status_code=201)
+async def upload_document(
+    file: UploadFile,
+    name: str = Form(...),
+    document_type: str = Form(...),
+    shipment_ref: Optional[str] = Form(None),
+    reference_no: Optional[str] = Form(None),
+    notes: Optional[str] = Form(None),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Upload a file to Supabase Storage and save document record."""
+    from app.core.storage import upload_file
+    org_id = _org(current_user)
+
+    if file.size and file.size > 20 * 1024 * 1024:
+        raise HTTPException(400, "File too large. Max 20MB.")
+
+    file_bytes = await file.read()
+    file_url = await upload_file(file_bytes, file.filename or "document", folder=f"org_{str(org_id)[:8]}")
+
+    d = CustomsDocument(
+        organization_id=org_id,
+        name=name,
+        document_type=document_type,
+        shipment_ref=shipment_ref,
+        reference_no=reference_no,
+        notes=notes,
+        file_url=file_url,
+    )
+    db.add(d)
+    await db.commit()
+    await db.refresh(d)
+    return _doc_dict(d)
+
+
 @router.delete("/customs/documents/{doc_id}", status_code=204)
 async def delete_document(
     doc_id: uuid.UUID,
@@ -308,5 +344,8 @@ async def delete_document(
     d = result.scalar_one_or_none()
     if not d:
         raise HTTPException(404, "Not found")
+    if d.file_url:
+        from app.core.storage import delete_file
+        await delete_file(d.file_url)
     d.is_deleted = True
     await db.commit()
