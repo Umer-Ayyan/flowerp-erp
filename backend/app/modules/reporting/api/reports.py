@@ -265,7 +265,7 @@ async def get_balance_sheet(
     cash_inflow_res = await db.execute(
         select(func.sum(Payment.amount)).where(
             Payment.organization_id == org_id,
-            Payment.payment_type == PaymentType.RECEIPT,
+            Payment.payment_type == PaymentType.CUSTOMER_RECEIPT,
             Payment.payment_date <= today,
             Payment.is_deleted == False,
         )
@@ -275,7 +275,7 @@ async def get_balance_sheet(
     cash_outflow_res = await db.execute(
         select(func.sum(Payment.amount)).where(
             Payment.organization_id == org_id,
-            Payment.payment_type == PaymentType.PAYMENT,
+            Payment.payment_type == PaymentType.VENDOR_PAYMENT,
             Payment.payment_date <= today,
             Payment.is_deleted == False,
         )
