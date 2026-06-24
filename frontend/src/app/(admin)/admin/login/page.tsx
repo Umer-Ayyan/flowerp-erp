@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 import { Shield, Eye, EyeOff, ArrowRight } from "lucide-react";
@@ -13,11 +13,11 @@ const isSecure = typeof window !== "undefined" && window.location.protocol === "
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
-    const key = searchParams.get("key");
+    const params = new URLSearchParams(window.location.search);
+    const key = params.get("key");
     const saved = Cookies.get("admin_key");
     if (key === ADMIN_SECRET) {
       Cookies.set("admin_key", ADMIN_SECRET, { expires: 0.33, secure: true, sameSite: "strict" });
@@ -25,8 +25,7 @@ export default function AdminLoginPage() {
     } else if (saved === ADMIN_SECRET) {
       setAuthorized(true);
     }
-    // else: show nothing (blank/404-like)
-  }, [searchParams]);
+  }, []);
 
   if (!authorized) return null;
   const [email, setEmail] = useState("");
