@@ -33,6 +33,7 @@ from app.modules.real_estate.api.real_estate import router as real_estate_router
 from app.modules.rice.api.rice import router as rice_router
 from app.modules.chemical.api.chemical import router as chemical_router
 from app.modules.trading.api.trading import router as trading_router
+from app.modules.settings.api.settings import router as settings_router
 
 api_router = APIRouter()
 
@@ -70,3 +71,4 @@ api_router.include_router(real_estate_router, prefix="/real-estate", tags=["Real
 api_router.include_router(rice_router, tags=["Rice Mill"])
 api_router.include_router(chemical_router, tags=["Chemical / Paint"])
 api_router.include_router(trading_router, tags=["Trading / Import-Export"])
+api_router.include_router(settings_router, tags=["Settings"])
