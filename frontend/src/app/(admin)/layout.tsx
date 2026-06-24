@@ -12,19 +12,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [ready, setReady] = useState(false);
 
   const isLoginPage = pathname === "/admin/login";
-  const ADMIN_SECRET = "flowerp-admin-2026";
 
   useEffect(() => {
-    // Check secret key access
-    const params = new URLSearchParams(window.location.search);
-    const key = params.get("key");
-    const saved = Cookies.get("admin_key");
-    if (key === ADMIN_SECRET) {
-      Cookies.set("admin_key", ADMIN_SECRET, { expires: 0.33, secure: true, sameSite: "strict" });
-    } else if (saved !== ADMIN_SECRET) {
-      return;
-    }
-
     if (isLoginPage) { setReady(true); return; }
 
     const token = Cookies.get("access_token");
