@@ -184,27 +184,39 @@ export default function DocumentsPage() {
 
 function AddDocumentModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [loading, setLoading] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const [form, setForm] = useState({
     name: "", document_type: "bill_of_lading", shipment_ref: "",
-    reference_no: "", file_url: "", notes: "",
+    reference_no: "", notes: "",
   });
   const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
+
+  const handleFile = (f: File) => {
+    setFile(f);
+    if (!form.name) setForm(p => ({ ...p, name: f.name.replace(/\.[^.]+$/, "") }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name) { toast.error("Document name required"); return; }
+    if (!file) { toast.error("Please select a file to upload"); return; }
     setLoading(true);
     try {
-      const payload: Record<string, unknown> = { name: form.name, document_type: form.document_type };
-      if (form.shipment_ref) payload.shipment_ref = form.shipment_ref;
-      if (form.reference_no) payload.reference_no = form.reference_no;
-      if (form.file_url) payload.file_url = form.file_url;
-      if (form.notes) payload.notes = form.notes;
-      await api.post("/customs/documents", payload);
-      toast.success("Document added");
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("name", form.name);
+      fd.append("document_type", form.document_type);
+      if (form.shipment_ref) fd.append("shipment_ref", form.shipment_ref);
+      if (form.reference_no) fd.append("reference_no", form.reference_no);
+      if (form.notes) fd.append("notes", form.notes);
+      await api.post("/customs/documents/upload", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      toast.success("Document uploaded!");
       onSaved(); onClose();
     } catch (e: any) {
-      toast.error(e?.response?.data?.detail || "Failed to add document");
+      toast.error(e?.response?.data?.detail || "Upload failed");
     } finally { setLoading(false); }
   };
 
@@ -217,10 +229,40 @@ function AddDocumentModal({ onClose, onSaved }: { onClose: () => void; onSaved: 
         className="w-full max-w-lg rounded-2xl border border-white/[0.08] p-6"
         style={{ background: "linear-gradient(180deg, #12122a 0%, #0d0d20 100%)" }}>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">Add Document</h2>
+          <h2 className="text-lg font-bold text-white">Upload Document</h2>
           <button onClick={onClose} className="text-gray-600 hover:text-white text-xl leading-none">×</button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
+
+          {/* File Drop Zone */}
+          <div
+            onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={e => { e.preventDefault(); setDragOver(false); const f = e.dataTransfer.files[0]; if (f) handleFile(f); }}
+            onClick={() => document.getElementById("doc-file-input")?.click()}
+            className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
+              dragOver ? "border-violet-500 bg-violet-500/10" :
+              file ? "border-emerald-500/50 bg-emerald-500/5" :
+              "border-white/10 hover:border-violet-500/40"
+            }`}>
+            <input id="doc-file-input" type="file" className="hidden"
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip"
+              onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
+            {file ? (
+              <div className="flex items-center justify-center gap-2">
+                <FileText className="w-5 h-5 text-emerald-400" />
+                <span className="text-emerald-400 text-sm font-medium">{file.name}</span>
+                <span className="text-gray-600 text-xs">({(file.size / 1024 / 1024).toFixed(1)} MB)</span>
+              </div>
+            ) : (
+              <>
+                <Upload className="w-8 h-8 text-gray-600 mx-auto mb-2" />
+                <p className="text-gray-400 text-sm">Drag & drop or click to upload</p>
+                <p className="text-gray-600 text-xs mt-1">PDF, Word, Excel, Images — max 20MB</p>
+              </>
+            )}
+          </div>
+
           <div>
             <label className={LBL}>Document Name *</label>
             <input value={form.name} onChange={e => set("name", e.target.value)} placeholder="e.g. BL-2024-001" className={INP} required />
@@ -241,10 +283,6 @@ function AddDocumentModal({ onClose, onSaved }: { onClose: () => void; onSaved: 
               <label className={LBL}>Reference No</label>
               <input value={form.reference_no} onChange={e => set("reference_no", e.target.value)} className={INP} />
             </div>
-          </div>
-          <div>
-            <label className={LBL}>File URL (optional)</label>
-            <input value={form.file_url} onChange={e => set("file_url", e.target.value)} placeholder="https://… or Google Drive link" className={INP} />
           </div>
           <div>
             <label className={LBL}>Notes</label>
