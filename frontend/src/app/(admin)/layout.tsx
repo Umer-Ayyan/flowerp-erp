@@ -15,10 +15,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const ADMIN_SECRET = "flowerp-admin-2026";
 
   useEffect(() => {
-    // Check secret key access for all admin pages
+    // Check secret key access
+    const params = new URLSearchParams(window.location.search);
+    const key = params.get("key");
     const saved = Cookies.get("admin_key");
-    if (saved !== ADMIN_SECRET) {
-      // No access — show nothing
+    if (key === ADMIN_SECRET) {
+      Cookies.set("admin_key", ADMIN_SECRET, { expires: 0.33, secure: true, sameSite: "strict" });
+    } else if (saved !== ADMIN_SECRET) {
       return;
     }
 
