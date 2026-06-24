@@ -8,7 +8,8 @@ import { DataTable } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
 import { Modal } from '@/components/ui/Modal';
 import { FormField, Input } from '@/components/ui/FormField';
-import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, BookOpen } from 'lucide-react';
+import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 
@@ -62,6 +63,7 @@ export default function VendorsPage() {
     { key: 'payment_terms_days', header: 'Terms', render: (r: any) => `${r.payment_terms_days || 30} days` },
     { key: 'actions', header: '', render: (r: any) => (
       <div className="flex gap-2 justify-end" onClick={(e: any) => e.stopPropagation()}>
+        <Link href={`/purchasing/vendors/${r.id}/ledger`} title="View Ledger" className="p-1.5 hover:bg-blue-50 text-blue-600 rounded-lg inline-flex"><BookOpen className="h-4 w-4" /></Link>
         <button onClick={() => openEdit(r)} className="p-1.5 hover:bg-violet-50 text-violet-600 rounded-lg"><Pencil className="h-4 w-4" /></button>
         <button onClick={() => setDeleteId(r.id)} className="p-1.5 hover:bg-red-50 text-red-500 rounded-lg"><Trash2 className="h-4 w-4" /></button>
       </div>
