@@ -1,17 +1,34 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 import { Shield, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
 import Cookies from "js-cookie";
 
+const ADMIN_SECRET = "flowerp-admin-2026";
 const isSecure = typeof window !== "undefined" && window.location.protocol === "https:";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const [authorized, setAuthorized] = useState(false);
+
+  useEffect(() => {
+    const key = searchParams.get("key");
+    const saved = Cookies.get("admin_key");
+    if (key === ADMIN_SECRET) {
+      Cookies.set("admin_key", ADMIN_SECRET, { expires: 0.33, secure: true, sameSite: "strict" });
+      setAuthorized(true);
+    } else if (saved === ADMIN_SECRET) {
+      setAuthorized(true);
+    }
+    // else: show nothing (blank/404-like)
+  }, [searchParams]);
+
+  if (!authorized) return null;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
