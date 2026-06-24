@@ -7,8 +7,7 @@ from typing import Optional
 import uuid
 
 from app.core.database import get_db
-from app.core.security.permissions import Permission
-from app.modules.auth.api.deps import require_permissions
+from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.auth.models.organization import Organization
 from app.modules.sales.models.invoice import Invoice, InvoiceStatus
@@ -22,7 +21,7 @@ router = APIRouter()
 
 @router.get("/ar-aging")
 async def get_ar_aging(
-    current_user: User = Depends(require_permissions(Permission.VIEW_FINANCE)),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Accounts Receivable Aging Report."""
@@ -77,7 +76,7 @@ async def get_ar_aging(
 async def get_profit_loss(
     from_date: date = Query(...),
     to_date: date = Query(...),
-    current_user: User = Depends(require_permissions(Permission.VIEW_FINANCE)),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Simplified P&L report."""
@@ -142,7 +141,7 @@ async def get_inventory_movement_report(
     from_date: date = Query(...),
     to_date: date = Query(...),
     warehouse_id: Optional[uuid.UUID] = None,
-    current_user: User = Depends(require_permissions(Permission.VIEW_INVENTORY)),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Stock movement report per product."""
@@ -187,7 +186,7 @@ async def get_inventory_movement_report(
 
 @router.get("/stock-valuation/pdf")
 async def stock_valuation_pdf(
-    current_user: User = Depends(require_permissions(Permission.VIEW_INVENTORY)),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     org_result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
@@ -230,7 +229,7 @@ async def stock_valuation_pdf(
 @router.get("/balance-sheet")
 async def get_balance_sheet(
     as_of: date = Query(default=None),
-    current_user: User = Depends(require_permissions(Permission.VIEW_FINANCE)),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Balance Sheet — Assets, Liabilities, Equity as of a given date."""
