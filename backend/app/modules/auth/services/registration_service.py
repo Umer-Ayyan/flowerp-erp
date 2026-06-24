@@ -138,16 +138,16 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
             await db.rollback()
             logger.warning("nic_hash column not ready yet, skipping NIC uniqueness check")
 
-    # Check slug uniqueness
+    # Check slug uniqueness (exclude soft-deleted orgs)
     existing = await db.execute(
-        select(Organization).where(Organization.slug == data.slug)
+        select(Organization).where(Organization.slug == data.slug, Organization.is_deleted == False)
     )
     if existing.scalar_one_or_none():
         raise BusinessRuleError(f"Organization slug '{data.slug}' is already taken. Please choose another.")
 
-    # Check email uniqueness (across platform)
+    # Check email uniqueness (exclude soft-deleted users)
     existing_email = await db.execute(
-        select(User).where(User.email == data.email)
+        select(User).where(User.email == data.email, User.is_deleted == False)
     )
     if existing_email.scalar_one_or_none():
         raise BusinessRuleError("An account with this email already exists.")
