@@ -1465,10 +1465,12 @@ async def erp_exception_handler(request: Request, exc: ERPException):
 
 @app.exception_handler(Exception)
 async def general_exception_handler(request: Request, exc: Exception):
-    logging.error("Unhandled exception: %s", exc, exc_info=True)
+    import traceback
+    tb = traceback.format_exc()
+    logging.error("Unhandled exception: %s\n%s", exc, tb)
     return JSONResponse(
         status_code=500,
-        content={"error": "INTERNAL_ERROR", "message": "An unexpected error occurred"},
+        content={"error": "INTERNAL_ERROR", "message": str(exc), "trace": tb[-500:]},
     )
 
 
