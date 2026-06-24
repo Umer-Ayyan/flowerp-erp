@@ -225,3 +225,142 @@ async def stock_valuation_pdf(
         media_type="application/pdf",
         headers={"Content-Disposition": 'attachment; filename="stock-valuation.pdf"'},
     )
+
+
+@router.get("/balance-sheet")
+async def get_balance_sheet(
+    as_of: date = Query(default=None),
+    current_user: User = Depends(require_permissions(Permission.VIEW_FINANCE)),
+    db: AsyncSession = Depends(get_db),
+):
+    """Balance Sheet — Assets, Liabilities, Equity as of a given date."""
+    from app.modules.purchasing.models.purchase_order import PurchaseOrder, POStatus
+    from app.modules.sales.models.order import SalesOrder
+    from app.modules.finance.models.expense import Expense, ExpenseStatus
+
+    org_id = current_user.organization_id
+    today = as_of or date.today()
+
+    # ── ASSETS ───────────────────────────────────────────────────────────────
+
+    # 1. Inventory value (stock on hand)
+    inv_res = await db.execute(
+        select(func.sum(StockLevel.quantity_on_hand * StockLevel.average_cost)).where(
+            StockLevel.organization_id == org_id,
+        )
+    )
+    inventory_value = float(inv_res.scalar() or 0)
+
+    # 2. Accounts Receivable — invoices issued but not fully paid
+    ar_res = await db.execute(
+        select(func.sum(Invoice.total_amount - Invoice.paid_amount)).where(
+            Invoice.organization_id == org_id,
+            Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID]),
+            Invoice.invoice_date <= today,
+            Invoice.is_deleted == False,
+        )
+    )
+    accounts_receivable = float(ar_res.scalar() or 0)
+
+    # 3. Cash & Bank — payments received (inflows) minus payments made (outflows)
+    cash_inflow_res = await db.execute(
+        select(func.sum(Payment.amount)).where(
+            Payment.organization_id == org_id,
+            Payment.payment_type == PaymentType.RECEIPT,
+            Payment.payment_date <= today,
+            Payment.is_deleted == False,
+        )
+    )
+    cash_inflow = float(cash_inflow_res.scalar() or 0)
+
+    cash_outflow_res = await db.execute(
+        select(func.sum(Payment.amount)).where(
+            Payment.organization_id == org_id,
+            Payment.payment_type == PaymentType.PAYMENT,
+            Payment.payment_date <= today,
+            Payment.is_deleted == False,
+        )
+    )
+    cash_outflow = float(cash_outflow_res.scalar() or 0)
+    cash_and_bank = cash_inflow - cash_outflow
+
+    total_assets = inventory_value + accounts_receivable + cash_and_bank
+
+    # ── LIABILITIES ──────────────────────────────────────────────────────────
+
+    # Accounts Payable — POs received but not fully paid
+    ap_res = await db.execute(
+        select(func.sum(PurchaseOrder.total_amount - PurchaseOrder.paid_amount)).where(
+            PurchaseOrder.organization_id == org_id,
+            PurchaseOrder.status.notin_([POStatus.DRAFT, POStatus.CANCELLED]),
+            PurchaseOrder.order_date <= today,
+            PurchaseOrder.is_deleted == False,
+        )
+    )
+    accounts_payable = float(ap_res.scalar() or 0)
+    accounts_payable = max(accounts_payable, 0)
+
+    total_liabilities = accounts_payable
+
+    # ── EQUITY ───────────────────────────────────────────────────────────────
+    # Revenue (all time up to today)
+    rev_res = await db.execute(
+        select(func.sum(Invoice.total_amount)).where(
+            Invoice.organization_id == org_id,
+            Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID]),
+            Invoice.invoice_date <= today,
+            Invoice.is_deleted == False,
+        )
+    )
+    total_revenue = float(rev_res.scalar() or 0)
+
+    # COGS
+    cogs_res = await db.execute(
+        select(func.sum(StockMovement.quantity * StockMovement.unit_cost * -1)).where(
+            StockMovement.organization_id == org_id,
+            StockMovement.movement_type == "out",
+            StockMovement.reference_type == "sales_order",
+            StockMovement.created_at.cast(date) <= today,
+        )
+    )
+    cogs = float(cogs_res.scalar() or 0)
+
+    exp_res = await db.execute(
+        select(func.sum(Expense.total_amount)).where(
+            Expense.organization_id == org_id,
+            Expense.status.in_([ExpenseStatus.APPROVED, ExpenseStatus.PAID]),
+            Expense.expense_date <= today,
+            Expense.is_deleted == False,
+        )
+    )
+    total_expenses = float(exp_res.scalar() or 0)
+
+    retained_earnings = total_revenue - cogs - total_expenses
+    total_equity = retained_earnings
+
+    return {
+        "as_of": today.isoformat(),
+        "assets": {
+            "cash_and_bank": round(cash_and_bank, 2),
+            "accounts_receivable": round(accounts_receivable, 2),
+            "inventory": round(inventory_value, 2),
+            "total": round(total_assets, 2),
+        },
+        "liabilities": {
+            "accounts_payable": round(accounts_payable, 2),
+            "total": round(total_liabilities, 2),
+        },
+        "equity": {
+            "retained_earnings": round(retained_earnings, 2),
+            "total": round(total_equity, 2),
+        },
+        "total_liabilities_and_equity": round(total_liabilities + total_equity, 2),
+        "net_worth": round(total_assets - total_liabilities, 2),
+        "summary": {
+            "total_revenue": round(total_revenue, 2),
+            "cogs": round(cogs, 2),
+            "gross_profit": round(total_revenue - cogs, 2),
+            "expenses": round(total_expenses, 2),
+            "net_profit": round(retained_earnings, 2),
+        }
+    }
