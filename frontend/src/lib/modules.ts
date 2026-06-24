@@ -11,7 +11,7 @@ import {
   UserSquare2, Landmark, HeadphonesIcon, TrendingUp,
   Monitor, Stethoscope, GraduationCap, Bell, Globe, Barcode, Shield, Upload, Tag,
   CreditCard, Pill, FlaskConical, Thermometer, ShieldAlert, CheckCircle2,
-  Car, Home, Grid2X2,
+  Car, Home, Grid2X2, Scale,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -229,6 +229,7 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Purchase Orders", href: "/purchasing/purchase-orders", icon: ClipboardList },
       { label: "Goods Receipts",  href: "/purchasing/grn",             icon: Package },
       { label: "Vendors",         href: "/purchasing/vendors",         icon: Users },
+      { label: "Vendor Ledger",   href: "/purchasing/vendors",         icon: Scale },
     ],
   },
   sales: {
@@ -316,6 +317,12 @@ export const MODULE_NAV: Record<string, NavItem> = {
     label: "Reports",
     href: "/reports",
     icon: BarChart3,
+    children: [
+      { label: "Profit & Loss",     href: "/reports",                   icon: TrendingUp },
+      { label: "Balance Sheet",     href: "/reports/balance-sheet",     icon: Scale },
+      { label: "AR Aging",          href: "/reports/ar-aging",          icon: Users },
+      { label: "Stock Valuation",   href: "/reports/stock-valuation",   icon: Package },
+    ],
   },
   settings: {
     moduleKey: "settings",
