@@ -12,15 +12,16 @@ export function middleware(request: NextRequest) {
       return NextResponse.next();
     }
 
-    // Check ?key= query param
+    // Check ?key= query param — set cookie and redirect to clean URL
     const key = searchParams.get("key");
     if (key === ADMIN_SECRET) {
-      const response = NextResponse.next();
+      const cleanUrl = new URL(pathname, request.url);
+      const response = NextResponse.redirect(cleanUrl);
       response.cookies.set("admin_access", ADMIN_SECRET, {
         httpOnly: true,
         secure: true,
         sameSite: "strict",
-        maxAge: 60 * 60 * 8, // 8 hours
+        maxAge: 60 * 60 * 8,
         path: "/",
       });
       return response;
