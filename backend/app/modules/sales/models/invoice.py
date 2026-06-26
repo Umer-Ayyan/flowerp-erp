@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Numeric, Enum as SAEnum, ForeignKey, Date
+from sqlalchemy import String, Text, Numeric, Enum as SAEnum, ForeignKey, Date, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import date
 import uuid
@@ -20,8 +20,9 @@ class InvoiceStatus(str, enum.Enum):
 
 class Invoice(TenantModel):
     __tablename__ = "invoices"
+    __table_args__ = (UniqueConstraint("organization_id", "number", name="uq_invoices_org_number"),)
 
-    number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
+    number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     order_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("sales_orders.id"))
     customer_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("customers.id"), nullable=False)
     status: Mapped[InvoiceStatus] = mapped_column(SAEnum(InvoiceStatus, native_enum=False), default=InvoiceStatus.DRAFT)
