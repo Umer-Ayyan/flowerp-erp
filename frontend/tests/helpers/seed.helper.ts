@@ -114,12 +114,34 @@ export async function seedLead(token: string, slug: string) {
  * Lines require account_id (UUID), not account_code.
  * Fetches the first two accounts from the org's chart of accounts to build the entry.
  */
+async function ensureAccounts(token: string, slug: string): Promise<any[]> {
+  const needed = [
+    { code: "1000", name: "Cash",          type: "asset"   },
+    { code: "4000", name: "Sales Revenue", type: "revenue" },
+  ];
+
+  let res  = await apiGet("/finance/accounts", token, slug);
+  let list: any[] = res.items || res;
+
+  for (const acct of needed) {
+    if (!list.find((a: any) => a.code === acct.code)) {
+      try {
+        await apiPost("/finance/accounts", token, acct, slug);
+      } catch (_) { /* already exists or race — ignore */ }
+    }
+  }
+
+  // Re-fetch after any inserts
+  res  = await apiGet("/finance/accounts", token, slug);
+  list = res.items || res;
+  return list;
+}
+
 export async function seedJournalEntry(token: string, slug: string) {
   const today = new Date().toISOString().split("T")[0];
 
-  // Fetch chart of accounts to get real account UUIDs
-  const accounts = await apiGet("/finance/accounts", token, slug);
-  const list: any[] = accounts.items || accounts;
+  // Guarantee at least 2 accounts before trying to create a balanced entry
+  const list = await ensureAccounts(token, slug);
 
   if (list.length < 2) {
     throw new Error("seedJournalEntry: org has fewer than 2 accounts — cannot create balanced entry");
