@@ -1,13 +1,23 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date as date_type
 import uuid
 
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.manufacturing.models.manufacturing import WorkOrder, WorkOrderMaterial, WorkOrderStatus
+
+
+def _parse_datetime(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError:
+        # date-only string (Python ≤ 3.10 doesn't accept "YYYY-MM-DD" in datetime.fromisoformat)
+        return datetime.combine(date_type.fromisoformat(value), datetime.min.time())
 from app.modules.inventory.models.stock import MovementType
 from app.modules.inventory.models.warehouse import Warehouse
 from app.modules.inventory.services.stock_service import StockService
@@ -144,8 +154,8 @@ async def create_work_order(
         unit=payload.get("unit", "pcs"),
         status=WorkOrderStatus.DRAFT,
         notes=payload.get("notes"),
-        planned_start=datetime.fromisoformat(planned_start_raw) if planned_start_raw else None,
-        planned_end=datetime.fromisoformat(payload["planned_end"]) if payload.get("planned_end") else None,
+        planned_start=_parse_datetime(planned_start_raw),
+        planned_end=_parse_datetime(payload.get("planned_end")),
     )
     db.add(wo)
     await db.flush()
@@ -207,7 +217,7 @@ async def update_work_order(
         if field in payload:
             val = payload[field]
             if field in ["actual_start", "actual_end"] and val:
-                val = datetime.fromisoformat(val)
+                val = _parse_datetime(val)
             setattr(wo, field, val)
 
     # Auto-set actual_start when confirmed
