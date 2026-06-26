@@ -613,6 +613,51 @@ async def run_migrations():
 
         # Restaurant tables: widen table_no column (was VARCHAR(20), needs ≥22 for QA timestamps)
         "ALTER TABLE restaurant_tables ALTER COLUMN table_no TYPE VARCHAR(100)",
+
+        # Finance — journal_entries.number: replace global unique with per-org unique
+        "ALTER TABLE journal_entries DROP CONSTRAINT IF EXISTS journal_entries_number_key",
+        """DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'uq_journal_entries_org_number'
+  ) THEN
+    ALTER TABLE journal_entries
+      ADD CONSTRAINT uq_journal_entries_org_number
+      UNIQUE (organization_id, number);
+  END IF;
+END $$""",
+
+        # Finance — seed default Chart of Accounts for orgs that have none
+        """DO $$
+DECLARE
+  org_row RECORD;
+BEGIN
+  FOR org_row IN SELECT id FROM organizations WHERE is_deleted = FALSE LOOP
+    IF (SELECT COUNT(*) FROM accounts WHERE organization_id = org_row.id AND is_deleted = FALSE) = 0 THEN
+      INSERT INTO accounts
+        (id, organization_id, code, name, type, sub_type,
+         is_system, is_active, opening_balance, currency,
+         created_at, updated_at, is_deleted)
+      VALUES
+        (gen_random_uuid(), org_row.id, '1000', 'Cash',               'asset',     'cash',               TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '1010', 'Bank Account',        'asset',     'bank',               TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '1100', 'Accounts Receivable', 'asset',     'accounts_receivable',TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '1200', 'Inventory',           'asset',     'inventory',          TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '1500', 'Fixed Assets',        'asset',     'fixed_asset',        TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '2000', 'Accounts Payable',    'liability', 'accounts_payable',   TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '2100', 'Tax Payable',         'liability', 'tax_payable',        TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '2200', 'Short-Term Loans',    'liability', 'short_term_loan',    TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '3000', 'Share Capital',       'equity',    'share_capital',      TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '3100', 'Retained Earnings',   'equity',    'retained_earnings',  TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '4000', 'Sales Revenue',       'revenue',   'sales_revenue',      TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '4100', 'Other Income',        'revenue',   'other_income',       TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '5000', 'Cost of Goods Sold',  'expense',   'cost_of_goods_sold', TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '5100', 'Operating Expenses',  'expense',   'operating_expense',  TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE),
+        (gen_random_uuid(), org_row.id, '5200', 'Payroll Expense',     'expense',   'payroll_expense',    TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE);
+    END IF;
+  END LOOP;
+END $$""",
     ]
 
     # Run each migration in its own transaction so one failure doesn't block others

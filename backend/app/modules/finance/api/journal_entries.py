@@ -88,7 +88,14 @@ async def create_journal_entry(
     service = AccountService(db, current_user.organization_id)
     entry = await service.create_journal_entry(internal_data, current_user.id)
     await service.post_journal_entry(entry.id, current_user.id)
-    return {"id": str(entry.id), "number": entry.number, "status": entry.status}
+    return {
+        "id": str(entry.id),
+        "number": entry.number,
+        "reference": entry.reference_number or entry.number,
+        "status": entry.status,
+        "date": str(entry.entry_date),
+        "description": entry.description,
+    }
 
 
 @router.delete("/{entry_id}", status_code=204)

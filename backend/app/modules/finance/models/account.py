@@ -71,7 +71,7 @@ class JournalEntryStatus(str, enum.Enum):
 class JournalEntry(TenantModel):
     __tablename__ = "journal_entries"
 
-    number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
+    number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     entry_date: Mapped[date] = mapped_column(Date, nullable=False)
     status: Mapped[JournalEntryStatus] = mapped_column(SAEnum(JournalEntryStatus, native_enum=False), default=JournalEntryStatus.DRAFT)
     reference_type: Mapped[str | None] = mapped_column(String(50))
