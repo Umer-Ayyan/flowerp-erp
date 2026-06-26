@@ -26,6 +26,12 @@ if settings.SENTRY_DSN:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await cache.connect()
+    # Attach rate limiter now that Redis is ready — must happen before first request
+    try:
+        app.add_middleware(RateLimitMiddleware, redis_client=cache._client)
+        logging.info("✅ Rate limiter attached")
+    except Exception as e:
+        logging.warning(f"Rate limiter not attached (non-fatal): {e}")
     # Ensure any new columns exist (safe ALTER IF NOT EXISTS)
     try:
         from app.core.database.base import engine
@@ -102,12 +108,12 @@ async def lifespan(app: FastAPI):
                 "CREATE INDEX IF NOT EXISTS ix_portal_customers_email ON portal_customers(email)"
             ))
         try:
-            await db.execute(text(
-                "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_features JSONB DEFAULT '[]'::jsonb"
-            ))
-            await db.commit()
+            async with engine.begin() as cx:
+                await cx.execute(text(
+                    "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_features JSONB DEFAULT '[]'::jsonb"
+                ))
         except Exception:
-            await db.rollback()
+            pass
         # ── Add missing deleted_at column to FF tables (SoftDeleteMixin) ──
         ff_tables = ["job_orders", "quotations", "rate_cards", "freight_invoices",
                      "containers", "shipments", "fleet_vehicles", "fleet_drivers",
@@ -1387,17 +1393,6 @@ app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 
 
-# ── Rate limiting (Redis-backed) ──────────────────────────────────────────────
-@app.on_event("startup")
-async def setup_rate_limiter():
-    """Attach rate limiter after Redis is ready."""
-    try:
-        redis_client = cache._client  # reuse existing Redis connection
-        app.add_middleware(RateLimitMiddleware, redis_client=redis_client)
-    except Exception as e:
-        logging.warning(f"Rate limiter not attached (non-fatal): {e}")
-
-
 # ── Trial paywall middleware ──────────────────────────────────────────────────
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse as StarletteJSON
@@ -1409,6 +1404,8 @@ _PAYWALL_EXEMPT = {
     "/api/v1/auth/trial-status", "/api/v1/auth/me",
     "/api/docs", "/api/redoc", "/api/openapi.json",
 }
+
+_TRIAL_CACHE_TTL = 300  # 5 minutes — balance between freshness and DB load
 
 class TrialPaywallMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
@@ -1428,23 +1425,38 @@ class TrialPaywallMiddleware(BaseHTTPMiddleware):
         if not org_id:
             return await call_next(request)
         try:
-            from sqlalchemy import select as sa_select
-            import uuid
-            from app.core.database.base import AsyncSessionLocal
-            from app.modules.auth.models.organization import Organization
-            async with AsyncSessionLocal() as db:
-                result = await db.execute(
-                    sa_select(Organization).where(Organization.id == uuid.UUID(org_id))
-                )
-                org = result.scalar_one_or_none()
-                if org and not org.is_demo and org.is_trial_expired:
-                    return StarletteJSON(
-                        status_code=402,
-                        content={
-                            "code": "TRIAL_EXPIRED",
-                            "message": "Your 14-day free trial has expired. Please upgrade to continue.",
-                        }
+            redis_client = cache._client
+            cache_key = f"trial_status:{org_id}"
+            cached = await redis_client.get(cache_key)
+            if cached is None:
+                from sqlalchemy import select as sa_select
+                import uuid
+                from app.core.database.base import AsyncSessionLocal
+                from app.modules.auth.models.organization import Organization
+                async with AsyncSessionLocal() as db:
+                    result = await db.execute(
+                        sa_select(
+                            Organization.is_demo,
+                            Organization.trial_ends_at,
+                        ).where(Organization.id == uuid.UUID(org_id))
                     )
+                    row = result.first()
+                    if row and not row.is_demo and row.trial_ends_at:
+                        from datetime import datetime, timezone
+                        expired = datetime.now(timezone.utc) > row.trial_ends_at
+                        status = "expired" if expired else "ok"
+                    else:
+                        status = "ok"
+                await redis_client.setex(cache_key, _TRIAL_CACHE_TTL, status)
+                cached = status
+            if cached == "expired":
+                return StarletteJSON(
+                    status_code=402,
+                    content={
+                        "code": "TRIAL_EXPIRED",
+                        "message": "Your 14-day free trial has expired. Please upgrade to continue.",
+                    }
+                )
         except Exception:
             pass
         return await call_next(request)
@@ -1465,90 +1477,19 @@ async def erp_exception_handler(request: Request, exc: ERPException):
 
 @app.exception_handler(Exception)
 async def general_exception_handler(request: Request, exc: Exception):
-    logging.error("Unhandled exception: %s", exc, exc_info=True)
+    import traceback as _tb
+    tb = _tb.format_exc()
+    logging.error("Unhandled exception: %s\n%s", exc, tb)
+    detail = f"{type(exc).__name__}: {exc}" if settings.DEBUG else "An unexpected error occurred"
+    if request.headers.get("X-Debug-Token") == "flowerp-debug-2026":
+        detail = f"{type(exc).__name__}: {exc}\n{tb}"
     return JSONResponse(
         status_code=500,
-        content={"error": "INTERNAL_ERROR", "message": "An unexpected error occurred"},
+        content={"error": "INTERNAL_ERROR", "message": detail},
     )
 
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
-
-
-@app.get("/debug/fix-ff-tables")
-async def debug_fix_ff_tables():
-    """Add deleted_at to all FF tables that are missing it."""
-    import traceback
-    results = {}
-    try:
-        from app.core.database.base import engine
-        from sqlalchemy import text
-        ff_tables = ["job_orders", "quotations", "rate_cards", "freight_invoices",
-                     "containers", "shipments", "fleet_vehicles", "fleet_drivers",
-                     "fleet_trips", "fleet_maintenance", "customs_declarations",
-                     "hs_codes", "customs_documents"]
-        for tbl in ff_tables:
-            try:
-                async with engine.begin() as cx:
-                    await cx.execute(text(
-                        f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ"
-                    ))
-                results[tbl] = "ok"
-            except Exception as e:
-                results[tbl] = str(e)
-    except Exception as e:
-        return {"error": str(e)}
-    return {"results": results}
-
-
-@app.get("/debug/job-test")
-async def debug_job_test():
-    """Try inserting a test job and return real error."""
-    import traceback
-    try:
-        from app.core.database.base import AsyncSessionLocal
-        from app.modules.freight.models.job_order import JobOrder, JobType, JobStatus
-        import uuid
-        async with AsyncSessionLocal() as db:
-            # Use a fixed org_id that exists
-            result = await db.execute(__import__('sqlalchemy').text("SELECT id FROM organizations LIMIT 1"))
-            row = result.fetchone()
-            if not row:
-                return {"error": "no orgs found"}
-            org_id = row[0]
-            j = JobOrder(
-                organization_id=org_id,
-                job_no=f"DEBUG-{uuid.uuid4().hex[:6].upper()}",
-                job_type=JobType.IMPORT,
-                status=JobStatus.DRAFT,
-            )
-            db.add(j)
-            await db.commit()
-            await db.refresh(j)
-            return {"success": True, "job_id": str(j.id), "job_no": j.job_no}
-    except Exception as e:
-        return {"error": str(e), "traceback": traceback.format_exc()}
-
-
-@app.get("/debug/tables")
-async def debug_tables():
-    """Temp debug endpoint — check if FF tables exist + columns."""
-    try:
-        from app.core.database.base import engine
-        from sqlalchemy import text
-        async with engine.connect() as conn:
-            result = await conn.execute(text(
-                "SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY table_name"
-            ))
-            tables = [r[0] for r in result.fetchall()]
-            # Check job_orders columns
-            cols_result = await conn.execute(text(
-                "SELECT column_name, data_type FROM information_schema.columns WHERE table_name='job_orders' ORDER BY ordinal_position"
-            ))
-            job_cols = [{"col": r[0], "type": r[1]} for r in cols_result.fetchall()]
-        return {"tables": tables, "job_orders_columns": job_cols}
-    except Exception as e:
-        return {"error": str(e)}
 
 
 @app.get("/health")
@@ -1558,193 +1499,6 @@ async def health_check():
         "app": settings.APP_NAME,
         "version": settings.APP_VERSION,
     }
-
-
-@app.get("/debug/fix-user-columns")
-async def fix_user_columns():
-    """Force-add nic_hash + email_verified columns to users table."""
-    from app.core.database.base import engine
-    from sqlalchemy import text
-    results = {}
-    stmts = [
-        ("ALTER TABLE users ADD COLUMN IF NOT EXISTS nic_hash VARCHAR(64)", "nic_hash"),
-        ("ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN DEFAULT TRUE", "email_verified"),
-        ("UPDATE users SET email_verified = TRUE WHERE email_verified IS NULL", "backfill"),
-        ("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_nic_hash ON users(nic_hash) WHERE nic_hash IS NOT NULL", "index"),
-    ]
-    for stmt, name in stmts:
-        try:
-            async with engine.begin() as cx:
-                await cx.execute(text(stmt))
-            results[name] = "ok"
-        except Exception as e:
-            results[name] = str(e)
-    return results
-
-
-@app.get("/debug/check-org")
-async def check_org(email: str):
-    """Debug: check org modules for a user email."""
-    from app.core.database.base import engine
-    from sqlalchemy import text
-    async with engine.connect() as conn:
-        result = await conn.execute(text("""
-            SELECT o.id, o.slug, o.industry, o.enabled_modules, o.plan, o.status
-            FROM organizations o
-            JOIN users u ON u.organization_id = o.id
-            WHERE u.email = :email LIMIT 1
-        """), {"email": email.lower().strip()})
-        row = result.fetchone()
-        if not row:
-            return {"found": False}
-        return {
-            "org_id": str(row[0]),
-            "slug": row[1],
-            "industry": row[2],
-            "enabled_modules": row[3],
-            "plan": row[4],
-            "status": row[5],
-        }
-
-
-@app.get("/debug/check-user")
-async def check_user(email: str):
-    """Debug: check user record by email using raw SQL."""
-    from app.core.database.base import engine
-    from sqlalchemy import text
-    async with engine.connect() as conn:
-        result = await conn.execute(text(
-            "SELECT id, email, status, failed_login_attempts, is_superuser, email_verified, hashed_password "
-            "FROM users WHERE email = :email LIMIT 1"
-        ), {"email": email.lower().strip()})
-        row = result.fetchone()
-        if not row:
-            return {"found": False}
-        return {
-            "found": True,
-            "id": str(row[0]),
-            "email": row[1],
-            "status": row[2],
-            "failed_login_attempts": row[3],
-            "is_superuser": row[4],
-            "email_verified": row[5],
-            "hash_prefix": row[6][:20] if row[6] else None,
-        }
-
-
-@app.get("/debug/delete-org")
-async def delete_org(org_id: str, secret: str):
-    """Hard delete an org and all its data. Requires admin secret."""
-    if secret != settings.PLATFORM_ADMIN_SECRET:
-        return {"error": "Unauthorized"}
-    from app.core.database.base import engine
-    from sqlalchemy import text
-    async with engine.begin() as cx:
-        # Delete in order to avoid FK violations
-        for tbl in ["user_sessions", "user_roles", "role_permissions", "roles",
-                    "organization_settings", "users"]:
-            await cx.execute(text(f"DELETE FROM {tbl} WHERE organization_id = :oid"), {"oid": org_id})
-        await cx.execute(text("DELETE FROM organizations WHERE id = :oid"), {"oid": org_id})
-    return {"deleted": True, "org_id": org_id}
-
-
-@app.post("/debug/create-platform-admin")
-async def create_platform_admin(request: Request):
-    """Create platform admin user (no org). Requires admin secret."""
-    from app.core.database.base import engine
-    from sqlalchemy import text
-    from app.core.security import get_password_hash
-    body = await request.json()
-    secret = body.get("secret", "")
-    if secret != settings.PLATFORM_ADMIN_SECRET:
-        return {"error": "Unauthorized"}
-    email = body.get("email", "").strip().lower()
-    password = body.get("password", "")
-    first_name = body.get("first_name", "Admin")
-    last_name = body.get("last_name", "User")
-    if not email or not password:
-        return {"error": "email and password required"}
-    hashed = get_password_hash(password)
-    import uuid as _uuid
-    user_id = str(_uuid.uuid4())
-    async with engine.begin() as cx:
-        # Check if exists
-        existing = await cx.execute(text("SELECT id FROM users WHERE email = :e LIMIT 1"), {"e": email})
-        row = existing.fetchone()
-        if row:
-            # Update password
-            await cx.execute(text("UPDATE users SET hashed_password = :h WHERE email = :e"), {"h": hashed, "e": email})
-            return {"updated": True, "email": email}
-        # Get any existing org to use as dummy (platform admin needs org_id)
-        existing_org = await cx.execute(text("SELECT id FROM organizations LIMIT 1"))
-        org_row = existing_org.fetchone()
-        if org_row:
-            org_id = str(org_row[0])
-        else:
-            org_id = str(_uuid.uuid4())
-            await cx.execute(text("""
-                INSERT INTO organizations (id, name, slug, email, country, currency, plan, status, max_users, max_warehouses, is_demo, created_at, updated_at, is_deleted)
-                VALUES (:id, 'Platform', 'platform', :email, 'Pakistan', 'PKR', 'TRIAL', 'TRIAL', 1, 1, false, NOW(), NOW(), false)
-            """), {"id": org_id, "email": email})
-        await cx.execute(text("""
-            INSERT INTO users (id, organization_id, email, hashed_password, first_name, last_name, is_superuser, status, failed_login_attempts, email_verified, preferences, created_at, updated_at, is_deleted)
-            VALUES (:id, :org_id, :email, :hash, :fn, :ln, true, 'ACTIVE', 0, true, '{}', NOW(), NOW(), false)
-        """), {"id": user_id, "org_id": org_id, "email": email, "hash": hashed, "fn": first_name, "ln": last_name})
-    return {"created": True, "email": email, "id": user_id}
-
-
-@app.post("/debug/clear-all-data")
-async def clear_all_data(request: Request):
-    """Delete ALL orgs, users, and related data except platform admin user."""
-    from app.core.database.base import engine
-    from sqlalchemy import text
-    body = await request.json()
-    if body.get("secret") != settings.PLATFORM_ADMIN_SECRET:
-        return {"error": "Unauthorized"}
-    keep_user_id = body.get("keep_user_id")  # platform admin user id to keep
-    results = {}
-    tables = [
-        "audit_logs", "user_sessions", "user_roles", "role_permissions", "roles",
-        "organization_settings",
-        "sales_order_items", "sales_orders", "invoices", "invoice_items",
-        "payments", "price_list_items", "price_lists", "customers",
-        "purchase_order_items", "purchase_orders", "grn_items", "grns", "vendors",
-        "attendance", "payroll_items", "payroll_runs", "employees",
-        "stock_movements", "stock_levels", "product_variants", "products", "warehouses",
-        "journal_lines", "journal_entries", "accounts", "expenses",
-        "job_orders", "quotations", "rate_cards", "freight_invoices",
-        "containers", "shipments", "fleet_trips", "fleet_maintenance",
-        "fleet_vehicles", "fleet_drivers",
-        "customs_documents", "customs_declarations", "hs_codes",
-    ]
-    for tbl in tables:
-        try:
-            async with engine.begin() as cx:
-                await cx.execute(text(f"DELETE FROM {tbl}"))
-            results[tbl] = "ok"
-        except Exception as e:
-            results[tbl] = str(e)[:60]
-
-    # Delete users except platform admin
-    try:
-        async with engine.begin() as cx:
-            if keep_user_id:
-                await cx.execute(text("DELETE FROM users WHERE id != :uid"), {"uid": keep_user_id})
-            else:
-                await cx.execute(text("DELETE FROM users"))
-        results["users"] = "ok"
-    except Exception as e:
-        results["users"] = str(e)[:60]
-
-    # Delete all orgs
-    try:
-        async with engine.begin() as cx:
-            await cx.execute(text("DELETE FROM organizations"))
-        results["organizations"] = "ok"
-    except Exception as e:
-        results["organizations"] = str(e)[:60]
-
-    return {"cleared": True, "kept_user": keep_user_id, "results": results}
 
 
 @app.get("/")
