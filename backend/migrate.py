@@ -610,6 +610,9 @@ async def run_migrations():
              ('0207.12', 'Frozen chicken, not cut', 'kg', 35.0)
            ) AS t(code, description, unit, duty_rate)
            WHERE NOT EXISTS (SELECT 1 FROM hs_codes WHERE code = t.code AND organization_id IS NULL)""",
+
+        # Restaurant tables: widen table_no column (was VARCHAR(20), needs ≥22 for QA timestamps)
+        "ALTER TABLE restaurant_tables ALTER COLUMN table_no TYPE VARCHAR(100)",
     ]
 
     # Run each migration in its own transaction so one failure doesn't block others

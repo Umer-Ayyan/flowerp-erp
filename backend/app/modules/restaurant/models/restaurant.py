@@ -83,7 +83,7 @@ class MenuItem(TenantModel):
 class RestaurantTable(TenantModel):
     __tablename__ = "restaurant_tables"
 
-    table_no: Mapped[str] = mapped_column(String(20), nullable=False)
+    table_no: Mapped[str] = mapped_column(String(100), nullable=False)
     floor: Mapped[str | None] = mapped_column(String(50))       # Ground Floor, 1st Floor, Outdoor
     zone: Mapped[str | None] = mapped_column(String(50))        # Indoor, Outdoor, VIP
     capacity: Mapped[int] = mapped_column(Integer, default=4)
