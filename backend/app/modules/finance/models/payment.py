@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Numeric, Enum as SAEnum, ForeignKey, Date
+from sqlalchemy import String, Text, Numeric, Enum as SAEnum, ForeignKey, Date, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import date
 import uuid
@@ -33,8 +33,9 @@ class PaymentStatus(str, enum.Enum):
 
 class Payment(TenantModel):
     __tablename__ = "payments"
+    __table_args__ = (UniqueConstraint("organization_id", "number", name="uq_payments_org_number"),)
 
-    number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
+    number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     payment_type: Mapped[PaymentType] = mapped_column(SAEnum(PaymentType, native_enum=False), nullable=False)
     payment_method: Mapped[PaymentMethod] = mapped_column(SAEnum(PaymentMethod, native_enum=False), nullable=False)
     status: Mapped[PaymentStatus] = mapped_column(SAEnum(PaymentStatus, native_enum=False), default=PaymentStatus.PENDING)

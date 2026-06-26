@@ -53,9 +53,13 @@ async def run_migrations():
         "CREATE INDEX IF NOT EXISTS ix_audit_logs_org_id ON audit_logs(org_id)",
         "CREATE INDEX IF NOT EXISTS ix_audit_logs_user_id ON audit_logs(user_id)",
         "CREATE INDEX IF NOT EXISTS ix_audit_logs_action ON audit_logs(action)",
-        # employee_number uniqueness must be per-org (not global); fix the constraint
+        # number uniqueness on business documents must be per-org, not global
         "DROP INDEX IF EXISTS ix_employees_employee_number",
         "CREATE UNIQUE INDEX IF NOT EXISTS uq_employees_org_number ON employees(organization_id, employee_number)",
+        "DROP INDEX IF EXISTS ix_invoices_number",
+        "CREATE UNIQUE INDEX IF NOT EXISTS uq_invoices_org_number ON invoices(organization_id, number)",
+        "DROP INDEX IF EXISTS ix_payments_number",
+        "CREATE UNIQUE INDEX IF NOT EXISTS uq_payments_org_number ON payments(organization_id, number)",
         # Add missing columns to audit_logs (SoftDeleteMixin requires deleted_at)
         "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ",
         # Add signature column for tamper-evident audit logs
