@@ -116,8 +116,8 @@ async def lifespan(app: FastAPI):
                 await cx.execute(text(
                     "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_features JSONB DEFAULT '[]'::jsonb"
                 ))
-        except Exception:
-            pass
+        except Exception as e:
+            logging.warning("Migration skipped (non-fatal): enabled_features column: %s", e)
         # ── Add missing deleted_at column to FF tables (SoftDeleteMixin) ──
         ff_tables = ["job_orders", "quotations", "rate_cards", "freight_invoices",
                      "containers", "shipments", "fleet_vehicles", "fleet_drivers",
@@ -129,8 +129,8 @@ async def lifespan(app: FastAPI):
                     await cx.execute(text(
                         f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ"
                     ))
-            except Exception:
-                pass  # table may not exist yet, that's fine
+            except Exception as e:
+                logging.warning("Migration skipped (non-fatal): deleted_at on %s: %s", tbl, e)
         logging.info("✅ deleted_at columns ensured on FF tables")
         # ── Manufacturing tables ──────────────────────────────────────────────
         try:
@@ -270,8 +270,8 @@ async def lifespan(app: FastAPI):
             try:
                 async with engine.begin() as cx:
                     await cx.execute(text(alter_sql))
-            except Exception:
-                pass
+            except Exception as e:
+                logging.warning("Migration skipped (non-fatal): manufacturing column: %s", e)
         logging.info("✅ Manufacturing schema upgrades done")
         # ── Restaurant tables ─────────────────────────────────────────────────
         try:
@@ -1462,8 +1462,10 @@ class TrialPaywallMiddleware(BaseHTTPMiddleware):
                         "message": "Your 14-day free trial has expired. Please upgrade to continue.",
                     }
                 )
-        except Exception:
-            pass
+        except Exception as e:
+            # Trial paywall check failed — fail open so a middleware error never
+            # blocks legitimate requests. Log at warning level for visibility.
+            logging.warning("TrialPaywallMiddleware error (failing open): %s", e)
         return await call_next(request)
 
 app.add_middleware(TrialPaywallMiddleware)

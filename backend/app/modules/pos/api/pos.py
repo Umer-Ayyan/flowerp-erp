@@ -1323,8 +1323,9 @@ def _hold_dict(h: POSHold) -> dict:
     items = []
     try:
         items = json.loads(h.items) if h.items else []
-    except Exception:
-        pass
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning("POSHold %s: invalid items JSON: %s", h.id, e)
     return {
         "id": str(h.id),
         "hold_number": h.hold_number,

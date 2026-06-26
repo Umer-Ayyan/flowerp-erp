@@ -61,7 +61,7 @@ export default function PortalDashboardPage() {
     portalApi
       .get("/portal/dashboard")
       .then((res) => setData(res.data))
-      .catch(console.error)
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 

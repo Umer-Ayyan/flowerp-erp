@@ -55,7 +55,7 @@ export default function PortalOrdersPage() {
         setOrders(res.data.items);
         setTotal(res.data.total);
       })
-      .catch(console.error)
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, [page]);
 

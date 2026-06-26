@@ -97,8 +97,7 @@ self.addEventListener("sync", (event) => {
 });
 
 async function syncOfflineData() {
-  // In future: sync queued API calls from IndexedDB
-  console.log("[SW] Background sync triggered");
+  // Not yet implemented: sync queued API calls from IndexedDB
 }
 
 // Push notifications

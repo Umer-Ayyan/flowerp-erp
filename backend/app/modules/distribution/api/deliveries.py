@@ -158,8 +158,12 @@ async def update_delivery_item(
         so_service = SalesOrderService(db, current_user.organization_id)
         try:
             await so_service.mark_delivered(item.sales_order_id)
-        except Exception:
-            pass
+        except Exception as e:
+            import logging
+            logging.getLogger(__name__).warning(
+                "mark_delivered failed for sales_order %s (delivery still saved): %s",
+                item.sales_order_id, e
+            )
 
     await db.commit()
     return {"status": item.status, "message": "Updated"}
