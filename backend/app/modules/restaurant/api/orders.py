@@ -163,7 +163,7 @@ async def create_order(
         order_no=order_no,
         table_id=uuid.UUID(str(payload["table_id"])) if payload.get("table_id") else None,
         order_type=payload.get("order_type", "dine_in"),
-        status=OrderStatus.CONFIRMED,
+        status=OrderStatus.PENDING,
         customer_name=payload.get("customer_name"),
         customer_phone=payload.get("customer_phone"),
         delivery_address=payload.get("delivery_address"),
