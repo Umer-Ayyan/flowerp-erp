@@ -198,11 +198,11 @@ async def change_password(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    if not verify_password(data.current_password, current_user.password_hash):
+    if not verify_password(data.current_password, current_user.hashed_password):
         raise HTTPException(status_code=400, detail="Current password is incorrect")
     if len(data.new_password) < 8:
         raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
-    current_user.password_hash = get_password_hash(data.new_password)
+    current_user.hashed_password = get_password_hash(data.new_password)
     await db.commit()
     return {"message": "Password changed successfully"}
 

@@ -1,7 +1,7 @@
 # Core
 fastapi==0.115.0
 uvicorn[standard]==0.30.6
-python-multipart==0.0.9
+python-multipart==0.0.31
 
 # Database
 sqlalchemy==2.0.35
@@ -16,7 +16,7 @@ celery==5.4.0
 kombu==5.3.7
 
 # Auth & Security
-python-jose[cryptography]==3.3.0
+python-jose[cryptography]==3.4.0
 passlib[bcrypt]==1.7.4
 bcrypt==4.0.1
 python-decouple==3.8
@@ -28,7 +28,7 @@ email-validator==2.2.0
 
 # Storage
 boto3==1.35.29
-Pillow==10.4.0
+Pillow==12.2.0
 
 # Search
 elasticsearch[async]==8.15.1
@@ -39,7 +39,7 @@ python-dateutil==2.9.0
 pandas==2.2.3
 openpyxl==3.1.5
 reportlab==4.2.2
-Jinja2==3.1.4
+Jinja2==3.1.6
 
 # Monitoring
 sentry-sdk[fastapi]==2.14.0

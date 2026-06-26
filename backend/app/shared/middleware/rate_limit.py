@@ -13,6 +13,7 @@ RATE_RULES = [
     ("/api/v1/auth/register", 2,  3600),  # 2 registrations per hour per IP
     ("/api/v1/auth/demo",     3,  3600),  # 3 demo sessions per hour per IP
     ("/api/v1/auth/refresh",  20, 60),    # 20 refreshes per minute per IP
+    ("/api/v1/portal/login",  5,  60),    # 5 portal login attempts per minute per IP
 ]
 
 
