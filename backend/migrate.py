@@ -628,44 +628,48 @@ BEGIN
   END IF;
 END $$""",
 
-        # Finance — add per-org unique constraint on account code (enables idempotent seeding)
+        # Finance — seed standard Chart of Accounts for all orgs (per-code NOT EXISTS check)
         """DO $$
+DECLARE
+  org_row RECORD;
+  acct RECORD;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint WHERE conname = 'uq_accounts_org_code'
-  ) THEN
-    ALTER TABLE accounts ADD CONSTRAINT uq_accounts_org_code UNIQUE (organization_id, code);
-  END IF;
-END $$""",
-
-        # Finance — seed standard Chart of Accounts for all orgs (idempotent via ON CONFLICT)
-        """INSERT INTO accounts
+  FOR org_row IN SELECT id FROM organizations WHERE is_deleted = FALSE LOOP
+    FOR acct IN SELECT * FROM (VALUES
+      ('1000','Cash',               'asset',     'cash'),
+      ('1010','Bank Account',        'asset',     'bank'),
+      ('1100','Accounts Receivable', 'asset',     'accounts_receivable'),
+      ('1200','Inventory',           'asset',     'inventory'),
+      ('1500','Fixed Assets',        'asset',     'fixed_asset'),
+      ('2000','Accounts Payable',    'liability', 'accounts_payable'),
+      ('2100','Tax Payable',         'liability', 'tax_payable'),
+      ('2200','Short-Term Loans',    'liability', 'short_term_loan'),
+      ('3000','Share Capital',       'equity',    'share_capital'),
+      ('3100','Retained Earnings',   'equity',    'retained_earnings'),
+      ('4000','Sales Revenue',       'revenue',   'sales_revenue'),
+      ('4100','Other Income',        'revenue',   'other_income'),
+      ('5000','Cost of Goods Sold',  'expense',   'cost_of_goods_sold'),
+      ('5100','Operating Expenses',  'expense',   'operating_expense'),
+      ('5200','Payroll Expense',     'expense',   'payroll_expense')
+    ) AS t(code, name, acct_type, sub_type) LOOP
+      IF NOT EXISTS (
+        SELECT 1 FROM accounts
+        WHERE organization_id = org_row.id
+          AND code = acct.code
+          AND is_deleted = FALSE
+      ) THEN
+        INSERT INTO accounts
           (id, organization_id, code, name, type, sub_type,
            is_system, is_active, opening_balance, currency,
            created_at, updated_at, is_deleted)
-        SELECT
-          gen_random_uuid(), o.id, v.code, v.name, v.type, v.sub_type,
-          TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE
-        FROM organizations o
-        CROSS JOIN (VALUES
-          ('1000','Cash',               'asset',     'cash'),
-          ('1010','Bank Account',        'asset',     'bank'),
-          ('1100','Accounts Receivable', 'asset',     'accounts_receivable'),
-          ('1200','Inventory',           'asset',     'inventory'),
-          ('1500','Fixed Assets',        'asset',     'fixed_asset'),
-          ('2000','Accounts Payable',    'liability', 'accounts_payable'),
-          ('2100','Tax Payable',         'liability', 'tax_payable'),
-          ('2200','Short-Term Loans',    'liability', 'short_term_loan'),
-          ('3000','Share Capital',       'equity',    'share_capital'),
-          ('3100','Retained Earnings',   'equity',    'retained_earnings'),
-          ('4000','Sales Revenue',       'revenue',   'sales_revenue'),
-          ('4100','Other Income',        'revenue',   'other_income'),
-          ('5000','Cost of Goods Sold',  'expense',   'cost_of_goods_sold'),
-          ('5100','Operating Expenses',  'expense',   'operating_expense'),
-          ('5200','Payroll Expense',     'expense',   'payroll_expense')
-        ) AS v(code, name, type, sub_type)
-        WHERE o.is_deleted = FALSE
-        ON CONFLICT (organization_id, code) DO NOTHING""",
+        VALUES
+          (gen_random_uuid(), org_row.id, acct.code, acct.name,
+           acct.acct_type, acct.sub_type,
+           TRUE, TRUE, 0, 'PKR', NOW(), NOW(), FALSE);
+      END IF;
+    END LOOP;
+  END LOOP;
+END $$""",
     ]
 
     # Run each migration in its own transaction so one failure doesn't block others
