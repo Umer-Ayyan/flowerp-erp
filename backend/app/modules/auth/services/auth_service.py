@@ -96,7 +96,7 @@ class AuthService:
             await self.db.commit()
 
             extra_claims = {
-                "org_id": organization.id if organization else org_id_str,
+                "org_id": str(organization.id) if organization else org_id_str,
                 "org_slug": organization.slug if organization else "",
             }
             access_token = create_access_token(str(row.id), extra_claims)

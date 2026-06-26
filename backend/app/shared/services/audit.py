@@ -88,4 +88,7 @@ async def audit(
         db.add(entry)
         await db.commit()
     except Exception:
-        pass  # Never let audit logging break the app
+        try:
+            await db.rollback()
+        except Exception:
+            pass
