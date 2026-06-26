@@ -38,17 +38,19 @@ STANDARD_ACCOUNTS: list[tuple[str, str, AccountType, AccountSubType | None]] = [
 
 async def seed_chart_of_accounts(db: AsyncSession, organization_id: uuid.UUID) -> int:
     """Insert default accounts for *organization_id*. Returns count inserted (0 if already seeded)."""
-    count_result = await db.execute(
-        select(func.count()).where(
+    # Fetch codes that already exist so we can skip them (idempotent)
+    existing_result = await db.execute(
+        select(Account.code).where(
             Account.organization_id == organization_id,
             Account.is_deleted == False,
         )
     )
-    if (count_result.scalar() or 0) > 0:
-        return 0  # already seeded
+    existing_codes = {row[0] for row in existing_result.all()}
 
     inserted = 0
     for code, name, acct_type, sub_type in STANDARD_ACCOUNTS:
+        if code in existing_codes:
+            continue
         db.add(Account(
             organization_id=organization_id,
             code=code,
