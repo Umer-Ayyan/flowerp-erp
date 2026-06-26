@@ -9,3 +9,4 @@ router.include_router(accounts_router, prefix="/accounts")
 router.include_router(payments_router, prefix="/payments")
 router.include_router(expenses_router, prefix="/expenses")
 router.include_router(journal_router, prefix="/journal-entries")
+router.include_router(journal_router, prefix="/journal")  # alias used by frontend
