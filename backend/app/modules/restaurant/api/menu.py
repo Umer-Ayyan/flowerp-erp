@@ -151,9 +151,38 @@ async def create_item(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    # Resolve category: accept UUID string or plain name (find-or-create)
+    category_id_str = payload.get("category_id")
+    if category_id_str:
+        try:
+            resolved_category_id = uuid.UUID(str(category_id_str))
+        except (ValueError, AttributeError):
+            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "category_id must be a valid UUID"})
+    elif payload.get("category"):
+        cat_name = str(payload["category"])
+        cat_result = await db.execute(
+            select(MenuCategory).where(
+                MenuCategory.organization_id == current_user.organization_id,
+                MenuCategory.name == cat_name,
+            )
+        )
+        cat = cat_result.scalar_one_or_none()
+        if not cat:
+            cat = MenuCategory(organization_id=current_user.organization_id, name=cat_name)
+            db.add(cat)
+            await db.flush()
+        resolved_category_id = cat.id
+    else:
+        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "category_id or category name is required"})
+
+    if not payload.get("name"):
+        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "name is required"})
+    if payload.get("price") is None:
+        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "price is required"})
+
     item = MenuItem(
         organization_id=current_user.organization_id,
-        category_id=uuid.UUID(payload["category_id"]),
+        category_id=resolved_category_id,
         name=payload["name"],
         description=payload.get("description"),
         price=float(payload["price"]),

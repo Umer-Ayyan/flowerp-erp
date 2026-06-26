@@ -94,17 +94,22 @@ async def create_work_order(
     wo_no = payload.get("wo_no") or f"WO-{n:04d}"
 
     materials_data = payload.pop("materials", [])
+    bom_obj = None
 
-    # If BOM provided, auto-fill materials
-    if payload.get("bom_id") and not materials_data:
+    # If BOM provided, load it to auto-fill product and materials
+    if payload.get("bom_id"):
         from app.modules.manufacturing.models.manufacturing import BillOfMaterials
+        try:
+            bom_uuid = uuid.UUID(str(payload["bom_id"]))
+        except (ValueError, AttributeError):
+            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "bom_id must be a valid UUID"})
         bom_result = await db.execute(
-            select(BillOfMaterials).where(BillOfMaterials.id == uuid.UUID(payload["bom_id"]))
+            select(BillOfMaterials).where(BillOfMaterials.id == bom_uuid)
         )
-        bom = bom_result.scalar_one_or_none()
-        if bom:
-            await db.refresh(bom, ["items"])
-            qty_factor = float(payload.get("planned_qty", 1)) / (bom.quantity or 1)
+        bom_obj = bom_result.scalar_one_or_none()
+        if bom_obj and not materials_data:
+            await db.refresh(bom_obj, ["items"])
+            qty_factor = float(payload.get("planned_qty", 1)) / (bom_obj.quantity or 1)
             materials_data = [
                 {
                     "product_id": str(i.product_id),
@@ -113,20 +118,33 @@ async def create_work_order(
                     "unit": i.unit,
                     "unit_cost": i.unit_cost,
                 }
-                for i in bom.items
+                for i in bom_obj.items
             ]
+
+    # Auto-fill product_id/product_name from BOM when not provided directly
+    product_id_str = payload.get("product_id") or (str(bom_obj.product_id) if bom_obj else None)
+    product_name_str = payload.get("product_name") or payload.get("name") or (bom_obj.product_name if bom_obj else None)
+    if not product_id_str:
+        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "product_id is required (or provide bom_id to auto-fill)"})
+    try:
+        product_uuid = uuid.UUID(str(product_id_str))
+    except (ValueError, AttributeError):
+        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "product_id must be a valid UUID"})
+
+    # Accept planned_date as alias for planned_start
+    planned_start_raw = payload.get("planned_start") or payload.get("planned_date")
 
     wo = WorkOrder(
         organization_id=current_user.organization_id,
         wo_no=wo_no,
-        bom_id=uuid.UUID(payload["bom_id"]) if payload.get("bom_id") else None,
-        product_id=uuid.UUID(payload["product_id"]),
-        product_name=payload["product_name"],
+        bom_id=uuid.UUID(str(payload["bom_id"])) if payload.get("bom_id") else None,
+        product_id=product_uuid,
+        product_name=product_name_str or "",
         planned_qty=float(payload.get("planned_qty", 1)),
         unit=payload.get("unit", "pcs"),
         status=WorkOrderStatus.DRAFT,
         notes=payload.get("notes"),
-        planned_start=datetime.fromisoformat(payload["planned_start"]) if payload.get("planned_start") else None,
+        planned_start=datetime.fromisoformat(planned_start_raw) if planned_start_raw else None,
         planned_end=datetime.fromisoformat(payload["planned_end"]) if payload.get("planned_end") else None,
     )
     db.add(wo)
