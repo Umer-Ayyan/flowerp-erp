@@ -50,9 +50,12 @@ async def create_table(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    table_no = payload.get("table_no") or payload.get("name")
+    if not table_no:
+        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "table_no (or name) is required"})
     t = RestaurantTable(
         organization_id=current_user.organization_id,
-        table_no=payload["table_no"],
+        table_no=table_no,
         floor=payload.get("floor"),
         zone=payload.get("zone"),
         capacity=int(payload.get("capacity", 4)),

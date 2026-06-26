@@ -9,7 +9,7 @@ from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.restaurant.models.restaurant import (
     RestaurantOrder, OrderItem, RestaurantTable,
-    OrderStatus, TableStatus, ItemStatus, PaymentMethod
+    OrderStatus, TableStatus, ItemStatus, PaymentMethod, MenuItem
 )
 
 router = APIRouter()
@@ -131,14 +131,37 @@ async def create_order(
     n = (count.scalar() or 0) + 1
     order_no = payload.get("order_no") or f"ORD-{n:05d}"
 
-    items_data = payload.get("items", [])
+    raw_items = payload.get("items", [])
     discount_pct = float(payload.get("discount_pct", 0))
-    totals = _calc_totals(items_data, discount_pct)
+
+    # Resolve each item: auto-fill unit_price and item_name from MenuItem when missing
+    resolved_items = []
+    for i in raw_items:
+        item_dict = dict(i)
+        if i.get("menu_item_id") and (item_dict.get("unit_price") is None or item_dict.get("item_name") is None):
+            try:
+                mi_id = uuid.UUID(str(i["menu_item_id"]))
+            except (ValueError, AttributeError):
+                raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "menu_item_id must be a valid UUID"})
+            mi_result = await db.execute(select(MenuItem).where(MenuItem.id == mi_id))
+            mi = mi_result.scalar_one_or_none()
+            if mi:
+                if item_dict.get("unit_price") is None:
+                    item_dict["unit_price"] = float(mi.price)
+                if item_dict.get("item_name") is None:
+                    item_dict["item_name"] = mi.name
+        if item_dict.get("unit_price") is None:
+            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "each order item requires unit_price or a valid menu_item_id"})
+        if item_dict.get("item_name") is None:
+            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "each order item requires item_name or a valid menu_item_id"})
+        resolved_items.append(item_dict)
+
+    totals = _calc_totals(resolved_items, discount_pct)
 
     order = RestaurantOrder(
         organization_id=current_user.organization_id,
         order_no=order_no,
-        table_id=uuid.UUID(payload["table_id"]) if payload.get("table_id") else None,
+        table_id=uuid.UUID(str(payload["table_id"])) if payload.get("table_id") else None,
         order_type=payload.get("order_type", "dine_in"),
         status=OrderStatus.CONFIRMED,
         customer_name=payload.get("customer_name"),
@@ -153,12 +176,12 @@ async def create_order(
     db.add(order)
     await db.flush()
 
-    for i in items_data:
+    for i in resolved_items:
         line_total = float(i["qty"]) * float(i["unit_price"])
         db.add(OrderItem(
             organization_id=current_user.organization_id,
             order_id=order.id,
-            menu_item_id=uuid.UUID(i["menu_item_id"]) if i.get("menu_item_id") else None,
+            menu_item_id=uuid.UUID(str(i["menu_item_id"])) if i.get("menu_item_id") else None,
             item_name=i["item_name"],
             variant=i.get("variant"),
             qty=float(i["qty"]),

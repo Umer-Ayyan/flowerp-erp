@@ -74,12 +74,20 @@ async def create_bom(
     n = (count.scalar() or 0) + 1
     bom_no = payload.get("bom_no") or f"BOM-{n:04d}"
 
+    if not payload.get("product_id"):
+        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "product_id is required"})
+    try:
+        product_uuid = uuid.UUID(str(payload["product_id"]))
+    except (ValueError, AttributeError):
+        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "product_id must be a valid UUID"})
+
+    product_name = payload.get("product_name") or payload.get("name", "")
     items_data = payload.pop("items", [])
     bom = BillOfMaterials(
         organization_id=current_user.organization_id,
         bom_no=bom_no,
-        product_id=uuid.UUID(payload["product_id"]),
-        product_name=payload["product_name"],
+        product_id=product_uuid,
+        product_name=product_name,
         quantity=float(payload.get("quantity", 1)),
         unit=payload.get("unit", "pcs"),
         status=payload.get("status", BOMStatus.DRAFT),
@@ -90,11 +98,17 @@ async def create_bom(
     await db.flush()
 
     for item in items_data:
+        if not item.get("product_id"):
+            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "each BOM item requires product_id"})
+        try:
+            item_product_uuid = uuid.UUID(str(item["product_id"]))
+        except (ValueError, AttributeError):
+            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "BOM item product_id must be a valid UUID"})
         db.add(BOMItem(
             organization_id=current_user.organization_id,
             bom_id=bom.id,
-            product_id=uuid.UUID(item["product_id"]),
-            product_name=item["product_name"],
+            product_id=item_product_uuid,
+            product_name=item.get("product_name") or item.get("name", ""),
             quantity=float(item["quantity"]),
             unit=item.get("unit", "pcs"),
             unit_cost=float(item.get("unit_cost", 0)),
