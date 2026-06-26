@@ -60,5 +60,7 @@ async def delete_file(file_url: str) -> bool:
                 timeout=10,
             )
             return resp.status_code in (200, 204)
-    except Exception:
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning("Storage delete failed (non-fatal): %s", e)
         return False

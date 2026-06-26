@@ -4,7 +4,10 @@ Called when a user clicks "Load Demo Data" in Settings.
 """
 from datetime import date, timedelta
 from decimal import Decimal
+import logging
 import uuid
+
+log = logging.getLogger(__name__)
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
@@ -176,8 +179,8 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
             products.append(p)
 
         summary["products"] = len(products)
-    except Exception:
-        pass
+    except Exception as e:
+        log.warning("Demo seed skipped section products: %s", e)
 
     # ── Customers ────────────────────────────────────────────────────────────
     customer_objs: list[Customer] = []
@@ -199,8 +202,8 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
             customer_objs.append(c)
         await db.flush()
         summary["customers"] = len(customer_objs)
-    except Exception:
-        pass
+    except Exception as e:
+        log.warning("Demo seed skipped section customers: %s", e)
 
     # ── Suppliers ────────────────────────────────────────────────────────────
     vendor_objs: list[Vendor] = []
@@ -219,8 +222,8 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
             vendor_objs.append(v)
         await db.flush()
         summary["suppliers"] = len(vendor_objs)
-    except Exception:
-        pass
+    except Exception as e:
+        log.warning("Demo seed skipped section suppliers: %s", e)
 
     # ── Sales Order ──────────────────────────────────────────────────────────
     try:
@@ -280,8 +283,8 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
                 line_total=line2_total,
             ))
             summary["sales_orders"] = 1
-    except Exception:
-        pass
+    except Exception as e:
+        log.warning("Demo seed skipped section sales_orders: %s", e)
 
     # ── Purchase Order ───────────────────────────────────────────────────────
     try:
@@ -328,8 +331,8 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
                 line_total=line_total,
             ))
             summary["purchase_orders"] = 1
-    except Exception:
-        pass
+    except Exception as e:
+        log.warning("Demo seed skipped section purchase_orders: %s", e)
 
     # ── Employees ────────────────────────────────────────────────────────────
     try:
@@ -366,8 +369,8 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
                 joining_date=today - timedelta(days=90 + i * 15),
             ))
         summary["employees"] = len(EMPLOYEES)
-    except Exception:
-        pass
+    except Exception as e:
+        log.warning("Demo seed skipped section employees: %s", e)
 
     # ── Industry: Restaurant ──────────────────────────────────────────────────
     if industry == "restaurant":
@@ -429,8 +432,8 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
             summary["menu_categories"] = len(rest_categories)
             summary["menu_items"] = len(menu_items_data)
             summary["tables"] = 2
-        except Exception:
-            pass
+        except Exception as e:
+            log.warning("Demo seed skipped section restaurant: %s", e)
 
     # ── Industry: POS ────────────────────────────────────────────────────────
     elif industry == "pos":
@@ -451,8 +454,8 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
                     sort_order=sort,
                 ))
             summary["pos_categories"] = len(pos_cats)
-        except Exception:
-            pass
+        except Exception as e:
+            log.warning("Demo seed skipped section pos: %s", e)
 
     # ── Industry: Hospital ────────────────────────────────────────────────────
     elif industry == "hospital":
@@ -517,8 +520,8 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
             summary["doctors"] = len(doctors)
             summary["patients"] = len(patients_data)
             summary["appointments"] = 3
-        except Exception:
-            pass
+        except Exception as e:
+            log.warning("Demo seed skipped section hospital: %s", e)
 
     # ── Industry: School ─────────────────────────────────────────────────────
     elif industry == "school":
@@ -593,8 +596,8 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
             summary["teachers"] = len(teachers_data)
             summary["classes"] = len(classes_data)
             summary["students"] = len(student_names)
-        except Exception:
-            pass
+        except Exception as e:
+            log.warning("Demo seed skipped section school: %s", e)
 
     await db.commit()
     return summary

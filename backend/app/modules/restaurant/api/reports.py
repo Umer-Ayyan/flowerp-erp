@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
-from app.modules.restaurant.models.restaurant import RestaurantOrder, OrderItem, OrderStatus, OrderType
+from app.modules.restaurant.models.restaurant import RestaurantOrder, OrderItem, OrderStatus
 
 router = APIRouter()
 

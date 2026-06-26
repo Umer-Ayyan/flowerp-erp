@@ -2,10 +2,13 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Request
 from typing import Optional
+import logging
 import uuid
 import hmac
 import hashlib
 from datetime import datetime, timezone
+
+log = logging.getLogger(__name__)
 
 from app.modules.auth.models.audit_log import AuditLog, AuditAction
 
@@ -80,15 +83,16 @@ async def audit(
             user_agent=ua,
             success=success,
         )
-        # Store signature if column exists
+        # Store signature if column exists (column may not exist in older schemas)
         try:
             entry.signature = signature
         except Exception:
-            pass
+            pass  # intentional: signature column is optional
         db.add(entry)
         await db.commit()
-    except Exception:
+    except Exception as e:
+        log.warning("Audit log write failed (non-fatal): %s", e)
         try:
             await db.rollback()
         except Exception:
-            pass
+            pass  # intentional: rollback failure after audit failure is non-fatal

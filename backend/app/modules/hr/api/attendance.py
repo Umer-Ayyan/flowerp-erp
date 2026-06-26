@@ -39,8 +39,8 @@ async def list_attendance(
         try:
             d = date_type.fromisoformat(date)
             q = q.where(Attendance.attendance_date == d)
-        except Exception:
-            pass
+        except ValueError:
+            pass  # intentional: invalid date string — ignore filter, return all records
     if employee_id:
         q = q.where(Attendance.employee_id == employee_id)
     total = (await db.execute(select(func.count()).select_from(q.subquery()))).scalar()

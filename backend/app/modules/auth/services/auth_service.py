@@ -4,7 +4,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from fastapi import Request
 import hashlib
+import logging
 import uuid
+
+log = logging.getLogger(__name__)
 
 from app.core.security import create_access_token, create_refresh_token, verify_token, verify_password, get_password_hash
 from app.core.config import settings
@@ -147,8 +150,8 @@ class AuthService:
                         org_slug=organization.slug if organization else None,
                         detail=f"Failed attempt #{user.failed_login_attempts}",
                         request=request, success=False)
-                except Exception:
-                    pass
+                except Exception as e:
+                    log.warning("Audit log failed on LOGIN_FAILED: %s", e)
             raise UnauthorizedError("Invalid email or password")
 
         if user.status == UserStatus.LOCKED:
@@ -174,8 +177,8 @@ class AuthService:
                 user_id=_user_id, user_email=_user_email,
                 org_id=_org_id, org_slug=_org_slug,
                 detail="Successful login", request=request)
-        except Exception:
-            pass
+        except Exception as e:
+            log.warning("Audit log failed on LOGIN: %s", e)
 
         extra_claims = {
             "org_id": str(_org_id),

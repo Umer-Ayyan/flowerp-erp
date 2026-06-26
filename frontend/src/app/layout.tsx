@@ -122,9 +122,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {`
             if ('serviceWorker' in navigator) {
               window.addEventListener('load', function() {
-                navigator.serviceWorker.register('/sw.js', { scope: '/' })
-                  .then(function(reg) { console.log('[FlowERP] SW registered', reg.scope); })
-                  .catch(function(err) { console.log('[FlowERP] SW registration failed', err); });
+                navigator.serviceWorker.register('/sw.js', { scope: '/' });
               });
             }
           `}
