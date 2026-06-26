@@ -128,9 +128,11 @@ export async function seedJournalEntry(token: string, slug: string) {
   const debitAccount  = list[0].id;
   const creditAccount = list[1].id;
 
+  const ts = Date.now();
   return apiPost("/finance/journal-entries", token, {
-    entry_date:  today,
-    description: `QA Test Journal Entry ${Date.now()}`,
+    reference:   `QA-JV-${ts}`,
+    date:        today,
+    description: `QA Test Journal Entry ${ts}`,
     lines: [
       { account_id: debitAccount,  debit: 1000, credit: 0 },
       { account_id: creditAccount, debit: 0,    credit: 1000 },

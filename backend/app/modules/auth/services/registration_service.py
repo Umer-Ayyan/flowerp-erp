@@ -192,6 +192,11 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
         email_verified=False,
     )
     db.add(user)
+
+    # Seed a standard Chart of Accounts so Finance module is usable immediately
+    from app.modules.finance.services.chart_of_accounts import seed_chart_of_accounts
+    await seed_chart_of_accounts(db, org.id)
+
     await db.commit()
     await db.refresh(user)
 
