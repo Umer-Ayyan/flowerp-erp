@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Boolean, Text, Numeric, Enum as SAEnum, ForeignKey, Date, JSON
+from sqlalchemy import String, Boolean, Text, Numeric, Enum as SAEnum, ForeignKey, Date, JSON, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import date
 import uuid
@@ -48,8 +48,9 @@ class Designation(TenantModel):
 
 class Employee(TenantModel):
     __tablename__ = "employees"
+    __table_args__ = (UniqueConstraint("organization_id", "employee_number", name="uq_employees_org_number"),)
 
-    employee_number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
+    employee_number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     first_name: Mapped[str] = mapped_column(String(100), nullable=False)
     last_name: Mapped[str] = mapped_column(String(100), nullable=False)
     father_name: Mapped[str | None] = mapped_column(String(200))
