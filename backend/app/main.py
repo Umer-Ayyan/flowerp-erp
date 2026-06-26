@@ -1481,15 +1481,10 @@ async def erp_exception_handler(request: Request, exc: ERPException):
 
 @app.exception_handler(Exception)
 async def general_exception_handler(request: Request, exc: Exception):
-    import traceback as _tb
-    tb = _tb.format_exc()
-    logging.error("Unhandled exception: %s\n%s", exc, tb)
-    detail = f"{type(exc).__name__}: {exc}" if settings.DEBUG else "An unexpected error occurred"
-    if request.headers.get("X-Debug-Token") == "flowerp-debug-2026":
-        detail = f"{type(exc).__name__}: {exc}\n{tb}"
+    logging.error("Unhandled exception: %s", exc, exc_info=True)
     return JSONResponse(
         status_code=500,
-        content={"error": "INTERNAL_ERROR", "message": detail},
+        content={"error": "INTERNAL_ERROR", "message": "An unexpected error occurred"},
     )
 
 
