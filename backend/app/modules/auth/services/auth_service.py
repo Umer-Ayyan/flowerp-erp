@@ -161,27 +161,34 @@ class AuthService:
         if user.status == UserStatus.LOCKED:
             user.status = UserStatus.ACTIVE  # auto-unlock on correct password
         await self.db.commit()
+
+        # Capture scalar values before audit() — a failed audit triggers rollback
+        # which expires ORM objects; accessing user.id after expiry raises MissingGreenlet.
+        _user_id = user.id
+        _user_email = user.email
+        _org_id = organization.id
+        _org_slug = organization.slug
+
         try:
             await audit(self.db, AuditAction.LOGIN,
-                user_id=user.id, user_email=user.email,
-                org_id=organization.id if organization else None,
-                org_slug=organization.slug if organization else None,
+                user_id=_user_id, user_email=_user_email,
+                org_id=_org_id, org_slug=_org_slug,
                 detail="Successful login", request=request)
         except Exception:
             pass
 
         extra_claims = {
-            "org_id": str(organization.id),
-            "org_slug": organization.slug,
+            "org_id": str(_org_id),
+            "org_slug": _org_slug,
         }
 
-        access_token = create_access_token(str(user.id), extra_claims)
-        refresh_token = create_refresh_token(str(user.id))
+        access_token = create_access_token(str(_user_id), extra_claims)
+        refresh_token = create_refresh_token(str(_user_id))
 
         refresh_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
         session = UserSession(
-            user_id=user.id,
-            organization_id=organization.id,
+            user_id=_user_id,
+            organization_id=_org_id,
             refresh_token_hash=refresh_hash,
             ip_address=request.client.host if request else None,
             user_agent=request.headers.get("user-agent") if request else None,

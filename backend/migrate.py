@@ -53,6 +53,8 @@ async def run_migrations():
         "CREATE INDEX IF NOT EXISTS ix_audit_logs_org_id ON audit_logs(org_id)",
         "CREATE INDEX IF NOT EXISTS ix_audit_logs_user_id ON audit_logs(user_id)",
         "CREATE INDEX IF NOT EXISTS ix_audit_logs_action ON audit_logs(action)",
+        # Add missing columns to audit_logs (SoftDeleteMixin requires deleted_at)
+        "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ",
         # Add signature column for tamper-evident audit logs
         "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS signature VARCHAR(64)",
 
