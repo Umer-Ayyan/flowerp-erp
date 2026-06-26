@@ -64,9 +64,13 @@ async def lifespan(app: FastAPI):
                     success BOOLEAN DEFAULT TRUE,
                     created_at TIMESTAMPTZ DEFAULT NOW(),
                     updated_at TIMESTAMPTZ DEFAULT NOW(),
-                    is_deleted BOOLEAN DEFAULT FALSE
+                    is_deleted BOOLEAN DEFAULT FALSE,
+                    deleted_at TIMESTAMPTZ
                 )
             """))
+            await conn.execute(text(
+                "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ"
+            ))
             await conn.execute(text(
                 "CREATE INDEX IF NOT EXISTS ix_audit_logs_org_id ON audit_logs(org_id)"
             ))
