@@ -1,7 +1,7 @@
 from pydantic_settings import BaseSettings
 from pydantic import AnyHttpUrl, validator
 from typing import List, Optional
-import secrets
+import os
 
 
 class Settings(BaseSettings):
@@ -9,9 +9,16 @@ class Settings(BaseSettings):
     APP_NAME: str = "FlowERP"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
-    SECRET_KEY: str = secrets.token_urlsafe(32)
+    SECRET_KEY: str
     API_V1_STR: str = "/api/v1"
-    ALLOWED_HOSTS: List[str] = ["*"]
+    # In production set ALLOWED_HOSTS as a comma-separated env var, e.g.:
+    # ALLOWED_HOSTS=https://flowerp.suvora.tech,https://app.flowerp.com
+    ALLOWED_HOSTS: List[str] = ["*"] if os.getenv("DEBUG", "false").lower() == "true" else [
+        "https://flowerp.suvora.tech",
+        "https://app.flowerp.com",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
 
     # Database
     DATABASE_URL: str
@@ -34,7 +41,7 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
 
     # Supabase Storage
-    SUPABASE_URL: str = "https://bcepzguhwgaybmninayg.supabase.co"
+    SUPABASE_URL: str = ""  # Set via SUPABASE_URL env var in Render
     SUPABASE_SERVICE_KEY: Optional[str] = None
     SUPABASE_STORAGE_BUCKET: str = "flowerp-docs"
 

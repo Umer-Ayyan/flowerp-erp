@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Integer, Boolean, ForeignKey, Date
+from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Date
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime, date
 import uuid
@@ -17,7 +17,7 @@ class Teacher(TenantModel):
     email: Mapped[str | None] = mapped_column(String(200))
     qualification: Mapped[str | None] = mapped_column(String(200))
     join_date: Mapped[date | None] = mapped_column(Date)
-    salary: Mapped[float] = mapped_column(Float, default=0)
+    salary: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
     status: Mapped[str] = mapped_column(String(20), default="active")
 
 
@@ -58,10 +58,10 @@ class FeeCollection(TenantModel):
     receipt_number: Mapped[str] = mapped_column(String(20), nullable=False)
     student_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("school_students.id"), nullable=False)
     month: Mapped[str] = mapped_column(String(50), nullable=False)
-    amount: Mapped[float] = mapped_column(Float, default=0.0)
-    paid_amount: Mapped[float] = mapped_column(Float, default=0.0)
-    discount: Mapped[float] = mapped_column(Float, default=0.0)
-    balance: Mapped[float] = mapped_column(Float, default=0.0)
+    amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    paid_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    discount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    balance: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
     payment_date: Mapped[date | None] = mapped_column(Date)
     payment_method: Mapped[str | None] = mapped_column(String(50))
     status: Mapped[str] = mapped_column(String(20), default="unpaid")
@@ -88,10 +88,10 @@ class TeacherPayroll(TenantModel):
 
     teacher_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("school_teachers.id"), nullable=False)
     month: Mapped[str] = mapped_column(String(20), nullable=False)
-    basic_salary: Mapped[float] = mapped_column(Float, default=0)
-    allowances: Mapped[float] = mapped_column(Float, default=0)
-    deductions: Mapped[float] = mapped_column(Float, default=0)
-    net_salary: Mapped[float] = mapped_column(Float, default=0)
+    basic_salary: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    allowances: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    deductions: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    net_salary: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
     payment_date: Mapped[date | None] = mapped_column(Date)
     payment_method: Mapped[str] = mapped_column(String(30), default="bank")
     status: Mapped[str] = mapped_column(String(20), default="pending")

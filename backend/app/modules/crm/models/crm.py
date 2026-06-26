@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Integer, Boolean, ForeignKey, Enum as SAEnum, Date, DateTime, JSON
+from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Enum as SAEnum, Date, DateTime, JSON
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime, date
 import uuid
@@ -126,7 +126,7 @@ class Lead(TenantModel):
     pipeline_stage: Mapped[int] = mapped_column(Integer, default=0)  # stage index
 
     # Deal value
-    value: Mapped[float] = mapped_column(Float, default=0.0)
+    value: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
     currency: Mapped[str] = mapped_column(String(10), default="PKR")
     probability: Mapped[int] = mapped_column(Integer, default=20)  # 0-100 %
     expected_close_date: Mapped[date | None] = mapped_column(Date, nullable=True)

@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Integer, Boolean, ForeignKey, Enum as SAEnum, Date, DateTime, JSON
+from sqlalchemy import String, Text, Numeric, Integer, Boolean, ForeignKey, Enum as SAEnum, Date, DateTime, JSON
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime, date
 import uuid
@@ -67,7 +67,7 @@ class ServiceContract(TenantModel):
 
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
-    value: Mapped[float] = mapped_column(Float, default=0.0)
+    value: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
     billing_cycle: Mapped[str] = mapped_column(String(20), default="monthly")  # monthly, quarterly, yearly, one_time
     payment_terms: Mapped[int] = mapped_column(Integer, default=30)
 
@@ -124,13 +124,13 @@ class JobCard(TenantModel):
 
     # Billing
     is_billable: Mapped[bool] = mapped_column(Boolean, default=True)
-    labour_cost: Mapped[float] = mapped_column(Float, default=0.0)
-    parts_cost: Mapped[float] = mapped_column(Float, default=0.0)
-    travel_cost: Mapped[float] = mapped_column(Float, default=0.0)
-    other_cost: Mapped[float] = mapped_column(Float, default=0.0)
-    discount: Mapped[float] = mapped_column(Float, default=0.0)
-    tax_amount: Mapped[float] = mapped_column(Float, default=0.0)
-    total_amount: Mapped[float] = mapped_column(Float, default=0.0)
+    labour_cost: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    parts_cost: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    travel_cost: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    other_cost: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    discount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    tax_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    total_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
     invoice_no: Mapped[str | None] = mapped_column(String(50))
     is_invoiced: Mapped[bool] = mapped_column(Boolean, default=False)
 
@@ -153,11 +153,11 @@ class JobCardItem(TenantModel):
     item_type: Mapped[ServiceItemType] = mapped_column(SAEnum(ServiceItemType, native_enum=False), default=ServiceItemType.LABOUR)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
-    qty: Mapped[float] = mapped_column(Float, default=1.0)
+    qty: Mapped[float] = mapped_column(Numeric(14, 4), default=1.0)
     unit: Mapped[str] = mapped_column(String(20), default="unit")
-    unit_price: Mapped[float] = mapped_column(Float, default=0.0)
-    discount: Mapped[float] = mapped_column(Float, default=0.0)
-    line_total: Mapped[float] = mapped_column(Float, default=0.0)
+    unit_price: Mapped[float] = mapped_column(Numeric(14, 4), default=0.0)
+    discount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    line_total: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
     from_inventory: Mapped[bool] = mapped_column(Boolean, default=False)
     product_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
 

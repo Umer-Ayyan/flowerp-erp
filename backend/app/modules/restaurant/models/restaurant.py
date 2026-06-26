@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Integer, Boolean, ForeignKey, Enum as SAEnum, JSON
+from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Enum as SAEnum, JSON
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime
 import uuid
@@ -65,9 +65,9 @@ class MenuItem(TenantModel):
     category_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("menu_categories.id"), nullable=False)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
-    price: Mapped[float] = mapped_column(Float, nullable=False)
-    cost: Mapped[float] = mapped_column(Float, default=0.0)
-    tax_rate: Mapped[float] = mapped_column(Float, default=0.0)   # percentage
+    price: Mapped[float] = mapped_column(Numeric(14, 4), nullable=False)
+    cost: Mapped[float] = mapped_column(Numeric(14, 4), default=0.0)
+    tax_rate: Mapped[float] = mapped_column(Numeric(5, 2), default=0.0)   # percentage
     is_available: Mapped[bool] = mapped_column(Boolean, default=True)
     is_vegetarian: Mapped[bool] = mapped_column(Boolean, default=False)
     preparation_time: Mapped[int | None] = mapped_column(Integer)  # minutes
@@ -110,12 +110,12 @@ class RestaurantOrder(TenantModel):
     notes: Mapped[str | None] = mapped_column(Text)
 
     # Financials
-    subtotal: Mapped[float] = mapped_column(Float, default=0.0)
-    discount_pct: Mapped[float] = mapped_column(Float, default=0.0)
-    discount_amount: Mapped[float] = mapped_column(Float, default=0.0)
-    tax_amount: Mapped[float] = mapped_column(Float, default=0.0)
-    total: Mapped[float] = mapped_column(Float, default=0.0)
-    paid_amount: Mapped[float] = mapped_column(Float, default=0.0)
+    subtotal: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    discount_pct: Mapped[float] = mapped_column(Numeric(5, 2), default=0.0)
+    discount_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    tax_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    total: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    paid_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
     payment_method: Mapped[PaymentMethod | None] = mapped_column(SAEnum(PaymentMethod, native_enum=False), nullable=True)
     paid_at: Mapped[datetime | None] = mapped_column(nullable=True)
 
@@ -130,11 +130,11 @@ class OrderItem(TenantModel):
     menu_item_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("menu_items.id"), nullable=True)
     item_name: Mapped[str] = mapped_column(String(255), nullable=False)
     variant: Mapped[str | None] = mapped_column(String(100))
-    qty: Mapped[float] = mapped_column(Float, nullable=False)
-    unit_price: Mapped[float] = mapped_column(Float, nullable=False)
-    discount: Mapped[float] = mapped_column(Float, default=0.0)
-    tax_rate: Mapped[float] = mapped_column(Float, default=0.0)
-    line_total: Mapped[float] = mapped_column(Float, nullable=False)
+    qty: Mapped[float] = mapped_column(Numeric(14, 4), nullable=False)
+    unit_price: Mapped[float] = mapped_column(Numeric(14, 4), nullable=False)
+    discount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    tax_rate: Mapped[float] = mapped_column(Numeric(5, 2), default=0.0)
+    line_total: Mapped[float] = mapped_column(Numeric(14, 2), nullable=False)
     notes: Mapped[str | None] = mapped_column(String(255))
     status: Mapped[ItemStatus] = mapped_column(SAEnum(ItemStatus, native_enum=False), default=ItemStatus.PENDING)
     kot_sent: Mapped[bool] = mapped_column(Boolean, default=False)
