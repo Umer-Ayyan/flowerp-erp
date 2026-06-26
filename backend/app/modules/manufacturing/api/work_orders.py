@@ -119,12 +119,12 @@ async def create_work_order(
         bom_obj = bom_result.scalar_one_or_none()
         if bom_obj and not materials_data:
             await db.refresh(bom_obj, ["items"])
-            qty_factor = float(payload.get("planned_qty", 1)) / (bom_obj.quantity or 1)
+            qty_factor = float(payload.get("planned_qty", 1)) / float(bom_obj.quantity or 1)
             materials_data = [
                 {
                     "product_id": str(i.product_id),
-                    "product_name": i.product_name,
-                    "required_qty": i.quantity * qty_factor,
+                    "product_name": i.product_name or "",
+                    "required_qty": float(i.quantity) * qty_factor,
                     "unit": i.unit,
                     "unit_cost": i.unit_cost,
                 }
