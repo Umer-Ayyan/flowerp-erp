@@ -53,3 +53,9 @@ mobile/dist/
 *.pem
 *.key
 infrastructure/nginx/certs/
+
+# Playwright
+playwright-report/
+test-results/
+.env.test
+.pw-tokens.json

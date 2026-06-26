@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Integer, Boolean, ForeignKey, Date, DateTime
+from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Date, DateTime
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime, date
 import uuid
@@ -63,7 +63,7 @@ class OPDVisit(TenantModel):
     diagnosis: Mapped[str | None] = mapped_column(Text)
     prescription: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
-    fee_amount: Mapped[float] = mapped_column(Float, default=0.0)
+    fee_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
     status: Mapped[str] = mapped_column(String(20), default="waiting")
 
     patient: Mapped["Patient"] = relationship("Patient", back_populates="opd_visits")
@@ -86,8 +86,8 @@ class IPDAdmission(TenantModel):
     discharge_date: Mapped[datetime | None] = mapped_column()
     diagnosis: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
-    daily_rate: Mapped[float] = mapped_column(Float, default=0.0)
-    total_charges: Mapped[float] = mapped_column(Float, default=0.0)
+    daily_rate: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
+    total_charges: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
     status: Mapped[str] = mapped_column(String(20), default="admitted")
 
     patient: Mapped["Patient"] = relationship("Patient", back_populates="ipd_admissions")
@@ -105,7 +105,7 @@ class LabTest(TenantModel):
     result: Mapped[str | None] = mapped_column(Text)
     normal_range: Mapped[str | None] = mapped_column(String(100))
     status: Mapped[str] = mapped_column(String(20), default="pending")
-    fee: Mapped[float] = mapped_column(Float, default=0.0)
+    fee: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
 
     patient: Mapped["Patient"] = relationship("Patient", back_populates="lab_tests")
     visit: Mapped["OPDVisit | None"] = relationship("OPDVisit", back_populates="lab_tests")
@@ -120,7 +120,7 @@ class Doctor(TenantModel):
     phone: Mapped[str | None] = mapped_column(String(30))
     email: Mapped[str | None] = mapped_column(String(200))
     qualification: Mapped[str | None] = mapped_column(String(300))
-    consultation_fee: Mapped[float] = mapped_column(Float, default=0)
+    consultation_fee: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
     availability: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(20), default="active")
 
@@ -136,7 +136,7 @@ class Appointment(TenantModel):
     type: Mapped[str] = mapped_column(String(30), default="opd")
     status: Mapped[str] = mapped_column(String(20), default="scheduled")
     notes: Mapped[str | None] = mapped_column(Text)
-    fee: Mapped[float] = mapped_column(Float, default=0)
+    fee: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
 
     patient: Mapped["Patient"] = relationship("Patient", foreign_keys=[patient_id])
     doctor: Mapped["Doctor"] = relationship("Doctor", foreign_keys=[doctor_id])
@@ -148,7 +148,7 @@ class Ward(TenantModel):
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     ward_type: Mapped[str | None] = mapped_column(String(50))
     total_beds: Mapped[int] = mapped_column(Integer, default=0)
-    daily_rate: Mapped[float] = mapped_column(Float, default=0)
+    daily_rate: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
 
     beds: Mapped[list["Bed"]] = relationship("Bed", back_populates="ward")
 
@@ -172,9 +172,9 @@ class Pharmacy(TenantModel):
     generic_name: Mapped[str | None] = mapped_column(String(255))
     category: Mapped[str | None] = mapped_column(String(100))
     unit: Mapped[str | None] = mapped_column(String(30))
-    stock_qty: Mapped[float] = mapped_column(Float, default=0)
-    reorder_level: Mapped[float] = mapped_column(Float, default=10)
-    unit_price: Mapped[float] = mapped_column(Float, default=0)
+    stock_qty: Mapped[float] = mapped_column(Numeric(14, 4), default=0)
+    reorder_level: Mapped[float] = mapped_column(Numeric(14, 4), default=10)
+    unit_price: Mapped[float] = mapped_column(Numeric(14, 4), default=0)
     expiry_date: Mapped[date | None] = mapped_column(Date)
     batch_number: Mapped[str | None] = mapped_column(String(50))
     manufacturer: Mapped[str | None] = mapped_column(String(200))
@@ -204,7 +204,7 @@ class PrescriptionItem(TenantModel):
     medicine_name: Mapped[str] = mapped_column(String(255), nullable=False)
     dosage: Mapped[str | None] = mapped_column(String(100))
     duration: Mapped[str | None] = mapped_column(String(50))
-    qty_dispensed: Mapped[float] = mapped_column(Float, default=0)
+    qty_dispensed: Mapped[float] = mapped_column(Numeric(14, 4), default=0)
     dispensed: Mapped[bool] = mapped_column(Boolean, default=False)
 
     prescription: Mapped["Prescription"] = relationship("Prescription", back_populates="items")
@@ -218,12 +218,12 @@ class Bill(TenantModel):
     patient_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"))
     admission_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_ipd_admissions.id"), nullable=True)
     bill_date: Mapped[date | None] = mapped_column(Date)
-    subtotal: Mapped[float] = mapped_column(Float, default=0)
-    discount: Mapped[float] = mapped_column(Float, default=0)
-    tax: Mapped[float] = mapped_column(Float, default=0)
-    total: Mapped[float] = mapped_column(Float, default=0)
-    paid_amount: Mapped[float] = mapped_column(Float, default=0)
-    balance: Mapped[float] = mapped_column(Float, default=0)
+    subtotal: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    discount: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    tax: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    total: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    paid_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    balance: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
     payment_method: Mapped[str] = mapped_column(String(30), default="cash")
     status: Mapped[str] = mapped_column(String(20), default="pending")
     notes: Mapped[str | None] = mapped_column(Text)
@@ -239,9 +239,9 @@ class BillItem(TenantModel):
     bill_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_bills.id"))
     description: Mapped[str] = mapped_column(String(300), nullable=False)
     category: Mapped[str | None] = mapped_column(String(50))
-    qty: Mapped[float] = mapped_column(Float, default=1)
-    unit_price: Mapped[float] = mapped_column(Float, default=0)
-    total: Mapped[float] = mapped_column(Float, default=0)
+    qty: Mapped[float] = mapped_column(Numeric(14, 4), default=1)
+    unit_price: Mapped[float] = mapped_column(Numeric(14, 4), default=0)
+    total: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
 
     bill: Mapped["Bill"] = relationship("Bill", back_populates="items")
 
@@ -269,9 +269,9 @@ class DoctorPayroll(TenantModel):
     doctor_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_doctors.id"))
     month: Mapped[str] = mapped_column(String(20), nullable=False)
     consultations_count: Mapped[int] = mapped_column(Integer, default=0)
-    consultation_revenue: Mapped[float] = mapped_column(Float, default=0)
-    fixed_salary: Mapped[float] = mapped_column(Float, default=0)
-    total_amount: Mapped[float] = mapped_column(Float, default=0)
+    consultation_revenue: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    fixed_salary: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
+    total_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
     status: Mapped[str] = mapped_column(String(20), default="pending")
     payment_date: Mapped[date | None] = mapped_column(Date)
 

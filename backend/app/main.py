@@ -1232,7 +1232,8 @@ async def lifespan(app: FastAPI):
                     )
                 """))
             # New school tables
-            await cx.execute(text("""
+            async with engine.begin() as cx:
+                await cx.execute(text("""
                 CREATE TABLE IF NOT EXISTS school_teachers (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1251,7 +1252,7 @@ async def lifespan(app: FastAPI):
                     deleted_at TIMESTAMPTZ
                 )
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 CREATE TABLE IF NOT EXISTS school_classes (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1265,25 +1266,25 @@ async def lifespan(app: FastAPI):
                     deleted_at TIMESTAMPTZ
                 )
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 ALTER TABLE school_students ADD COLUMN IF NOT EXISTS class_id UUID REFERENCES school_classes(id)
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 ALTER TABLE school_students ADD COLUMN IF NOT EXISTS roll_number VARCHAR(20)
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 ALTER TABLE school_students ADD COLUMN IF NOT EXISTS photo_url VARCHAR(500)
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 ALTER TABLE school_fee_collections ADD COLUMN IF NOT EXISTS voucher_number VARCHAR(30)
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 ALTER TABLE school_fee_collections ADD COLUMN IF NOT EXISTS due_date DATE
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 ALTER TABLE school_fee_collections ADD COLUMN IF NOT EXISTS fee_type VARCHAR(30) DEFAULT 'tuition'
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 CREATE TABLE IF NOT EXISTS school_teacher_payroll (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1303,7 +1304,7 @@ async def lifespan(app: FastAPI):
                     deleted_at TIMESTAMPTZ
                 )
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 CREATE TABLE IF NOT EXISTS school_subjects (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1319,7 +1320,7 @@ async def lifespan(app: FastAPI):
                     deleted_at TIMESTAMPTZ
                 )
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 CREATE TABLE IF NOT EXISTS school_timetable (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1336,7 +1337,7 @@ async def lifespan(app: FastAPI):
                     deleted_at TIMESTAMPTZ
                 )
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 CREATE TABLE IF NOT EXISTS school_exams (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1351,7 +1352,7 @@ async def lifespan(app: FastAPI):
                     deleted_at TIMESTAMPTZ
                 )
             """))
-            await cx.execute(text("""
+                await cx.execute(text("""
                 CREATE TABLE IF NOT EXISTS school_exam_results (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
