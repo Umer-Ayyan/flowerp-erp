@@ -660,6 +660,14 @@ END $$""",
                  AND a.code = v.code
                  AND a.is_deleted = FALSE
              )""",
+
+        # Sprint 6.1 P1 — FK indexes validated by EXPLAIN ANALYZE (2026-06-27)
+        # journal_entry_lines: entry_id used in N+1 inner query (1 query per entry in list)
+        "CREATE INDEX IF NOT EXISTS ix_journal_entry_lines_entry_id ON journal_entry_lines(entry_id)",
+        # invoice_items: invoice_id FK has no index — seq scan on every invoice detail fetch
+        "CREATE INDEX IF NOT EXISTS ix_invoice_items_invoice_id ON invoice_items(invoice_id)",
+        # sales_order_items: order_id FK has no index — seq scan on every order detail fetch
+        "CREATE INDEX IF NOT EXISTS ix_sales_order_items_order_id ON sales_order_items(order_id)",
     ]
 
     # Run each migration in its own transaction so one failure doesn't block others

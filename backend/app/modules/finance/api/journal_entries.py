@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete as sql_delete
+from sqlalchemy.orm import selectinload
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import date
@@ -41,14 +42,14 @@ async def list_journal_entries(
     result = await db.execute(
         select(JournalEntry)
         .where(JournalEntry.organization_id == current_user.organization_id)
+        .options(selectinload(JournalEntry.lines))
         .order_by(JournalEntry.created_at.desc())
         .limit(limit)
     )
     entries = result.scalars().all()
     items = []
     for e in entries:
-        lines_result = await db.execute(select(JournalEntryLine).where(JournalEntryLine.entry_id == e.id))
-        lines = lines_result.scalars().all()
+        lines = e.lines
         total_debit = sum(l.debit_amount for l in lines)
         total_credit = sum(l.credit_amount for l in lines)
         items.append({
