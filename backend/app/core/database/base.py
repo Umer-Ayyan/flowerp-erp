@@ -13,10 +13,9 @@ engine = create_async_engine(
     settings.DATABASE_URL_ASYNC,
     poolclass=NullPool,
     echo=settings.DEBUG,
-    # Supabase uses PgBouncer in transaction mode; asyncpg prepared statements
-    # are not preserved across transactions, causing InterfaceError on any
-    # request that executes more than one SQL statement.
-    connect_args={"prepare_threshold": None},
+    # Supabase uses PgBouncer in transaction mode; disable prepared statement
+    # cache so asyncpg doesn't try to reuse statements across transactions.
+    connect_args={"statement_cache_size": 0},
 )
 
 AsyncSessionLocal = async_sessionmaker(
