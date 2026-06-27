@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Boolean, JSON, ForeignKey, Enum as SAEnum, Text
+from sqlalchemy import String, Boolean, JSON, ForeignKey, Enum as SAEnum, Text, DateTime
 from sqlalchemy.dialects.postgresql import UUID, ARRAY
 from datetime import datetime
 import uuid
@@ -52,9 +52,9 @@ class User(TenantModel):
     is_superuser: Mapped[bool] = mapped_column(Boolean, default=False)
     nic_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True)
     email_verified: Mapped[bool] = mapped_column(Boolean, default=True)
-    last_login_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     failed_login_attempts: Mapped[int] = mapped_column(default=0)
-    password_changed_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     preferences: Mapped[dict] = mapped_column(JSON, default=dict)
 
     organization: Mapped["Organization"] = relationship(
