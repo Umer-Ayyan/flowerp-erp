@@ -8,15 +8,15 @@ from app.core.database import TenantModel
 
 
 class MovementType(str, enum.Enum):
-    IN = "in"                          # Stock received
-    OUT = "out"                        # Stock issued/sold
-    ADJUSTMENT_IN = "adjustment_in"    # Manual increase
+    IN = "in"  # Stock received
+    OUT = "out"  # Stock issued/sold
+    ADJUSTMENT_IN = "adjustment_in"  # Manual increase
     ADJUSTMENT_OUT = "adjustment_out"  # Manual decrease
-    TRANSFER_IN = "transfer_in"        # Received from another warehouse
-    TRANSFER_OUT = "transfer_out"      # Sent to another warehouse
-    RETURN_IN = "return_in"            # Customer return
-    RETURN_OUT = "return_out"          # Returned to vendor
-    OPENING = "opening"                # Opening balance
+    TRANSFER_IN = "transfer_in"  # Received from another warehouse
+    TRANSFER_OUT = "transfer_out"  # Sent to another warehouse
+    RETURN_IN = "return_in"  # Customer return
+    RETURN_OUT = "return_out"  # Returned to vendor
+    OPENING = "opening"  # Opening balance
 
 
 class AdjustmentReason(str, enum.Enum):
@@ -39,13 +39,16 @@ class TransferStatus(str, enum.Enum):
 
 class StockLevel(TenantModel):
     """Current stock quantity per product per warehouse."""
-    __tablename__ = "stock_levels"
-    __table_args__ = (
-        CheckConstraint("quantity_on_hand >= 0 OR TRUE", name="check_stock_nonnegative"),
-    )
 
-    product_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("products.id"), nullable=False, index=True)
-    warehouse_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False, index=True)
+    __tablename__ = "stock_levels"
+    __table_args__ = (CheckConstraint("quantity_on_hand >= 0 OR TRUE", name="check_stock_nonnegative"),)
+
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("products.id"), nullable=False, index=True
+    )
+    warehouse_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False, index=True
+    )
     location_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("warehouse_locations.id"))
     quantity_on_hand: Mapped[float] = mapped_column(Numeric(14, 4), default=0)
     quantity_reserved: Mapped[float] = mapped_column(Numeric(14, 4), default=0)  # Allocated to orders
@@ -62,10 +65,15 @@ class StockLevel(TenantModel):
 
 class StockMovement(TenantModel):
     """Immutable audit log of every stock change."""
+
     __tablename__ = "stock_movements"
 
-    product_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("products.id"), nullable=False, index=True)
-    warehouse_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False, index=True)
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("products.id"), nullable=False, index=True
+    )
+    warehouse_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False, index=True
+    )
     location_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("warehouse_locations.id"))
     movement_type: Mapped[MovementType] = mapped_column(SAEnum(MovementType, native_enum=False), nullable=False)
     quantity: Mapped[float] = mapped_column(Numeric(14, 4), nullable=False)
@@ -96,7 +104,9 @@ class StockAdjustment(TenantModel):
 class StockAdjustmentItem(TenantModel):
     __tablename__ = "stock_adjustment_items"
 
-    adjustment_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("stock_adjustments.id"), nullable=False)
+    adjustment_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("stock_adjustments.id"), nullable=False
+    )
     product_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("products.id"), nullable=False)
     quantity_system: Mapped[float] = mapped_column(Numeric(14, 4), nullable=False)
     quantity_actual: Mapped[float] = mapped_column(Numeric(14, 4), nullable=False)
@@ -112,9 +122,13 @@ class StockTransfer(TenantModel):
     __tablename__ = "stock_transfers"
 
     number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
-    from_warehouse_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False)
+    from_warehouse_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False
+    )
     to_warehouse_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False)
-    status: Mapped[TransferStatus] = mapped_column(SAEnum(TransferStatus, native_enum=False), default=TransferStatus.DRAFT)
+    status: Mapped[TransferStatus] = mapped_column(
+        SAEnum(TransferStatus, native_enum=False), default=TransferStatus.DRAFT
+    )
     notes: Mapped[str | None] = mapped_column(Text)
     expected_date: Mapped[str | None] = mapped_column(String(30))
     dispatched_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))

@@ -13,7 +13,9 @@ class PaginationParams:
     def __init__(
         self,
         page: int = Query(1, ge=1, description="Page number"),
-        page_size: int = Query(settings.DEFAULT_PAGE_SIZE, ge=1, le=settings.MAX_PAGE_SIZE, description="Items per page"),
+        page_size: int = Query(
+            settings.DEFAULT_PAGE_SIZE, ge=1, le=settings.MAX_PAGE_SIZE, description="Items per page"
+        ),
         search: Optional[str] = Query(None, description="Search query"),
         sort_by: Optional[str] = Query(None, description="Sort field"),
         sort_order: Optional[str] = Query("asc", pattern="^(asc|desc)$"),

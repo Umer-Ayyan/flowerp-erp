@@ -1,13 +1,18 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func
 from datetime import datetime, timezone, date
 import uuid
 
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
-from app.modules.automotive.models.automotive import AutomotiveVehicle as Vehicle, AutomotiveJobCard as JobCard, AutomotiveJobCardItem as JobCardItem, SparePart
+from app.modules.automotive.models.automotive import (
+    AutomotiveVehicle as Vehicle,
+    AutomotiveJobCard as JobCard,
+    AutomotiveJobCardItem as JobCardItem,
+    SparePart,
+)
 
 router = APIRouter()
 
@@ -90,14 +95,19 @@ def _part_dict(p: SparePart) -> dict:
 
 # ── Vehicles ──────────────────────────────────────────────────────────────────
 
+
 @router.get("/vehicles")
 async def list_vehicles(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Vehicle).where(Vehicle.tenant_id == current_user.tenant_id).order_by(Vehicle.created_at.desc()))
+    result = await db.execute(
+        select(Vehicle).where(Vehicle.tenant_id == current_user.tenant_id).order_by(Vehicle.created_at.desc())
+    )
     return [_vehicle_dict(v) for v in result.scalars()]
 
 
 @router.post("/vehicles")
-async def create_vehicle(data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def create_vehicle(
+    data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     v = Vehicle(
         tenant_id=current_user.tenant_id,
         reg_number=data.get("reg_number", ""),
@@ -118,8 +128,12 @@ async def create_vehicle(data: dict, db: AsyncSession = Depends(get_db), current
 
 
 @router.get("/vehicles/{vehicle_id}")
-async def get_vehicle(vehicle_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Vehicle).where(Vehicle.id == uuid.UUID(vehicle_id), Vehicle.tenant_id == current_user.tenant_id))
+async def get_vehicle(
+    vehicle_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(Vehicle).where(Vehicle.id == uuid.UUID(vehicle_id), Vehicle.tenant_id == current_user.tenant_id)
+    )
     v = result.scalar_one_or_none()
     if not v:
         raise HTTPException(404, "Vehicle not found")
@@ -127,12 +141,27 @@ async def get_vehicle(vehicle_id: str, db: AsyncSession = Depends(get_db), curre
 
 
 @router.put("/vehicles/{vehicle_id}")
-async def update_vehicle(vehicle_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Vehicle).where(Vehicle.id == uuid.UUID(vehicle_id), Vehicle.tenant_id == current_user.tenant_id))
+async def update_vehicle(
+    vehicle_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(Vehicle).where(Vehicle.id == uuid.UUID(vehicle_id), Vehicle.tenant_id == current_user.tenant_id)
+    )
     v = result.scalar_one_or_none()
     if not v:
         raise HTTPException(404, "Vehicle not found")
-    for field in ["reg_number", "make", "model", "year", "color", "engine_no", "chassis_no", "customer_name", "customer_phone", "notes"]:
+    for field in [
+        "reg_number",
+        "make",
+        "model",
+        "year",
+        "color",
+        "engine_no",
+        "chassis_no",
+        "customer_name",
+        "customer_phone",
+        "notes",
+    ]:
         if field in data:
             setattr(v, field, data[field])
     await db.commit()
@@ -142,11 +171,14 @@ async def update_vehicle(vehicle_id: str, data: dict, db: AsyncSession = Depends
 
 # ── Job Cards ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/job-cards")
 async def list_job_cards(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     from sqlalchemy.orm import selectinload
+
     result = await db.execute(
-        select(JobCard).where(JobCard.tenant_id == current_user.tenant_id)
+        select(JobCard)
+        .where(JobCard.tenant_id == current_user.tenant_id)
         .options(selectinload(JobCard.vehicle), selectinload(JobCard.items))
         .order_by(JobCard.created_at.desc())
     )
@@ -155,10 +187,14 @@ async def list_job_cards(db: AsyncSession = Depends(get_db), current_user: User 
 
 
 @router.post("/job-cards")
-async def create_job_card(data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def create_job_card(
+    data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     # auto-generate job number
     year = datetime.now(timezone.utc).year
-    count_result = await db.execute(select(func.count()).select_from(JobCard).where(JobCard.tenant_id == current_user.tenant_id))
+    count_result = await db.execute(
+        select(func.count()).select_from(JobCard).where(JobCard.tenant_id == current_user.tenant_id)
+    )
     count = count_result.scalar() or 0
     job_number = f"JC-{year}-{(count + 1):04d}"
 
@@ -179,7 +215,10 @@ async def create_job_card(data: dict, db: AsyncSession = Depends(get_db), curren
     await db.refresh(jc)
 
     from sqlalchemy.orm import selectinload
-    result = await db.execute(select(JobCard).where(JobCard.id == jc.id).options(selectinload(JobCard.vehicle), selectinload(JobCard.items)))
+
+    result = await db.execute(
+        select(JobCard).where(JobCard.id == jc.id).options(selectinload(JobCard.vehicle), selectinload(JobCard.items))
+    )
     jc = result.scalar_one()
     return _job_card_dict(jc, jc.vehicle)
 
@@ -187,8 +226,10 @@ async def create_job_card(data: dict, db: AsyncSession = Depends(get_db), curren
 @router.get("/job-cards/{jc_id}")
 async def get_job_card(jc_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     from sqlalchemy.orm import selectinload
+
     result = await db.execute(
-        select(JobCard).where(JobCard.id == uuid.UUID(jc_id), JobCard.tenant_id == current_user.tenant_id)
+        select(JobCard)
+        .where(JobCard.id == uuid.UUID(jc_id), JobCard.tenant_id == current_user.tenant_id)
         .options(selectinload(JobCard.vehicle), selectinload(JobCard.items))
     )
     jc = result.scalar_one_or_none()
@@ -198,18 +239,35 @@ async def get_job_card(jc_id: str, db: AsyncSession = Depends(get_db), current_u
 
 
 @router.put("/job-cards/{jc_id}")
-async def update_job_card(jc_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def update_job_card(
+    jc_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     from sqlalchemy.orm import selectinload
+
     result = await db.execute(
-        select(JobCard).where(JobCard.id == uuid.UUID(jc_id), JobCard.tenant_id == current_user.tenant_id)
+        select(JobCard)
+        .where(JobCard.id == uuid.UUID(jc_id), JobCard.tenant_id == current_user.tenant_id)
         .options(selectinload(JobCard.vehicle), selectinload(JobCard.items))
     )
     jc = result.scalar_one_or_none()
     if not jc:
         raise HTTPException(404, "Job card not found")
-    for field in ["customer_name", "customer_phone", "diagnosis", "technician_name", "odometer_in", "odometer_out",
-                  "estimated_cost", "total_parts_cost", "total_labour_cost", "discount", "total_amount", "is_paid",
-                  "notes", "status"]:
+    for field in [
+        "customer_name",
+        "customer_phone",
+        "diagnosis",
+        "technician_name",
+        "odometer_in",
+        "odometer_out",
+        "estimated_cost",
+        "total_parts_cost",
+        "total_labour_cost",
+        "discount",
+        "total_amount",
+        "is_paid",
+        "notes",
+        "status",
+    ]:
         if field in data:
             setattr(jc, field, data[field])
     if "date_out" in data and data["date_out"]:
@@ -220,8 +278,12 @@ async def update_job_card(jc_id: str, data: dict, db: AsyncSession = Depends(get
 
 
 @router.put("/job-cards/{jc_id}/status")
-async def update_job_card_status(jc_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(JobCard).where(JobCard.id == uuid.UUID(jc_id), JobCard.tenant_id == current_user.tenant_id))
+async def update_job_card_status(
+    jc_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(JobCard).where(JobCard.id == uuid.UUID(jc_id), JobCard.tenant_id == current_user.tenant_id)
+    )
     jc = result.scalar_one_or_none()
     if not jc:
         raise HTTPException(404, "Job card not found")
@@ -231,8 +293,12 @@ async def update_job_card_status(jc_id: str, data: dict, db: AsyncSession = Depe
 
 
 @router.post("/job-cards/{jc_id}/items")
-async def add_job_card_item(jc_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(JobCard).where(JobCard.id == uuid.UUID(jc_id), JobCard.tenant_id == current_user.tenant_id))
+async def add_job_card_item(
+    jc_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(JobCard).where(JobCard.id == uuid.UUID(jc_id), JobCard.tenant_id == current_user.tenant_id)
+    )
     jc = result.scalar_one_or_none()
     if not jc:
         raise HTTPException(404, "Job card not found")
@@ -254,7 +320,6 @@ async def add_job_card_item(jc_id: str, data: dict, db: AsyncSession = Depends(g
     db.add(item)
 
     # recalculate totals
-    from sqlalchemy.orm import selectinload
     await db.flush()
     items_result = await db.execute(select(JobCardItem).where(JobCardItem.job_card_id == jc.id))
     all_items = items_result.scalars().all()
@@ -268,8 +333,12 @@ async def add_job_card_item(jc_id: str, data: dict, db: AsyncSession = Depends(g
 
 
 @router.delete("/job-cards/{jc_id}/items/{item_id}")
-async def delete_job_card_item(jc_id: str, item_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(JobCardItem).where(JobCardItem.id == uuid.UUID(item_id), JobCardItem.job_card_id == uuid.UUID(jc_id)))
+async def delete_job_card_item(
+    jc_id: str, item_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(JobCardItem).where(JobCardItem.id == uuid.UUID(item_id), JobCardItem.job_card_id == uuid.UUID(jc_id))
+    )
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(404, "Item not found")
@@ -292,6 +361,7 @@ async def delete_job_card_item(jc_id: str, item_id: str, db: AsyncSession = Depe
 
 # ── Spare Parts ───────────────────────────────────────────────────────────────
 
+
 @router.get("/spare-parts/low-stock")
 async def list_low_stock(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     result = await db.execute(
@@ -305,12 +375,16 @@ async def list_low_stock(db: AsyncSession = Depends(get_db), current_user: User 
 
 @router.get("/spare-parts")
 async def list_spare_parts(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(SparePart).where(SparePart.tenant_id == current_user.tenant_id).order_by(SparePart.name))
+    result = await db.execute(
+        select(SparePart).where(SparePart.tenant_id == current_user.tenant_id).order_by(SparePart.name)
+    )
     return [_part_dict(p) for p in result.scalars()]
 
 
 @router.post("/spare-parts")
-async def create_spare_part(data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def create_spare_part(
+    data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     p = SparePart(
         tenant_id=current_user.tenant_id,
         part_number=data.get("part_number", ""),
@@ -331,12 +405,27 @@ async def create_spare_part(data: dict, db: AsyncSession = Depends(get_db), curr
 
 
 @router.put("/spare-parts/{part_id}")
-async def update_spare_part(part_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(SparePart).where(SparePart.id == uuid.UUID(part_id), SparePart.tenant_id == current_user.tenant_id))
+async def update_spare_part(
+    part_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(SparePart).where(SparePart.id == uuid.UUID(part_id), SparePart.tenant_id == current_user.tenant_id)
+    )
     p = result.scalar_one_or_none()
     if not p:
         raise HTTPException(404, "Part not found")
-    for field in ["part_number", "name", "category", "compatible_models", "quantity", "min_stock", "cost_price", "sale_price", "supplier", "location"]:
+    for field in [
+        "part_number",
+        "name",
+        "category",
+        "compatible_models",
+        "quantity",
+        "min_stock",
+        "cost_price",
+        "sale_price",
+        "supplier",
+        "location",
+    ]:
         if field in data:
             setattr(p, field, data[field])
     await db.commit()
@@ -346,12 +435,15 @@ async def update_spare_part(part_id: str, data: dict, db: AsyncSession = Depends
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/dashboard")
 async def automotive_dashboard(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     today = date.today()
 
     active_result = await db.execute(
-        select(func.count()).select_from(JobCard).where(
+        select(func.count())
+        .select_from(JobCard)
+        .where(
             JobCard.tenant_id == current_user.tenant_id,
             JobCard.status.in_(["received", "diagnosing", "in_repair"]),
         )
@@ -359,7 +451,9 @@ async def automotive_dashboard(db: AsyncSession = Depends(get_db), current_user:
     active_jobs = active_result.scalar() or 0
 
     ready_result = await db.execute(
-        select(func.count()).select_from(JobCard).where(
+        select(func.count())
+        .select_from(JobCard)
+        .where(
             JobCard.tenant_id == current_user.tenant_id,
             JobCard.status == "ready",
         )
@@ -369,14 +463,16 @@ async def automotive_dashboard(db: AsyncSession = Depends(get_db), current_user:
     revenue_result = await db.execute(
         select(func.coalesce(func.sum(JobCard.total_amount), 0)).where(
             JobCard.tenant_id == current_user.tenant_id,
-            JobCard.is_paid == True,
+            JobCard.is_paid,
             func.date(JobCard.updated_at) == today,
         )
     )
     revenue_today = float(revenue_result.scalar() or 0)
 
     low_stock_result = await db.execute(
-        select(func.count()).select_from(SparePart).where(
+        select(func.count())
+        .select_from(SparePart)
+        .where(
             SparePart.tenant_id == current_user.tenant_id,
             SparePart.quantity <= SparePart.min_stock,
         )

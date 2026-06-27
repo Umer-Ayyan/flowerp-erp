@@ -38,7 +38,7 @@ async def list_machines(
 ):
     q = select(Machine).where(
         Machine.organization_id == current_user.organization_id,
-        Machine.is_deleted == False,
+        not Machine.is_deleted,
     )
     if status:
         q = q.where(Machine.status == status)
@@ -53,9 +53,7 @@ async def create_machine(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    count = await db.execute(
-        select(func.count()).where(Machine.organization_id == current_user.organization_id)
-    )
+    count = await db.execute(select(func.count()).where(Machine.organization_id == current_user.organization_id))
     n = (count.scalar() or 0) + 1
     m = Machine(
         organization_id=current_user.organization_id,
@@ -66,8 +64,12 @@ async def create_machine(
         status=payload.get("status", MachineStatus.ACTIVE),
         capacity_per_hour=float(payload["capacity_per_hour"]) if payload.get("capacity_per_hour") else None,
         capacity_unit=payload.get("capacity_unit"),
-        last_maintenance=datetime.fromisoformat(payload["last_maintenance"]) if payload.get("last_maintenance") else None,
-        next_maintenance=datetime.fromisoformat(payload["next_maintenance"]) if payload.get("next_maintenance") else None,
+        last_maintenance=datetime.fromisoformat(payload["last_maintenance"])
+        if payload.get("last_maintenance")
+        else None,
+        next_maintenance=datetime.fromisoformat(payload["next_maintenance"])
+        if payload.get("next_maintenance")
+        else None,
         hourly_cost=float(payload.get("hourly_cost", 0)),
         notes=payload.get("notes"),
     )
@@ -94,7 +96,16 @@ async def update_machine(
     if not m:
         raise HTTPException(404, "Machine not found")
 
-    for field in ["name", "machine_type", "location", "status", "capacity_per_hour", "capacity_unit", "hourly_cost", "notes"]:
+    for field in [
+        "name",
+        "machine_type",
+        "location",
+        "status",
+        "capacity_per_hour",
+        "capacity_unit",
+        "hourly_cost",
+        "notes",
+    ]:
         if field in payload:
             setattr(m, field, payload[field])
     if "last_maintenance" in payload and payload["last_maintenance"]:

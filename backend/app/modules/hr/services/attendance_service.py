@@ -1,9 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_
+from sqlalchemy import select
 from datetime import date, timedelta
 import uuid
 
-from app.modules.hr.models.attendance import Attendance, Leave, LeaveType, AttendanceStatus, LeaveStatus
+from app.modules.hr.models.attendance import Attendance, Leave, AttendanceStatus, LeaveStatus
 from app.modules.hr.schemas.attendance import AttendanceCreate, LeaveCreate
 from app.shared.exceptions import NotFoundError, BusinessRuleError
 from app.shared.utils.pagination import PaginationParams, paginate
@@ -20,7 +20,7 @@ class AttendanceService:
                 Attendance.employee_id == data.employee_id,
                 Attendance.attendance_date == data.attendance_date,
                 Attendance.organization_id == self.org_id,
-                Attendance.is_deleted == False,
+                not Attendance.is_deleted,
             )
         )
         if existing.scalar_one_or_none():
@@ -30,14 +30,20 @@ class AttendanceService:
         late_minutes = 0
         if data.check_in and data.check_out:
             from datetime import datetime
+
             dt_in = datetime.combine(data.attendance_date, data.check_in)
             dt_out = datetime.combine(data.attendance_date, data.check_out)
             diff = (dt_out - dt_in).total_seconds() / 3600
             working_hours = max(0, diff)
             standard_in = data.check_in.replace(hour=9, minute=0, second=0)
             if data.check_in > standard_in:
-                late_minutes = int((datetime.combine(data.attendance_date, data.check_in) -
-                                   datetime.combine(data.attendance_date, standard_in)).total_seconds() / 60)
+                late_minutes = int(
+                    (
+                        datetime.combine(data.attendance_date, data.check_in)
+                        - datetime.combine(data.attendance_date, standard_in)
+                    ).total_seconds()
+                    / 60
+                )
 
         attendance = Attendance(
             organization_id=self.org_id,
@@ -60,17 +66,17 @@ class AttendanceService:
                 results.append({"success": False, "error": str(e)})
         return results
 
-    async def get_employee_attendance(
-        self, employee_id: uuid.UUID, from_date: date, to_date: date
-    ) -> list:
+    async def get_employee_attendance(self, employee_id: uuid.UUID, from_date: date, to_date: date) -> list:
         result = await self.db.execute(
-            select(Attendance).where(
+            select(Attendance)
+            .where(
                 Attendance.employee_id == employee_id,
                 Attendance.organization_id == self.org_id,
                 Attendance.attendance_date >= from_date,
                 Attendance.attendance_date <= to_date,
-                Attendance.is_deleted == False,
-            ).order_by(Attendance.attendance_date)
+                not Attendance.is_deleted,
+            )
+            .order_by(Attendance.attendance_date)
         )
         return result.scalars().all()
 
@@ -113,9 +119,7 @@ class AttendanceService:
         return leave
 
     async def approve_leave(self, leave_id: uuid.UUID, approved_by: uuid.UUID) -> Leave:
-        result = await self.db.execute(
-            select(Leave).where(Leave.id == leave_id, Leave.organization_id == self.org_id)
-        )
+        result = await self.db.execute(select(Leave).where(Leave.id == leave_id, Leave.organization_id == self.org_id))
         leave = result.scalar_one_or_none()
         if not leave:
             raise NotFoundError("Leave", str(leave_id))
@@ -127,9 +131,7 @@ class AttendanceService:
         return leave
 
     async def reject_leave(self, leave_id: uuid.UUID, reason: str, approved_by: uuid.UUID) -> Leave:
-        result = await self.db.execute(
-            select(Leave).where(Leave.id == leave_id, Leave.organization_id == self.org_id)
-        )
+        result = await self.db.execute(select(Leave).where(Leave.id == leave_id, Leave.organization_id == self.org_id))
         leave = result.scalar_one_or_none()
         if not leave:
             raise NotFoundError("Leave", str(leave_id))
@@ -140,10 +142,14 @@ class AttendanceService:
         return leave
 
     async def list_leaves(self, params: PaginationParams, employee_id: uuid.UUID = None, status: LeaveStatus = None):
-        query = select(Leave).where(
-            Leave.organization_id == self.org_id,
-            Leave.is_deleted == False,
-        ).order_by(Leave.created_at.desc())
+        query = (
+            select(Leave)
+            .where(
+                Leave.organization_id == self.org_id,
+                not Leave.is_deleted,
+            )
+            .order_by(Leave.created_at.desc())
+        )
         if employee_id:
             query = query.where(Leave.employee_id == employee_id)
         if status:

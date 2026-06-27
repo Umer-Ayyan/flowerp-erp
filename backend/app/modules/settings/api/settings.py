@@ -1,11 +1,13 @@
 """Settings API — Currency, Data Import, Audit Log."""
+
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc
 from pydantic import BaseModel
 from typing import Optional, List
-import uuid, csv, io, json
-from datetime import datetime
+import uuid
+import csv
+import io
 
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
@@ -16,6 +18,7 @@ router = APIRouter()
 
 
 # ── Currency ──────────────────────────────────────────────────────────────────
+
 
 class CurrencyRate(BaseModel):
     code: str
@@ -38,9 +41,7 @@ async def get_currency_settings(
     if not org:
         raise HTTPException(404, "Organization not found")
 
-    settings_res = await db.execute(
-        select(OrganizationSettings).where(OrganizationSettings.organization_id == org.id)
-    )
+    settings_res = await db.execute(select(OrganizationSettings).where(OrganizationSettings.organization_id == org.id))
     settings = settings_res.scalar_one_or_none()
     currency_rates = []
     if settings and settings.extra_config:
@@ -65,9 +66,7 @@ async def save_currency_settings(
 
     org.currency = data.base_currency
 
-    settings_res = await db.execute(
-        select(OrganizationSettings).where(OrganizationSettings.organization_id == org.id)
-    )
+    settings_res = await db.execute(select(OrganizationSettings).where(OrganizationSettings.organization_id == org.id))
     settings = settings_res.scalar_one_or_none()
     if settings:
         extra = dict(settings.extra_config or {})
@@ -79,6 +78,7 @@ async def save_currency_settings(
 
 
 # ── Data Import ───────────────────────────────────────────────────────────────
+
 
 @router.post("/settings/import/{import_type}")
 async def import_data(
@@ -109,6 +109,7 @@ async def import_data(
 
     if import_type == "products":
         from app.modules.inventory.models.product import Product
+
         for i, row in enumerate(rows, 1):
             try:
                 name = row.get("name", "").strip()
@@ -140,6 +141,7 @@ async def import_data(
 
     elif import_type == "customers":
         from app.modules.sales.models.customer import Customer
+
         for i, row in enumerate(rows, 1):
             try:
                 name = row.get("name", "").strip()
@@ -161,6 +163,7 @@ async def import_data(
 
     elif import_type == "suppliers":
         from app.modules.purchasing.models.vendor import Vendor
+
         for i, row in enumerate(rows, 1):
             try:
                 name = row.get("name", "").strip()
@@ -183,6 +186,7 @@ async def import_data(
 
     elif import_type == "employees":
         from app.modules.hr.models.employee import Employee
+
         for i, row in enumerate(rows, 1):
             try:
                 name = (row.get("name") or row.get("full_name") or "").strip()
@@ -214,6 +218,7 @@ async def import_data(
 
 # ── Audit Log ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/settings/audit-log")
 async def get_audit_log(
     page: int = Query(1, ge=1),
@@ -225,11 +230,12 @@ async def get_audit_log(
 ):
     try:
         from app.modules.auth.models.audit_log import AuditLog
+
         org_id = current_user.organization_id
 
         q = select(AuditLog).where(
             AuditLog.org_id == org_id,
-            AuditLog.is_deleted == False,
+            not AuditLog.is_deleted,
         )
         if module:
             q = q.where(AuditLog.module == module)

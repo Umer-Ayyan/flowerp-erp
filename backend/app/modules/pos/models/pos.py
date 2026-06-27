@@ -46,7 +46,9 @@ class POSSale(TenantModel):
 
     sale_number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     session_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("pos_sessions.id"), nullable=False)
-    customer_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("pos_customers.id"), nullable=True)
+    customer_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("pos_customers.id"), nullable=True
+    )
     customer_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     table_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("pos_tables.id"), nullable=True)
     subtotal: Mapped[float] = mapped_column(Numeric(14, 2), default=0, nullable=False)
@@ -85,17 +87,21 @@ class POSSaleItem(Base):
 
 class POSTable(TenantModel):
     """Restaurant/cafe table management for POS"""
+
     __tablename__ = "pos_tables"
 
     table_number: Mapped[str] = mapped_column(String(20), nullable=False)
     capacity: Mapped[int] = mapped_column(Integer, default=4)
     status: Mapped[str] = mapped_column(String(20), default="available")
-    current_sale_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("pos_sales.id"), nullable=True)
+    current_sale_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("pos_sales.id"), nullable=True
+    )
     section: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
 
 class POSHold(TenantModel):
     """Held/parked sales"""
+
     __tablename__ = "pos_holds"
 
     hold_number: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -109,6 +115,7 @@ class POSHold(TenantModel):
 
 class POSCustomer(TenantModel):
     """POS loyalty customers"""
+
     __tablename__ = "pos_customers"
 
     customer_number: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -123,6 +130,7 @@ class POSCustomer(TenantModel):
 
 class POSCategory(TenantModel):
     """Product categories for POS grid"""
+
     __tablename__ = "pos_categories"
 
     name: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -133,6 +141,7 @@ class POSCategory(TenantModel):
 
 class POSDiscount(TenantModel):
     """Saved discount promotions"""
+
     __tablename__ = "pos_discounts"
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
@@ -146,6 +155,7 @@ class POSDiscount(TenantModel):
 
 class POSExpense(TenantModel):
     """Cash out / petty cash expenses from POS"""
+
     __tablename__ = "pos_expenses"
 
     session_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("pos_sessions.id"), nullable=False)
@@ -156,6 +166,7 @@ class POSExpense(TenantModel):
 
 class POSSplitPayment(TenantModel):
     """Split payment records for a sale"""
+
     __tablename__ = "pos_split_payments"
 
     sale_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("pos_sales.id"), nullable=False)

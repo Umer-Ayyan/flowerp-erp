@@ -1,17 +1,18 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_
-from datetime import datetime, timezone
+from sqlalchemy import select
 import uuid
 
 from app.modules.inventory.models.product import Product
 from app.modules.inventory.models.warehouse import Warehouse
 from app.modules.inventory.models.stock import (
-    StockLevel, StockMovement, MovementType,
-    StockAdjustment, StockAdjustmentItem,
-    StockTransfer, StockTransferItem, TransferStatus,
+    StockLevel,
+    StockMovement,
+    MovementType,
+    StockAdjustment,
+    StockAdjustmentItem,
 )
-from app.modules.inventory.schemas.stock import StockAdjustmentCreate, StockTransferCreate
-from app.shared.exceptions import InsufficientStockError, NotFoundError, BusinessRuleError
+from app.modules.inventory.schemas.stock import StockAdjustmentCreate
+from app.shared.exceptions import InsufficientStockError
 from app.shared.utils.numbering import generate_number
 
 
@@ -128,9 +129,7 @@ class StockService:
         self.db.add(movement)
         return movement
 
-    async def reserve_stock(
-        self, product_id: uuid.UUID, warehouse_id: uuid.UUID, quantity: float
-    ) -> None:
+    async def reserve_stock(self, product_id: uuid.UUID, warehouse_id: uuid.UUID, quantity: float) -> None:
         stock = await self.get_stock_level(product_id, warehouse_id)
         available = float(stock.quantity_on_hand) - float(stock.quantity_reserved)
 
@@ -141,18 +140,12 @@ class StockService:
 
         stock.quantity_reserved = float(stock.quantity_reserved) + quantity
 
-    async def release_reservation(
-        self, product_id: uuid.UUID, warehouse_id: uuid.UUID, quantity: float
-    ) -> None:
+    async def release_reservation(self, product_id: uuid.UUID, warehouse_id: uuid.UUID, quantity: float) -> None:
         stock = await self.get_stock_level(product_id, warehouse_id)
         stock.quantity_reserved = max(0, float(stock.quantity_reserved) - quantity)
 
-    async def create_adjustment(
-        self, data: StockAdjustmentCreate, created_by: uuid.UUID
-    ) -> StockAdjustment:
-        number = await generate_number(
-            self.db, "stock_adjustment", self.org_id, "stock_adjustments"
-        )
+    async def create_adjustment(self, data: StockAdjustmentCreate, created_by: uuid.UUID) -> StockAdjustment:
+        number = await generate_number(self.db, "stock_adjustment", self.org_id, "stock_adjustments")
         adjustment = StockAdjustment(
             organization_id=self.org_id,
             number=number,
@@ -184,7 +177,9 @@ class StockService:
 
             if difference > 0:
                 await self.add_stock(
-                    item_data.product_id, data.warehouse_id, difference,
+                    item_data.product_id,
+                    data.warehouse_id,
+                    difference,
                     unit_cost=item_data.unit_cost or float(stock.average_cost),
                     movement_type=MovementType.ADJUSTMENT_IN,
                     reference_type="stock_adjustment",
@@ -194,7 +189,9 @@ class StockService:
                 )
             elif difference < 0:
                 await self.deduct_stock(
-                    item_data.product_id, data.warehouse_id, abs(difference),
+                    item_data.product_id,
+                    data.warehouse_id,
+                    abs(difference),
                     movement_type=MovementType.ADJUSTMENT_OUT,
                     reference_type="stock_adjustment",
                     reference_id=adjustment.id,
@@ -205,16 +202,19 @@ class StockService:
         await self.db.commit()
         return adjustment
 
-    async def list_stock_levels(
-        self, warehouse_id: uuid.UUID = None
-    ) -> list[StockLevel]:
+    async def list_stock_levels(self, warehouse_id: uuid.UUID = None) -> list[StockLevel]:
         from sqlalchemy.orm import selectinload
-        query = select(StockLevel).options(
-            selectinload(StockLevel.product),
-            selectinload(StockLevel.warehouse),
-        ).where(
-            StockLevel.organization_id == self.org_id,
-            StockLevel.is_deleted == False,
+
+        query = (
+            select(StockLevel)
+            .options(
+                selectinload(StockLevel.product),
+                selectinload(StockLevel.warehouse),
+            )
+            .where(
+                StockLevel.organization_id == self.org_id,
+                not StockLevel.is_deleted,
+            )
         )
         if warehouse_id:
             query = query.where(StockLevel.warehouse_id == warehouse_id)
@@ -224,9 +224,14 @@ class StockService:
     async def get_stock_movements(
         self, product_id: uuid.UUID = None, warehouse_id: uuid.UUID = None, limit: int = 100
     ) -> list[StockMovement]:
-        query = select(StockMovement).where(
-            StockMovement.organization_id == self.org_id,
-        ).order_by(StockMovement.created_at.desc()).limit(limit)
+        query = (
+            select(StockMovement)
+            .where(
+                StockMovement.organization_id == self.org_id,
+            )
+            .order_by(StockMovement.created_at.desc())
+            .limit(limit)
+        )
         if product_id:
             query = query.where(StockMovement.product_id == product_id)
         if warehouse_id:

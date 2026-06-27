@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func
 from datetime import datetime, timezone, date, timedelta
 import uuid
 
@@ -8,15 +8,29 @@ from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.hospital.models.hospital import (
-    Patient, OPDVisit, IPDAdmission, LabTest,
-    Doctor, Appointment, Ward, Bed, Pharmacy, Prescription, PrescriptionItem,
-    Bill, BillItem, Vitals, DoctorPayroll, OTSchedule,
+    Patient,
+    OPDVisit,
+    IPDAdmission,
+    LabTest,
+    Doctor,
+    Appointment,
+    Ward,
+    Bed,
+    Pharmacy,
+    Prescription,
+    PrescriptionItem,
+    Bill,
+    BillItem,
+    Vitals,
+    DoctorPayroll,
+    OTSchedule,
 )
 
 router = APIRouter()
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
 
 def _patient_dict(p: Patient) -> dict:
     return {
@@ -292,9 +306,11 @@ def _ot_dict(o: OTSchedule, patient_name: str = "", doctor_name: str = "") -> di
 
 async def _next_number(db: AsyncSession, org_id: uuid.UUID, model, col_name: str, prefix: str) -> str:
     result = await db.execute(
-        select(func.count()).select_from(model).where(
+        select(func.count())
+        .select_from(model)
+        .where(
             getattr(model, "organization_id") == org_id,
-            model.is_deleted == False,
+            not model.is_deleted,
         )
     )
     count = result.scalar() or 0
@@ -302,6 +318,7 @@ async def _next_number(db: AsyncSession, org_id: uuid.UUID, model, col_name: str
 
 
 # ── Patients ──────────────────────────────────────────────────────────────────
+
 
 @router.get("/patients")
 async def list_patients(
@@ -311,7 +328,7 @@ async def list_patients(
 ):
     q = select(Patient).where(
         Patient.organization_id == current_user.organization_id,
-        Patient.is_deleted == False,
+        not Patient.is_deleted,
     )
     if search:
         q = q.where(Patient.name.ilike(f"%{search}%"))
@@ -356,7 +373,9 @@ async def get_patient(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(Patient).where(Patient.id == uuid.UUID(patient_id), Patient.organization_id == current_user.organization_id)
+        select(Patient).where(
+            Patient.id == uuid.UUID(patient_id), Patient.organization_id == current_user.organization_id
+        )
     )
     p = result.scalar_one_or_none()
     if not p:
@@ -372,12 +391,25 @@ async def update_patient(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(Patient).where(Patient.id == uuid.UUID(patient_id), Patient.organization_id == current_user.organization_id)
+        select(Patient).where(
+            Patient.id == uuid.UUID(patient_id), Patient.organization_id == current_user.organization_id
+        )
     )
     p = result.scalar_one_or_none()
     if not p:
         raise HTTPException(404, "Patient not found")
-    for field in ["name", "age", "gender", "phone", "address", "blood_group", "emergency_contact", "emergency_phone", "date_of_birth", "allergies"]:
+    for field in [
+        "name",
+        "age",
+        "gender",
+        "phone",
+        "address",
+        "blood_group",
+        "emergency_contact",
+        "emergency_phone",
+        "date_of_birth",
+        "allergies",
+    ]:
         if field in body:
             setattr(p, field, body[field])
     await db.commit()
@@ -386,6 +418,7 @@ async def update_patient(
 
 
 # ── OPD ───────────────────────────────────────────────────────────────────────
+
 
 @router.get("/opd")
 async def list_opd(
@@ -396,7 +429,7 @@ async def list_opd(
         select(OPDVisit, Patient.name, Doctor.name)
         .join(Patient, OPDVisit.patient_id == Patient.id)
         .outerjoin(Doctor, OPDVisit.doctor_id == Doctor.id)
-        .where(OPDVisit.organization_id == current_user.organization_id, OPDVisit.is_deleted == False)
+        .where(OPDVisit.organization_id == current_user.organization_id, not OPDVisit.is_deleted)
         .order_by(OPDVisit.created_at.desc())
     )
     result = await db.execute(q)
@@ -415,7 +448,9 @@ async def create_opd(
         organization_id=current_user.organization_id,
         visit_number=number,
         patient_id=uuid.UUID(body["patient_id"]),
-        referring_doctor=body.get("referring_doctor") or body.get("doctor_id") if not _is_uuid(body.get("doctor_id")) else None,
+        referring_doctor=body.get("referring_doctor") or body.get("doctor_id")
+        if not _is_uuid(body.get("doctor_id"))
+        else None,
         doctor_id=uuid.UUID(body["doctor_id"]) if body.get("doctor_id") and _is_uuid(body.get("doctor_id")) else None,
         visit_date=datetime.now(timezone.utc),
         chief_complaint=body.get("chief_complaint"),
@@ -441,7 +476,9 @@ async def update_opd(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(OPDVisit).where(OPDVisit.id == uuid.UUID(visit_id), OPDVisit.organization_id == current_user.organization_id)
+        select(OPDVisit).where(
+            OPDVisit.id == uuid.UUID(visit_id), OPDVisit.organization_id == current_user.organization_id
+        )
     )
     v = result.scalar_one_or_none()
     if not v:
@@ -460,6 +497,7 @@ async def update_opd(
 
 # ── IPD ───────────────────────────────────────────────────────────────────────
 
+
 @router.get("/ipd")
 async def list_ipd(
     current_user: User = Depends(get_current_user),
@@ -469,7 +507,7 @@ async def list_ipd(
         select(IPDAdmission, Patient.name, Doctor.name)
         .join(Patient, IPDAdmission.patient_id == Patient.id)
         .outerjoin(Doctor, IPDAdmission.attending_doctor_id == Doctor.id)
-        .where(IPDAdmission.organization_id == current_user.organization_id, IPDAdmission.is_deleted == False)
+        .where(IPDAdmission.organization_id == current_user.organization_id, not IPDAdmission.is_deleted)
         .order_by(IPDAdmission.created_at.desc())
     )
     result = await db.execute(q)
@@ -524,12 +562,24 @@ async def update_ipd(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(IPDAdmission).where(IPDAdmission.id == uuid.UUID(admission_id), IPDAdmission.organization_id == current_user.organization_id)
+        select(IPDAdmission).where(
+            IPDAdmission.id == uuid.UUID(admission_id), IPDAdmission.organization_id == current_user.organization_id
+        )
     )
     a = result.scalar_one_or_none()
     if not a:
         raise HTTPException(404, "IPD admission not found")
-    for field in ["ward", "bed_number", "diagnosis", "notes", "daily_rate", "total_charges", "status", "doctor_id", "discharge_date"]:
+    for field in [
+        "ward",
+        "bed_number",
+        "diagnosis",
+        "notes",
+        "daily_rate",
+        "total_charges",
+        "status",
+        "doctor_id",
+        "discharge_date",
+    ]:
         if field in body:
             setattr(a, field, body[field])
     if body.get("attending_doctor_id"):
@@ -552,15 +602,21 @@ async def update_ipd(
 
 # ── Lab ───────────────────────────────────────────────────────────────────────
 
+
 @router.get("/lab")
 async def list_lab(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(LabTest, Patient.name).join(Patient, LabTest.patient_id == Patient.id).where(
-        LabTest.organization_id == current_user.organization_id,
-        LabTest.is_deleted == False,
-    ).order_by(LabTest.created_at.desc())
+    q = (
+        select(LabTest, Patient.name)
+        .join(Patient, LabTest.patient_id == Patient.id)
+        .where(
+            LabTest.organization_id == current_user.organization_id,
+            not LabTest.is_deleted,
+        )
+        .order_by(LabTest.created_at.desc())
+    )
     result = await db.execute(q)
     rows = result.all()
     return [_lab_dict(t, pname) for t, pname in rows]
@@ -618,12 +674,17 @@ async def update_lab(
 
 # ── Doctors ───────────────────────────────────────────────────────────────────
 
+
 @router.get("/doctors")
 async def list_doctors(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(Doctor).where(Doctor.organization_id == current_user.organization_id, Doctor.is_deleted == False).order_by(Doctor.name)
+    q = (
+        select(Doctor)
+        .where(Doctor.organization_id == current_user.organization_id, not Doctor.is_deleted)
+        .order_by(Doctor.name)
+    )
     result = await db.execute(q)
     return [_doctor_dict(d) for d in result.scalars().all()]
 
@@ -659,7 +720,9 @@ async def get_doctor(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Doctor).where(Doctor.id == uuid.UUID(doctor_id), Doctor.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(Doctor).where(Doctor.id == uuid.UUID(doctor_id), Doctor.organization_id == current_user.organization_id)
+    )
     d = result.scalar_one_or_none()
     if not d:
         raise HTTPException(404, "Doctor not found")
@@ -673,11 +736,22 @@ async def update_doctor(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Doctor).where(Doctor.id == uuid.UUID(doctor_id), Doctor.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(Doctor).where(Doctor.id == uuid.UUID(doctor_id), Doctor.organization_id == current_user.organization_id)
+    )
     d = result.scalar_one_or_none()
     if not d:
         raise HTTPException(404, "Doctor not found")
-    for field in ["name", "specialization", "phone", "email", "qualification", "consultation_fee", "availability", "status"]:
+    for field in [
+        "name",
+        "specialization",
+        "phone",
+        "email",
+        "qualification",
+        "consultation_fee",
+        "availability",
+        "status",
+    ]:
         if field in body:
             setattr(d, field, body[field])
     await db.commit()
@@ -697,7 +771,7 @@ async def doctor_appointments(
         .where(
             Appointment.organization_id == current_user.organization_id,
             Appointment.doctor_id == uuid.UUID(doctor_id),
-            Appointment.is_deleted == False,
+            not Appointment.is_deleted,
         )
         .order_by(Appointment.appointment_date.desc())
     )
@@ -711,6 +785,7 @@ async def doctor_appointments(
 
 # ── Appointments ──────────────────────────────────────────────────────────────
 
+
 @router.get("/appointments")
 async def list_appointments(
     appt_date: str | None = None,
@@ -723,7 +798,7 @@ async def list_appointments(
         select(Appointment, Patient.name, Doctor.name)
         .join(Patient, Appointment.patient_id == Patient.id)
         .join(Doctor, Appointment.doctor_id == Doctor.id)
-        .where(Appointment.organization_id == current_user.organization_id, Appointment.is_deleted == False)
+        .where(Appointment.organization_id == current_user.organization_id, not Appointment.is_deleted)
     )
     if appt_date:
         q = q.where(Appointment.appointment_date == appt_date)
@@ -749,7 +824,7 @@ async def appointments_today(
         .join(Doctor, Appointment.doctor_id == Doctor.id)
         .where(
             Appointment.organization_id == current_user.organization_id,
-            Appointment.is_deleted == False,
+            not Appointment.is_deleted,
             Appointment.appointment_date == today,
         )
         .order_by(Doctor.name, Appointment.appointment_time)
@@ -795,7 +870,11 @@ async def update_appointment(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Appointment).where(Appointment.id == uuid.UUID(appt_id), Appointment.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(Appointment).where(
+            Appointment.id == uuid.UUID(appt_id), Appointment.organization_id == current_user.organization_id
+        )
+    )
     a = result.scalar_one_or_none()
     if not a:
         raise HTTPException(404, "Appointment not found")
@@ -813,18 +892,35 @@ async def update_appointment(
 
 # ── Wards & Beds ──────────────────────────────────────────────────────────────
 
+
 @router.get("/wards")
 async def list_wards(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(Ward).where(Ward.organization_id == current_user.organization_id, Ward.is_deleted == False).order_by(Ward.name)
+    q = (
+        select(Ward)
+        .where(Ward.organization_id == current_user.organization_id, not Ward.is_deleted)
+        .order_by(Ward.name)
+    )
     result = await db.execute(q)
     wards = result.scalars().all()
     out = []
     for w in wards:
-        avail = (await db.execute(select(func.count()).select_from(Bed).where(Bed.ward_id == w.id, Bed.status == "available", Bed.is_deleted == False))).scalar() or 0
-        occ = (await db.execute(select(func.count()).select_from(Bed).where(Bed.ward_id == w.id, Bed.status == "occupied", Bed.is_deleted == False))).scalar() or 0
+        avail = (
+            await db.execute(
+                select(func.count())
+                .select_from(Bed)
+                .where(Bed.ward_id == w.id, Bed.status == "available", not Bed.is_deleted)
+            )
+        ).scalar() or 0
+        occ = (
+            await db.execute(
+                select(func.count())
+                .select_from(Bed)
+                .where(Bed.ward_id == w.id, Bed.status == "occupied", not Bed.is_deleted)
+            )
+        ).scalar() or 0
         out.append(_ward_dict(w, avail, occ))
     return out
 
@@ -855,7 +951,9 @@ async def update_ward(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Ward).where(Ward.id == uuid.UUID(ward_id), Ward.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(Ward).where(Ward.id == uuid.UUID(ward_id), Ward.organization_id == current_user.organization_id)
+    )
     w = result.scalar_one_or_none()
     if not w:
         raise HTTPException(404, "Ward not found")
@@ -877,7 +975,7 @@ async def list_beds(
         select(Bed, Ward.name, Patient.name)
         .join(Ward, Bed.ward_id == Ward.id)
         .outerjoin(Patient, Bed.patient_id == Patient.id)
-        .where(Bed.organization_id == current_user.organization_id, Bed.is_deleted == False)
+        .where(Bed.organization_id == current_user.organization_id, not Bed.is_deleted)
     )
     if ward_id:
         q = q.where(Bed.ward_id == uuid.UUID(ward_id))
@@ -912,7 +1010,9 @@ async def update_bed(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Bed).where(Bed.id == uuid.UUID(bed_id), Bed.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(Bed).where(Bed.id == uuid.UUID(bed_id), Bed.organization_id == current_user.organization_id)
+    )
     b = result.scalar_one_or_none()
     if not b:
         raise HTTPException(404, "Bed not found")
@@ -931,7 +1031,9 @@ async def assign_bed(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Bed).where(Bed.id == uuid.UUID(bed_id), Bed.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(Bed).where(Bed.id == uuid.UUID(bed_id), Bed.organization_id == current_user.organization_id)
+    )
     b = result.scalar_one_or_none()
     if not b:
         raise HTTPException(404, "Bed not found")
@@ -947,7 +1049,9 @@ async def release_bed(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Bed).where(Bed.id == uuid.UUID(bed_id), Bed.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(Bed).where(Bed.id == uuid.UUID(bed_id), Bed.organization_id == current_user.organization_id)
+    )
     b = result.scalar_one_or_none()
     if not b:
         raise HTTPException(404, "Bed not found")
@@ -959,12 +1063,17 @@ async def release_bed(
 
 # ── Pharmacy ──────────────────────────────────────────────────────────────────
 
+
 @router.get("/pharmacy")
 async def list_pharmacy(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(Pharmacy).where(Pharmacy.organization_id == current_user.organization_id, Pharmacy.is_deleted == False).order_by(Pharmacy.medicine_name)
+    q = (
+        select(Pharmacy)
+        .where(Pharmacy.organization_id == current_user.organization_id, not Pharmacy.is_deleted)
+        .order_by(Pharmacy.medicine_name)
+    )
     result = await db.execute(q)
     return [_pharmacy_dict(m) for m in result.scalars().all()]
 
@@ -1001,11 +1110,26 @@ async def update_pharmacy(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Pharmacy).where(Pharmacy.id == uuid.UUID(med_id), Pharmacy.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(Pharmacy).where(
+            Pharmacy.id == uuid.UUID(med_id), Pharmacy.organization_id == current_user.organization_id
+        )
+    )
     m = result.scalar_one_or_none()
     if not m:
         raise HTTPException(404, "Medicine not found")
-    for field in ["medicine_name", "generic_name", "category", "unit", "stock_qty", "reorder_level", "unit_price", "expiry_date", "batch_number", "manufacturer"]:
+    for field in [
+        "medicine_name",
+        "generic_name",
+        "category",
+        "unit",
+        "stock_qty",
+        "reorder_level",
+        "unit_price",
+        "expiry_date",
+        "batch_number",
+        "manufacturer",
+    ]:
         if field in body:
             setattr(m, field, body[field])
     await db.commit()
@@ -1021,7 +1145,7 @@ async def low_stock(
     result = await db.execute(
         select(Pharmacy).where(
             Pharmacy.organization_id == current_user.organization_id,
-            Pharmacy.is_deleted == False,
+            not Pharmacy.is_deleted,
             Pharmacy.stock_qty <= Pharmacy.reorder_level,
         )
     )
@@ -1037,7 +1161,7 @@ async def expiring_medicines(
     result = await db.execute(
         select(Pharmacy).where(
             Pharmacy.organization_id == current_user.organization_id,
-            Pharmacy.is_deleted == False,
+            not Pharmacy.is_deleted,
             Pharmacy.expiry_date <= threshold,
             Pharmacy.expiry_date >= date.today(),
         )
@@ -1047,6 +1171,7 @@ async def expiring_medicines(
 
 # ── Prescriptions ─────────────────────────────────────────────────────────────
 
+
 @router.get("/prescriptions")
 async def list_prescriptions(
     patient_id: str | None = None,
@@ -1054,10 +1179,11 @@ async def list_prescriptions(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy.orm import selectinload
+
     q = (
         select(Prescription)
         .options(selectinload(Prescription.items).selectinload(PrescriptionItem.medicine))
-        .where(Prescription.organization_id == current_user.organization_id, Prescription.is_deleted == False)
+        .where(Prescription.organization_id == current_user.organization_id, not Prescription.is_deleted)
     )
     if patient_id:
         q = q.where(Prescription.patient_id == uuid.UUID(patient_id))
@@ -1117,8 +1243,10 @@ async def dispense_prescription(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy.orm import selectinload
+
     result = await db.execute(
-        select(Prescription).options(selectinload(Prescription.items))
+        select(Prescription)
+        .options(selectinload(Prescription.items))
         .where(Prescription.id == uuid.UUID(rx_id), Prescription.organization_id == current_user.organization_id)
     )
     rx = result.scalar_one_or_none()
@@ -1138,6 +1266,7 @@ async def dispense_prescription(
 
 # ── Billing ───────────────────────────────────────────────────────────────────
 
+
 @router.get("/bills")
 async def list_bills(
     patient_id: str | None = None,
@@ -1146,10 +1275,11 @@ async def list_bills(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy.orm import selectinload
+
     q = (
         select(Bill)
         .options(selectinload(Bill.items))
-        .where(Bill.organization_id == current_user.organization_id, Bill.is_deleted == False)
+        .where(Bill.organization_id == current_user.organization_id, not Bill.is_deleted)
     )
     if patient_id:
         q = q.where(Bill.patient_id == uuid.UUID(patient_id))
@@ -1221,7 +1351,9 @@ async def pay_bill(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Bill).where(Bill.id == uuid.UUID(bill_id), Bill.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(Bill).where(Bill.id == uuid.UUID(bill_id), Bill.organization_id == current_user.organization_id)
+    )
     b = result.scalar_one_or_none()
     if not b:
         raise HTTPException(404, "Bill not found")
@@ -1246,8 +1378,10 @@ async def print_bill(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy.orm import selectinload
+
     result = await db.execute(
-        select(Bill).options(selectinload(Bill.items))
+        select(Bill)
+        .options(selectinload(Bill.items))
         .where(Bill.id == uuid.UUID(bill_id), Bill.organization_id == current_user.organization_id)
     )
     b = result.scalar_one_or_none()
@@ -1267,7 +1401,11 @@ async def generate_ipd_bill(
     admission_id = body.get("admission_id")
     if not admission_id:
         raise HTTPException(400, "admission_id required")
-    res = await db.execute(select(IPDAdmission).where(IPDAdmission.id == uuid.UUID(admission_id), IPDAdmission.organization_id == current_user.organization_id))
+    res = await db.execute(
+        select(IPDAdmission).where(
+            IPDAdmission.id == uuid.UUID(admission_id), IPDAdmission.organization_id == current_user.organization_id
+        )
+    )
     adm = res.scalar_one_or_none()
     if not adm:
         raise HTTPException(404, "Admission not found")
@@ -1277,9 +1415,11 @@ async def generate_ipd_bill(
         end = adm.discharge_date or datetime.now(timezone.utc)
         diff = (end - adm.admission_date).days
         days = max(diff, 1)
-    items = [{"description": f"Room charges ({days} days)", "category": "room", "qty": days, "unit_price": adm.daily_rate}]
+    items = [
+        {"description": f"Room charges ({days} days)", "category": "room", "qty": days, "unit_price": adm.daily_rate}
+    ]
     # Lab tests
-    lab_res = await db.execute(select(LabTest).where(LabTest.patient_id == adm.patient_id, LabTest.is_deleted == False))
+    lab_res = await db.execute(select(LabTest).where(LabTest.patient_id == adm.patient_id, not LabTest.is_deleted))
     for t in lab_res.scalars().all():
         items.append({"description": f"Lab: {t.test_name}", "category": "lab", "qty": 1, "unit_price": t.fee})
     number = await _next_number(db, current_user.organization_id, Bill, "bill_number", "BILL")
@@ -1301,20 +1441,23 @@ async def generate_ipd_bill(
     db.add(bill)
     await db.flush()
     for i in items:
-        db.add(BillItem(
-            organization_id=current_user.organization_id,
-            bill_id=bill.id,
-            description=i["description"],
-            category=i["category"],
-            qty=i["qty"],
-            unit_price=i["unit_price"],
-            total=i["qty"] * i["unit_price"],
-        ))
+        db.add(
+            BillItem(
+                organization_id=current_user.organization_id,
+                bill_id=bill.id,
+                description=i["description"],
+                category=i["category"],
+                qty=i["qty"],
+                unit_price=i["unit_price"],
+                total=i["qty"] * i["unit_price"],
+            )
+        )
     await db.commit()
     return {"id": str(bill.id), "bill_number": bill.bill_number, "total": bill.total}
 
 
 # ── Vitals ────────────────────────────────────────────────────────────────────
+
 
 @router.get("/vitals/{patient_id}")
 async def patient_vitals(
@@ -1322,11 +1465,15 @@ async def patient_vitals(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(Vitals).where(
-        Vitals.organization_id == current_user.organization_id,
-        Vitals.patient_id == uuid.UUID(patient_id),
-        Vitals.is_deleted == False,
-    ).order_by(Vitals.recorded_at.desc())
+    q = (
+        select(Vitals)
+        .where(
+            Vitals.organization_id == current_user.organization_id,
+            Vitals.patient_id == uuid.UUID(patient_id),
+            not Vitals.is_deleted,
+        )
+        .order_by(Vitals.recorded_at.desc())
+    )
     result = await db.execute(q)
     vitals = result.scalars().all()
     p_res = await db.execute(select(Patient.name).where(Patient.id == uuid.UUID(patient_id)))
@@ -1361,14 +1508,17 @@ async def record_vitals(
 
 # ── Doctor Payroll ────────────────────────────────────────────────────────────
 
+
 @router.get("/doctor-payroll")
 async def list_payroll(
     month: str | None = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(DoctorPayroll, Doctor.name, Doctor.specialization).join(Doctor, DoctorPayroll.doctor_id == Doctor.id).where(
-        DoctorPayroll.organization_id == current_user.organization_id, DoctorPayroll.is_deleted == False
+    q = (
+        select(DoctorPayroll, Doctor.name, Doctor.specialization)
+        .join(Doctor, DoctorPayroll.doctor_id == Doctor.id)
+        .where(DoctorPayroll.organization_id == current_user.organization_id, not DoctorPayroll.is_deleted)
     )
     if month:
         q = q.where(DoctorPayroll.month == month)
@@ -1386,18 +1536,30 @@ async def generate_payroll(
     month = body.get("month")
     if not month:
         raise HTTPException(400, "month required")
-    docs = (await db.execute(select(Doctor).where(Doctor.organization_id == current_user.organization_id, Doctor.is_deleted == False))).scalars().all()
+    docs = (
+        (
+            await db.execute(
+                select(Doctor).where(Doctor.organization_id == current_user.organization_id, not Doctor.is_deleted)
+            )
+        )
+        .scalars()
+        .all()
+    )
     created = []
     for doc in docs:
         # Count appointments in this month
-        count = (await db.execute(
-            select(func.count()).select_from(Appointment).where(
-                Appointment.organization_id == current_user.organization_id,
-                Appointment.doctor_id == doc.id,
-                Appointment.status == "completed",
-                Appointment.is_deleted == False,
+        count = (
+            await db.execute(
+                select(func.count())
+                .select_from(Appointment)
+                .where(
+                    Appointment.organization_id == current_user.organization_id,
+                    Appointment.doctor_id == doc.id,
+                    Appointment.status == "completed",
+                    not Appointment.is_deleted,
+                )
             )
-        )).scalar() or 0
+        ).scalar() or 0
         revenue = count * doc.consultation_fee
         total = revenue + float(body.get("fixed_salary", 0))
         p = DoctorPayroll(
@@ -1423,7 +1585,11 @@ async def pay_payroll(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(DoctorPayroll).where(DoctorPayroll.id == uuid.UUID(payroll_id), DoctorPayroll.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(DoctorPayroll).where(
+            DoctorPayroll.id == uuid.UUID(payroll_id), DoctorPayroll.organization_id == current_user.organization_id
+        )
+    )
     p = result.scalar_one_or_none()
     if not p:
         raise HTTPException(404)
@@ -1435,6 +1601,7 @@ async def pay_payroll(
 
 # ── OT Schedule ───────────────────────────────────────────────────────────────
 
+
 @router.get("/ot")
 async def list_ot(
     ot_date: str | None = None,
@@ -1445,7 +1612,7 @@ async def list_ot(
         select(OTSchedule, Patient.name, Doctor.name)
         .join(Patient, OTSchedule.patient_id == Patient.id)
         .join(Doctor, OTSchedule.doctor_id == Doctor.id)
-        .where(OTSchedule.organization_id == current_user.organization_id, OTSchedule.is_deleted == False)
+        .where(OTSchedule.organization_id == current_user.organization_id, not OTSchedule.is_deleted)
     )
     if ot_date:
         q = q.where(OTSchedule.scheduled_date == ot_date)
@@ -1489,11 +1656,24 @@ async def update_ot(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(OTSchedule).where(OTSchedule.id == uuid.UUID(ot_id), OTSchedule.organization_id == current_user.organization_id))
+    result = await db.execute(
+        select(OTSchedule).where(
+            OTSchedule.id == uuid.UUID(ot_id), OTSchedule.organization_id == current_user.organization_id
+        )
+    )
     o = result.scalar_one_or_none()
     if not o:
         raise HTTPException(404)
-    for field in ["procedure_name", "scheduled_date", "scheduled_time", "duration_minutes", "anesthesia_type", "status", "pre_op_notes", "post_op_notes"]:
+    for field in [
+        "procedure_name",
+        "scheduled_date",
+        "scheduled_time",
+        "duration_minutes",
+        "anesthesia_type",
+        "status",
+        "pre_op_notes",
+        "post_op_notes",
+    ]:
         if field in body:
             setattr(o, field, body[field])
     await db.commit()
@@ -1502,6 +1682,7 @@ async def update_ot(
 
 
 # ── Summary ───────────────────────────────────────────────────────────────────
+
 
 @router.get("/summary")
 async def get_summary(
@@ -1512,59 +1693,105 @@ async def get_summary(
     today = date.today()
     today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
 
-    total_patients = (await db.execute(
-        select(func.count()).select_from(Patient).where(Patient.organization_id == org_id, Patient.is_deleted == False)
-    )).scalar() or 0
-
-    opd_today = (await db.execute(
-        select(func.count()).select_from(OPDVisit).where(
-            OPDVisit.organization_id == org_id, OPDVisit.is_deleted == False, OPDVisit.visit_date >= today_start,
+    total_patients = (
+        await db.execute(
+            select(func.count()).select_from(Patient).where(Patient.organization_id == org_id, not Patient.is_deleted)
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
-    ipd_admitted = (await db.execute(
-        select(func.count()).select_from(IPDAdmission).where(
-            IPDAdmission.organization_id == org_id, IPDAdmission.is_deleted == False, IPDAdmission.status == "admitted",
+    opd_today = (
+        await db.execute(
+            select(func.count())
+            .select_from(OPDVisit)
+            .where(
+                OPDVisit.organization_id == org_id,
+                not OPDVisit.is_deleted,
+                OPDVisit.visit_date >= today_start,
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
-    lab_pending = (await db.execute(
-        select(func.count()).select_from(LabTest).where(
-            LabTest.organization_id == org_id, LabTest.is_deleted == False, LabTest.status == "pending",
+    ipd_admitted = (
+        await db.execute(
+            select(func.count())
+            .select_from(IPDAdmission)
+            .where(
+                IPDAdmission.organization_id == org_id,
+                not IPDAdmission.is_deleted,
+                IPDAdmission.status == "admitted",
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
-    beds_available = (await db.execute(
-        select(func.count()).select_from(Bed).where(Bed.organization_id == org_id, Bed.is_deleted == False, Bed.status == "available")
-    )).scalar() or 0
-
-    beds_total = (await db.execute(
-        select(func.count()).select_from(Bed).where(Bed.organization_id == org_id, Bed.is_deleted == False)
-    )).scalar() or 0
-
-    revenue_today = (await db.execute(
-        select(func.coalesce(func.sum(Bill.paid_amount), 0)).where(
-            Bill.organization_id == org_id, Bill.is_deleted == False, Bill.bill_date == today,
+    lab_pending = (
+        await db.execute(
+            select(func.count())
+            .select_from(LabTest)
+            .where(
+                LabTest.organization_id == org_id,
+                not LabTest.is_deleted,
+                LabTest.status == "pending",
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
-    appointments_today = (await db.execute(
-        select(func.count()).select_from(Appointment).where(
-            Appointment.organization_id == org_id, Appointment.is_deleted == False, Appointment.appointment_date == today,
+    beds_available = (
+        await db.execute(
+            select(func.count())
+            .select_from(Bed)
+            .where(Bed.organization_id == org_id, not Bed.is_deleted, Bed.status == "available")
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
-    ot_scheduled = (await db.execute(
-        select(func.count()).select_from(OTSchedule).where(
-            OTSchedule.organization_id == org_id, OTSchedule.is_deleted == False, OTSchedule.status == "scheduled",
-        )
-    )).scalar() or 0
+    beds_total = (
+        await db.execute(select(func.count()).select_from(Bed).where(Bed.organization_id == org_id, not Bed.is_deleted))
+    ).scalar() or 0
 
-    low_stock_count = (await db.execute(
-        select(func.count()).select_from(Pharmacy).where(
-            Pharmacy.organization_id == org_id, Pharmacy.is_deleted == False, Pharmacy.stock_qty <= Pharmacy.reorder_level,
+    revenue_today = (
+        await db.execute(
+            select(func.coalesce(func.sum(Bill.paid_amount), 0)).where(
+                Bill.organization_id == org_id,
+                not Bill.is_deleted,
+                Bill.bill_date == today,
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
+
+    appointments_today = (
+        await db.execute(
+            select(func.count())
+            .select_from(Appointment)
+            .where(
+                Appointment.organization_id == org_id,
+                not Appointment.is_deleted,
+                Appointment.appointment_date == today,
+            )
+        )
+    ).scalar() or 0
+
+    ot_scheduled = (
+        await db.execute(
+            select(func.count())
+            .select_from(OTSchedule)
+            .where(
+                OTSchedule.organization_id == org_id,
+                not OTSchedule.is_deleted,
+                OTSchedule.status == "scheduled",
+            )
+        )
+    ).scalar() or 0
+
+    low_stock_count = (
+        await db.execute(
+            select(func.count())
+            .select_from(Pharmacy)
+            .where(
+                Pharmacy.organization_id == org_id,
+                not Pharmacy.is_deleted,
+                Pharmacy.stock_qty <= Pharmacy.reorder_level,
+            )
+        )
+    ).scalar() or 0
 
     return {
         "total_patients": total_patients,
@@ -1581,6 +1808,7 @@ async def get_summary(
 
 
 # ── Util ──────────────────────────────────────────────────────────────────────
+
 
 def _is_uuid(val: str | None) -> bool:
     if not val:

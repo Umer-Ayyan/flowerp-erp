@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, delete
+from sqlalchemy import select
 import uuid
 
 from app.core.database import get_db
@@ -20,9 +20,7 @@ async def list_price_lists(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(PriceList)
-        .where(PriceList.organization_id == current_user.organization_id)
-        .limit(limit)
+        select(PriceList).where(PriceList.organization_id == current_user.organization_id).limit(limit)
     )
     items = result.scalars().all()
     return {"items": [PriceListResponse.model_validate(i) for i in items], "total": len(items)}

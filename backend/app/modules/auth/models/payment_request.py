@@ -1,4 +1,5 @@
 """Payment request model for manual payment verification flow."""
+
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import String, Float, Text, Enum as SAEnum, ForeignKey, DateTime
 from sqlalchemy.dialects.postgresql import UUID

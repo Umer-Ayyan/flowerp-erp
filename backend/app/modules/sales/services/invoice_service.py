@@ -55,6 +55,7 @@ class InvoiceService:
 
         for order_item in order.items:
             from app.modules.inventory.models.product import Product
+
             product = await self.db.get(Product, order_item.product_id)
             inv_item = InvoiceItem(
                 organization_id=self.org_id,
@@ -76,6 +77,7 @@ class InvoiceService:
         await self.db.refresh(invoice, ["items", "customer"])
 
         from app.modules.finance.services.gl_service import GLService
+
         await GLService(self.db, self.org_id).post_invoice(invoice, created_by)
 
         return invoice
@@ -94,7 +96,9 @@ class InvoiceService:
             line_total = after_disc + tax
             subtotal += after_disc
             tax_total += tax
-            items_data.append({**item.model_dump(), "discount_amount": disc, "tax_amount": tax, "line_total": line_total})
+            items_data.append(
+                {**item.model_dump(), "discount_amount": disc, "tax_amount": tax, "line_total": line_total}
+            )
 
         total = subtotal + tax_total + data.freight_charges
 
@@ -127,20 +131,24 @@ class InvoiceService:
         await self.db.refresh(invoice, ["items", "customer"])
 
         from app.modules.finance.services.gl_service import GLService
+
         await GLService(self.db, self.org_id).post_invoice(invoice, created_by)
 
         return invoice
 
     async def get(self, invoice_id: uuid.UUID) -> Invoice:
         from sqlalchemy.orm import selectinload
+
         result = await self.db.execute(
-            select(Invoice).options(
+            select(Invoice)
+            .options(
                 selectinload(Invoice.customer),
                 selectinload(Invoice.items).selectinload(InvoiceItem.product),
-            ).where(
+            )
+            .where(
                 Invoice.id == invoice_id,
                 Invoice.organization_id == self.org_id,
-                Invoice.is_deleted == False,
+                not Invoice.is_deleted,
             )
         )
         invoice = result.scalar_one_or_none()
@@ -150,10 +158,16 @@ class InvoiceService:
 
     async def list(self, params: PaginationParams, status: InvoiceStatus = None):
         from sqlalchemy.orm import selectinload
-        query = select(Invoice).options(selectinload(Invoice.customer)).where(
-            Invoice.organization_id == self.org_id,
-            Invoice.is_deleted == False,
-        ).order_by(Invoice.created_at.desc())
+
+        query = (
+            select(Invoice)
+            .options(selectinload(Invoice.customer))
+            .where(
+                Invoice.organization_id == self.org_id,
+                not Invoice.is_deleted,
+            )
+            .order_by(Invoice.created_at.desc())
+        )
         if status:
             query = query.where(Invoice.status == status)
         if params.search:

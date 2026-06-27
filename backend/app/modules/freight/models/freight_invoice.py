@@ -1,6 +1,7 @@
 """Freight Invoice / Debit Note."""
+
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import String, Text, Enum as SAEnum, Numeric, DateTime, ForeignKey, JSON, Boolean
+from sqlalchemy import String, Text, Enum as SAEnum, Numeric, DateTime, ForeignKey, JSON
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime
 import uuid
@@ -10,29 +11,33 @@ from app.core.database import BaseModel
 
 
 class InvoiceStatus(str, enum.Enum):
-    DRAFT    = "draft"
-    ISSUED   = "issued"
-    SENT     = "sent"
-    PARTIAL  = "partial"
-    PAID     = "paid"
-    OVERDUE  = "overdue"
-    VOID     = "void"
+    DRAFT = "draft"
+    ISSUED = "issued"
+    SENT = "sent"
+    PARTIAL = "partial"
+    PAID = "paid"
+    OVERDUE = "overdue"
+    VOID = "void"
 
 
 class InvoiceType(str, enum.Enum):
     FREIGHT_INVOICE = "freight_invoice"
-    DEBIT_NOTE      = "debit_note"
-    CREDIT_NOTE     = "credit_note"
-    PROFORMA        = "proforma"
+    DEBIT_NOTE = "debit_note"
+    CREDIT_NOTE = "credit_note"
+    PROFORMA = "proforma"
 
 
 class FreightInvoice(BaseModel):
     __tablename__ = "freight_invoices"
 
-    organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True
+    )
 
     invoice_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    invoice_type: Mapped[InvoiceType] = mapped_column(SAEnum(InvoiceType, native_enum=False), default=InvoiceType.FREIGHT_INVOICE)
+    invoice_type: Mapped[InvoiceType] = mapped_column(
+        SAEnum(InvoiceType, native_enum=False), default=InvoiceType.FREIGHT_INVOICE
+    )
     status: Mapped[InvoiceStatus] = mapped_column(SAEnum(InvoiceStatus, native_enum=False), default=InvoiceStatus.DRAFT)
 
     # Links

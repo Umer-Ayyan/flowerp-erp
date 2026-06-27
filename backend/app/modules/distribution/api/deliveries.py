@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from pydantic import BaseModel
@@ -42,10 +42,14 @@ async def list_deliveries(
     current_user: User = Depends(require_permissions(Permission.VIEW_ROUTES)),
     db: AsyncSession = Depends(get_db),
 ):
-    query = select(DeliveryOrder).where(
-        DeliveryOrder.organization_id == current_user.organization_id,
-        DeliveryOrder.is_deleted == False,
-    ).order_by(DeliveryOrder.delivery_date.desc())
+    query = (
+        select(DeliveryOrder)
+        .where(
+            DeliveryOrder.organization_id == current_user.organization_id,
+            not DeliveryOrder.is_deleted,
+        )
+        .order_by(DeliveryOrder.delivery_date.desc())
+    )
     if delivery_date:
         query = query.where(DeliveryOrder.delivery_date == delivery_date)
     if status:
@@ -61,6 +65,7 @@ async def create_delivery(
     db: AsyncSession = Depends(get_db),
 ):
     from app.modules.sales.models.order import SalesOrder
+
     number = await generate_number(db, "delivery_order", current_user.organization_id, "delivery_orders")
 
     delivery = DeliveryOrder(
@@ -79,9 +84,7 @@ async def create_delivery(
     await db.flush()
 
     for seq, order_id in enumerate(data.order_ids):
-        so_result = await db.execute(
-            select(SalesOrder).where(SalesOrder.id == order_id)
-        )
+        so_result = await db.execute(select(SalesOrder).where(SalesOrder.id == order_id))
         so = so_result.scalar_one_or_none()
         if so:
             item = DeliveryOrderItem(
@@ -114,6 +117,7 @@ async def get_delivery(
     delivery = result.scalar_one_or_none()
     if not delivery:
         from app.shared.exceptions import NotFoundError
+
         raise NotFoundError("DeliveryOrder", str(delivery_id))
     await db.refresh(delivery, ["items"])
     return delivery
@@ -136,6 +140,7 @@ async def update_delivery_item(
     item = result.scalar_one_or_none()
     if not item:
         from app.shared.exceptions import NotFoundError
+
         raise NotFoundError("DeliveryOrderItem", str(item_id))
 
     item.status = data.status
@@ -151,18 +156,20 @@ async def update_delivery_item(
         item.longitude = data.longitude
 
     from datetime import datetime, timezone
+
     item.delivered_at = datetime.now(timezone.utc).isoformat()
 
     if data.status == DeliveryStatus.DELIVERED:
         from app.modules.sales.services.order_service import SalesOrderService
+
         so_service = SalesOrderService(db, current_user.organization_id)
         try:
             await so_service.mark_delivered(item.sales_order_id)
         except Exception as e:
             import logging
+
             logging.getLogger(__name__).warning(
-                "mark_delivered failed for sales_order %s (delivery still saved): %s",
-                item.sales_order_id, e
+                "mark_delivered failed for sales_order %s (delivery still saved): %s", item.sales_order_id, e
             )
 
     await db.commit()

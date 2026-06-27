@@ -177,7 +177,7 @@ export default function BillingPage() {
     setSubmitting(true);
     setSubmitError('');
     try {
-      await api.post('/auth/billing/payment-request', {  // eslint-disable-line @typescript-eslint/no-unused-vars
+      await api.post('/auth/billing/payment-request', {
         plan: selectedPlan.key,
         amount: parseFloat(txAmount) || selectedPlan.price,
         payment_method: method,

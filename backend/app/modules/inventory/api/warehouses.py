@@ -34,12 +34,14 @@ async def create_warehouse(
     org_result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
     org = org_result.scalar_one_or_none()
     if org:
-        wh_count = (await db.execute(
-            select(func.count(Warehouse.id)).where(
-                Warehouse.organization_id == current_user.organization_id,
-                Warehouse.is_deleted == False,
+        wh_count = (
+            await db.execute(
+                select(func.count(Warehouse.id)).where(
+                    Warehouse.organization_id == current_user.organization_id,
+                    not Warehouse.is_deleted,
+                )
             )
-        )).scalar()
+        ).scalar()
         if wh_count >= org.max_warehouses:
             raise HTTPException(
                 status_code=403,

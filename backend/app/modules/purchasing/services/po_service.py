@@ -1,11 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from datetime import datetime, timezone
 import uuid
 
 from app.modules.purchasing.models.purchase_order import PurchaseOrder, PurchaseOrderItem, POStatus
 from app.modules.purchasing.schemas.purchase_order import POCreate, POUpdate
-from app.modules.inventory.models.stock import StockLevel
 from app.shared.exceptions import NotFoundError, BusinessRuleError
 from app.shared.utils.numbering import generate_number
 from app.shared.utils.pagination import PaginationParams, paginate
@@ -73,7 +71,7 @@ class PurchaseOrderService:
             select(PurchaseOrder).where(
                 PurchaseOrder.id == po_id,
                 PurchaseOrder.organization_id == self.org_id,
-                PurchaseOrder.is_deleted == False,
+                not PurchaseOrder.is_deleted,
             )
         )
         po = result.scalar_one_or_none()
@@ -83,10 +81,14 @@ class PurchaseOrderService:
         return po
 
     async def list(self, params: PaginationParams, status: POStatus = None):
-        query = select(PurchaseOrder).where(
-            PurchaseOrder.organization_id == self.org_id,
-            PurchaseOrder.is_deleted == False,
-        ).order_by(PurchaseOrder.created_at.desc())
+        query = (
+            select(PurchaseOrder)
+            .where(
+                PurchaseOrder.organization_id == self.org_id,
+                not PurchaseOrder.is_deleted,
+            )
+            .order_by(PurchaseOrder.created_at.desc())
+        )
         if status:
             query = query.where(PurchaseOrder.status == status)
         if params.search:

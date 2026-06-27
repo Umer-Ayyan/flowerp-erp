@@ -1,5 +1,4 @@
 from pydantic_settings import BaseSettings
-from pydantic import AnyHttpUrl, validator
 from typing import List, Optional
 import os
 
@@ -13,12 +12,16 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     # In production set ALLOWED_HOSTS as a comma-separated env var, e.g.:
     # ALLOWED_HOSTS=https://flowerp.suvora.tech,https://app.flowerp.com
-    ALLOWED_HOSTS: List[str] = ["*"] if os.getenv("DEBUG", "false").lower() == "true" else [
-        "https://flowerp.suvora.tech",
-        "https://app.flowerp.com",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ]
+    ALLOWED_HOSTS: List[str] = (
+        ["*"]
+        if os.getenv("DEBUG", "false").lower() == "true"
+        else [
+            "https://flowerp.suvora.tech",
+            "https://app.flowerp.com",
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+        ]
+    )
 
     # Database
     DATABASE_URL: str
@@ -83,9 +86,9 @@ class Settings(BaseSettings):
     PLATFORM_ADMIN_PASSWORD: str = ""
 
     # Cryptography
-    JWT_PRIVATE_KEY: str = ""            # RSA private key — base64 encoded PEM
-    JWT_PUBLIC_KEY: str = ""             # RSA public key — base64 encoded PEM
-    FIELD_ENCRYPTION_KEY: str = ""       # Fernet key for DB field encryption
+    JWT_PRIVATE_KEY: str = ""  # RSA private key — base64 encoded PEM
+    JWT_PUBLIC_KEY: str = ""  # RSA public key — base64 encoded PEM
+    FIELD_ENCRYPTION_KEY: str = ""  # Fernet key for DB field encryption
 
     class Config:
         env_file = ".env"

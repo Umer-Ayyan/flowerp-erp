@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select
 import uuid
 from datetime import datetime, timezone
 
@@ -27,18 +27,35 @@ def _cat_dict(c: AssetCategory) -> dict:
 
 @router.get("")
 async def list_categories(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    rows = (await db.execute(
-        select(AssetCategory).where(
-            AssetCategory.organization_id == current_user.organization_id,
-            AssetCategory.deleted_at.is_(None),
-        ).order_by(AssetCategory.name)
-    )).scalars().all()
+    rows = (
+        (
+            await db.execute(
+                select(AssetCategory)
+                .where(
+                    AssetCategory.organization_id == current_user.organization_id,
+                    AssetCategory.deleted_at.is_(None),
+                )
+                .order_by(AssetCategory.name)
+            )
+        )
+        .scalars()
+        .all()
+    )
     return [_cat_dict(c) for c in rows]
 
 
 @router.post("")
-async def create_category(data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    allowed = ["name", "description", "depreciation_method", "useful_life_years", "salvage_percent", "depreciation_rate"]
+async def create_category(
+    data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
+    allowed = [
+        "name",
+        "description",
+        "depreciation_method",
+        "useful_life_years",
+        "salvage_percent",
+        "depreciation_rate",
+    ]
     c = AssetCategory(organization_id=current_user.organization_id, **{k: v for k, v in data.items() if k in allowed})
     db.add(c)
     await db.commit()
@@ -47,7 +64,9 @@ async def create_category(data: dict, current_user: User = Depends(get_current_u
 
 
 @router.put("/{cat_id}")
-async def update_category(cat_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def update_category(
+    cat_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     c = await db.get(AssetCategory, uuid.UUID(cat_id))
     if not c or c.organization_id != current_user.organization_id or c.deleted_at:
         raise HTTPException(404, "Category not found")
@@ -59,7 +78,9 @@ async def update_category(cat_id: str, data: dict, current_user: User = Depends(
 
 
 @router.delete("/{cat_id}")
-async def delete_category(cat_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def delete_category(
+    cat_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     c = await db.get(AssetCategory, uuid.UUID(cat_id))
     if not c or c.organization_id != current_user.organization_id or c.deleted_at:
         raise HTTPException(404)

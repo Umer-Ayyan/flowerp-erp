@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
 from sqlalchemy.orm import selectinload
@@ -9,7 +9,7 @@ from datetime import datetime, timezone, date
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
-from app.modules.assets.models.assets import Asset, AssetCategory, AssetStatus
+from app.modules.assets.models.assets import Asset
 
 router = APIRouter()
 
@@ -64,16 +64,22 @@ async def list_assets(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(Asset).options(selectinload(Asset.category)).where(
-        Asset.organization_id == current_user.organization_id,
-        Asset.deleted_at.is_(None),
+    q = (
+        select(Asset)
+        .options(selectinload(Asset.category))
+        .where(
+            Asset.organization_id == current_user.organization_id,
+            Asset.deleted_at.is_(None),
+        )
     )
     if search:
-        q = q.where(or_(
-            Asset.name.ilike(f"%{search}%"),
-            Asset.asset_code.ilike(f"%{search}%"),
-            Asset.serial_number.ilike(f"%{search}%"),
-        ))
+        q = q.where(
+            or_(
+                Asset.name.ilike(f"%{search}%"),
+                Asset.asset_code.ilike(f"%{search}%"),
+                Asset.serial_number.ilike(f"%{search}%"),
+            )
+        )
     if category_id:
         q = q.where(Asset.category_id == uuid.UUID(category_id))
     if status:
@@ -87,9 +93,24 @@ async def list_assets(
 
 @router.post("")
 async def create_asset(data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    allowed = ["name", "description", "category_id", "status", "purchase_date", "purchase_price",
-               "supplier", "invoice_no", "location", "department", "serial_number", "model_number",
-               "brand", "warranty_expiry", "notes", "image_url"]
+    allowed = [
+        "name",
+        "description",
+        "category_id",
+        "status",
+        "purchase_date",
+        "purchase_price",
+        "supplier",
+        "invoice_no",
+        "location",
+        "department",
+        "serial_number",
+        "model_number",
+        "brand",
+        "warranty_expiry",
+        "notes",
+        "image_url",
+    ]
     kwargs = {k: v for k, v in data.items() if k in allowed}
     if kwargs.get("category_id"):
         kwargs["category_id"] = uuid.UUID(kwargs["category_id"])
@@ -123,7 +144,9 @@ async def get_asset(asset_id: str, current_user: User = Depends(get_current_user
 
 
 @router.put("/{asset_id}")
-async def update_asset(asset_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def update_asset(
+    asset_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     a = await db.get(Asset, uuid.UUID(asset_id))
     if not a or a.organization_id != current_user.organization_id or a.deleted_at:
         raise HTTPException(404)
@@ -140,7 +163,9 @@ async def update_asset(asset_id: str, data: dict, current_user: User = Depends(g
 
 
 @router.delete("/{asset_id}")
-async def delete_asset(asset_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def delete_asset(
+    asset_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     a = await db.get(Asset, uuid.UUID(asset_id))
     if not a or a.organization_id != current_user.organization_id or a.deleted_at:
         raise HTTPException(404)

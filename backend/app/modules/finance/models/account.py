@@ -73,7 +73,9 @@ class JournalEntry(TenantModel):
 
     number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     entry_date: Mapped[date] = mapped_column(Date, nullable=False)
-    status: Mapped[JournalEntryStatus] = mapped_column(SAEnum(JournalEntryStatus, native_enum=False), default=JournalEntryStatus.DRAFT)
+    status: Mapped[JournalEntryStatus] = mapped_column(
+        SAEnum(JournalEntryStatus, native_enum=False), default=JournalEntryStatus.DRAFT
+    )
     reference_type: Mapped[str | None] = mapped_column(String(50))
     reference_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     reference_number: Mapped[str | None] = mapped_column(String(100))

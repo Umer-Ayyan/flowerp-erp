@@ -1,15 +1,23 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
-from datetime import datetime, timezone, date
+from sqlalchemy import select, func
+from datetime import date
 import uuid
 
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.school.models.school import (
-    Student, FeeCollection, StudentAttendance,
-    Teacher, SchoolClass, TeacherPayroll, Subject, TimetablePeriod, Exam, ExamResult,
+    Student,
+    FeeCollection,
+    StudentAttendance,
+    Teacher,
+    SchoolClass,
+    TeacherPayroll,
+    Subject,
+    TimetablePeriod,
+    Exam,
+    ExamResult,
 )
 
 router = APIRouter()
@@ -164,9 +172,11 @@ def _result_dict(r: ExamResult, student_name: str = "", subject_name: str = "") 
 
 async def _next_number(db: AsyncSession, org_id: uuid.UUID, model, prefix: str) -> str:
     result = await db.execute(
-        select(func.count()).select_from(model).where(
+        select(func.count())
+        .select_from(model)
+        .where(
             model.organization_id == org_id,
-            model.is_deleted == False,
+            not model.is_deleted,
         )
     )
     count = result.scalar() or 0
@@ -175,15 +185,21 @@ async def _next_number(db: AsyncSession, org_id: uuid.UUID, model, prefix: str) 
 
 def _calc_grade(marks: float, total: float = 100) -> str:
     pct = (marks / total * 100) if total > 0 else 0
-    if pct >= 90: return "A+"
-    if pct >= 80: return "A"
-    if pct >= 70: return "B"
-    if pct >= 60: return "C"
-    if pct >= 50: return "D"
+    if pct >= 90:
+        return "A+"
+    if pct >= 80:
+        return "A"
+    if pct >= 70:
+        return "B"
+    if pct >= 60:
+        return "C"
+    if pct >= 50:
+        return "D"
     return "F"
 
 
 # ── Students ──────────────────────────────────────────────────────────────────
+
 
 @router.get("/students")
 async def list_students(
@@ -195,7 +211,7 @@ async def list_students(
 ):
     q = select(Student).where(
         Student.organization_id == current_user.organization_id,
-        Student.is_deleted == False,
+        not Student.is_deleted,
     )
     if search:
         q = q.where(Student.name.ilike(f"%{search}%"))
@@ -246,7 +262,9 @@ async def get_student(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(Student).where(Student.id == uuid.UUID(student_id), Student.organization_id == current_user.organization_id)
+        select(Student).where(
+            Student.id == uuid.UUID(student_id), Student.organization_id == current_user.organization_id
+        )
     )
     s = result.scalar_one_or_none()
     if not s:
@@ -262,12 +280,25 @@ async def update_student(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(Student).where(Student.id == uuid.UUID(student_id), Student.organization_id == current_user.organization_id)
+        select(Student).where(
+            Student.id == uuid.UUID(student_id), Student.organization_id == current_user.organization_id
+        )
     )
     s = result.scalar_one_or_none()
     if not s:
         raise HTTPException(404, "Student not found")
-    for field in ["name", "father_name", "class_name", "section", "gender", "phone", "address", "status", "roll_number", "photo_url"]:
+    for field in [
+        "name",
+        "father_name",
+        "class_name",
+        "section",
+        "gender",
+        "phone",
+        "address",
+        "status",
+        "roll_number",
+        "photo_url",
+    ]:
         if field in body:
             setattr(s, field, body[field])
     if "dob" in body and body["dob"]:
@@ -281,15 +312,20 @@ async def update_student(
 
 # ── Fees ──────────────────────────────────────────────────────────────────────
 
+
 @router.get("/fees")
 async def list_fees(
     student_id: str | None = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(FeeCollection, Student.name).join(Student, FeeCollection.student_id == Student.id).where(
-        FeeCollection.organization_id == current_user.organization_id,
-        FeeCollection.is_deleted == False,
+    q = (
+        select(FeeCollection, Student.name)
+        .join(Student, FeeCollection.student_id == Student.id)
+        .where(
+            FeeCollection.organization_id == current_user.organization_id,
+            not FeeCollection.is_deleted,
+        )
     )
     if student_id:
         q = q.where(FeeCollection.student_id == uuid.UUID(student_id))
@@ -341,11 +377,16 @@ async def list_defaulters(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(FeeCollection, Student.name).join(Student, FeeCollection.student_id == Student.id).where(
-        FeeCollection.organization_id == current_user.organization_id,
-        FeeCollection.is_deleted == False,
-        FeeCollection.status.in_(["unpaid", "partial"]),
-    ).order_by(FeeCollection.created_at.desc())
+    q = (
+        select(FeeCollection, Student.name)
+        .join(Student, FeeCollection.student_id == Student.id)
+        .where(
+            FeeCollection.organization_id == current_user.organization_id,
+            not FeeCollection.is_deleted,
+            FeeCollection.status.in_(["unpaid", "partial"]),
+        )
+        .order_by(FeeCollection.created_at.desc())
+    )
     result = await db.execute(q)
     rows = result.all()
     return [_fee_dict(f, sname) for f, sname in rows]
@@ -366,7 +407,7 @@ async def generate_vouchers(
 
     q = select(Student).where(
         Student.organization_id == current_user.organization_id,
-        Student.is_deleted == False,
+        not Student.is_deleted,
         Student.status == "active",
     )
     if class_id:
@@ -377,12 +418,16 @@ async def generate_vouchers(
     created = []
     for student in students:
         # Get voucher number
-        vch_count = (await db.execute(
-            select(func.count()).select_from(FeeCollection).where(
-                FeeCollection.organization_id == current_user.organization_id,
-                FeeCollection.is_deleted == False,
+        vch_count = (
+            await db.execute(
+                select(func.count())
+                .select_from(FeeCollection)
+                .where(
+                    FeeCollection.organization_id == current_user.organization_id,
+                    not FeeCollection.is_deleted,
+                )
             )
-        )).scalar() or 0
+        ).scalar() or 0
         voucher_number = f"FEE-VCH-{str(vch_count + len(created) + 1).zfill(5)}"
         receipt_num = f"RCP-{str(vch_count + len(created) + 1).zfill(5)}"
 
@@ -414,7 +459,9 @@ async def get_fee_voucher(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(FeeCollection, Student).join(Student, FeeCollection.student_id == Student.id).where(
+        select(FeeCollection, Student)
+        .join(Student, FeeCollection.student_id == Student.id)
+        .where(
             FeeCollection.id == uuid.UUID(fee_id),
             FeeCollection.organization_id == current_user.organization_id,
         )
@@ -433,6 +480,7 @@ async def get_fee_voucher(
 
 
 # ── Attendance ────────────────────────────────────────────────────────────────
+
 
 @router.post("/attendance")
 async def bulk_attendance(
@@ -479,9 +527,13 @@ async def get_attendance(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(StudentAttendance, Student.name).join(Student, StudentAttendance.student_id == Student.id).where(
-        StudentAttendance.organization_id == current_user.organization_id,
-        StudentAttendance.is_deleted == False,
+    q = (
+        select(StudentAttendance, Student.name)
+        .join(Student, StudentAttendance.student_id == Student.id)
+        .where(
+            StudentAttendance.organization_id == current_user.organization_id,
+            not StudentAttendance.is_deleted,
+        )
     )
     if att_date:
         q = q.where(StudentAttendance.date == date.fromisoformat(att_date))
@@ -497,17 +549,21 @@ async def get_attendance(
 
 # ── Classes ───────────────────────────────────────────────────────────────────
 
+
 @router.get("/classes")
 async def list_classes(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(SchoolClass, Teacher.name).outerjoin(
-        Teacher, SchoolClass.class_teacher_id == Teacher.id
-    ).where(
-        SchoolClass.organization_id == current_user.organization_id,
-        SchoolClass.is_deleted == False,
-    ).order_by(SchoolClass.name)
+    q = (
+        select(SchoolClass, Teacher.name)
+        .outerjoin(Teacher, SchoolClass.class_teacher_id == Teacher.id)
+        .where(
+            SchoolClass.organization_id == current_user.organization_id,
+            not SchoolClass.is_deleted,
+        )
+        .order_by(SchoolClass.name)
+    )
     result = await db.execute(q)
     rows = result.all()
     return [_class_dict(c, tname or "") for c, tname in rows]
@@ -540,7 +596,9 @@ async def update_class(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(SchoolClass).where(SchoolClass.id == uuid.UUID(class_id), SchoolClass.organization_id == current_user.organization_id)
+        select(SchoolClass).where(
+            SchoolClass.id == uuid.UUID(class_id), SchoolClass.organization_id == current_user.organization_id
+        )
     )
     cls = result.scalar_one_or_none()
     if not cls:
@@ -557,15 +615,20 @@ async def update_class(
 
 # ── Teachers ──────────────────────────────────────────────────────────────────
 
+
 @router.get("/teachers")
 async def list_teachers(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(Teacher).where(
-        Teacher.organization_id == current_user.organization_id,
-        Teacher.is_deleted == False,
-    ).order_by(Teacher.name)
+    q = (
+        select(Teacher)
+        .where(
+            Teacher.organization_id == current_user.organization_id,
+            not Teacher.is_deleted,
+        )
+        .order_by(Teacher.name)
+    )
     result = await db.execute(q)
     return [_teacher_dict(t) for t in result.scalars().all()]
 
@@ -602,7 +665,9 @@ async def get_teacher(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(Teacher).where(Teacher.id == uuid.UUID(teacher_id), Teacher.organization_id == current_user.organization_id)
+        select(Teacher).where(
+            Teacher.id == uuid.UUID(teacher_id), Teacher.organization_id == current_user.organization_id
+        )
     )
     t = result.scalar_one_or_none()
     if not t:
@@ -618,7 +683,9 @@ async def update_teacher(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(Teacher).where(Teacher.id == uuid.UUID(teacher_id), Teacher.organization_id == current_user.organization_id)
+        select(Teacher).where(
+            Teacher.id == uuid.UUID(teacher_id), Teacher.organization_id == current_user.organization_id
+        )
     )
     t = result.scalar_one_or_none()
     if not t:
@@ -637,6 +704,7 @@ async def update_teacher(
 
 # ── Teacher Payroll ───────────────────────────────────────────────────────────
 
+
 @router.get("/payroll")
 async def list_payroll(
     month: str | None = None,
@@ -644,9 +712,13 @@ async def list_payroll(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(TeacherPayroll, Teacher.name).join(Teacher, TeacherPayroll.teacher_id == Teacher.id).where(
-        TeacherPayroll.organization_id == current_user.organization_id,
-        TeacherPayroll.is_deleted == False,
+    q = (
+        select(TeacherPayroll, Teacher.name)
+        .join(Teacher, TeacherPayroll.teacher_id == Teacher.id)
+        .where(
+            TeacherPayroll.organization_id == current_user.organization_id,
+            not TeacherPayroll.is_deleted,
+        )
     )
     if month:
         q = q.where(TeacherPayroll.month == month)
@@ -698,7 +770,9 @@ async def mark_payroll_paid(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(TeacherPayroll).where(TeacherPayroll.id == uuid.UUID(payroll_id), TeacherPayroll.organization_id == current_user.organization_id)
+        select(TeacherPayroll).where(
+            TeacherPayroll.id == uuid.UUID(payroll_id), TeacherPayroll.organization_id == current_user.organization_id
+        )
     )
     p = result.scalar_one_or_none()
     if not p:
@@ -716,6 +790,7 @@ async def mark_payroll_paid(
 
 # ── Subjects ──────────────────────────────────────────────────────────────────
 
+
 @router.get("/subjects")
 async def list_subjects(
     class_id: str | None = None,
@@ -724,7 +799,7 @@ async def list_subjects(
 ):
     q = select(Subject).where(
         Subject.organization_id == current_user.organization_id,
-        Subject.is_deleted == False,
+        not Subject.is_deleted,
     )
     if class_id:
         q = q.where(Subject.class_id == uuid.UUID(class_id))
@@ -761,7 +836,9 @@ async def update_subject(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(Subject).where(Subject.id == uuid.UUID(subject_id), Subject.organization_id == current_user.organization_id)
+        select(Subject).where(
+            Subject.id == uuid.UUID(subject_id), Subject.organization_id == current_user.organization_id
+        )
     )
     s = result.scalar_one_or_none()
     if not s:
@@ -780,21 +857,24 @@ async def update_subject(
 
 # ── Timetable ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/timetable")
 async def get_timetable(
     class_id: str,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(TimetablePeriod, Subject.name, Teacher.name).outerjoin(
-        Subject, TimetablePeriod.subject_id == Subject.id
-    ).outerjoin(
-        Teacher, TimetablePeriod.teacher_id == Teacher.id
-    ).where(
-        TimetablePeriod.organization_id == current_user.organization_id,
-        TimetablePeriod.is_deleted == False,
-        TimetablePeriod.class_id == uuid.UUID(class_id),
-    ).order_by(TimetablePeriod.day, TimetablePeriod.period_number)
+    q = (
+        select(TimetablePeriod, Subject.name, Teacher.name)
+        .outerjoin(Subject, TimetablePeriod.subject_id == Subject.id)
+        .outerjoin(Teacher, TimetablePeriod.teacher_id == Teacher.id)
+        .where(
+            TimetablePeriod.organization_id == current_user.organization_id,
+            not TimetablePeriod.is_deleted,
+            TimetablePeriod.class_id == uuid.UUID(class_id),
+        )
+        .order_by(TimetablePeriod.day, TimetablePeriod.period_number)
+    )
     result = await db.execute(q)
     rows = result.all()
     return [{**_period_dict(p), "subject_name": sname or "", "teacher_name": tname or ""} for p, sname, tname in rows]
@@ -817,7 +897,7 @@ async def upsert_timetable(
             TimetablePeriod.class_id == class_id,
             TimetablePeriod.day == day,
             TimetablePeriod.period_number == period_number,
-            TimetablePeriod.is_deleted == False,
+            not TimetablePeriod.is_deleted,
         )
     )
     period = existing.scalar_one_or_none()
@@ -850,7 +930,9 @@ async def delete_timetable_period(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(TimetablePeriod).where(TimetablePeriod.id == uuid.UUID(period_id), TimetablePeriod.organization_id == current_user.organization_id)
+        select(TimetablePeriod).where(
+            TimetablePeriod.id == uuid.UUID(period_id), TimetablePeriod.organization_id == current_user.organization_id
+        )
     )
     p = result.scalar_one_or_none()
     if not p:
@@ -862,15 +944,20 @@ async def delete_timetable_period(
 
 # ── Exams ─────────────────────────────────────────────────────────────────────
 
+
 @router.get("/exams")
 async def list_exams(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(Exam).where(
-        Exam.organization_id == current_user.organization_id,
-        Exam.is_deleted == False,
-    ).order_by(Exam.start_date.desc())
+    q = (
+        select(Exam)
+        .where(
+            Exam.organization_id == current_user.organization_id,
+            not Exam.is_deleted,
+        )
+        .order_by(Exam.start_date.desc())
+    )
     result = await db.execute(q)
     return [_exam_dict(e) for e in result.scalars().all()]
 
@@ -901,15 +988,17 @@ async def get_exam_results(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(ExamResult, Student.name, Subject.name).join(
-        Student, ExamResult.student_id == Student.id
-    ).join(
-        Subject, ExamResult.subject_id == Subject.id
-    ).where(
-        ExamResult.organization_id == current_user.organization_id,
-        ExamResult.exam_id == uuid.UUID(exam_id),
-        ExamResult.is_deleted == False,
-    ).order_by(Student.name)
+    q = (
+        select(ExamResult, Student.name, Subject.name)
+        .join(Student, ExamResult.student_id == Student.id)
+        .join(Subject, ExamResult.subject_id == Subject.id)
+        .where(
+            ExamResult.organization_id == current_user.organization_id,
+            ExamResult.exam_id == uuid.UUID(exam_id),
+            not ExamResult.is_deleted,
+        )
+        .order_by(Student.name)
+    )
     result = await db.execute(q)
     return [_result_dict(r, sname, subjname) for r, sname, subjname in result.all()]
 
@@ -929,9 +1018,7 @@ async def save_exam_results(
     subject_ids = list({r["subject_id"] for r in results_data})
     subj_map: dict[str, Subject] = {}
     if subject_ids:
-        subj_result = await db.execute(
-            select(Subject).where(Subject.id.in_([uuid.UUID(s) for s in subject_ids]))
-        )
+        subj_result = await db.execute(select(Subject).where(Subject.id.in_([uuid.UUID(s) for s in subject_ids])))
         for s in subj_result.scalars().all():
             subj_map[str(s.id)] = s
 
@@ -975,6 +1062,7 @@ async def save_exam_results(
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 
+
 @router.get("/summary")
 async def get_summary(
     current_user: User = Depends(get_current_user),
@@ -983,66 +1071,90 @@ async def get_summary(
     org_id = current_user.organization_id
     today = date.today()
 
-    total_students = (await db.execute(
-        select(func.count()).select_from(Student).where(
-            Student.organization_id == org_id,
-            Student.is_deleted == False,
-            Student.status == "active",
+    total_students = (
+        await db.execute(
+            select(func.count())
+            .select_from(Student)
+            .where(
+                Student.organization_id == org_id,
+                not Student.is_deleted,
+                Student.status == "active",
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
     month_str = today.strftime("%B %Y")
-    fees_this_month = (await db.execute(
-        select(func.sum(FeeCollection.paid_amount)).where(
-            FeeCollection.organization_id == org_id,
-            FeeCollection.is_deleted == False,
-            FeeCollection.month == month_str,
+    fees_this_month = (
+        await db.execute(
+            select(func.sum(FeeCollection.paid_amount)).where(
+                FeeCollection.organization_id == org_id,
+                not FeeCollection.is_deleted,
+                FeeCollection.month == month_str,
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
-    att_today = (await db.execute(
-        select(func.count()).select_from(StudentAttendance).where(
-            StudentAttendance.organization_id == org_id,
-            StudentAttendance.is_deleted == False,
-            StudentAttendance.date == today,
+    att_today = (
+        await db.execute(
+            select(func.count())
+            .select_from(StudentAttendance)
+            .where(
+                StudentAttendance.organization_id == org_id,
+                not StudentAttendance.is_deleted,
+                StudentAttendance.date == today,
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
-    att_present = (await db.execute(
-        select(func.count()).select_from(StudentAttendance).where(
-            StudentAttendance.organization_id == org_id,
-            StudentAttendance.is_deleted == False,
-            StudentAttendance.date == today,
-            StudentAttendance.status == "present",
+    att_present = (
+        await db.execute(
+            select(func.count())
+            .select_from(StudentAttendance)
+            .where(
+                StudentAttendance.organization_id == org_id,
+                not StudentAttendance.is_deleted,
+                StudentAttendance.date == today,
+                StudentAttendance.status == "present",
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
     attendance_pct = round((att_present / att_today * 100), 1) if att_today > 0 else 0
 
-    total_teachers = (await db.execute(
-        select(func.count()).select_from(Teacher).where(
-            Teacher.organization_id == org_id,
-            Teacher.is_deleted == False,
-            Teacher.status == "active",
+    total_teachers = (
+        await db.execute(
+            select(func.count())
+            .select_from(Teacher)
+            .where(
+                Teacher.organization_id == org_id,
+                not Teacher.is_deleted,
+                Teacher.status == "active",
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
-    payroll_this_month = (await db.execute(
-        select(func.sum(TeacherPayroll.net_salary)).where(
-            TeacherPayroll.organization_id == org_id,
-            TeacherPayroll.is_deleted == False,
-            TeacherPayroll.month == month_str,
-            TeacherPayroll.status == "paid",
+    payroll_this_month = (
+        await db.execute(
+            select(func.sum(TeacherPayroll.net_salary)).where(
+                TeacherPayroll.organization_id == org_id,
+                not TeacherPayroll.is_deleted,
+                TeacherPayroll.month == month_str,
+                TeacherPayroll.status == "paid",
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
-    exams_upcoming = (await db.execute(
-        select(func.count()).select_from(Exam).where(
-            Exam.organization_id == org_id,
-            Exam.is_deleted == False,
-            Exam.status == "upcoming",
+    exams_upcoming = (
+        await db.execute(
+            select(func.count())
+            .select_from(Exam)
+            .where(
+                Exam.organization_id == org_id,
+                not Exam.is_deleted,
+                Exam.status == "upcoming",
+            )
         )
-    )).scalar() or 0
+    ).scalar() or 0
 
     return {
         "total_students": total_students,
@@ -1059,11 +1171,12 @@ async def get_summary(
 # ─────────────────────────────────────────────────────────────────────────────
 # FEE VOUCHER TEMPLATE  (upload design → map fields → generate PDF)
 # ─────────────────────────────────────────────────────────────────────────────
-from fastapi import UploadFile, File, Form, Response
+from fastapi import UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import Any
-import base64, io, json as _json
+import base64
+import io
 from app.modules.school.models.voucher_template import FeeVoucherTemplate
 
 
@@ -1079,17 +1192,34 @@ async def list_voucher_templates(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    rows = (await db.execute(
-        select(FeeVoucherTemplate).where(
-            FeeVoucherTemplate.organization_id == current_user.organization_id,
-            FeeVoucherTemplate.is_deleted == False,
-        ).order_by(FeeVoucherTemplate.created_at.desc())
-    )).scalars().all()
-    return [{"id": str(r.id), "name": r.name, "is_active": r.is_active,
-             "image_width": r.image_width, "image_height": r.image_height,
-             "copy_labels": r.copy_labels, "notes": r.notes,
-             "has_image": bool(r.template_image),
-             "field_count": len(r.field_mappings or {})} for r in rows]
+    rows = (
+        (
+            await db.execute(
+                select(FeeVoucherTemplate)
+                .where(
+                    FeeVoucherTemplate.organization_id == current_user.organization_id,
+                    not FeeVoucherTemplate.is_deleted,
+                )
+                .order_by(FeeVoucherTemplate.created_at.desc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+    return [
+        {
+            "id": str(r.id),
+            "name": r.name,
+            "is_active": r.is_active,
+            "image_width": r.image_width,
+            "image_height": r.image_height,
+            "copy_labels": r.copy_labels,
+            "notes": r.notes,
+            "has_image": bool(r.template_image),
+            "field_count": len(r.field_mappings or {}),
+        }
+        for r in rows
+    ]
 
 
 @router.post("/voucher-templates/upload-image")
@@ -1100,6 +1230,7 @@ async def upload_template_image(
     db: AsyncSession = Depends(get_db),
 ):
     from PIL import Image as PILImage
+
     data = await file.read()
     # Validate image
     try:
@@ -1121,8 +1252,13 @@ async def upload_template_image(
     db.add(tpl)
     await db.commit()
     await db.refresh(tpl)
-    return {"id": str(tpl.id), "name": tpl.name, "image_width": w, "image_height": h,
-            "image_data": f"data:{file.content_type};base64,{b64}"}
+    return {
+        "id": str(tpl.id),
+        "name": tpl.name,
+        "image_width": w,
+        "image_height": h,
+        "image_data": f"data:{file.content_type};base64,{b64}",
+    }
 
 
 @router.get("/voucher-templates/{tpl_id}")
@@ -1131,18 +1267,23 @@ async def get_voucher_template(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    tpl = (await db.execute(
-        select(FeeVoucherTemplate).where(
-            FeeVoucherTemplate.id == uuid.UUID(tpl_id),
-            FeeVoucherTemplate.organization_id == current_user.organization_id,
+    tpl = (
+        await db.execute(
+            select(FeeVoucherTemplate).where(
+                FeeVoucherTemplate.id == uuid.UUID(tpl_id),
+                FeeVoucherTemplate.organization_id == current_user.organization_id,
+            )
         )
-    )).scalar_one_or_none()
+    ).scalar_one_or_none()
     if not tpl:
         raise HTTPException(404)
     b64 = tpl.template_image or ""
     return {
-        "id": str(tpl.id), "name": tpl.name, "is_active": tpl.is_active,
-        "image_width": tpl.image_width, "image_height": tpl.image_height,
+        "id": str(tpl.id),
+        "name": tpl.name,
+        "is_active": tpl.is_active,
+        "image_width": tpl.image_width,
+        "image_height": tpl.image_height,
         "copy_labels": tpl.copy_labels or ["School Copy", "Bank Copy", "Parent Copy"],
         "field_mappings": tpl.field_mappings or {},
         "notes": tpl.notes,
@@ -1157,12 +1298,14 @@ async def save_field_mappings(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    tpl = (await db.execute(
-        select(FeeVoucherTemplate).where(
-            FeeVoucherTemplate.id == uuid.UUID(tpl_id),
-            FeeVoucherTemplate.organization_id == current_user.organization_id,
+    tpl = (
+        await db.execute(
+            select(FeeVoucherTemplate).where(
+                FeeVoucherTemplate.id == uuid.UUID(tpl_id),
+                FeeVoucherTemplate.organization_id == current_user.organization_id,
+            )
         )
-    )).scalar_one_or_none()
+    ).scalar_one_or_none()
     if not tpl:
         raise HTTPException(404)
     tpl.name = body.name
@@ -1179,12 +1322,14 @@ async def delete_voucher_template(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    tpl = (await db.execute(
-        select(FeeVoucherTemplate).where(
-            FeeVoucherTemplate.id == uuid.UUID(tpl_id),
-            FeeVoucherTemplate.organization_id == current_user.organization_id,
+    tpl = (
+        await db.execute(
+            select(FeeVoucherTemplate).where(
+                FeeVoucherTemplate.id == uuid.UUID(tpl_id),
+                FeeVoucherTemplate.organization_id == current_user.organization_id,
+            )
         )
-    )).scalar_one_or_none()
+    ).scalar_one_or_none()
     if not tpl:
         raise HTTPException(404)
     tpl.is_deleted = True
@@ -1195,7 +1340,7 @@ async def delete_voucher_template(
 @router.post("/voucher-templates/{tpl_id}/generate")
 async def generate_fee_vouchers(
     tpl_id: str,
-    body: dict,   # {"student_ids": [...], "month": "January 2025", "due_date": "2025-01-15", "fee_items": [...]}
+    body: dict,  # {"student_ids": [...], "month": "January 2025", "due_date": "2025-01-15", "fee_items": [...]}
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1215,12 +1360,14 @@ async def generate_fee_vouchers(
     from reportlab.lib.pagesizes import A4
     import io as _io
 
-    tpl = (await db.execute(
-        select(FeeVoucherTemplate).where(
-            FeeVoucherTemplate.id == uuid.UUID(tpl_id),
-            FeeVoucherTemplate.organization_id == current_user.organization_id,
+    tpl = (
+        await db.execute(
+            select(FeeVoucherTemplate).where(
+                FeeVoucherTemplate.id == uuid.UUID(tpl_id),
+                FeeVoucherTemplate.organization_id == current_user.organization_id,
+            )
         )
-    )).scalar_one_or_none()
+    ).scalar_one_or_none()
     if not tpl or not tpl.template_image:
         raise HTTPException(400, "Template has no image uploaded")
 
@@ -1245,12 +1392,10 @@ async def generate_fee_vouchers(
     # Try to load a font
     try:
         font_reg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 18)
-        font_bold = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
-        font_sm = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
+        ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
+        ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
     except Exception:
         font_reg = ImageFont.load_default()
-        font_bold = font_reg
-        font_sm = font_reg
 
     def _draw_voucher(student: Student, copy_label: str) -> PILImage.Image:
         img = tpl_img_orig.copy()
@@ -1260,21 +1405,21 @@ async def generate_fee_vouchers(
         fine = body.get("fine", 0)
 
         data_map = {
-            "voucher_no":    f"FV-{student.student_number}-{body.get('month','').replace(' ','-')}",
-            "student_name":  student.name or "",
-            "father_name":   student.father_name or "",
+            "voucher_no": f"FV-{student.student_number}-{body.get('month', '').replace(' ', '-')}",
+            "student_name": student.name or "",
+            "father_name": student.father_name or "",
             "class_section": f"{student.class_name or ''} {student.section or ''}".strip(),
-            "roll_no":       student.roll_number or "",
-            "month":         body.get("month", ""),
-            "due_date":      body.get("due_date", ""),
-            "total_amount":  f"PKR {total:,.0f}",
-            "fine":          f"PKR {fine:,.0f}" if fine else "—",
-            "copy_label":    copy_label,
+            "roll_no": student.roll_number or "",
+            "month": body.get("month", ""),
+            "due_date": body.get("due_date", ""),
+            "total_amount": f"PKR {total:,.0f}",
+            "fine": f"PKR {fine:,.0f}" if fine else "—",
+            "copy_label": copy_label,
         }
         # Add fee item lines
         for i, fi in enumerate(fee_items[:6]):
-            data_map[f"fee_item_{i+1}_label"]  = fi.get("label", "")
-            data_map[f"fee_item_{i+1}_amount"] = f"PKR {fi.get('amount',0):,.0f}"
+            data_map[f"fee_item_{i + 1}_label"] = fi.get("label", "")
+            data_map[f"fee_item_{i + 1}_amount"] = f"PKR {fi.get('amount', 0):,.0f}"
 
         for field, cfg in mappings.items():
             text = data_map.get(field, "")
@@ -1287,9 +1432,10 @@ async def generate_fee_vouchers(
             color = cfg.get("color", "#000000")
             try:
                 f = ImageFont.truetype(
-                    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+                    if bold
                     else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-                    fs
+                    fs,
                 )
             except Exception:
                 f = font_reg
@@ -1299,7 +1445,7 @@ async def generate_fee_vouchers(
     # Build PDF — one page per student, 3 copies side by side (landscape A4) or stacked
     pdf_buf = _io.BytesIO()
     # Use A4 landscape for 3 side-by-side copies
-    PAGE_W, PAGE_H = A4[1], A4[0]   # landscape
+    PAGE_W, PAGE_H = A4[1], A4[0]  # landscape
     c = rl_canvas.Canvas(pdf_buf, pagesize=(PAGE_W, PAGE_H))
 
     for student in students:
@@ -1320,6 +1466,7 @@ async def generate_fee_vouchers(
             cimg.save(tmp, format="PNG")
             tmp.seek(0)
             from reportlab.lib.utils import ImageReader
+
             c.drawImage(ImageReader(tmp), x_off, y_off, width=dw, height=dh)
             # Draw divider line
             if ci < 2:
@@ -1333,7 +1480,5 @@ async def generate_fee_vouchers(
     pdf_buf.seek(0)
 
     return StreamingResponse(
-        pdf_buf,
-        media_type="application/pdf",
-        headers={"Content-Disposition": f"attachment; filename=fee-vouchers.pdf"}
+        pdf_buf, media_type="application/pdf", headers={"Content-Disposition": "attachment; filename=fee-vouchers.pdf"}
     )

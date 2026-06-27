@@ -34,12 +34,14 @@ async def list_principals(
 ):
     q = select(Principal).where(
         Principal.organization_id == current_user.organization_id,
-        Principal.is_deleted == False,
+        not Principal.is_deleted,
     )
     if search:
         q = q.where(Principal.name.ilike(f"%{search}%"))
     total = await db.scalar(select(func.count()).select_from(q.subquery()))
-    items = (await db.execute(q.order_by(Principal.name).offset((page - 1) * page_size).limit(page_size))).scalars().all()
+    items = (
+        (await db.execute(q.order_by(Principal.name).offset((page - 1) * page_size).limit(page_size))).scalars().all()
+    )
     return {"items": [_p(p) for p in items], "total": total, "page": page, "page_size": page_size}
 
 
@@ -93,7 +95,9 @@ async def delete_principal(
 
 
 async def _get(db, pid, org_id):
-    r = await db.execute(select(Principal).where(Principal.id == pid, Principal.organization_id == org_id, Principal.is_deleted == False))
+    r = await db.execute(
+        select(Principal).where(Principal.id == pid, Principal.organization_id == org_id, not Principal.is_deleted)
+    )
     p = r.scalar_one_or_none()
     if not p:
         raise HTTPException(404, "Principal not found")

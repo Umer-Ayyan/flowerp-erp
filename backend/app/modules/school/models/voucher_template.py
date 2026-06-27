@@ -1,5 +1,5 @@
 """Fee Voucher Template model"""
-import uuid
+
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import String, Text, Boolean, JSON
 from app.core.database import TenantModel
@@ -17,6 +17,8 @@ class FeeVoucherTemplate(TenantModel):
     # x, y are 0-1 fractions of image width/height
     field_mappings: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     # Labels for the 3 copies
-    copy_labels: Mapped[list | None] = mapped_column(JSON, nullable=True, default=lambda: ["School Copy", "Bank Copy", "Parent Copy"])
+    copy_labels: Mapped[list | None] = mapped_column(
+        JSON, nullable=True, default=lambda: ["School Copy", "Bank Copy", "Parent Copy"]
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     notes: Mapped[str | None] = mapped_column(String(500), nullable=True)

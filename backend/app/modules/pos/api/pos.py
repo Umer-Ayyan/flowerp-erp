@@ -11,15 +11,25 @@ from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.pos.models.pos import (
-    POSSession, POSSale, POSSaleItem, SessionStatus, SaleStatus,
-    POSTable, POSHold, POSCustomer, POSCategory, POSDiscount,
-    POSExpense, POSSplitPayment,
+    POSSession,
+    POSSale,
+    POSSaleItem,
+    SessionStatus,
+    SaleStatus,
+    POSTable,
+    POSHold,
+    POSCustomer,
+    POSCategory,
+    POSDiscount,
+    POSExpense,
+    POSSplitPayment,
 )
 
 router = APIRouter()
 
 
 # ── Schemas ───────────────────────────────────────────────────────────────────
+
 
 class OpenSessionRequest(BaseModel):
     opening_cash: float = 0.0
@@ -120,39 +130,33 @@ class PointsAdjustRequest(BaseModel):
 
 # ── Helper: generate sequential number ───────────────────────────────────────
 
+
 async def _next_session_number(db: AsyncSession, org_id: uuid.UUID) -> str:
-    result = await db.execute(
-        select(func.count(POSSession.id)).where(POSSession.organization_id == org_id)
-    )
+    result = await db.execute(select(func.count(POSSession.id)).where(POSSession.organization_id == org_id))
     count = result.scalar() or 0
     return f"SES-{str(count + 1).zfill(5)}"
 
 
 async def _next_sale_number(db: AsyncSession, org_id: uuid.UUID) -> str:
-    result = await db.execute(
-        select(func.count(POSSale.id)).where(POSSale.organization_id == org_id)
-    )
+    result = await db.execute(select(func.count(POSSale.id)).where(POSSale.organization_id == org_id))
     count = result.scalar() or 0
     return f"POS-{str(count + 1).zfill(5)}"
 
 
 async def _next_hold_number(db: AsyncSession, org_id: uuid.UUID) -> str:
-    result = await db.execute(
-        select(func.count(POSHold.id)).where(POSHold.organization_id == org_id)
-    )
+    result = await db.execute(select(func.count(POSHold.id)).where(POSHold.organization_id == org_id))
     count = result.scalar() or 0
     return f"HLD-{str(count + 1).zfill(5)}"
 
 
 async def _next_customer_number(db: AsyncSession, org_id: uuid.UUID) -> str:
-    result = await db.execute(
-        select(func.count(POSCustomer.id)).where(POSCustomer.organization_id == org_id)
-    )
+    result = await db.execute(select(func.count(POSCustomer.id)).where(POSCustomer.organization_id == org_id))
     count = result.scalar() or 0
     return f"CUS-{str(count + 1).zfill(5)}"
 
 
 # ── Sessions ──────────────────────────────────────────────────────────────────
+
 
 @router.post("/sessions/open")
 async def open_session(
@@ -283,7 +287,8 @@ async def get_session_report(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    from sqlalchemy import cast, Date, case
+    from sqlalchemy import case
+
     sess_r = await db.execute(
         select(POSSession).where(
             and_(POSSession.id == session_id, POSSession.organization_id == current_user.organization_id)
@@ -299,12 +304,14 @@ async def get_session_report(
             func.coalesce(func.sum(POSSale.total), 0).label("total"),
             func.coalesce(func.sum(case((POSSale.payment_method == "cash", POSSale.total), else_=0)), 0).label("cash"),
             func.coalesce(func.sum(case((POSSale.payment_method == "card", POSSale.total), else_=0)), 0).label("card"),
-            func.coalesce(func.sum(case((POSSale.payment_method == "easypaisa", POSSale.total), else_=0)), 0).label("easypaisa"),
-            func.coalesce(func.sum(case((POSSale.payment_method == "jazzcash", POSSale.total), else_=0)), 0).label("jazzcash"),
+            func.coalesce(func.sum(case((POSSale.payment_method == "easypaisa", POSSale.total), else_=0)), 0).label(
+                "easypaisa"
+            ),
+            func.coalesce(func.sum(case((POSSale.payment_method == "jazzcash", POSSale.total), else_=0)), 0).label(
+                "jazzcash"
+            ),
             func.coalesce(func.sum(case((POSSale.payment_method == "bank", POSSale.total), else_=0)), 0).label("bank"),
-        ).where(
-            and_(POSSale.session_id == session_id, POSSale.status == SaleStatus.COMPLETED)
-        )
+        ).where(and_(POSSale.session_id == session_id, POSSale.status == SaleStatus.COMPLETED))
     )
     sr = sales_r.one()
 
@@ -314,9 +321,9 @@ async def get_session_report(
     expenses_total = float(exp_r.scalar() or 0)
 
     sales_list_r = await db.execute(
-        select(POSSale).where(
-            and_(POSSale.session_id == session_id, POSSale.status == SaleStatus.COMPLETED)
-        ).order_by(POSSale.created_at.desc())
+        select(POSSale)
+        .where(and_(POSSale.session_id == session_id, POSSale.status == SaleStatus.COMPLETED))
+        .order_by(POSSale.created_at.desc())
     )
     sales_list = sales_list_r.scalars().all()
 
@@ -345,6 +352,7 @@ async def get_session_report(
 
 # ── Sales ─────────────────────────────────────────────────────────────────────
 
+
 @router.post("/sales")
 async def create_sale(
     data: CreateSaleRequest,
@@ -367,10 +375,7 @@ async def create_sale(
     if not data.items:
         raise HTTPException(status_code=400, detail="Sale must have at least one item.")
 
-    subtotal = sum(
-        item.qty * item.unit_price * (1 - item.discount_pct / 100)
-        for item in data.items
-    )
+    subtotal = sum(item.qty * item.unit_price * (1 - item.discount_pct / 100) for item in data.items)
     loyalty_discount = data.loyalty_points_redeemed * 0.5  # 1 point = PKR 0.5
     total = max(0.0, subtotal - data.discount_amount + data.tax_amount - loyalty_discount)
     change_amount = max(0.0, data.paid_amount - total)
@@ -423,7 +428,10 @@ async def create_sale(
     if data.customer_id:
         cust_r = await db.execute(
             select(POSCustomer).where(
-                and_(POSCustomer.id == uuid.UUID(data.customer_id), POSCustomer.organization_id == current_user.organization_id)
+                and_(
+                    POSCustomer.id == uuid.UUID(data.customer_id),
+                    POSCustomer.organization_id == current_user.organization_id,
+                )
             )
         )
         cust = cust_r.scalar_one_or_none()
@@ -461,14 +469,11 @@ async def list_sales(
         filters.append(POSSale.session_id == uuid.UUID(session_id))
     if sale_date:
         from sqlalchemy import cast, Date
+
         filters.append(cast(POSSale.created_at, Date) == sale_date)
 
     result = await db.execute(
-        select(POSSale)
-        .where(and_(*filters))
-        .order_by(POSSale.created_at.desc())
-        .limit(limit)
-        .offset(offset)
+        select(POSSale).where(and_(*filters)).order_by(POSSale.created_at.desc()).limit(limit).offset(offset)
     )
     sales = result.scalars().all()
     return [_sale_dict(s, []) for s in sales]
@@ -492,9 +497,7 @@ async def get_sale(
     if not sale:
         raise HTTPException(status_code=404, detail="Sale not found.")
 
-    items_result = await db.execute(
-        select(POSSaleItem).where(POSSaleItem.sale_id == sale.id)
-    )
+    items_result = await db.execute(select(POSSaleItem).where(POSSaleItem.sale_id == sale.id))
     items = items_result.scalars().all()
     return _sale_dict(sale, items)
 
@@ -550,6 +553,7 @@ async def add_split_payment(
 
 
 # ── Tables ────────────────────────────────────────────────────────────────────
+
 
 @router.get("/tables")
 async def list_tables(
@@ -646,6 +650,7 @@ async def release_table(
 
 # ── Holds ─────────────────────────────────────────────────────────────────────
 
+
 @router.get("/holds")
 async def list_holds(
     session_id: Optional[str] = None,
@@ -655,9 +660,7 @@ async def list_holds(
     filters = [POSHold.organization_id == current_user.organization_id]
     if session_id:
         filters.append(POSHold.session_id == uuid.UUID(session_id))
-    r = await db.execute(
-        select(POSHold).where(and_(*filters)).order_by(POSHold.created_at.desc())
-    )
+    r = await db.execute(select(POSHold).where(and_(*filters)).order_by(POSHold.created_at.desc()))
     holds = r.scalars().all()
     return [_hold_dict(h) for h in holds]
 
@@ -718,6 +721,7 @@ async def delete_hold(
 
 
 # ── Customers ─────────────────────────────────────────────────────────────────
+
 
 @router.get("/customers")
 async def list_customers(
@@ -782,7 +786,9 @@ async def update_customer(
     db: AsyncSession = Depends(get_db),
 ):
     r = await db.execute(
-        select(POSCustomer).where(and_(POSCustomer.id == customer_id, POSCustomer.organization_id == current_user.organization_id))
+        select(POSCustomer).where(
+            and_(POSCustomer.id == customer_id, POSCustomer.organization_id == current_user.organization_id)
+        )
     )
     c = r.scalar_one_or_none()
     if not c:
@@ -802,7 +808,9 @@ async def customer_history(
     db: AsyncSession = Depends(get_db),
 ):
     cust_r = await db.execute(
-        select(POSCustomer).where(and_(POSCustomer.id == customer_id, POSCustomer.organization_id == current_user.organization_id))
+        select(POSCustomer).where(
+            and_(POSCustomer.id == customer_id, POSCustomer.organization_id == current_user.organization_id)
+        )
     )
     c = cust_r.scalar_one_or_none()
     if not c:
@@ -829,7 +837,9 @@ async def add_points(
     db: AsyncSession = Depends(get_db),
 ):
     r = await db.execute(
-        select(POSCustomer).where(and_(POSCustomer.id == customer_id, POSCustomer.organization_id == current_user.organization_id))
+        select(POSCustomer).where(
+            and_(POSCustomer.id == customer_id, POSCustomer.organization_id == current_user.organization_id)
+        )
     )
     c = r.scalar_one_or_none()
     if not c:
@@ -841,13 +851,16 @@ async def add_points(
 
 # ── Categories ────────────────────────────────────────────────────────────────
 
+
 @router.get("/categories")
 async def list_categories(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     r = await db.execute(
-        select(POSCategory).where(POSCategory.organization_id == current_user.organization_id).order_by(POSCategory.sort_order)
+        select(POSCategory)
+        .where(POSCategory.organization_id == current_user.organization_id)
+        .order_by(POSCategory.sort_order)
     )
     cats = r.scalars().all()
     return [_category_dict(c) for c in cats]
@@ -880,7 +893,9 @@ async def update_category(
     db: AsyncSession = Depends(get_db),
 ):
     r = await db.execute(
-        select(POSCategory).where(and_(POSCategory.id == cat_id, POSCategory.organization_id == current_user.organization_id))
+        select(POSCategory).where(
+            and_(POSCategory.id == cat_id, POSCategory.organization_id == current_user.organization_id)
+        )
     )
     c = r.scalar_one_or_none()
     if not c:
@@ -900,7 +915,9 @@ async def delete_category(
     db: AsyncSession = Depends(get_db),
 ):
     r = await db.execute(
-        select(POSCategory).where(and_(POSCategory.id == cat_id, POSCategory.organization_id == current_user.organization_id))
+        select(POSCategory).where(
+            and_(POSCategory.id == cat_id, POSCategory.organization_id == current_user.organization_id)
+        )
     )
     c = r.scalar_one_or_none()
     if not c:
@@ -912,13 +929,16 @@ async def delete_category(
 
 # ── Discounts ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/discounts")
 async def list_discounts(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     r = await db.execute(
-        select(POSDiscount).where(POSDiscount.organization_id == current_user.organization_id).order_by(POSDiscount.name)
+        select(POSDiscount)
+        .where(POSDiscount.organization_id == current_user.organization_id)
+        .order_by(POSDiscount.name)
     )
     discounts = r.scalars().all()
     return [_discount_dict(d) for d in discounts]
@@ -954,7 +974,9 @@ async def update_discount(
     db: AsyncSession = Depends(get_db),
 ):
     r = await db.execute(
-        select(POSDiscount).where(and_(POSDiscount.id == discount_id, POSDiscount.organization_id == current_user.organization_id))
+        select(POSDiscount).where(
+            and_(POSDiscount.id == discount_id, POSDiscount.organization_id == current_user.organization_id)
+        )
     )
     d = r.scalar_one_or_none()
     if not d:
@@ -972,6 +994,7 @@ async def update_discount(
 
 # ── Expenses ──────────────────────────────────────────────────────────────────
 
+
 @router.get("/expenses")
 async def list_expenses(
     session_id: Optional[str] = None,
@@ -981,9 +1004,7 @@ async def list_expenses(
     filters = [POSExpense.organization_id == current_user.organization_id]
     if session_id:
         filters.append(POSExpense.session_id == uuid.UUID(session_id))
-    r = await db.execute(
-        select(POSExpense).where(and_(*filters)).order_by(POSExpense.created_at.desc())
-    )
+    r = await db.execute(select(POSExpense).where(and_(*filters)).order_by(POSExpense.created_at.desc()))
     expenses = r.scalars().all()
     return [_expense_dict(e) for e in expenses]
 
@@ -1009,6 +1030,7 @@ async def create_expense(
 
 # ── Reports ───────────────────────────────────────────────────────────────────
 
+
 @router.get("/reports/daily")
 async def daily_report(
     report_date: Optional[date] = None,
@@ -1016,6 +1038,7 @@ async def daily_report(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy import cast, Date, case, extract
+
     d = report_date or date.today()
 
     sales_r = await db.execute(
@@ -1024,8 +1047,12 @@ async def daily_report(
             func.coalesce(func.sum(POSSale.total), 0).label("total"),
             func.coalesce(func.sum(case((POSSale.payment_method == "cash", POSSale.total), else_=0)), 0).label("cash"),
             func.coalesce(func.sum(case((POSSale.payment_method == "card", POSSale.total), else_=0)), 0).label("card"),
-            func.coalesce(func.sum(case((POSSale.payment_method == "easypaisa", POSSale.total), else_=0)), 0).label("easypaisa"),
-            func.coalesce(func.sum(case((POSSale.payment_method == "jazzcash", POSSale.total), else_=0)), 0).label("jazzcash"),
+            func.coalesce(func.sum(case((POSSale.payment_method == "easypaisa", POSSale.total), else_=0)), 0).label(
+                "easypaisa"
+            ),
+            func.coalesce(func.sum(case((POSSale.payment_method == "jazzcash", POSSale.total), else_=0)), 0).label(
+                "jazzcash"
+            ),
             func.coalesce(func.sum(case((POSSale.payment_method == "bank", POSSale.total), else_=0)), 0).label("bank"),
         ).where(
             and_(
@@ -1043,13 +1070,16 @@ async def daily_report(
             extract("hour", POSSale.created_at).label("hour"),
             func.count(POSSale.id).label("count"),
             func.coalesce(func.sum(POSSale.total), 0).label("total"),
-        ).where(
+        )
+        .where(
             and_(
                 POSSale.organization_id == current_user.organization_id,
                 POSSale.status == SaleStatus.COMPLETED,
                 cast(POSSale.created_at, Date) == d,
             )
-        ).group_by(extract("hour", POSSale.created_at)).order_by(extract("hour", POSSale.created_at))
+        )
+        .group_by(extract("hour", POSSale.created_at))
+        .order_by(extract("hour", POSSale.created_at))
     )
     hourly = [{"hour": int(r.hour), "count": int(r.count), "total": float(r.total)} for r in hourly_r.all()]
 
@@ -1059,16 +1089,22 @@ async def daily_report(
             POSSaleItem.product_name,
             func.sum(POSSaleItem.qty).label("qty"),
             func.sum(POSSaleItem.line_total).label("revenue"),
-        ).join(POSSale, POSSaleItem.sale_id == POSSale.id)
+        )
+        .join(POSSale, POSSaleItem.sale_id == POSSale.id)
         .where(
             and_(
                 POSSale.organization_id == current_user.organization_id,
                 POSSale.status == SaleStatus.COMPLETED,
                 cast(POSSale.created_at, Date) == d,
             )
-        ).group_by(POSSaleItem.product_name).order_by(func.sum(POSSaleItem.line_total).desc()).limit(10)
+        )
+        .group_by(POSSaleItem.product_name)
+        .order_by(func.sum(POSSaleItem.line_total).desc())
+        .limit(10)
     )
-    top_products = [{"product_name": r.product_name, "qty": float(r.qty), "revenue": float(r.revenue)} for r in top_products_r.all()]
+    top_products = [
+        {"product_name": r.product_name, "qty": float(r.qty), "revenue": float(r.revenue)} for r in top_products_r.all()
+    ]
 
     # Expenses
     exp_r = await db.execute(
@@ -1107,6 +1143,7 @@ async def product_report(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy import cast, Date
+
     filters = [POSSale.organization_id == current_user.organization_id, POSSale.status == SaleStatus.COMPLETED]
     if start:
         filters.append(cast(POSSale.created_at, Date) >= start)
@@ -1119,14 +1156,24 @@ async def product_report(
             func.sum(POSSaleItem.qty).label("qty"),
             func.sum(POSSaleItem.line_total).label("revenue"),
             func.count(POSSale.id).label("transactions"),
-        ).join(POSSale, POSSaleItem.sale_id == POSSale.id)
+        )
+        .join(POSSale, POSSaleItem.sale_id == POSSale.id)
         .where(and_(*filters))
         .group_by(POSSaleItem.product_name)
         .order_by(func.sum(POSSaleItem.line_total).desc())
         .limit(50)
     )
     rows = r.all()
-    return [{"rank": i + 1, "product_name": row.product_name, "qty": float(row.qty), "revenue": float(row.revenue), "transactions": int(row.transactions)} for i, row in enumerate(rows)]
+    return [
+        {
+            "rank": i + 1,
+            "product_name": row.product_name,
+            "qty": float(row.qty),
+            "revenue": float(row.revenue),
+            "transactions": int(row.transactions),
+        }
+        for i, row in enumerate(rows)
+    ]
 
 
 @router.get("/reports/customers")
@@ -1137,7 +1184,12 @@ async def customer_report(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy import cast, Date
-    filters = [POSSale.organization_id == current_user.organization_id, POSSale.status == SaleStatus.COMPLETED, POSSale.customer_id != None]
+
+    filters = [
+        POSSale.organization_id == current_user.organization_id,
+        POSSale.status == SaleStatus.COMPLETED,
+        POSSale.customer_id is not None,
+    ]
     if start:
         filters.append(cast(POSSale.created_at, Date) >= start)
     if end:
@@ -1149,16 +1201,26 @@ async def customer_report(
             POSSale.customer_id,
             func.count(POSSale.id).label("visits"),
             func.sum(POSSale.total).label("spent"),
-        ).where(and_(*filters))
+        )
+        .where(and_(*filters))
         .group_by(POSSale.customer_name, POSSale.customer_id)
         .order_by(func.sum(POSSale.total).desc())
         .limit(50)
     )
     rows = r.all()
-    return [{"customer_name": row.customer_name, "customer_id": str(row.customer_id), "visits": int(row.visits), "spent": float(row.spent)} for row in rows]
+    return [
+        {
+            "customer_name": row.customer_name,
+            "customer_id": str(row.customer_id),
+            "visits": int(row.visits),
+            "spent": float(row.spent),
+        }
+        for row in rows
+    ]
 
 
 # ── Summary ───────────────────────────────────────────────────────────────────
+
 
 @router.get("/summary")
 async def get_summary(
@@ -1166,6 +1228,7 @@ async def get_summary(
     db: AsyncSession = Depends(get_db),
 ):
     from sqlalchemy import cast, Date, case
+
     today = date.today()
 
     result = await db.execute(
@@ -1174,8 +1237,12 @@ async def get_summary(
             func.coalesce(func.sum(POSSale.total), 0).label("total_sales"),
             func.coalesce(func.sum(case((POSSale.payment_method == "cash", POSSale.total), else_=0)), 0).label("cash"),
             func.coalesce(func.sum(case((POSSale.payment_method == "card", POSSale.total), else_=0)), 0).label("card"),
-            func.coalesce(func.sum(case((POSSale.payment_method == "easypaisa", POSSale.total), else_=0)), 0).label("easypaisa"),
-            func.coalesce(func.sum(case((POSSale.payment_method == "jazzcash", POSSale.total), else_=0)), 0).label("jazzcash"),
+            func.coalesce(func.sum(case((POSSale.payment_method == "easypaisa", POSSale.total), else_=0)), 0).label(
+                "easypaisa"
+            ),
+            func.coalesce(func.sum(case((POSSale.payment_method == "jazzcash", POSSale.total), else_=0)), 0).label(
+                "jazzcash"
+            ),
             func.coalesce(func.sum(case((POSSale.payment_method == "bank", POSSale.total), else_=0)), 0).label("bank"),
         ).where(
             and_(
@@ -1189,7 +1256,9 @@ async def get_summary(
 
     # Open session
     sess_r = await db.execute(
-        select(POSSession).where(and_(POSSession.organization_id == current_user.organization_id, POSSession.status == SessionStatus.OPEN))
+        select(POSSession).where(
+            and_(POSSession.organization_id == current_user.organization_id, POSSession.status == SessionStatus.OPEN)
+        )
     )
     open_session = sess_r.scalar_one_or_none()
 
@@ -1213,11 +1282,13 @@ async def get_summary(
     top_r = await db.execute(
         select(POSSaleItem.product_name, func.sum(POSSaleItem.line_total).label("rev"))
         .join(POSSale, POSSaleItem.sale_id == POSSale.id)
-        .where(and_(
-            POSSale.organization_id == current_user.organization_id,
-            POSSale.status == SaleStatus.COMPLETED,
-            cast(POSSale.created_at, Date) == today,
-        ))
+        .where(
+            and_(
+                POSSale.organization_id == current_user.organization_id,
+                POSSale.status == SaleStatus.COMPLETED,
+                cast(POSSale.created_at, Date) == today,
+            )
+        )
         .group_by(POSSaleItem.product_name)
         .order_by(func.sum(POSSaleItem.line_total).desc())
         .limit(1)
@@ -1252,6 +1323,7 @@ async def get_summary(
 
 
 # ── Serializers ───────────────────────────────────────────────────────────────
+
 
 def _session_dict(s: POSSession, user: User) -> dict:
     return {
@@ -1325,6 +1397,7 @@ def _hold_dict(h: POSHold) -> dict:
         items = json.loads(h.items) if h.items else []
     except Exception as e:
         import logging
+
         logging.getLogger(__name__).warning("POSHold %s: invalid items JSON: %s", h.id, e)
     return {
         "id": str(h.id),

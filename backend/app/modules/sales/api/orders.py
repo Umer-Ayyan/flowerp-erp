@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select as sa_select
 from sqlalchemy.orm import selectinload
@@ -10,7 +10,7 @@ from app.core.security.permissions import Permission
 from app.modules.auth.api.deps import require_permissions
 from app.modules.auth.models.user import User
 from app.modules.sales.services.order_service import SalesOrderService
-from app.modules.sales.schemas.order import SOCreate, SOUpdate, SOResponse, SOListResponse
+from app.modules.sales.schemas.order import SOCreate, SOUpdate, SOResponse
 from app.modules.sales.models.order import SalesOrder, SalesOrderStatus
 from app.shared.utils import PaginationParams
 
@@ -28,23 +28,27 @@ async def list_orders(
     result = await service.list(params, status)
     ids = [o.id for o in result.items]
     rows = await db.execute(
-        sa_select(SalesOrder).options(selectinload(SalesOrder.customer))
-        .where(SalesOrder.id.in_(ids)).order_by(SalesOrder.created_at.desc())
+        sa_select(SalesOrder)
+        .options(selectinload(SalesOrder.customer))
+        .where(SalesOrder.id.in_(ids))
+        .order_by(SalesOrder.created_at.desc())
     )
     orders_map = {o.id: o for o in rows.scalars().all()}
     items = []
     for o in result.items:
         obj = orders_map.get(o.id, o)
-        items.append({
-            "id":            str(obj.id),
-            "order_number":  obj.number,
-            "customer_id":   str(obj.customer_id),
-            "customer_name": obj.customer.name if obj.customer else None,
-            "status":        obj.status,
-            "order_date":    str(obj.order_date),
-            "total_amount":  float(obj.total_amount or 0),
-            "created_at":    obj.created_at.isoformat() if obj.created_at else None,
-        })
+        items.append(
+            {
+                "id": str(obj.id),
+                "order_number": obj.number,
+                "customer_id": str(obj.customer_id),
+                "customer_name": obj.customer.name if obj.customer else None,
+                "status": obj.status,
+                "order_date": str(obj.order_date),
+                "total_amount": float(obj.total_amount or 0),
+                "created_at": obj.created_at.isoformat() if obj.created_at else None,
+            }
+        )
     return {"items": items, "total": result.total, "page": result.page, "pages": result.total_pages}
 
 

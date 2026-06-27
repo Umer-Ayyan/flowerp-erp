@@ -1,5 +1,4 @@
 from datetime import datetime, timezone, timedelta
-from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from fastapi import Request
@@ -9,7 +8,7 @@ import uuid
 
 log = logging.getLogger(__name__)
 
-from app.core.security import create_access_token, create_refresh_token, verify_token, verify_password, get_password_hash
+from app.core.security import create_access_token, create_refresh_token, verify_token, verify_password
 from app.core.config import settings
 from app.modules.auth.models.user import User, UserSession, UserStatus
 from app.modules.auth.models.organization import Organization
@@ -29,7 +28,7 @@ class AuthService:
             org = await self.db.execute(
                 select(Organization).where(
                     Organization.slug == data.organization_slug,
-                    Organization.is_deleted == False,
+                    not Organization.is_deleted,
                 )
             )
             organization = org.scalar_one_or_none()
@@ -39,13 +38,14 @@ class AuthService:
                 select(User).where(
                     User.email == data.email,
                     User.organization_id == organization.id,
-                    User.is_deleted == False,
+                    not User.is_deleted,
                 )
             )
             user = result.scalar_one_or_none()
         else:
             # No slug — find user by email using raw SQL to avoid column issues
             from sqlalchemy import text as sa_text
+
             try:
                 raw = await self.db.execute(
                     sa_text("""
@@ -57,7 +57,7 @@ class AuthService:
                         WHERE u.email = :email AND u.is_deleted = false
                         LIMIT 1
                     """),
-                    {"email": data.email.lower().strip()}
+                    {"email": data.email.lower().strip()},
                 )
                 row = raw.fetchone()
             except Exception:
@@ -68,14 +68,17 @@ class AuthService:
                 raise UnauthorizedError("Invalid email or password")
 
             from app.core.security import verify_password as vp
+
             if not vp(data.password, row.hashed_password):
                 raise UnauthorizedError("Invalid email or password")
 
             import uuid as _uuid
-            from app.modules.auth.models.user import UserStatus as US
+
             status_val = row.status if isinstance(row.status, str) else str(row.status)
             if status_val.upper() == "LOCKED":
-                raise ForbiddenError("Account is locked due to too many failed attempts. Use 'Forgot Password' to reset.")
+                raise ForbiddenError(
+                    "Account is locked due to too many failed attempts. Use 'Forgot Password' to reset."
+                )
             if status_val.upper() == "INACTIVE":
                 raise ForbiddenError("Account is inactive. Contact your administrator.")
 
@@ -94,7 +97,7 @@ class AuthService:
             # Update last_login via raw SQL
             await self.db.execute(
                 sa_text("UPDATE users SET last_login_at = NOW(), failed_login_attempts = 0 WHERE id = :uid"),
-                {"uid": str(row.id)}
+                {"uid": str(row.id)},
             )
             await self.db.commit()
 
@@ -144,12 +147,17 @@ class AuthService:
                     user.status = UserStatus.LOCKED
                 await self.db.commit()
                 try:
-                    await audit(self.db, AuditAction.LOGIN_FAILED,
-                        user_id=user.id, user_email=user.email,
+                    await audit(
+                        self.db,
+                        AuditAction.LOGIN_FAILED,
+                        user_id=user.id,
+                        user_email=user.email,
                         org_id=organization.id if organization else None,
                         org_slug=organization.slug if organization else None,
                         detail=f"Failed attempt #{user.failed_login_attempts}",
-                        request=request, success=False)
+                        request=request,
+                        success=False,
+                    )
                 except Exception as e:
                     log.warning("Audit log failed on LOGIN_FAILED: %s", e)
             raise UnauthorizedError("Invalid email or password")
@@ -173,10 +181,16 @@ class AuthService:
         _org_slug = organization.slug
 
         try:
-            await audit(self.db, AuditAction.LOGIN,
-                user_id=_user_id, user_email=_user_email,
-                org_id=_org_id, org_slug=_org_slug,
-                detail="Successful login", request=request)
+            await audit(
+                self.db,
+                AuditAction.LOGIN,
+                user_id=_user_id,
+                user_email=_user_email,
+                org_id=_org_id,
+                org_slug=_org_slug,
+                detail="Successful login",
+                request=request,
+            )
         except Exception as e:
             log.warning("Audit log failed on LOGIN: %s", e)
 
@@ -207,6 +221,7 @@ class AuthService:
                 await self.db.refresh(ur.role, ["permissions"])
 
         from app.modules.auth.schemas.user import UserResponse
+
         return TokenResponse(
             access_token=access_token,
             refresh_token=refresh_token,
@@ -223,7 +238,7 @@ class AuthService:
         result = await self.db.execute(
             select(UserSession).where(
                 UserSession.refresh_token_hash == token_hash,
-                UserSession.is_revoked == False,
+                not UserSession.is_revoked,
                 UserSession.expires_at > datetime.now(timezone.utc),
             )
         )
@@ -231,16 +246,12 @@ class AuthService:
         if not session:
             raise UnauthorizedError("Session expired or revoked")
 
-        user_result = await self.db.execute(
-            select(User).where(User.id == session.user_id, User.is_deleted == False)
-        )
+        user_result = await self.db.execute(select(User).where(User.id == session.user_id, not User.is_deleted))
         user = user_result.scalar_one_or_none()
         if not user or user.status not in [UserStatus.ACTIVE]:
             raise UnauthorizedError("User not found or inactive")
 
-        org_result = await self.db.execute(
-            select(Organization).where(Organization.id == session.organization_id)
-        )
+        org_result = await self.db.execute(select(Organization).where(Organization.id == session.organization_id))
         organization = org_result.scalar_one_or_none()
 
         extra_claims = {
@@ -266,6 +277,7 @@ class AuthService:
 
         await self.db.refresh(user, ["user_roles"])
         from app.modules.auth.schemas.user import UserResponse
+
         return TokenResponse(
             access_token=new_access_token,
             refresh_token=new_refresh_token,
@@ -275,16 +287,18 @@ class AuthService:
 
     async def logout(self, refresh_token: str) -> None:
         token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
-        result = await self.db.execute(
-            select(UserSession).where(UserSession.refresh_token_hash == token_hash)
-        )
+        result = await self.db.execute(select(UserSession).where(UserSession.refresh_token_hash == token_hash))
         session = result.scalar_one_or_none()
         if session:
             session.is_revoked = True
             await self.db.commit()
-            await audit(self.db, AuditAction.LOGOUT,
-                user_id=session.user_id, org_id=session.organization_id,
-                detail="User logged out")
+            await audit(
+                self.db,
+                AuditAction.LOGOUT,
+                user_id=session.user_id,
+                org_id=session.organization_id,
+                detail="User logged out",
+            )
 
     async def get_current_user(self, token: str) -> User:
         payload = verify_token(token)
@@ -292,30 +306,28 @@ class AuthService:
             raise UnauthorizedError("Invalid or expired token")
 
         user_id = payload.get("sub")
-        org_id = payload.get("org_id")
+        payload.get("org_id")
 
         try:
             # Find user by id only (org may not exist for platform admin)
             result = await self.db.execute(
                 select(User).where(
                     User.id == uuid.UUID(user_id),
-                    User.is_deleted == False,
+                    not User.is_deleted,
                 )
             )
             user = result.scalar_one_or_none()
         except Exception:
             await self.db.rollback()
             from sqlalchemy import text as sa_text
+
             raw = await self.db.execute(
-                sa_text("SELECT id FROM users WHERE id = :uid AND is_deleted = false LIMIT 1"),
-                {"uid": user_id}
+                sa_text("SELECT id FROM users WHERE id = :uid AND is_deleted = false LIMIT 1"), {"uid": user_id}
             )
             row = raw.fetchone()
             if not row:
                 raise UnauthorizedError("User not found")
-            result2 = await self.db.execute(
-                select(User).where(User.id == uuid.UUID(user_id))
-            )
+            result2 = await self.db.execute(select(User).where(User.id == uuid.UUID(user_id)))
             user = result2.scalar_one_or_none()
 
         if not user:

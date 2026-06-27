@@ -63,7 +63,7 @@ async def get_current_user_with_trial_check(
                 "code": "TRIAL_EXPIRED",
                 "message": "Your 14-day free trial has expired. Please upgrade to continue.",
                 "trial_ends_at": org.trial_ends_at.isoformat() if org.trial_ends_at else None,
-            }
+            },
         )
 
     return user
@@ -84,4 +84,5 @@ def require_permissions(*permissions):
                     detail=f"Permission required: {perm_value}",
                 )
         return current_user
+
     return check

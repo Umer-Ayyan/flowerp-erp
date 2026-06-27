@@ -10,14 +10,20 @@ from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.chemical.models.chemical import (
-    ChemicalProduct, BatchProduction, ChemicalOrder, RawMaterialStock,
-    ChemicalCategory, BatchStatus, ChemicalOrderStatus,
+    ChemicalProduct,
+    BatchProduction,
+    ChemicalOrder,
+    RawMaterialStock,
+    ChemicalCategory,
+    BatchStatus,
+    ChemicalOrderStatus,
 )
 
 router = APIRouter(prefix="/chemical", tags=["Chemical / Paint"])
 
 
 # ── Schemas ──────────────────────────────────────────────────────────────────
+
 
 class ChemicalProductCreate(BaseModel):
     product_code: str
@@ -68,6 +74,7 @@ class RawMaterialCreate(BaseModel):
 
 # ── Products ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/products")
 async def list_chemical_products(
     db: AsyncSession = Depends(get_db),
@@ -75,7 +82,7 @@ async def list_chemical_products(
 ):
     result = await db.execute(
         select(ChemicalProduct)
-        .where(ChemicalProduct.organization_id == current_user.organization_id, ChemicalProduct.is_deleted == False)
+        .where(ChemicalProduct.organization_id == current_user.organization_id, not ChemicalProduct.is_deleted)
         .order_by(ChemicalProduct.name)
     )
     products = result.scalars().all()
@@ -113,6 +120,7 @@ async def create_chemical_product(
 
 # ── Batch Production ──────────────────────────────────────────────────────────
 
+
 @router.get("/production")
 async def list_batch_productions(
     db: AsyncSession = Depends(get_db),
@@ -120,7 +128,7 @@ async def list_batch_productions(
 ):
     result = await db.execute(
         select(BatchProduction)
-        .where(BatchProduction.organization_id == current_user.organization_id, BatchProduction.is_deleted == False)
+        .where(BatchProduction.organization_id == current_user.organization_id, not BatchProduction.is_deleted)
         .order_by(BatchProduction.created_at.desc())
     )
     batches = result.scalars().all()
@@ -158,6 +166,7 @@ async def create_batch_production(
 
 # ── Orders ────────────────────────────────────────────────────────────────────
 
+
 @router.get("/orders")
 async def list_chemical_orders(
     db: AsyncSession = Depends(get_db),
@@ -165,7 +174,7 @@ async def list_chemical_orders(
 ):
     result = await db.execute(
         select(ChemicalOrder)
-        .where(ChemicalOrder.organization_id == current_user.organization_id, ChemicalOrder.is_deleted == False)
+        .where(ChemicalOrder.organization_id == current_user.organization_id, not ChemicalOrder.is_deleted)
         .order_by(ChemicalOrder.created_at.desc())
     )
     orders = result.scalars().all()
@@ -200,6 +209,7 @@ async def create_chemical_order(
 
 # ── Raw Materials ─────────────────────────────────────────────────────────────
 
+
 @router.get("/raw-materials")
 async def list_raw_materials(
     db: AsyncSession = Depends(get_db),
@@ -207,7 +217,7 @@ async def list_raw_materials(
 ):
     result = await db.execute(
         select(RawMaterialStock)
-        .where(RawMaterialStock.organization_id == current_user.organization_id, RawMaterialStock.is_deleted == False)
+        .where(RawMaterialStock.organization_id == current_user.organization_id, not RawMaterialStock.is_deleted)
         .order_by(RawMaterialStock.material_name)
     )
     materials = result.scalars().all()
@@ -241,6 +251,7 @@ async def create_raw_material(
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/dashboard")
 async def chemical_dashboard(
     db: AsyncSession = Depends(get_db),
@@ -249,33 +260,37 @@ async def chemical_dashboard(
     org_id = current_user.organization_id
 
     product_count = await db.execute(
-        select(func.count()).select_from(ChemicalProduct)
-        .where(ChemicalProduct.organization_id == org_id, ChemicalProduct.is_deleted == False)
+        select(func.count())
+        .select_from(ChemicalProduct)
+        .where(ChemicalProduct.organization_id == org_id, not ChemicalProduct.is_deleted)
     )
 
     low_stock = await db.execute(
-        select(func.count()).select_from(ChemicalProduct)
+        select(func.count())
+        .select_from(ChemicalProduct)
         .where(
             ChemicalProduct.organization_id == org_id,
-            ChemicalProduct.is_deleted == False,
+            not ChemicalProduct.is_deleted,
             ChemicalProduct.current_stock < ChemicalProduct.min_stock,
         )
     )
 
     pending_orders = await db.execute(
-        select(func.count()).select_from(ChemicalOrder)
+        select(func.count())
+        .select_from(ChemicalOrder)
         .where(
             ChemicalOrder.organization_id == org_id,
-            ChemicalOrder.is_deleted == False,
+            not ChemicalOrder.is_deleted,
             ChemicalOrder.status == ChemicalOrderStatus.PENDING,
         )
     )
 
     active_batches = await db.execute(
-        select(func.count()).select_from(BatchProduction)
+        select(func.count())
+        .select_from(BatchProduction)
         .where(
             BatchProduction.organization_id == org_id,
-            BatchProduction.is_deleted == False,
+            not BatchProduction.is_deleted,
             BatchProduction.status == BatchStatus.IN_PROGRESS,
         )
     )

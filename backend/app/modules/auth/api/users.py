@@ -5,7 +5,7 @@ from app.core.database import get_db
 from app.core.security.permissions import Permission
 from app.modules.auth.schemas.user import UserCreate, UserUpdate, UserResponse
 from app.modules.auth.services.user_service import UserService
-from app.modules.auth.api.deps import get_current_user, require_permissions
+from app.modules.auth.api.deps import require_permissions
 from app.modules.auth.models.user import User
 from app.shared.utils import PaginationParams, PaginatedResponse
 import uuid
@@ -37,12 +37,14 @@ async def create_user(
     org_result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
     org = org_result.scalar_one_or_none()
     if org:
-        user_count = (await db.execute(
-            select(func.count(User.id)).where(
-                User.organization_id == current_user.organization_id,
-                User.is_deleted == False,
+        user_count = (
+            await db.execute(
+                select(func.count(User.id)).where(
+                    User.organization_id == current_user.organization_id,
+                    not User.is_deleted,
+                )
             )
-        )).scalar()
+        ).scalar()
         if user_count >= org.max_users:
             raise HTTPException(
                 status_code=403,

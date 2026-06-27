@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from datetime import date, timedelta
+from datetime import date
 from typing import Optional
 import uuid
 
@@ -32,7 +32,7 @@ async def get_ar_aging(
         select(Invoice).where(
             Invoice.organization_id == org_id,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID]),
-            Invoice.is_deleted == False,
+            not Invoice.is_deleted,
         )
     )
     invoices = result.scalars().all()
@@ -88,15 +88,13 @@ async def get_profit_loss(
             Invoice.invoice_date >= from_date,
             Invoice.invoice_date <= to_date,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID]),
-            Invoice.is_deleted == False,
+            not Invoice.is_deleted,
         )
     )
     total_revenue = float(revenue_result.scalar() or 0)
 
     cogs_result = await db.execute(
-        select(func.sum(
-            StockMovement.quantity * StockMovement.unit_cost * -1
-        )).where(
+        select(func.sum(StockMovement.quantity * StockMovement.unit_cost * -1)).where(
             StockMovement.organization_id == org_id,
             StockMovement.movement_type == "out",
             StockMovement.reference_type == "sales_order",
@@ -110,13 +108,14 @@ async def get_profit_loss(
     gross_margin = (gross_profit / total_revenue * 100) if total_revenue > 0 else 0
 
     from app.modules.finance.models.expense import Expense, ExpenseStatus
+
     expenses_result = await db.execute(
         select(func.sum(Expense.total_amount)).where(
             Expense.organization_id == org_id,
             Expense.expense_date >= from_date,
             Expense.expense_date <= to_date,
             Expense.status.in_([ExpenseStatus.APPROVED, ExpenseStatus.PAID]),
-            Expense.is_deleted == False,
+            not Expense.is_deleted,
         )
     )
     total_expenses = float(expenses_result.scalar() or 0)
@@ -147,24 +146,24 @@ async def get_inventory_movement_report(
     """Stock movement report per product."""
     org_id = current_user.organization_id
 
-    query = select(
-        Product.id,
-        Product.name,
-        Product.sku,
-        func.sum(
-            func.case((StockMovement.quantity > 0, StockMovement.quantity), else_=0)
-        ).label("total_in"),
-        func.sum(
-            func.case((StockMovement.quantity < 0, StockMovement.quantity * -1), else_=0)
-        ).label("total_out"),
-    ).join(StockMovement, StockMovement.product_id == Product.id
-    ).where(
-        StockMovement.organization_id == org_id,
-        StockMovement.created_at >= from_date,
-        StockMovement.created_at <= to_date,
-        Product.is_deleted == False,
-    ).group_by(Product.id, Product.name, Product.sku
-    ).order_by(Product.name)
+    query = (
+        select(
+            Product.id,
+            Product.name,
+            Product.sku,
+            func.sum(func.case((StockMovement.quantity > 0, StockMovement.quantity), else_=0)).label("total_in"),
+            func.sum(func.case((StockMovement.quantity < 0, StockMovement.quantity * -1), else_=0)).label("total_out"),
+        )
+        .join(StockMovement, StockMovement.product_id == Product.id)
+        .where(
+            StockMovement.organization_id == org_id,
+            StockMovement.created_at >= from_date,
+            StockMovement.created_at <= to_date,
+            not Product.is_deleted,
+        )
+        .group_by(Product.id, Product.name, Product.sku)
+        .order_by(Product.name)
+    )
 
     if warehouse_id:
         query = query.where(StockMovement.warehouse_id == warehouse_id)
@@ -199,9 +198,11 @@ async def stock_valuation_pdf(
             StockLevel.quantity_on_hand,
             StockLevel.average_cost,
             (StockLevel.quantity_on_hand * StockLevel.average_cost).label("value"),
-        ).join(StockLevel, StockLevel.product_id == Product.id).where(
+        )
+        .join(StockLevel, StockLevel.product_id == Product.id)
+        .where(
             Product.organization_id == current_user.organization_id,
-            Product.is_deleted == False,
+            not Product.is_deleted,
         )
     )
     rows = stock_query.all()
@@ -234,7 +235,6 @@ async def get_balance_sheet(
 ):
     """Balance Sheet — Assets, Liabilities, Equity as of a given date."""
     from app.modules.purchasing.models.purchase_order import PurchaseOrder, POStatus
-    from app.modules.sales.models.order import SalesOrder
     from app.modules.finance.models.expense import Expense, ExpenseStatus
 
     org_id = current_user.organization_id
@@ -256,7 +256,7 @@ async def get_balance_sheet(
             Invoice.organization_id == org_id,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID]),
             Invoice.invoice_date <= today,
-            Invoice.is_deleted == False,
+            not Invoice.is_deleted,
         )
     )
     accounts_receivable = float(ar_res.scalar() or 0)
@@ -267,7 +267,7 @@ async def get_balance_sheet(
             Payment.organization_id == org_id,
             Payment.payment_type == PaymentType.CUSTOMER_RECEIPT,
             Payment.payment_date <= today,
-            Payment.is_deleted == False,
+            not Payment.is_deleted,
         )
     )
     cash_inflow = float(cash_inflow_res.scalar() or 0)
@@ -277,7 +277,7 @@ async def get_balance_sheet(
             Payment.organization_id == org_id,
             Payment.payment_type == PaymentType.VENDOR_PAYMENT,
             Payment.payment_date <= today,
-            Payment.is_deleted == False,
+            not Payment.is_deleted,
         )
     )
     cash_outflow = float(cash_outflow_res.scalar() or 0)
@@ -293,7 +293,7 @@ async def get_balance_sheet(
             PurchaseOrder.organization_id == org_id,
             PurchaseOrder.status.notin_([POStatus.DRAFT, POStatus.CANCELLED]),
             PurchaseOrder.order_date <= today,
-            PurchaseOrder.is_deleted == False,
+            not PurchaseOrder.is_deleted,
         )
     )
     accounts_payable = float(ap_res.scalar() or 0)
@@ -308,7 +308,7 @@ async def get_balance_sheet(
             Invoice.organization_id == org_id,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID]),
             Invoice.invoice_date <= today,
-            Invoice.is_deleted == False,
+            not Invoice.is_deleted,
         )
     )
     total_revenue = float(rev_res.scalar() or 0)
@@ -329,7 +329,7 @@ async def get_balance_sheet(
             Expense.organization_id == org_id,
             Expense.status.in_([ExpenseStatus.APPROVED, ExpenseStatus.PAID]),
             Expense.expense_date <= today,
-            Expense.is_deleted == False,
+            not Expense.is_deleted,
         )
     )
     total_expenses = float(exp_res.scalar() or 0)
@@ -361,5 +361,5 @@ async def get_balance_sheet(
             "gross_profit": round(total_revenue - cogs, 2),
             "expenses": round(total_expenses, 2),
             "net_profit": round(retained_earnings, 2),
-        }
+        },
     }

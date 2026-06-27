@@ -10,14 +10,19 @@ from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.trading.models.trading import (
-    TradingDeal, DealPayment, CommodityPrice,
-    DealType, DealStatus, PaymentType,
+    TradingDeal,
+    DealPayment,
+    CommodityPrice,
+    DealType,
+    DealStatus,
+    PaymentType,
 )
 
 router = APIRouter(prefix="/trading", tags=["Trading / Import-Export"])
 
 
 # ── Schemas ──────────────────────────────────────────────────────────────────
+
 
 class TradingDealCreate(BaseModel):
     deal_number: str
@@ -60,6 +65,7 @@ class CommodityPriceCreate(BaseModel):
 
 # ── Deals ─────────────────────────────────────────────────────────────────────
 
+
 @router.get("/deals")
 async def list_deals(
     db: AsyncSession = Depends(get_db),
@@ -67,7 +73,7 @@ async def list_deals(
 ):
     result = await db.execute(
         select(TradingDeal)
-        .where(TradingDeal.organization_id == current_user.organization_id, TradingDeal.is_deleted == False)
+        .where(TradingDeal.organization_id == current_user.organization_id, not TradingDeal.is_deleted)
         .order_by(TradingDeal.created_at.desc())
     )
     deals = result.scalars().all()
@@ -111,6 +117,7 @@ async def create_deal(
 
 # ── Payments ──────────────────────────────────────────────────────────────────
 
+
 @router.get("/payments")
 async def list_deal_payments(
     db: AsyncSession = Depends(get_db),
@@ -118,7 +125,7 @@ async def list_deal_payments(
 ):
     result = await db.execute(
         select(DealPayment)
-        .where(DealPayment.organization_id == current_user.organization_id, DealPayment.is_deleted == False)
+        .where(DealPayment.organization_id == current_user.organization_id, not DealPayment.is_deleted)
         .order_by(DealPayment.created_at.desc())
     )
     payments = result.scalars().all()
@@ -151,6 +158,7 @@ async def create_deal_payment(
 
 # ── Commodity Prices ──────────────────────────────────────────────────────────
 
+
 @router.get("/prices")
 async def list_commodity_prices(
     db: AsyncSession = Depends(get_db),
@@ -158,7 +166,7 @@ async def list_commodity_prices(
 ):
     result = await db.execute(
         select(CommodityPrice)
-        .where(CommodityPrice.organization_id == current_user.organization_id, CommodityPrice.is_deleted == False)
+        .where(CommodityPrice.organization_id == current_user.organization_id, not CommodityPrice.is_deleted)
         .order_by(CommodityPrice.date.desc())
     )
     prices = result.scalars().all()
@@ -192,6 +200,7 @@ async def create_commodity_price(
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/dashboard")
 async def trading_dashboard(
     db: AsyncSession = Depends(get_db),
@@ -201,8 +210,9 @@ async def trading_dashboard(
 
     async def count_by_status(status: DealStatus) -> int:
         r = await db.execute(
-            select(func.count()).select_from(TradingDeal)
-            .where(TradingDeal.organization_id == org_id, TradingDeal.is_deleted == False, TradingDeal.status == status)
+            select(func.count())
+            .select_from(TradingDeal)
+            .where(TradingDeal.organization_id == org_id, not TradingDeal.is_deleted, TradingDeal.status == status)
         )
         return int(r.scalar() or 0)
 
@@ -211,8 +221,7 @@ async def trading_dashboard(
             func.coalesce(func.sum(TradingDeal.buying_price * TradingDeal.quantity), 0),
             func.coalesce(func.sum(TradingDeal.selling_price * TradingDeal.quantity), 0),
             func.coalesce(func.sum(TradingDeal.margin * TradingDeal.quantity), 0),
-        )
-        .where(TradingDeal.organization_id == org_id, TradingDeal.is_deleted == False)
+        ).where(TradingDeal.organization_id == org_id, not TradingDeal.is_deleted)
     )
     row = totals.one()
 

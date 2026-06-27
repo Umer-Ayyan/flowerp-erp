@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 import uuid
-from datetime import datetime, timezone, date
+from datetime import datetime, date
 
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
@@ -28,15 +28,23 @@ def _dep_dict(d: AssetDepreciation) -> dict:
 
 
 @router.get("/asset/{asset_id}")
-async def get_asset_depreciation(asset_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def get_asset_depreciation(
+    asset_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     a = await db.get(Asset, uuid.UUID(asset_id))
     if not a or a.organization_id != current_user.organization_id:
         raise HTTPException(404)
-    rows = (await db.execute(
-        select(AssetDepreciation).where(AssetDepreciation.asset_id == a.id).order_by(
-            AssetDepreciation.period_year, AssetDepreciation.period_month
+    rows = (
+        (
+            await db.execute(
+                select(AssetDepreciation)
+                .where(AssetDepreciation.asset_id == a.id)
+                .order_by(AssetDepreciation.period_year, AssetDepreciation.period_month)
+            )
         )
-    )).scalars().all()
+        .scalars()
+        .all()
+    )
     return {
         "asset_id": asset_id,
         "purchase_price": a.purchase_price,
@@ -132,7 +140,9 @@ async def run_depreciation(
         asset.accumulated_depreciation = round(asset.accumulated_depreciation + actual_dep, 2)
         asset.last_depreciation_date = date(period_year, period_month, 1)
 
-        processed.append({"asset_code": asset.asset_code, "name": asset.name, "depreciation": actual_dep, "book_value": book_after})
+        processed.append(
+            {"asset_code": asset.asset_code, "name": asset.name, "depreciation": actual_dep, "book_value": book_after}
+        )
 
     await db.commit()
     return {

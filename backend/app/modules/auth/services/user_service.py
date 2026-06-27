@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 import uuid
 
-from app.modules.auth.models.user import User, UserRole, Role, UserStatus
+from app.modules.auth.models.user import User, UserRole, UserStatus
 from app.modules.auth.schemas.user import UserCreate, UserUpdate, UserResponse
 from app.core.security import get_password_hash
 from app.shared.exceptions import DuplicateError, NotFoundError
@@ -19,7 +19,7 @@ class UserService:
             select(User).where(
                 User.email == data.email,
                 User.organization_id == self.org_id,
-                User.is_deleted == False,
+                not User.is_deleted,
             )
         )
         if existing.scalar_one_or_none():
@@ -54,7 +54,7 @@ class UserService:
             select(User).where(
                 User.id == user_id,
                 User.organization_id == self.org_id,
-                User.is_deleted == False,
+                not User.is_deleted,
             )
         )
         user = result.scalar_one_or_none()
@@ -66,13 +66,13 @@ class UserService:
     async def list_users(self, params: PaginationParams) -> PaginatedResponse:
         query = select(User).where(
             User.organization_id == self.org_id,
-            User.is_deleted == False,
+            not User.is_deleted,
         )
         if params.search:
             query = query.where(
-                (User.first_name.ilike(f"%{params.search}%")) |
-                (User.last_name.ilike(f"%{params.search}%")) |
-                (User.email.ilike(f"%{params.search}%"))
+                (User.first_name.ilike(f"%{params.search}%"))
+                | (User.last_name.ilike(f"%{params.search}%"))
+                | (User.email.ilike(f"%{params.search}%"))
             )
         return await paginate(self.db, query, params, UserResponse)
 

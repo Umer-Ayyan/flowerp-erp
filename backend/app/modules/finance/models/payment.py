@@ -9,8 +9,8 @@ from app.core.database import TenantModel
 
 
 class PaymentType(str, enum.Enum):
-    CUSTOMER_RECEIPT = "customer_receipt"   # Money received from customer
-    VENDOR_PAYMENT = "vendor_payment"       # Money paid to vendor
+    CUSTOMER_RECEIPT = "customer_receipt"  # Money received from customer
+    VENDOR_PAYMENT = "vendor_payment"  # Money paid to vendor
     REFUND = "refund"
     ADVANCE = "advance"
 
@@ -27,7 +27,7 @@ class PaymentMethod(str, enum.Enum):
 class PaymentStatus(str, enum.Enum):
     PENDING = "pending"
     CONFIRMED = "confirmed"
-    BOUNCED = "bounced"    # Cheque bounce
+    BOUNCED = "bounced"  # Cheque bounce
     CANCELLED = "cancelled"
 
 
@@ -38,7 +38,9 @@ class Payment(TenantModel):
     number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     payment_type: Mapped[PaymentType] = mapped_column(SAEnum(PaymentType, native_enum=False), nullable=False)
     payment_method: Mapped[PaymentMethod] = mapped_column(SAEnum(PaymentMethod, native_enum=False), nullable=False)
-    status: Mapped[PaymentStatus] = mapped_column(SAEnum(PaymentStatus, native_enum=False), default=PaymentStatus.PENDING)
+    status: Mapped[PaymentStatus] = mapped_column(
+        SAEnum(PaymentStatus, native_enum=False), default=PaymentStatus.PENDING
+    )
 
     payment_date: Mapped[date] = mapped_column(Date, nullable=False)
     amount: Mapped[float] = mapped_column(Numeric(14, 2), nullable=False)

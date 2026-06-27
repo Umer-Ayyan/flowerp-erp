@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import String, Text, Float, Date, ForeignKey, Enum as SAEnum
+from sqlalchemy import String, Float, Date, ForeignKey, Enum as SAEnum
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import date
 import uuid
@@ -37,9 +37,7 @@ class PaddyLot(TenantModel):
     quantity_kg: Mapped[float] = mapped_column(Float, default=0)
     purchase_price_per_kg: Mapped[float] = mapped_column(Float, default=0)
     purchase_date: Mapped[date | None] = mapped_column(Date)
-    status: Mapped[PaddyStatus] = mapped_column(
-        SAEnum(PaddyStatus, native_enum=False), default=PaddyStatus.RECEIVED
-    )
+    status: Mapped[PaddyStatus] = mapped_column(SAEnum(PaddyStatus, native_enum=False), default=PaddyStatus.RECEIVED)
 
 
 class MillingRecord(TenantModel):
@@ -60,9 +58,7 @@ class RiceStock(TenantModel):
     __tablename__ = "rice_stock"
 
     variety: Mapped[str] = mapped_column(String(100), nullable=False)
-    grade: Mapped[RiceGrade] = mapped_column(
-        SAEnum(RiceGrade, native_enum=False), default=RiceGrade.STANDARD
-    )
+    grade: Mapped[RiceGrade] = mapped_column(SAEnum(RiceGrade, native_enum=False), default=RiceGrade.STANDARD)
     quantity_bags: Mapped[float] = mapped_column(Float, default=0)
     bag_weight_kg: Mapped[float] = mapped_column(Float, default=50)
     price_per_bag: Mapped[float] = mapped_column(Float, default=0)

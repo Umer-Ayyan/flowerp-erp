@@ -27,7 +27,9 @@ class SalesOrder(TenantModel):
     number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
     customer_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("customers.id"), nullable=False)
     warehouse_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False)
-    status: Mapped[SalesOrderStatus] = mapped_column(SAEnum(SalesOrderStatus, native_enum=False), default=SalesOrderStatus.DRAFT)
+    status: Mapped[SalesOrderStatus] = mapped_column(
+        SAEnum(SalesOrderStatus, native_enum=False), default=SalesOrderStatus.DRAFT
+    )
 
     # Dates
     order_date: Mapped[date] = mapped_column(Date, nullable=False)
@@ -35,7 +37,9 @@ class SalesOrder(TenantModel):
     delivery_date: Mapped[date | None] = mapped_column(Date)
 
     # Delivery
-    delivery_address_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("customer_addresses.id"))
+    delivery_address_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("customer_addresses.id")
+    )
     delivery_notes: Mapped[str | None] = mapped_column(Text)
 
     # Financials

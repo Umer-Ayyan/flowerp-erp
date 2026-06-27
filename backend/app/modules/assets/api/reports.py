@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from datetime import datetime, timezone, timedelta, date
+from datetime import datetime, timezone, timedelta
 
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
@@ -19,30 +19,38 @@ async def asset_summary(
     org_id = current_user.organization_id
 
     # Total assets & value
-    stats = (await db.execute(
-        select(func.count(), func.coalesce(func.sum(Asset.purchase_price), 0),
-               func.coalesce(func.sum(Asset.current_value), 0),
-               func.coalesce(func.sum(Asset.accumulated_depreciation), 0))
-        .where(Asset.organization_id == org_id, Asset.deleted_at.is_(None))
-    )).one()
+    stats = (
+        await db.execute(
+            select(
+                func.count(),
+                func.coalesce(func.sum(Asset.purchase_price), 0),
+                func.coalesce(func.sum(Asset.current_value), 0),
+                func.coalesce(func.sum(Asset.accumulated_depreciation), 0),
+            ).where(Asset.organization_id == org_id, Asset.deleted_at.is_(None))
+        )
+    ).one()
     total_count, total_purchase, total_current, total_dep = stats
 
     # By status
-    status_rows = (await db.execute(
-        select(Asset.status, func.count(), func.coalesce(func.sum(Asset.current_value), 0))
-        .where(Asset.organization_id == org_id, Asset.deleted_at.is_(None))
-        .group_by(Asset.status)
-    )).all()
+    status_rows = (
+        await db.execute(
+            select(Asset.status, func.count(), func.coalesce(func.sum(Asset.current_value), 0))
+            .where(Asset.organization_id == org_id, Asset.deleted_at.is_(None))
+            .group_by(Asset.status)
+        )
+    ).all()
     by_status = [{"status": r[0], "count": r[1], "value": float(r[2])} for r in status_rows]
 
     # By category
-    cat_rows = (await db.execute(
-        select(AssetCategory.name, func.count(Asset.id), func.coalesce(func.sum(Asset.current_value), 0))
-        .join(Asset, Asset.category_id == AssetCategory.id, isouter=True)
-        .where(Asset.organization_id == org_id, Asset.deleted_at.is_(None), AssetCategory.deleted_at.is_(None))
-        .group_by(AssetCategory.name)
-        .order_by(func.count(Asset.id).desc())
-    )).all()
+    cat_rows = (
+        await db.execute(
+            select(AssetCategory.name, func.count(Asset.id), func.coalesce(func.sum(Asset.current_value), 0))
+            .join(Asset, Asset.category_id == AssetCategory.id, isouter=True)
+            .where(Asset.organization_id == org_id, Asset.deleted_at.is_(None), AssetCategory.deleted_at.is_(None))
+            .group_by(AssetCategory.name)
+            .order_by(func.count(Asset.id).desc())
+        )
+    ).all()
     by_category = [{"category": r[0], "count": r[1], "value": float(r[2])} for r in cat_rows]
 
     # Upcoming maintenance (next 30 days)

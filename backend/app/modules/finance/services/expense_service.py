@@ -25,7 +25,7 @@ class ExpenseService:
         result = await self.db.execute(
             select(ExpenseCategory).where(
                 ExpenseCategory.organization_id == self.org_id,
-                ExpenseCategory.is_deleted == False,
+                not ExpenseCategory.is_deleted,
             )
         )
         return result.scalars().all()
@@ -52,7 +52,7 @@ class ExpenseService:
             select(Expense).where(
                 Expense.id == expense_id,
                 Expense.organization_id == self.org_id,
-                Expense.is_deleted == False,
+                not Expense.is_deleted,
             )
         )
         expense = result.scalar_one_or_none()
@@ -61,10 +61,14 @@ class ExpenseService:
         return expense
 
     async def list(self, params: PaginationParams, category_id: uuid.UUID = None):
-        query = select(Expense).where(
-            Expense.organization_id == self.org_id,
-            Expense.is_deleted == False,
-        ).order_by(Expense.expense_date.desc())
+        query = (
+            select(Expense)
+            .where(
+                Expense.organization_id == self.org_id,
+                not Expense.is_deleted,
+            )
+            .order_by(Expense.expense_date.desc())
+        )
         if category_id:
             query = query.where(Expense.category_id == category_id)
         return await paginate(self.db, query, params)

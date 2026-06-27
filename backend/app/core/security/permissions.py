@@ -1,5 +1,4 @@
 from enum import Enum
-from functools import wraps
 from fastapi import HTTPException, status
 from typing import List
 
@@ -55,58 +54,103 @@ class Permission(str, Enum):
 ROLE_PERMISSIONS: dict[str, List[Permission]] = {
     "super_admin": list(Permission),
     "admin": [
-        Permission.MANAGE_USERS, Permission.MANAGE_ROLES,
-        Permission.VIEW_INVENTORY, Permission.MANAGE_INVENTORY, Permission.ADJUST_STOCK,
-        Permission.MANAGE_WAREHOUSES, Permission.VIEW_PRODUCTS, Permission.MANAGE_PRODUCTS,
-        Permission.VIEW_PURCHASES, Permission.CREATE_PO, Permission.APPROVE_PO, Permission.RECEIVE_GRN,
-        Permission.VIEW_SALES, Permission.CREATE_ORDER, Permission.APPROVE_ORDER,
-        Permission.MANAGE_CUSTOMERS, Permission.VIEW_PRICING, Permission.MANAGE_PRICING,
-        Permission.VIEW_ROUTES, Permission.MANAGE_ROUTES,
-        Permission.VIEW_FINANCE, Permission.MANAGE_FINANCE, Permission.VIEW_REPORTS,
-        Permission.VIEW_HR, Permission.MANAGE_HR, Permission.VIEW_ATTENDANCE,
+        Permission.MANAGE_USERS,
+        Permission.MANAGE_ROLES,
+        Permission.VIEW_INVENTORY,
+        Permission.MANAGE_INVENTORY,
+        Permission.ADJUST_STOCK,
+        Permission.MANAGE_WAREHOUSES,
+        Permission.VIEW_PRODUCTS,
+        Permission.MANAGE_PRODUCTS,
+        Permission.VIEW_PURCHASES,
+        Permission.CREATE_PO,
+        Permission.APPROVE_PO,
+        Permission.RECEIVE_GRN,
+        Permission.VIEW_SALES,
+        Permission.CREATE_ORDER,
+        Permission.APPROVE_ORDER,
+        Permission.MANAGE_CUSTOMERS,
+        Permission.VIEW_PRICING,
+        Permission.MANAGE_PRICING,
+        Permission.VIEW_ROUTES,
+        Permission.MANAGE_ROUTES,
+        Permission.VIEW_FINANCE,
+        Permission.MANAGE_FINANCE,
+        Permission.VIEW_REPORTS,
+        Permission.VIEW_HR,
+        Permission.MANAGE_HR,
+        Permission.VIEW_ATTENDANCE,
     ],
     "inventory_manager": [
-        Permission.VIEW_INVENTORY, Permission.MANAGE_INVENTORY, Permission.ADJUST_STOCK,
-        Permission.MANAGE_WAREHOUSES, Permission.VIEW_PRODUCTS, Permission.MANAGE_PRODUCTS,
-        Permission.RECEIVE_GRN, Permission.VIEW_PURCHASES,
+        Permission.VIEW_INVENTORY,
+        Permission.MANAGE_INVENTORY,
+        Permission.ADJUST_STOCK,
+        Permission.MANAGE_WAREHOUSES,
+        Permission.VIEW_PRODUCTS,
+        Permission.MANAGE_PRODUCTS,
+        Permission.RECEIVE_GRN,
+        Permission.VIEW_PURCHASES,
     ],
     "sales_manager": [
-        Permission.VIEW_SALES, Permission.CREATE_ORDER, Permission.APPROVE_ORDER,
-        Permission.MANAGE_CUSTOMERS, Permission.VIEW_PRICING, Permission.VIEW_INVENTORY,
-        Permission.VIEW_PRODUCTS, Permission.VIEW_ROUTES, Permission.MANAGE_ROUTES,
+        Permission.VIEW_SALES,
+        Permission.CREATE_ORDER,
+        Permission.APPROVE_ORDER,
+        Permission.MANAGE_CUSTOMERS,
+        Permission.VIEW_PRICING,
+        Permission.VIEW_INVENTORY,
+        Permission.VIEW_PRODUCTS,
+        Permission.VIEW_ROUTES,
+        Permission.MANAGE_ROUTES,
     ],
     "sales_rep": [
-        Permission.VIEW_SALES, Permission.CREATE_ORDER,
-        Permission.MANAGE_CUSTOMERS, Permission.VIEW_PRICING,
-        Permission.VIEW_INVENTORY, Permission.VIEW_PRODUCTS,
+        Permission.VIEW_SALES,
+        Permission.CREATE_ORDER,
+        Permission.MANAGE_CUSTOMERS,
+        Permission.VIEW_PRICING,
+        Permission.VIEW_INVENTORY,
+        Permission.VIEW_PRODUCTS,
     ],
     "accountant": [
-        Permission.VIEW_FINANCE, Permission.MANAGE_FINANCE, Permission.APPROVE_PAYMENT,
-        Permission.VIEW_REPORTS, Permission.MANAGE_ACCOUNTS,
-        Permission.VIEW_SALES, Permission.VIEW_PURCHASES,
+        Permission.VIEW_FINANCE,
+        Permission.MANAGE_FINANCE,
+        Permission.APPROVE_PAYMENT,
+        Permission.VIEW_REPORTS,
+        Permission.MANAGE_ACCOUNTS,
+        Permission.VIEW_SALES,
+        Permission.VIEW_PURCHASES,
     ],
     "hr_manager": [
-        Permission.VIEW_HR, Permission.MANAGE_HR, Permission.MANAGE_PAYROLL,
-        Permission.VIEW_ATTENDANCE, Permission.MANAGE_ATTENDANCE,
+        Permission.VIEW_HR,
+        Permission.MANAGE_HR,
+        Permission.MANAGE_PAYROLL,
+        Permission.VIEW_ATTENDANCE,
+        Permission.MANAGE_ATTENDANCE,
     ],
     "warehouse_staff": [
-        Permission.VIEW_INVENTORY, Permission.ADJUST_STOCK,
-        Permission.VIEW_PRODUCTS, Permission.RECEIVE_GRN,
+        Permission.VIEW_INVENTORY,
+        Permission.ADJUST_STOCK,
+        Permission.VIEW_PRODUCTS,
+        Permission.RECEIVE_GRN,
     ],
     "delivery_agent": [
-        Permission.VIEW_ROUTES, Permission.MANAGE_DELIVERY,
+        Permission.VIEW_ROUTES,
+        Permission.MANAGE_DELIVERY,
         Permission.VIEW_SALES,
     ],
     "viewer": [
-        Permission.VIEW_INVENTORY, Permission.VIEW_PRODUCTS,
-        Permission.VIEW_SALES, Permission.VIEW_PURCHASES,
-        Permission.VIEW_FINANCE, Permission.VIEW_REPORTS,
+        Permission.VIEW_INVENTORY,
+        Permission.VIEW_PRODUCTS,
+        Permission.VIEW_SALES,
+        Permission.VIEW_PURCHASES,
+        Permission.VIEW_FINANCE,
+        Permission.VIEW_REPORTS,
     ],
 }
 
 
 def require_permission(*permissions: Permission):
     """Dependency factory for route-level permission checks."""
+
     def dependency(current_user=None):
         if current_user is None:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
@@ -118,4 +162,5 @@ def require_permission(*permissions: Permission):
                     detail=f"Permission required: {perm.value}",
                 )
         return current_user
+
     return dependency

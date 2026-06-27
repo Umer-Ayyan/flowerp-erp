@@ -32,7 +32,9 @@ class Expense(TenantModel):
     __tablename__ = "expenses"
 
     number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
-    category_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("expense_categories.id"), nullable=False)
+    category_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("expense_categories.id"), nullable=False
+    )
     expense_date: Mapped[date] = mapped_column(Date, nullable=False)
     amount: Mapped[float] = mapped_column(Numeric(14, 2), nullable=False)
     tax_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0)

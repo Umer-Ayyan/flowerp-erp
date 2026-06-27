@@ -1,6 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func
 from typing import Optional
 import uuid
 from datetime import datetime, timezone, date, timedelta
@@ -59,9 +59,22 @@ async def list_maintenance(
 
 
 @router.post("")
-async def create_maintenance(data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    allowed = ["asset_id", "maintenance_type", "status", "description", "done_by", "cost",
-               "scheduled_date", "completed_date", "next_maintenance_date", "findings", "parts_replaced"]
+async def create_maintenance(
+    data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
+    allowed = [
+        "asset_id",
+        "maintenance_type",
+        "status",
+        "description",
+        "done_by",
+        "cost",
+        "scheduled_date",
+        "completed_date",
+        "next_maintenance_date",
+        "findings",
+        "parts_replaced",
+    ]
     kwargs = {k: v for k, v in data.items() if k in allowed}
     if kwargs.get("asset_id"):
         kwargs["asset_id"] = uuid.UUID(kwargs["asset_id"])
@@ -76,7 +89,9 @@ async def create_maintenance(data: dict, current_user: User = Depends(get_curren
 
 
 @router.put("/{maint_id}")
-async def update_maintenance(maint_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def update_maintenance(
+    maint_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     m = await db.get(AssetMaintenance, uuid.UUID(maint_id))
     if not m or m.organization_id != current_user.organization_id or m.deleted_at:
         raise HTTPException(404)
@@ -95,7 +110,9 @@ async def update_maintenance(maint_id: str, data: dict, current_user: User = Dep
 
 
 @router.delete("/{maint_id}")
-async def delete_maintenance(maint_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def delete_maintenance(
+    maint_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     m = await db.get(AssetMaintenance, uuid.UUID(maint_id))
     if not m or m.organization_id != current_user.organization_id:
         raise HTTPException(404)

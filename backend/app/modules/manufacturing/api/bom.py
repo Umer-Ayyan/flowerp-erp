@@ -47,7 +47,7 @@ async def list_boms(
 ):
     q = select(BillOfMaterials).where(
         BillOfMaterials.organization_id == current_user.organization_id,
-        BillOfMaterials.is_deleted == False,
+        not BillOfMaterials.is_deleted,
     )
     if status:
         q = q.where(BillOfMaterials.status == status)
@@ -79,7 +79,9 @@ async def create_bom(
     try:
         product_uuid = uuid.UUID(str(payload["product_id"]))
     except (ValueError, AttributeError):
-        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "product_id must be a valid UUID"})
+        raise HTTPException(
+            status_code=422, detail={"error": "VALIDATION_ERROR", "message": "product_id must be a valid UUID"}
+        )
 
     product_name = payload.get("product_name") or payload.get("name", "")
     items_data = payload.pop("items", [])
@@ -99,21 +101,28 @@ async def create_bom(
 
     for item in items_data:
         if not item.get("product_id"):
-            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "each BOM item requires product_id"})
+            raise HTTPException(
+                status_code=422, detail={"error": "VALIDATION_ERROR", "message": "each BOM item requires product_id"}
+            )
         try:
             item_product_uuid = uuid.UUID(str(item["product_id"]))
         except (ValueError, AttributeError):
-            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "BOM item product_id must be a valid UUID"})
-        db.add(BOMItem(
-            organization_id=current_user.organization_id,
-            bom_id=bom.id,
-            product_id=item_product_uuid,
-            product_name=item.get("product_name") or item.get("name", ""),
-            quantity=float(item["quantity"]),
-            unit=item.get("unit", "pcs"),
-            unit_cost=float(item.get("unit_cost", 0)),
-            notes=item.get("notes"),
-        ))
+            raise HTTPException(
+                status_code=422,
+                detail={"error": "VALIDATION_ERROR", "message": "BOM item product_id must be a valid UUID"},
+            )
+        db.add(
+            BOMItem(
+                organization_id=current_user.organization_id,
+                bom_id=bom.id,
+                product_id=item_product_uuid,
+                product_name=item.get("product_name") or item.get("name", ""),
+                quantity=float(item["quantity"]),
+                unit=item.get("unit", "pcs"),
+                unit_cost=float(item.get("unit_cost", 0)),
+                notes=item.get("notes"),
+            )
+        )
 
     await db.commit()
     await db.refresh(bom, ["items"])
@@ -162,20 +171,20 @@ async def update_bom(
 
     # Replace items if provided
     if "items" in payload:
-        await db.execute(
-            BOMItem.__table__.delete().where(BOMItem.bom_id == bom.id)
-        )
+        await db.execute(BOMItem.__table__.delete().where(BOMItem.bom_id == bom.id))
         for item in payload["items"]:
-            db.add(BOMItem(
-                organization_id=current_user.organization_id,
-                bom_id=bom.id,
-                product_id=uuid.UUID(item["product_id"]),
-                product_name=item["product_name"],
-                quantity=float(item["quantity"]),
-                unit=item.get("unit", "pcs"),
-                unit_cost=float(item.get("unit_cost", 0)),
-                notes=item.get("notes"),
-            ))
+            db.add(
+                BOMItem(
+                    organization_id=current_user.organization_id,
+                    bom_id=bom.id,
+                    product_id=uuid.UUID(item["product_id"]),
+                    product_name=item["product_name"],
+                    quantity=float(item["quantity"]),
+                    unit=item.get("unit", "pcs"),
+                    unit_cost=float(item.get("unit_cost", 0)),
+                    notes=item.get("notes"),
+                )
+            )
 
     await db.commit()
     await db.refresh(bom, ["items"])

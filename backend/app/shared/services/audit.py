@@ -1,4 +1,5 @@
 """Audit logging helper — call from any service/endpoint."""
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import Request
 from typing import Optional
@@ -16,6 +17,7 @@ from app.modules.auth.models.audit_log import AuditLog, AuditAction
 def _sign_entry(action: str, user_id: str, org_id: str, detail: str, ts: str) -> str:
     """HMAC-SHA256 signature — makes audit log entries tamper-evident."""
     from app.core.config import settings
+
     secret = (settings.PLATFORM_ADMIN_SECRET or settings.SECRET_KEY).encode()
     message = f"{action}|{user_id}|{org_id}|{detail}|{ts}".encode()
     return hmac.new(secret, message, hashlib.sha256).hexdigest()
@@ -56,9 +58,7 @@ async def audit(
         ua = None
         if request:
             forwarded = request.headers.get("X-Forwarded-For")
-            ip = forwarded.split(",")[0].strip() if forwarded else (
-                request.client.host if request.client else None
-            )
+            ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else None)
             ua = request.headers.get("User-Agent", "")[:500]
 
         ts = datetime.now(timezone.utc).isoformat()

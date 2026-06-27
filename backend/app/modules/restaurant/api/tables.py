@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select
 import uuid
 
 from app.core.database import get_db
@@ -33,7 +33,7 @@ async def list_tables(
 ):
     q = select(RestaurantTable).where(
         RestaurantTable.organization_id == current_user.organization_id,
-        RestaurantTable.is_deleted == False,
+        not RestaurantTable.is_deleted,
     )
     if floor:
         q = q.where(RestaurantTable.floor == floor)
@@ -52,7 +52,9 @@ async def create_table(
 ):
     table_no = payload.get("table_no") or payload.get("name")
     if not table_no:
-        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "table_no (or name) is required"})
+        raise HTTPException(
+            status_code=422, detail={"error": "VALIDATION_ERROR", "message": "table_no (or name) is required"}
+        )
     t = RestaurantTable(
         organization_id=current_user.organization_id,
         table_no=table_no,

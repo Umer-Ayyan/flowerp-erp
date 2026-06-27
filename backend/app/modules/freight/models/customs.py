@@ -1,4 +1,5 @@
 """Customs Management Models."""
+
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import String, Text, Enum as SAEnum, Numeric, DateTime, ForeignKey, JSON, Integer
 from sqlalchemy.dialects.postgresql import UUID
@@ -28,10 +29,16 @@ class DeclarationStatus(str, enum.Enum):
 class CustomsDeclaration(BaseModel):
     __tablename__ = "customs_declarations"
 
-    organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True
+    )
     declaration_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    declaration_type: Mapped[DeclarationType] = mapped_column(SAEnum(DeclarationType, native_enum=False), nullable=False)
-    status: Mapped[DeclarationStatus] = mapped_column(SAEnum(DeclarationStatus, native_enum=False), default=DeclarationStatus.DRAFT)
+    declaration_type: Mapped[DeclarationType] = mapped_column(
+        SAEnum(DeclarationType, native_enum=False), nullable=False
+    )
+    status: Mapped[DeclarationStatus] = mapped_column(
+        SAEnum(DeclarationStatus, native_enum=False), default=DeclarationStatus.DRAFT
+    )
 
     # Linked shipment (optional)
     shipment_ref: Mapped[str | None] = mapped_column(String(50))
@@ -45,7 +52,7 @@ class CustomsDeclaration(BaseModel):
     country_of_origin: Mapped[str | None] = mapped_column(String(100))
     country_of_destination: Mapped[str | None] = mapped_column(String(100))
     port_of_entry: Mapped[str | None] = mapped_column(String(100))
-    hs_codes: Mapped[list | None] = mapped_column(JSON, default=list)   # [{code, description, qty, value}]
+    hs_codes: Mapped[list | None] = mapped_column(JSON, default=list)  # [{code, description, qty, value}]
     goods_description: Mapped[str | None] = mapped_column(Text)
     packages: Mapped[int | None] = mapped_column(Integer)
     gross_weight_kg: Mapped[float | None] = mapped_column(Numeric(10, 3))
@@ -90,7 +97,9 @@ class DocumentType(str, enum.Enum):
 class CustomsDocument(BaseModel):
     __tablename__ = "customs_documents"
 
-    organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True
+    )
     declaration_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     shipment_ref: Mapped[str | None] = mapped_column(String(50))
     document_type: Mapped[DocumentType] = mapped_column(SAEnum(DocumentType, native_enum=False), nullable=False)

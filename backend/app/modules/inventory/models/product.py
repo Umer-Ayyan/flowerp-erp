@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Boolean, Text, Numeric, Enum as SAEnum, ForeignKey, JSON, Integer
+from sqlalchemy import String, Boolean, Text, Numeric, Enum as SAEnum, ForeignKey, JSON
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 import enum
@@ -14,9 +14,9 @@ class ProductStatus(str, enum.Enum):
 
 
 class ProductType(str, enum.Enum):
-    STORABLE = "storable"        # Tracked in inventory
-    CONSUMABLE = "consumable"    # Used internally
-    SERVICE = "service"          # No stock tracking
+    STORABLE = "storable"  # Tracked in inventory
+    CONSUMABLE = "consumable"  # Used internally
+    SERVICE = "service"  # No stock tracking
 
 
 class UnitOfMeasure(TenantModel):
@@ -33,7 +33,9 @@ class ProductCategory(TenantModel):
     __tablename__ = "product_categories"
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
-    parent_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("product_categories.id"), nullable=True)
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("product_categories.id"), nullable=True
+    )
     description: Mapped[str | None] = mapped_column(Text)
     image_url: Mapped[str | None] = mapped_column(String(500))
 
@@ -52,7 +54,9 @@ class Product(TenantModel):
     category_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("product_categories.id"))
     uom_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("units_of_measure.id"), nullable=False)
     type: Mapped[ProductType] = mapped_column(SAEnum(ProductType, native_enum=False), default=ProductType.STORABLE)
-    status: Mapped[ProductStatus] = mapped_column(SAEnum(ProductStatus, native_enum=False), default=ProductStatus.ACTIVE)
+    status: Mapped[ProductStatus] = mapped_column(
+        SAEnum(ProductStatus, native_enum=False), default=ProductStatus.ACTIVE
+    )
 
     # Pricing
     cost_price: Mapped[float] = mapped_column(Numeric(14, 4), default=0)

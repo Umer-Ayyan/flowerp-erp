@@ -1,4 +1,5 @@
 """Security headers middleware — adds enterprise-grade HTTP security headers."""
+
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 

@@ -1,8 +1,6 @@
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import String, Text, Float, Integer, Boolean, Date, JSON
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import String, Text, Float, Date, JSON
 from datetime import date
-import uuid
 
 from app.core.database import TenantModel
 
@@ -12,7 +10,7 @@ class SteelProduct(TenantModel):
 
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     category: Mapped[str | None] = mapped_column(String(50))  # bar/sheet/pipe/angle/channel/beam
-    grade: Mapped[str | None] = mapped_column(String(50))     # SS-40/MS/GI
+    grade: Mapped[str | None] = mapped_column(String(50))  # SS-40/MS/GI
     size: Mapped[str | None] = mapped_column(String(100))
     unit: Mapped[str] = mapped_column(String(20), default="kg")  # kg/ton/piece/foot/meter
     weight_per_unit: Mapped[float | None] = mapped_column(Float)

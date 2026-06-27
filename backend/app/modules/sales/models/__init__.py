@@ -4,8 +4,15 @@ from .invoice import Invoice, InvoiceItem, InvoiceStatus
 from .pricelist import PriceList, PriceListItem
 
 __all__ = [
-    "Customer", "CustomerGroup", "CustomerAddress",
-    "SalesOrder", "SalesOrderItem", "SalesOrderStatus",
-    "Invoice", "InvoiceItem", "InvoiceStatus",
-    "PriceList", "PriceListItem",
+    "Customer",
+    "CustomerGroup",
+    "CustomerAddress",
+    "SalesOrder",
+    "SalesOrderItem",
+    "SalesOrderStatus",
+    "Invoice",
+    "InvoiceItem",
+    "InvoiceStatus",
+    "PriceList",
+    "PriceListItem",
 ]

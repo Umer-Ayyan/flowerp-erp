@@ -2,6 +2,7 @@
 Automatic GL posting service.
 Called after key business events to create balanced journal entries.
 """
+
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from datetime import date
@@ -22,7 +23,7 @@ class GLService:
             select(Account).where(
                 Account.code == code,
                 Account.organization_id == self.org_id,
-                Account.is_active == True,
+                Account.is_active,
             )
         )
         return result.scalar_one_or_none()
@@ -43,12 +44,14 @@ class GLService:
             if not acc:
                 # fallback: find any account of this type
                 result = await self.db.execute(
-                    select(Account).where(
+                    select(Account)
+                    .where(
                         Account.organization_id == self.org_id,
                         Account.type == acc_type,
-                        Account.is_active == True,
-                        Account.parent_id == None,
-                    ).limit(1)
+                        Account.is_active,
+                        Account.parent_id is None,
+                    )
+                    .limit(1)
                 )
                 acc = result.scalar_one_or_none()
             accounts[key] = acc
@@ -86,12 +89,14 @@ class GLService:
         ]
 
         if tax_acc and float(invoice.tax_amount or 0) > 0:
-            lines.append(JournalLineCreate(
-                account_id=tax_acc.id,
-                description=f"Invoice {invoice.number} - GST",
-                debit_amount=0,
-                credit_amount=float(invoice.tax_amount),
-            ))
+            lines.append(
+                JournalLineCreate(
+                    account_id=tax_acc.id,
+                    description=f"Invoice {invoice.number} - GST",
+                    debit_amount=0,
+                    credit_amount=float(invoice.tax_amount),
+                )
+            )
         else:
             # add tax to revenue if no tax account
             lines[1] = JournalLineCreate(
@@ -130,8 +135,12 @@ class GLService:
             reference_id=payment.id,
             reference_number=payment.number,
             lines=[
-                JournalLineCreate(account_id=cash.id, description="Cash received", debit_amount=float(payment.amount), credit_amount=0),
-                JournalLineCreate(account_id=ar.id, description="AR cleared", debit_amount=0, credit_amount=float(payment.amount)),
+                JournalLineCreate(
+                    account_id=cash.id, description="Cash received", debit_amount=float(payment.amount), credit_amount=0
+                ),
+                JournalLineCreate(
+                    account_id=ar.id, description="AR cleared", debit_amount=0, credit_amount=float(payment.amount)
+                ),
             ],
             created_by=created_by,
         )
@@ -159,8 +168,12 @@ class GLService:
             reference_id=grn.id,
             reference_number=grn.number,
             lines=[
-                JournalLineCreate(account_id=inventory.id, description="Inventory received", debit_amount=total, credit_amount=0),
-                JournalLineCreate(account_id=ap.id, description="AP - vendor payable", debit_amount=0, credit_amount=total),
+                JournalLineCreate(
+                    account_id=inventory.id, description="Inventory received", debit_amount=total, credit_amount=0
+                ),
+                JournalLineCreate(
+                    account_id=ap.id, description="AP - vendor payable", debit_amount=0, credit_amount=total
+                ),
             ],
             created_by=created_by,
         )

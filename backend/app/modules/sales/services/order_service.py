@@ -3,7 +3,7 @@ from sqlalchemy import select
 import uuid
 
 from app.modules.sales.models.order import SalesOrder, SalesOrderItem, SalesOrderStatus
-from app.modules.sales.schemas.order import SOCreate, SOUpdate
+from app.modules.sales.schemas.order import SOCreate
 from app.modules.inventory.services.stock_service import StockService
 from app.modules.inventory.models.stock import MovementType
 from app.shared.exceptions import NotFoundError, BusinessRuleError
@@ -31,12 +31,14 @@ class SalesOrderService:
             line_total = line_after_disc + tax
             subtotal += line_after_disc
             tax_total += tax
-            items_data.append({
-                **item.model_dump(),
-                "discount_amount": disc,
-                "tax_amount": tax,
-                "line_total": line_total,
-            })
+            items_data.append(
+                {
+                    **item.model_dump(),
+                    "discount_amount": disc,
+                    "tax_amount": tax,
+                    "line_total": line_total,
+                }
+            )
 
         overall_disc = subtotal * (data.discount_percent / 100)
         total = subtotal - overall_disc + tax_total + data.freight_charges
@@ -84,7 +86,7 @@ class SalesOrderService:
             select(SalesOrder).where(
                 SalesOrder.id == order_id,
                 SalesOrder.organization_id == self.org_id,
-                SalesOrder.is_deleted == False,
+                not SalesOrder.is_deleted,
             )
         )
         order = result.scalar_one_or_none()
@@ -94,10 +96,14 @@ class SalesOrderService:
         return order
 
     async def list(self, params: PaginationParams, status: SalesOrderStatus = None):
-        query = select(SalesOrder).where(
-            SalesOrder.organization_id == self.org_id,
-            SalesOrder.is_deleted == False,
-        ).order_by(SalesOrder.created_at.desc())
+        query = (
+            select(SalesOrder)
+            .where(
+                SalesOrder.organization_id == self.org_id,
+                not SalesOrder.is_deleted,
+            )
+            .order_by(SalesOrder.created_at.desc())
+        )
         if status:
             query = query.where(SalesOrder.status == status)
         if params.search:
@@ -145,9 +151,7 @@ class SalesOrderService:
         stock_service = StockService(self.db, self.org_id)
         await self.db.refresh(order, ["items"])
         for item in order.items:
-            await stock_service.release_reservation(
-                item.product_id, order.warehouse_id, float(item.quantity_ordered)
-            )
+            await stock_service.release_reservation(item.product_id, order.warehouse_id, float(item.quantity_ordered))
             await stock_service.deduct_stock(
                 product_id=item.product_id,
                 warehouse_id=order.warehouse_id,
@@ -170,6 +174,7 @@ class SalesOrderService:
             raise BusinessRuleError("Order must be DISPATCHED before delivery")
         order.status = SalesOrderStatus.DELIVERED
         from datetime import date
+
         order.delivery_date = date.today()
         await self.db.commit()
         return order
@@ -179,7 +184,12 @@ class SalesOrderService:
         if order.status in [SalesOrderStatus.DISPATCHED, SalesOrderStatus.DELIVERED, SalesOrderStatus.INVOICED]:
             raise BusinessRuleError("Cannot cancel a dispatched or delivered order")
 
-        if order.status in [SalesOrderStatus.CONFIRMED, SalesOrderStatus.APPROVED, SalesOrderStatus.PICKING, SalesOrderStatus.PICKED]:
+        if order.status in [
+            SalesOrderStatus.CONFIRMED,
+            SalesOrderStatus.APPROVED,
+            SalesOrderStatus.PICKING,
+            SalesOrderStatus.PICKED,
+        ]:
             stock_service = StockService(self.db, self.org_id)
             await self.db.refresh(order, ["items"])
             for item in order.items:

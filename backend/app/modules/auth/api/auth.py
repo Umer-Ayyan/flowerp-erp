@@ -32,8 +32,10 @@ async def admin_login(request: Request, db: AsyncSession = Depends(get_db)):
 
     # Find user by email via raw SQL (no ORM column issues)
     result = await db.execute(
-        text("SELECT id, email, hashed_password, first_name, last_name, status FROM users WHERE email = :e AND is_deleted = false LIMIT 1"),
-        {"e": email}
+        text(
+            "SELECT id, email, hashed_password, first_name, last_name, status FROM users WHERE email = :e AND is_deleted = false LIMIT 1"
+        ),
+        {"e": email},
     )
     row = result.fetchone()
     if not row:
@@ -49,11 +51,14 @@ async def admin_login(request: Request, db: AsyncSession = Depends(get_db)):
     await db.execute(text("UPDATE users SET last_login_at = NOW() WHERE id = :uid"), {"uid": str(row.id)})
     await db.commit()
 
-    access_token = create_access_token(str(row.id), {
-        "org_id": "platform",
-        "org_slug": "platform",
-        "is_platform_admin": True,
-    })
+    access_token = create_access_token(
+        str(row.id),
+        {
+            "org_id": "platform",
+            "org_slug": "platform",
+            "is_platform_admin": True,
+        },
+    )
     refresh_token = create_refresh_token(str(row.id))
 
     return {
@@ -72,7 +77,7 @@ async def admin_login(request: Request, db: AsyncSession = Depends(get_db)):
             "industry": "general",
             "permissions": [],
             "avatar_url": None,
-        }
+        },
     }
 
 
@@ -130,8 +135,6 @@ async def get_me(
     from app.modules.auth.models.organization import Organization
     from app.core.modules.registry import get_modules_for_industry
     from app.core.security.auth import verify_token
-    from fastapi.security import HTTPBearer
-    from app.core.config import settings
 
     # Extract token manually
     auth_header = request.headers.get("Authorization", "")
@@ -146,8 +149,7 @@ async def get_me(
     if payload.get("is_platform_admin") or payload.get("org_id") == "platform":
         user_id = payload.get("sub")
         row = await db.execute(
-            text("SELECT id, email, first_name, last_name FROM users WHERE id = :uid LIMIT 1"),
-            {"uid": user_id}
+            text("SELECT id, email, first_name, last_name FROM users WHERE id = :uid LIMIT 1"), {"uid": user_id}
         )
         u = row.fetchone()
         if not u:
@@ -170,12 +172,11 @@ async def get_me(
     # Normal org user
     from fastapi.security import HTTPAuthorizationCredentials
     from app.modules.auth.services.auth_service import AuthService
-    creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+
+    HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
     svc = AuthService(db)
     current_user = await svc.get_current_user(token)
-    org_result = await db.execute(
-        select(Organization).where(Organization.id == current_user.organization_id)
-    )
+    org_result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
     org = org_result.scalar_one_or_none()
 
     enabled_modules = []
@@ -214,6 +215,7 @@ async def get_org_settings(
 ):
     from sqlalchemy import select
     from app.modules.auth.models.organization import Organization
+
     result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
     org = result.scalar_one_or_none()
     if not org:
@@ -238,6 +240,7 @@ async def update_org_settings(
 ):
     from sqlalchemy import select
     from app.modules.auth.models.organization import Organization
+
     result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
     org = result.scalar_one_or_none()
     if not org:
@@ -265,6 +268,7 @@ async def update_org_settings(
 async def start_demo(db: AsyncSession = Depends(get_db)):
     """Create a sandboxed demo session with pre-seeded FMCG data."""
     from app.modules.auth.services.demo_service import create_demo_session
+
     return await create_demo_session(db)
 
 
@@ -273,6 +277,7 @@ async def register(db: AsyncSession = Depends(get_db), request: Request = None):
     """Self-service org registration with 14-day free trial."""
     from app.modules.auth.services.registration_service import RegisterRequest, register_organization
     from fastapi import HTTPException
+
     body = await request.json()
     try:
         data = RegisterRequest(**body)
@@ -281,6 +286,7 @@ async def register(db: AsyncSession = Depends(get_db), request: Request = None):
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
         from app.shared.exceptions import BusinessRuleError
+
         if isinstance(e, BusinessRuleError):
             raise HTTPException(status_code=400, detail=str(e.detail))
         raise
@@ -291,6 +297,7 @@ async def verify_email(db: AsyncSession = Depends(get_db), request: Request = No
     """Verify email OTP after registration."""
     from app.modules.auth.services.registration_service import verify_email_otp
     from fastapi import HTTPException
+
     body = await request.json()
     email = body.get("email", "").strip().lower()
     otp = body.get("otp", "").strip()
@@ -300,6 +307,7 @@ async def verify_email(db: AsyncSession = Depends(get_db), request: Request = No
         return await verify_email_otp(db, email, otp)
     except Exception as e:
         from app.shared.exceptions import BusinessRuleError
+
         if isinstance(e, BusinessRuleError):
             raise HTTPException(400, detail=str(e.detail))
         raise
@@ -310,6 +318,7 @@ async def resend_otp_endpoint(request: Request = None):
     """Resend email OTP (max 3 times per session)."""
     from app.modules.auth.services.registration_service import resend_otp
     from fastapi import HTTPException
+
     body = await request.json()
     email = body.get("email", "").strip().lower()
     first_name = body.get("first_name", "there")
@@ -319,6 +328,7 @@ async def resend_otp_endpoint(request: Request = None):
         return await resend_otp(email, first_name)
     except Exception as e:
         from app.shared.exceptions import BusinessRuleError
+
         if isinstance(e, BusinessRuleError):
             raise HTTPException(400, detail=str(e.detail))
         raise
@@ -328,6 +338,7 @@ async def resend_otp_endpoint(request: Request = None):
 async def forgot_password(request: Request = None, db: AsyncSession = Depends(get_db)):
     """Send password reset OTP to email."""
     from sqlalchemy import select as sa_select
+
     body = await request.json()
     email = body.get("email", "").strip().lower()
     if not email:
@@ -339,6 +350,7 @@ async def forgot_password(request: Request = None, db: AsyncSession = Depends(ge
         from app.core.cache.redis_client import cache
         from app.core.email import send_email, reset_password_email_html
         import secrets
+
         otp = str(secrets.randbelow(900000) + 100000)
         await cache.set(f"pwd_reset:{email}", otp, ttl=600)
         await send_email(email, "FlowERP — Password Reset Code", reset_password_email_html(otp, user.first_name))
@@ -350,6 +362,7 @@ async def reset_password(request: Request = None, db: AsyncSession = Depends(get
     """Verify OTP and set new password."""
     from sqlalchemy import select as sa_select
     from app.core.cache.redis_client import cache
+
     body = await request.json()
     email = body.get("email", "").strip().lower()
     otp = body.get("otp", "").strip()
@@ -382,6 +395,7 @@ async def trial_status(
     """Return trial info for the current org."""
     from sqlalchemy import select as sa_select
     from app.modules.auth.models.organization import Organization
+
     result = await db.execute(sa_select(Organization).where(Organization.id == current_user.organization_id))
     org = result.scalar_one_or_none()
     if not org:
@@ -400,4 +414,5 @@ async def trial_status(
 async def list_industries():
     """Return all supported industries with their module presets."""
     from app.core.modules.registry import list_industries as _list
+
     return _list()

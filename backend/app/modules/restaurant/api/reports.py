@@ -28,7 +28,7 @@ async def restaurant_summary(
             func.avg(RestaurantOrder.total).label("avg_order"),
         ).where(
             RestaurantOrder.organization_id == org_id,
-            RestaurantOrder.is_deleted == False,
+            not RestaurantOrder.is_deleted,
             RestaurantOrder.status == OrderStatus.PAID,
             RestaurantOrder.created_at >= since,
         )
@@ -40,7 +40,7 @@ async def restaurant_summary(
         select(RestaurantOrder.order_type, func.count().label("cnt"), func.sum(RestaurantOrder.total).label("revenue"))
         .where(
             RestaurantOrder.organization_id == org_id,
-            RestaurantOrder.is_deleted == False,
+            not RestaurantOrder.is_deleted,
             RestaurantOrder.status == OrderStatus.PAID,
             RestaurantOrder.created_at >= since,
         )
@@ -58,7 +58,7 @@ async def restaurant_summary(
         .join(RestaurantOrder, RestaurantOrder.id == OrderItem.order_id)
         .where(
             OrderItem.organization_id == org_id,
-            OrderItem.is_deleted == False,
+            not OrderItem.is_deleted,
             RestaurantOrder.status == OrderStatus.PAID,
             RestaurantOrder.created_at >= since,
         )
@@ -74,18 +74,18 @@ async def restaurant_summary(
     # Daily revenue trend
     daily = await db.execute(
         select(
-            func.date_trunc('day', RestaurantOrder.created_at).label("day"),
+            func.date_trunc("day", RestaurantOrder.created_at).label("day"),
             func.count().label("orders"),
             func.sum(RestaurantOrder.total).label("revenue"),
         )
         .where(
             RestaurantOrder.organization_id == org_id,
-            RestaurantOrder.is_deleted == False,
+            not RestaurantOrder.is_deleted,
             RestaurantOrder.status == OrderStatus.PAID,
             RestaurantOrder.created_at >= since,
         )
-        .group_by(func.date_trunc('day', RestaurantOrder.created_at))
-        .order_by(func.date_trunc('day', RestaurantOrder.created_at))
+        .group_by(func.date_trunc("day", RestaurantOrder.created_at))
+        .order_by(func.date_trunc("day", RestaurantOrder.created_at))
     )
     daily_data = [
         {"day": r.day.strftime("%Y-%m-%d") if r.day else None, "orders": r.orders, "revenue": float(r.revenue or 0)}

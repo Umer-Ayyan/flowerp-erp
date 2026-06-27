@@ -9,7 +9,7 @@ from app.core.database import TenantModel
 
 
 class ContractType(str, enum.Enum):
-    AMC = "amc"                 # Annual Maintenance Contract
+    AMC = "amc"  # Annual Maintenance Contract
     WARRANTY = "warranty"
     RENTAL = "rental"
     SUPPORT = "support"
@@ -58,8 +58,12 @@ class ServiceContract(TenantModel):
     customer_email: Mapped[str | None] = mapped_column(String(255))
     customer_address: Mapped[str | None] = mapped_column(Text)
 
-    contract_type: Mapped[ContractType] = mapped_column(SAEnum(ContractType, native_enum=False), default=ContractType.AMC)
-    status: Mapped[ContractStatus] = mapped_column(SAEnum(ContractStatus, native_enum=False), default=ContractStatus.DRAFT)
+    contract_type: Mapped[ContractType] = mapped_column(
+        SAEnum(ContractType, native_enum=False), default=ContractType.AMC
+    )
+    status: Mapped[ContractStatus] = mapped_column(
+        SAEnum(ContractStatus, native_enum=False), default=ContractStatus.DRAFT
+    )
 
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
@@ -92,7 +96,9 @@ class JobCard(TenantModel):
     __tablename__ = "job_cards"
 
     job_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    contract_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("service_contracts.id"), nullable=True)
+    contract_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("service_contracts.id"), nullable=True
+    )
     assigned_to_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
 
     status: Mapped[JobCardStatus] = mapped_column(SAEnum(JobCardStatus, native_enum=False), default=JobCardStatus.OPEN)
@@ -150,7 +156,9 @@ class JobCardItem(TenantModel):
     __tablename__ = "job_card_items"
 
     job_card_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("job_cards.id"), nullable=False)
-    item_type: Mapped[ServiceItemType] = mapped_column(SAEnum(ServiceItemType, native_enum=False), default=ServiceItemType.LABOUR)
+    item_type: Mapped[ServiceItemType] = mapped_column(
+        SAEnum(ServiceItemType, native_enum=False), default=ServiceItemType.LABOUR
+    )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
     qty: Mapped[float] = mapped_column(Numeric(14, 4), default=1.0)

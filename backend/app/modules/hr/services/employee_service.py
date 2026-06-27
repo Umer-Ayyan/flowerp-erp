@@ -4,7 +4,7 @@ import uuid
 
 from app.modules.hr.models.employee import Employee, Department, Designation, EmployeeStatus
 from app.modules.hr.schemas.employee import EmployeeCreate, EmployeeUpdate
-from app.shared.exceptions import NotFoundError, DuplicateError
+from app.shared.exceptions import NotFoundError
 from app.shared.utils.numbering import generate_number
 from app.shared.utils.pagination import PaginationParams, paginate
 
@@ -35,7 +35,7 @@ class EmployeeService:
             select(Employee).where(
                 Employee.id == employee_id,
                 Employee.organization_id == self.org_id,
-                Employee.is_deleted == False,
+                not Employee.is_deleted,
             )
         )
         employee = result.scalar_one_or_none()
@@ -46,16 +46,16 @@ class EmployeeService:
     async def list(self, params: PaginationParams, status: EmployeeStatus = None):
         query = select(Employee).where(
             Employee.organization_id == self.org_id,
-            Employee.is_deleted == False,
+            not Employee.is_deleted,
         )
         if status:
             query = query.where(Employee.status == status)
         if params.search:
             query = query.where(
-                (Employee.first_name.ilike(f"%{params.search}%")) |
-                (Employee.last_name.ilike(f"%{params.search}%")) |
-                (Employee.employee_number.ilike(f"%{params.search}%")) |
-                (Employee.cnic.ilike(f"%{params.search}%"))
+                (Employee.first_name.ilike(f"%{params.search}%"))
+                | (Employee.last_name.ilike(f"%{params.search}%"))
+                | (Employee.employee_number.ilike(f"%{params.search}%"))
+                | (Employee.cnic.ilike(f"%{params.search}%"))
             )
         return await paginate(self.db, query, params)
 
@@ -83,7 +83,7 @@ class EmployeeService:
         result = await self.db.execute(
             select(Department).where(
                 Department.organization_id == self.org_id,
-                Department.is_deleted == False,
+                not Department.is_deleted,
             )
         )
         return result.scalars().all()
@@ -103,7 +103,7 @@ class EmployeeService:
         result = await self.db.execute(
             select(Designation).where(
                 Designation.organization_id == self.org_id,
-                Designation.is_deleted == False,
+                not Designation.is_deleted,
             )
         )
         return result.scalars().all()

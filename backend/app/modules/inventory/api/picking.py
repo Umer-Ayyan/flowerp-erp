@@ -1,4 +1,5 @@
 """Order Picking API"""
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
@@ -18,6 +19,7 @@ router = APIRouter()
 
 # ── Schemas ───────────────────────────────────────────────────────────────────
 
+
 class CreatePickListBody(BaseModel):
     sales_order_id: str
     assigned_to: Optional[str] = None
@@ -26,7 +28,7 @@ class CreatePickListBody(BaseModel):
 
 class UpdatePickItemBody(BaseModel):
     quantity_picked: float
-    status: str   # picked / partial / skipped
+    status: str  # picked / partial / skipped
     notes: Optional[str] = None
 
 
@@ -38,48 +40,48 @@ class UpdatePickListBody(BaseModel):
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+
 async def _next_pick_number(org_id: uuid.UUID, db: AsyncSession) -> str:
     year = datetime.now().year
-    count = (await db.execute(
-        select(func.count(PickList.id)).where(
-            PickList.organization_id == org_id,
-            PickList.is_deleted == False
+    count = (
+        await db.execute(
+            select(func.count(PickList.id)).where(PickList.organization_id == org_id, not PickList.is_deleted)
         )
-    )).scalar() or 0
+    ).scalar() or 0
     return f"PICK-{year}-{count + 1:04d}"
 
 
 def _pick_list_dict(pl: PickList) -> dict:
     items_total = len(pl.items)
-    items_done  = sum(1 for i in pl.items if i.status in ("picked", "partial"))
+    items_done = sum(1 for i in pl.items if i.status in ("picked", "partial"))
     return {
-        "id":                  str(pl.id),
-        "pick_number":         pl.pick_number,
-        "sales_order_id":      str(pl.sales_order_id),
-        "sales_order_number":  pl.sales_order_number,
-        "customer_name":       pl.customer_name,
-        "warehouse_name":      pl.warehouse_name,
-        "assigned_to":         pl.assigned_to,
-        "status":              pl.status,
-        "started_at":          pl.started_at.isoformat() if pl.started_at else None,
-        "completed_at":        pl.completed_at.isoformat() if pl.completed_at else None,
-        "notes":               pl.notes,
-        "created_at":          pl.created_at.isoformat(),
-        "items_total":         items_total,
-        "items_done":          items_done,
-        "progress_percent":    round(items_done / items_total * 100) if items_total else 0,
+        "id": str(pl.id),
+        "pick_number": pl.pick_number,
+        "sales_order_id": str(pl.sales_order_id),
+        "sales_order_number": pl.sales_order_number,
+        "customer_name": pl.customer_name,
+        "warehouse_name": pl.warehouse_name,
+        "assigned_to": pl.assigned_to,
+        "status": pl.status,
+        "started_at": pl.started_at.isoformat() if pl.started_at else None,
+        "completed_at": pl.completed_at.isoformat() if pl.completed_at else None,
+        "notes": pl.notes,
+        "created_at": pl.created_at.isoformat(),
+        "items_total": items_total,
+        "items_done": items_done,
+        "progress_percent": round(items_done / items_total * 100) if items_total else 0,
         "items": [
             {
-                "id":                  str(i.id),
-                "product_name":        i.product_name,
-                "sku":                 i.sku,
-                "location":            i.location,
-                "quantity_ordered":    float(i.quantity_ordered),
-                "quantity_picked":     float(i.quantity_picked),
-                "unit":                i.unit,
-                "status":              i.status,
-                "picked_at":           i.picked_at.isoformat() if i.picked_at else None,
-                "notes":               i.notes,
+                "id": str(i.id),
+                "product_name": i.product_name,
+                "sku": i.sku,
+                "location": i.location,
+                "quantity_ordered": float(i.quantity_ordered),
+                "quantity_picked": float(i.quantity_picked),
+                "unit": i.unit,
+                "status": i.status,
+                "picked_at": i.picked_at.isoformat() if i.picked_at else None,
+                "notes": i.notes,
             }
             for i in pl.items
         ],
@@ -87,6 +89,7 @@ def _pick_list_dict(pl: PickList) -> dict:
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
+
 
 @router.get("/picking")
 async def list_pick_lists(
@@ -96,7 +99,7 @@ async def list_pick_lists(
 ):
     q = select(PickList).where(
         PickList.organization_id == current_user.organization_id,
-        PickList.is_deleted == False,
+        not PickList.is_deleted,
     )
     if status:
         q = q.where(PickList.status == status)
@@ -106,9 +109,7 @@ async def list_pick_lists(
     # eager-load items count without relationships
     result = []
     for pl in rows:
-        items_q = await db.execute(
-            select(PickItem).where(PickItem.pick_list_id == pl.id, PickItem.is_deleted == False)
-        )
+        items_q = await db.execute(select(PickItem).where(PickItem.pick_list_id == pl.id, not PickItem.is_deleted))
         pl.items = list(items_q.scalars().all())
         result.append(_pick_list_dict(pl))
     return result
@@ -121,38 +122,37 @@ async def create_pick_list(
     db: AsyncSession = Depends(get_db),
 ):
     # Load sales order
-    order = (await db.execute(
-        select(SalesOrder).where(
-            SalesOrder.id == uuid.UUID(body.sales_order_id),
-            SalesOrder.organization_id == current_user.organization_id,
+    order = (
+        await db.execute(
+            select(SalesOrder).where(
+                SalesOrder.id == uuid.UUID(body.sales_order_id),
+                SalesOrder.organization_id == current_user.organization_id,
+            )
         )
-    )).scalar_one_or_none()
+    ).scalar_one_or_none()
     if not order:
         raise HTTPException(404, "Sales order not found")
 
     # Load order items
-    order_items = (await db.execute(
-        select(SalesOrderItem).where(SalesOrderItem.order_id == order.id)
-    )).scalars().all()
+    order_items = (await db.execute(select(SalesOrderItem).where(SalesOrderItem.order_id == order.id))).scalars().all()
 
     # Load customer name
     from app.modules.sales.models.customer import Customer
-    customer = (await db.execute(
-        select(Customer).where(Customer.id == order.customer_id)
-    )).scalar_one_or_none()
+
+    customer = (await db.execute(select(Customer).where(Customer.id == order.customer_id))).scalar_one_or_none()
 
     # Load warehouse name
     warehouse_name = None
     if order.warehouse_id:
         from app.modules.inventory.models.warehouse import Warehouse
-        wh = (await db.execute(
-            select(Warehouse).where(Warehouse.id == order.warehouse_id)
-        )).scalar_one_or_none()
+
+        wh = (await db.execute(select(Warehouse).where(Warehouse.id == order.warehouse_id))).scalar_one_or_none()
         if wh:
             warehouse_name = wh.name
 
     # Load product names
     from app.modules.inventory.models.product import Product
+
     pick_number = await _next_pick_number(current_user.organization_id, db)
 
     pl = PickList(
@@ -171,9 +171,7 @@ async def create_pick_list(
     await db.flush()
 
     for oi in order_items:
-        prod = (await db.execute(
-            select(Product).where(Product.id == oi.product_id)
-        )).scalar_one_or_none()
+        prod = (await db.execute(select(Product).where(Product.id == oi.product_id))).scalar_one_or_none()
         item = PickItem(
             organization_id=current_user.organization_id,
             pick_list_id=pl.id,
@@ -191,9 +189,7 @@ async def create_pick_list(
     await db.commit()
     await db.refresh(pl)
 
-    items_res = (await db.execute(
-        select(PickItem).where(PickItem.pick_list_id == pl.id)
-    )).scalars().all()
+    items_res = (await db.execute(select(PickItem).where(PickItem.pick_list_id == pl.id))).scalars().all()
     pl.items = list(items_res)
     return _pick_list_dict(pl)
 
@@ -204,17 +200,21 @@ async def get_pick_list(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    pl = (await db.execute(
-        select(PickList).where(
-            PickList.id == uuid.UUID(pick_id),
-            PickList.organization_id == current_user.organization_id,
+    pl = (
+        await db.execute(
+            select(PickList).where(
+                PickList.id == uuid.UUID(pick_id),
+                PickList.organization_id == current_user.organization_id,
+            )
         )
-    )).scalar_one_or_none()
+    ).scalar_one_or_none()
     if not pl:
         raise HTTPException(404, "Pick list not found")
-    items = (await db.execute(
-        select(PickItem).where(PickItem.pick_list_id == pl.id, PickItem.is_deleted == False)
-    )).scalars().all()
+    items = (
+        (await db.execute(select(PickItem).where(PickItem.pick_list_id == pl.id, not PickItem.is_deleted)))
+        .scalars()
+        .all()
+    )
     pl.items = list(items)
     return _pick_list_dict(pl)
 
@@ -226,12 +226,14 @@ async def update_pick_list(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    pl = (await db.execute(
-        select(PickList).where(
-            PickList.id == uuid.UUID(pick_id),
-            PickList.organization_id == current_user.organization_id,
+    pl = (
+        await db.execute(
+            select(PickList).where(
+                PickList.id == uuid.UUID(pick_id),
+                PickList.organization_id == current_user.organization_id,
+            )
         )
-    )).scalar_one_or_none()
+    ).scalar_one_or_none()
     if not pl:
         raise HTTPException(404)
 
@@ -258,12 +260,14 @@ async def update_pick_item(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    item = (await db.execute(
-        select(PickItem).where(
-            PickItem.id == uuid.UUID(item_id),
-            PickItem.pick_list_id == uuid.UUID(pick_id),
+    item = (
+        await db.execute(
+            select(PickItem).where(
+                PickItem.id == uuid.UUID(item_id),
+                PickItem.pick_list_id == uuid.UUID(pick_id),
+            )
         )
-    )).scalar_one_or_none()
+    ).scalar_one_or_none()
     if not item:
         raise HTTPException(404)
 
@@ -274,17 +278,17 @@ async def update_pick_item(
         item.picked_at = datetime.now(timezone.utc)
 
     # Auto-update pick list status to in_progress
-    pl = (await db.execute(
-        select(PickList).where(PickList.id == uuid.UUID(pick_id))
-    )).scalar_one_or_none()
+    pl = (await db.execute(select(PickList).where(PickList.id == uuid.UUID(pick_id)))).scalar_one_or_none()
     if pl and pl.status == PickListStatus.PENDING:
         pl.status = PickListStatus.IN_PROGRESS
         pl.started_at = datetime.now(timezone.utc)
 
     # Auto-complete if all items done
-    all_items = (await db.execute(
-        select(PickItem).where(PickItem.pick_list_id == uuid.UUID(pick_id), PickItem.is_deleted == False)
-    )).scalars().all()
+    all_items = (
+        (await db.execute(select(PickItem).where(PickItem.pick_list_id == uuid.UUID(pick_id), not PickItem.is_deleted)))
+        .scalars()
+        .all()
+    )
     if all(i.status in ("picked", "partial", "skipped") for i in all_items):
         if pl:
             pl.status = PickListStatus.COMPLETED
@@ -302,9 +306,7 @@ async def update_item_location(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    item = (await db.execute(
-        select(PickItem).where(PickItem.id == uuid.UUID(item_id))
-    )).scalar_one_or_none()
+    item = (await db.execute(select(PickItem).where(PickItem.id == uuid.UUID(item_id)))).scalar_one_or_none()
     if not item:
         raise HTTPException(404)
     item.location = location
@@ -318,7 +320,25 @@ async def picking_stats(
     db: AsyncSession = Depends(get_db),
 ):
     org = current_user.organization_id
-    pending    = (await db.execute(select(func.count(PickList.id)).where(PickList.organization_id==org, PickList.status=="pending",     PickList.is_deleted==False))).scalar()
-    in_progress= (await db.execute(select(func.count(PickList.id)).where(PickList.organization_id==org, PickList.status=="in_progress",  PickList.is_deleted==False))).scalar()
-    completed  = (await db.execute(select(func.count(PickList.id)).where(PickList.organization_id==org, PickList.status=="completed",    PickList.is_deleted==False))).scalar()
+    pending = (
+        await db.execute(
+            select(func.count(PickList.id)).where(
+                PickList.organization_id == org, PickList.status == "pending", not PickList.is_deleted
+            )
+        )
+    ).scalar()
+    in_progress = (
+        await db.execute(
+            select(func.count(PickList.id)).where(
+                PickList.organization_id == org, PickList.status == "in_progress", not PickList.is_deleted
+            )
+        )
+    ).scalar()
+    completed = (
+        await db.execute(
+            select(func.count(PickList.id)).where(
+                PickList.organization_id == org, PickList.status == "completed", not PickList.is_deleted
+            )
+        )
+    ).scalar()
     return {"pending": pending, "in_progress": in_progress, "completed": completed}

@@ -1,4 +1,5 @@
 """Billing & subscription payment API — manual payment verification flow (Easypaisa / Bank Transfer)."""
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc, func
@@ -45,6 +46,7 @@ PLAN_CONFIG = {
 
 # ── User-facing billing endpoints ─────────────────────────────────────────────
 
+
 class PaymentRequestBody(PydanticModel):
     plan: str
     amount: float
@@ -61,7 +63,9 @@ async def submit_payment_request(
 ):
     """Submit manual payment proof for plan upgrade."""
     if body.plan not in PLAN_CONFIG:
-        raise HTTPException(status_code=400, detail=f"Invalid plan: {body.plan}. Must be starter, business, or enterprise.")
+        raise HTTPException(
+            status_code=400, detail=f"Invalid plan: {body.plan}. Must be starter, business, or enterprise."
+        )
 
     if body.payment_method not in ("easypaisa", "bank_transfer"):
         raise HTTPException(status_code=400, detail="payment_method must be 'easypaisa' or 'bank_transfer'")
@@ -70,13 +74,15 @@ async def submit_payment_request(
         raise HTTPException(status_code=400, detail="transaction_id is required")
 
     # Check for duplicate pending request for same org + transaction_id
-    existing = (await db.execute(
-        select(PaymentRequest).where(
-            PaymentRequest.organization_id == current_user.organization_id,
-            PaymentRequest.transaction_id == body.transaction_id.strip(),
-            PaymentRequest.status == PaymentRequestStatus.PENDING,
+    existing = (
+        await db.execute(
+            select(PaymentRequest).where(
+                PaymentRequest.organization_id == current_user.organization_id,
+                PaymentRequest.transaction_id == body.transaction_id.strip(),
+                PaymentRequest.status == PaymentRequestStatus.PENDING,
+            )
         )
-    )).scalar_one_or_none()
+    ).scalar_one_or_none()
     if existing:
         raise HTTPException(status_code=409, detail="A pending request with this transaction ID already exists.")
 
@@ -101,7 +107,9 @@ async def submit_payment_request(
         review_url = "https://flowerp.suvora.tech/admin/billing"
         await send_email(
             _settings.PLATFORM_ADMIN_EMAIL,
-            *payment_submitted_admin(org_name, body.plan, body.amount, body.payment_method, body.transaction_id, review_url),
+            *payment_submitted_admin(
+                org_name, body.plan, body.amount, body.payment_method, body.transaction_id, review_url
+            ),
         )
 
     return {
@@ -117,9 +125,7 @@ async def get_billing_status(
     db: AsyncSession = Depends(get_db),
 ):
     """Get current plan, trial info and payment history for the current org."""
-    org_result = await db.execute(
-        select(Organization).where(Organization.id == current_user.organization_id)
-    )
+    org_result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
     org = org_result.scalar_one_or_none()
     if not org:
         raise HTTPException(status_code=404, detail="Organization not found")
@@ -169,15 +175,16 @@ async def get_billing_status(
 
 # ── Superadmin payment-request management ─────────────────────────────────────
 
+
 def require_superadmin(
     request: Request,
     current_user: User = Depends(get_current_user),
 ) -> User:
     from app.core.config import settings
+
     if not current_user.is_superuser:
         raise HTTPException(status_code=403, detail="Forbidden")
-    if settings.PLATFORM_ADMIN_EMAIL and \
-       current_user.email.lower() != settings.PLATFORM_ADMIN_EMAIL.lower():
+    if settings.PLATFORM_ADMIN_EMAIL and current_user.email.lower() != settings.PLATFORM_ADMIN_EMAIL.lower():
         raise HTTPException(status_code=403, detail="Forbidden")
     if settings.PLATFORM_ADMIN_SECRET:
         provided = request.headers.get("X-Admin-Secret", "")
@@ -193,7 +200,7 @@ async def list_payment_requests(
     status: Optional[str] = None,
 ):
     """List all payment requests with org info. Superadmin only."""
-    query = select(PaymentRequest).where(PaymentRequest.is_deleted == False)
+    query = select(PaymentRequest).where(not PaymentRequest.is_deleted)
     if status and status in [s.value for s in PaymentRequestStatus]:
         query = query.where(PaymentRequest.status == PaymentRequestStatus(status))
     query = query.order_by(desc(PaymentRequest.created_at))
@@ -203,27 +210,27 @@ async def list_payment_requests(
 
     items = []
     for pr in prs:
-        org_result = await db.execute(
-            select(Organization).where(Organization.id == pr.organization_id)
-        )
+        org_result = await db.execute(select(Organization).where(Organization.id == pr.organization_id))
         org = org_result.scalar_one_or_none()
-        items.append({
-            "id": str(pr.id),
-            "organization_id": str(pr.organization_id),
-            "org_name": org.name if org else "—",
-            "org_email": org.email if org else "—",
-            "plan": pr.plan,
-            "amount": pr.amount,
-            "payment_method": pr.payment_method,
-            "transaction_id": pr.transaction_id,
-            "notes": pr.notes,
-            "screenshot_url": pr.screenshot_url,
-            "status": pr.status,
-            "reviewed_by": pr.reviewed_by,
-            "reviewed_at": pr.reviewed_at.isoformat() if pr.reviewed_at else None,
-            "rejection_reason": pr.rejection_reason,
-            "created_at": pr.created_at.isoformat() if pr.created_at else None,
-        })
+        items.append(
+            {
+                "id": str(pr.id),
+                "organization_id": str(pr.organization_id),
+                "org_name": org.name if org else "—",
+                "org_email": org.email if org else "—",
+                "plan": pr.plan,
+                "amount": pr.amount,
+                "payment_method": pr.payment_method,
+                "transaction_id": pr.transaction_id,
+                "notes": pr.notes,
+                "screenshot_url": pr.screenshot_url,
+                "status": pr.status,
+                "reviewed_by": pr.reviewed_by,
+                "reviewed_at": pr.reviewed_at.isoformat() if pr.reviewed_at else None,
+                "rejection_reason": pr.rejection_reason,
+                "created_at": pr.created_at.isoformat() if pr.created_at else None,
+            }
+        )
 
     pending_count = sum(1 for i in items if i["status"] == PaymentRequestStatus.PENDING)
     return {"items": items, "total": len(items), "pending_count": pending_count}
@@ -236,18 +243,14 @@ async def approve_payment_request(
     db: AsyncSession = Depends(get_db),
 ):
     """Approve a payment request — upgrades org plan immediately."""
-    pr_result = await db.execute(
-        select(PaymentRequest).where(PaymentRequest.id == request_id)
-    )
+    pr_result = await db.execute(select(PaymentRequest).where(PaymentRequest.id == request_id))
     pr = pr_result.scalar_one_or_none()
     if not pr:
         raise HTTPException(status_code=404, detail="Payment request not found")
     if pr.status != PaymentRequestStatus.PENDING:
         raise HTTPException(status_code=400, detail=f"Request is already {pr.status}")
 
-    org_result = await db.execute(
-        select(Organization).where(Organization.id == pr.organization_id)
-    )
+    org_result = await db.execute(select(Organization).where(Organization.id == pr.organization_id))
     org = org_result.scalar_one_or_none()
     if not org:
         raise HTTPException(status_code=404, detail="Organization not found")
@@ -274,10 +277,13 @@ async def approve_payment_request(
 
     # Notify the org's admin user
     admin_user_result = await db.execute(
-        select(User).where(
+        select(User)
+        .where(
             User.organization_id == org.id,
-            User.is_deleted == False,
-        ).order_by(User.created_at).limit(1)
+            not User.is_deleted,
+        )
+        .order_by(User.created_at)
+        .limit(1)
     )
     org_admin = admin_user_result.scalar_one_or_none()
     if org_admin and org_admin.email:
@@ -304,9 +310,7 @@ async def reject_payment_request(
     db: AsyncSession = Depends(get_db),
 ):
     """Reject a payment request with a reason."""
-    pr_result = await db.execute(
-        select(PaymentRequest).where(PaymentRequest.id == request_id)
-    )
+    pr_result = await db.execute(select(PaymentRequest).where(PaymentRequest.id == request_id))
     pr = pr_result.scalar_one_or_none()
     if not pr:
         raise HTTPException(status_code=404, detail="Payment request not found")
@@ -327,10 +331,13 @@ async def reject_payment_request(
     # Notify the org's admin user
     if org2:
         rej_user_result = await db.execute(
-            select(User).where(
+            select(User)
+            .where(
                 User.organization_id == org2.id,
-                User.is_deleted == False,
-            ).order_by(User.created_at).limit(1)
+                not User.is_deleted,
+            )
+            .order_by(User.created_at)
+            .limit(1)
         )
         rej_user = rej_user_result.scalar_one_or_none()
         if rej_user and rej_user.email:
@@ -343,6 +350,7 @@ async def reject_payment_request(
 
 
 # ── Demo Data Seeding ─────────────────────────────────────────────────────────
+
 
 class DemoSeedBody(PydanticModel):
     industry: Optional[str] = "default"
@@ -362,7 +370,7 @@ async def seed_demo_data_endpoint(
     product_count = await db.execute(
         select(func.count(Product.id)).where(
             Product.organization_id == current_user.organization_id,
-            Product.is_deleted == False,
+            not Product.is_deleted,
         )
     )
     count = product_count.scalar() or 0
@@ -373,9 +381,7 @@ async def seed_demo_data_endpoint(
         }
 
     # Get org industry setting
-    org_result = await db.execute(
-        select(Organization).where(Organization.id == current_user.organization_id)
-    )
+    org_result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
     org = org_result.scalar_one_or_none()
     if not org:
         raise HTTPException(status_code=404, detail="Organization not found")

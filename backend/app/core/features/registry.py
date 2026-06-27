@@ -11,8 +11,8 @@ class FeatureDef(TypedDict):
     key: str
     name: str
     description: str
-    module: str          # Which module this feature belongs to
-    is_premium: bool     # Requires paid plan
+    module: str  # Which module this feature belongs to
+    is_premium: bool  # Requires paid plan
 
 
 ALL_FEATURES: list[FeatureDef] = [
@@ -52,7 +52,6 @@ ALL_FEATURES: list[FeatureDef] = [
         "module": "restaurant",
         "is_premium": True,
     },
-
     # ── Inventory ─────────────────────────────────────────────────────────────
     {
         "key": "batch_tracking",
@@ -75,7 +74,6 @@ ALL_FEATURES: list[FeatureDef] = [
         "module": "inventory",
         "is_premium": False,
     },
-
     # ── Sales ─────────────────────────────────────────────────────────────────
     {
         "key": "customer_portal",
@@ -98,7 +96,6 @@ ALL_FEATURES: list[FeatureDef] = [
         "module": "sales",
         "is_premium": False,
     },
-
     # ── HR ────────────────────────────────────────────────────────────────────
     {
         "key": "biometric_attendance",
@@ -114,7 +111,6 @@ ALL_FEATURES: list[FeatureDef] = [
         "module": "hr",
         "is_premium": False,
     },
-
     # ── Finance ───────────────────────────────────────────────────────────────
     {
         "key": "bank_reconciliation",
@@ -130,7 +126,6 @@ ALL_FEATURES: list[FeatureDef] = [
         "module": "finance",
         "is_premium": False,
     },
-
     # ── Manufacturing ─────────────────────────────────────────────────────────
     {
         "key": "production_scheduling",
@@ -146,7 +141,6 @@ ALL_FEATURES: list[FeatureDef] = [
         "module": "manufacturing",
         "is_premium": True,
     },
-
     # ── General ───────────────────────────────────────────────────────────────
     {
         "key": "multi_branch",

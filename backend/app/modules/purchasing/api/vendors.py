@@ -91,23 +91,28 @@ async def vendor_ledger(
 
     # Get vendor
     v_res = await db.execute(
-        select(Vendor).where(Vendor.id == vendor_id, Vendor.organization_id == org_id, Vendor.is_deleted == False)
+        select(Vendor).where(Vendor.id == vendor_id, Vendor.organization_id == org_id, not Vendor.is_deleted)
     )
     vendor = v_res.scalar_one_or_none()
     if not vendor:
         from fastapi import HTTPException
+
         raise HTTPException(404, "Vendor not found")
 
     # Get all POs for this vendor (with items + products)
     from sqlalchemy.orm import selectinload
-    q = select(PurchaseOrder).options(
-        selectinload(PurchaseOrder.items).selectinload(PurchaseOrderItem.product)
-    ).where(
-        PurchaseOrder.vendor_id == vendor_id,
-        PurchaseOrder.organization_id == org_id,
-        PurchaseOrder.is_deleted == False,
-        PurchaseOrder.status.notin_(["draft", "cancelled"]),
-    ).order_by(PurchaseOrder.order_date, PurchaseOrder.created_at)
+
+    q = (
+        select(PurchaseOrder)
+        .options(selectinload(PurchaseOrder.items).selectinload(PurchaseOrderItem.product))
+        .where(
+            PurchaseOrder.vendor_id == vendor_id,
+            PurchaseOrder.organization_id == org_id,
+            not PurchaseOrder.is_deleted,
+            PurchaseOrder.status.notin_(["draft", "cancelled"]),
+        )
+        .order_by(PurchaseOrder.order_date, PurchaseOrder.created_at)
+    )
 
     if date_from:
         q = q.where(PurchaseOrder.order_date >= date_from)
@@ -127,39 +132,43 @@ async def vendor_ledger(
         paid = float(po.paid_amount or 0)
 
         running += purchase_amount
-        entries.append({
-            "date": po.order_date.isoformat() if po.order_date else None,
-            "type": "purchase",
-            "ref": po.number,
-            "description": f"Purchase Order #{po.number}",
-            "debit": purchase_amount,
-            "credit": 0,
-            "balance": running,
-            "status": po.status,
-            "items": [
-                {
-                    "product_name": (item.product.name if item.product else str(item.product_id)),
-                    "qty": float(item.quantity_ordered),
-                    "unit_price": float(item.unit_price),
-                    "line_total": float(item.line_total),
-                }
-                for item in po.items
-            ],
-        })
+        entries.append(
+            {
+                "date": po.order_date.isoformat() if po.order_date else None,
+                "type": "purchase",
+                "ref": po.number,
+                "description": f"Purchase Order #{po.number}",
+                "debit": purchase_amount,
+                "credit": 0,
+                "balance": running,
+                "status": po.status,
+                "items": [
+                    {
+                        "product_name": (item.product.name if item.product else str(item.product_id)),
+                        "qty": float(item.quantity_ordered),
+                        "unit_price": float(item.unit_price),
+                        "line_total": float(item.line_total),
+                    }
+                    for item in po.items
+                ],
+            }
+        )
 
         if paid > 0:
             running -= paid
-            entries.append({
-                "date": po.order_date.isoformat() if po.order_date else None,
-                "type": "payment",
-                "ref": po.number,
-                "description": f"Payment against PO#{po.number}",
-                "debit": 0,
-                "credit": paid,
-                "balance": running,
-                "status": None,
-                "items": [],
-            })
+            entries.append(
+                {
+                    "date": po.order_date.isoformat() if po.order_date else None,
+                    "type": "payment",
+                    "ref": po.number,
+                    "description": f"Payment against PO#{po.number}",
+                    "debit": 0,
+                    "credit": paid,
+                    "balance": running,
+                    "status": None,
+                    "items": [],
+                }
+            )
 
     total_purchases = sum(e["debit"] for e in entries)
     total_payments = sum(e["credit"] for e in entries)

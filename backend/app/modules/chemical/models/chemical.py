@@ -51,16 +51,16 @@ class BatchProduction(TenantModel):
     __tablename__ = "chemical_batch_productions"
 
     batch_number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    product_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("chemical_products.id"), nullable=False)
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("chemical_products.id"), nullable=False
+    )
     production_date: Mapped[date | None] = mapped_column(Date)
     quantity_produced: Mapped[float] = mapped_column(Float, default=0)
     unit: Mapped[str] = mapped_column(String(30), default="ltr")
     raw_materials_cost: Mapped[float] = mapped_column(Float, default=0)
     labour_cost: Mapped[float] = mapped_column(Float, default=0)
     total_cost: Mapped[float] = mapped_column(Float, default=0)
-    status: Mapped[BatchStatus] = mapped_column(
-        SAEnum(BatchStatus, native_enum=False), default=BatchStatus.PLANNED
-    )
+    status: Mapped[BatchStatus] = mapped_column(SAEnum(BatchStatus, native_enum=False), default=BatchStatus.PLANNED)
     qc_passed: Mapped[bool | None] = mapped_column(Boolean)
     qc_notes: Mapped[str | None] = mapped_column(Text)
 
