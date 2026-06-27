@@ -1,0 +1,394 @@
+{
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                        "setup login 200": {
+                            "path": "::setup::setup login 200",
+                            "id": "043b52a0a235f588292aaaf237cf0961",
+                            "passes": 1,
+                            "fails": 0,
+                            "name": "setup login 200"
+                        }
+                    }
+            },
+            "crm": {
+                "name": "crm",
+                "path": "::crm",
+                "id": "fbedf2f48925b8f7347fac380e5d6d37",
+                "groups": {},
+                "checks": {
+                        "GET /crm/leads ok": {
+                            "id": "e2c3cf9e12e29f66114002c476814c3d",
+                            "passes": 29,
+                            "fails": 65,
+                            "name": "GET /crm/leads ok",
+                            "path": "::crm::GET /crm/leads ok"
+                        },
+                        "GET /crm/contacts ok": {
+                            "path": "::crm::GET /crm/contacts ok",
+                            "id": "927ed120238de8181f66267fbe66a8e3",
+                            "passes": 11,
+                            "fails": 37,
+                            "name": "GET /crm/contacts ok"
+                        },
+                        "GET /crm/companies ok": {
+                            "name": "GET /crm/companies ok",
+                            "path": "::crm::GET /crm/companies ok",
+                            "id": "1653a7d89078898751e22fce8a087e06",
+                            "passes": 6,
+                            "fails": 36
+                        }
+                    }
+            },
+            "inventory": {
+                "checks": {
+                    "GET /inventory/products ok": {
+                        "passes": 17,
+                        "fails": 71,
+                        "name": "GET /inventory/products ok",
+                        "path": "::inventory::GET /inventory/products ok",
+                        "id": "8c2156d5a388d9512145bdc609590b88"
+                    },
+                    "GET /inventory/stock/levels ok": {
+                        "id": "ce7910cbb65f15a7e7874cc191e8b278",
+                        "passes": 10,
+                        "fails": 36,
+                        "name": "GET /inventory/stock/levels ok",
+                        "path": "::inventory::GET /inventory/stock/levels ok"
+                    },
+                    "GET /inventory/warehouses ok": {
+                        "path": "::inventory::GET /inventory/warehouses ok",
+                        "id": "7800e8757357bcafaf96ac0fe17b347e",
+                        "passes": 6,
+                        "fails": 36,
+                        "name": "GET /inventory/warehouses ok"
+                    }
+                },
+                "name": "inventory",
+                "path": "::inventory",
+                "id": "e01ecee930739a3a32303c837c57d1de",
+                "groups": {}
+            },
+            "sales": {
+                "groups": {},
+                "checks": {
+                        "GET /sales/customers ok": {
+                            "path": "::sales::GET /sales/customers ok",
+                            "id": "0efa0acde9e0b17063f8bfd0997d6ce3",
+                            "passes": 21,
+                            "fails": 69,
+                            "name": "GET /sales/customers ok"
+                        },
+                        "GET /sales/invoices ok": {
+                            "name": "GET /sales/invoices ok",
+                            "path": "::sales::GET /sales/invoices ok",
+                            "id": "0b84ff316a57b3e12420d2e4580d7c64",
+                            "passes": 8,
+                            "fails": 39
+                        },
+                        "GET /sales/orders ok": {
+                            "name": "GET /sales/orders ok",
+                            "path": "::sales::GET /sales/orders ok",
+                            "id": "7142db1b699c0e05d5b35ab0bcecbb40",
+                            "passes": 5,
+                            "fails": 38
+                        }
+                    },
+                "name": "sales",
+                "path": "::sales",
+                "id": "5a387fd424b7ee2112f327b47fea8659"
+            },
+            "finance": {
+                "name": "finance",
+                "path": "::finance",
+                "id": "6e16f56b1f3179ba5911f89555fb7347",
+                "groups": {},
+                "checks": {
+                        "GET /finance/accounts ok": {
+                            "name": "GET /finance/accounts ok",
+                            "path": "::finance::GET /finance/accounts ok",
+                            "id": "fe5a02a0454defedbb1dc9c62ef95d19",
+                            "passes": 16,
+                            "fails": 53
+                        },
+                        "GET /finance/journal-entries ok": {
+                            "path": "::finance::GET /finance/journal-entries ok",
+                            "id": "f67198aaa6897cc1e72aaa37f87ad845",
+                            "passes": 7,
+                            "fails": 32,
+                            "name": "GET /finance/journal-entries ok"
+                        },
+                        "GET /finance/payments ok": {
+                            "passes": 5,
+                            "fails": 30,
+                            "name": "GET /finance/payments ok",
+                            "path": "::finance::GET /finance/payments ok",
+                            "id": "1bb19dcaa1be746e2e35894ca30b2f14"
+                        },
+                        "GET /finance/expenses ok": {
+                            "name": "GET /finance/expenses ok",
+                            "path": "::finance::GET /finance/expenses ok",
+                            "id": "68e4c8053c0e22da74323618138ddb95",
+                            "passes": 2,
+                            "fails": 26
+                        }
+                    }
+            },
+            "dashboard": {
+                "groups": {},
+                "checks": {
+                        "GET /reporting/balance-sheet ok": {
+                            "name": "GET /reporting/balance-sheet ok",
+                            "path": "::dashboard::GET /reporting/balance-sheet ok",
+                            "id": "3c86704ad1432ca0aba3a114d24103f8",
+                            "passes": 13,
+                            "fails": 70
+                        }
+                    },
+                "name": "dashboard",
+                "path": "::dashboard",
+                "id": "4127c5b4ec4d84d8d6603b3aae632e90"
+            },
+            "reports": {
+                "path": "::reports",
+                "id": "64b7c939c4fc230266ac876dfc7abdd8",
+                "groups": {},
+                "checks": {
+                        "GET /reporting/trial-balance ok": {
+                            "id": "e58ef8cee8ca1380dbabb99742e772cb",
+                            "passes": 0,
+                            "fails": 78,
+                            "name": "GET /reporting/trial-balance ok",
+                            "path": "::reports::GET /reporting/trial-balance ok"
+                        }
+                    },
+                "name": "reports"
+            }
+        },
+        "checks": {},
+        "name": ""
+    },
+    "metrics": {
+        "http_req_failed": {
+            "passes": 716,
+            "fails": 157,
+            "thresholds": {
+                "rate<0.10": true
+            },
+            "value": 0.8201603665521191
+        },
+        "data_received": {
+            "count": 1157495,
+            "rate": 7476.371029139286
+        },
+        "erp_total_requests": {
+            "count": 872,
+            "rate": 5.632331489474648
+        },
+        "erp_login_duration": {
+            "p(95)": 4784.368,
+            "avg": 4784.368,
+            "min": 4784.368,
+            "med": 4784.368,
+            "max": 4784.368,
+            "p(90)": 4784.368,
+            "thresholds": {
+                "p(95)<4000": true
+            }
+        },
+        "http_req_tls_handshaking": {
+            "avg": 4.433368843069872,
+            "min": 0,
+            "med": 0,
+            "max": 299.533,
+            "p(90)": 13.819000000000019,
+            "p(95)": 16.0202
+        },
+        "erp_reports_duration": {
+            "p(90)": 15000.1652,
+            "p(95)": 15000.5008,
+            "avg": 7694.400538461539,
+            "min": 462.879,
+            "med": 4910.385,
+            "max": 15000.744,
+            "thresholds": {
+                "p(95)<6000": true
+            }
+        },
+        "iterations": {
+            "count": 258,
+            "rate": 1.6664467021610772
+        },
+        "erp_error_rate": {
+            "passes": 716,
+            "fails": 156,
+            "thresholds": {
+                "rate<0.10": true
+            },
+            "value": 0.8211009174311926
+        },
+        "http_req_sending": {
+            "p(95)": 0.21179999999999996,
+            "avg": 0.11493699885452434,
+            "min": 0.034,
+            "med": 0.1,
+            "max": 0.715,
+            "p(90)": 0.177
+        },
+        "http_reqs": {
+            "count": 873,
+            "rate": 5.638790585219459
+        },
+        "http_req_connecting": {
+            "max": 197.744,
+            "p(90)": 6.266400000000002,
+            "p(95)": 7.8152,
+            "avg": 3.651899198167241,
+            "min": 0,
+            "med": 0
+        },
+        "http_req_duration": {
+            "avg": 12935.451461626584,
+            "min": 462.879,
+            "med": 14999.876,
+            "max": 15071.24,
+            "p(90)": 15000.701,
+            "p(95)": 15000.762400000001,
+            "thresholds": {
+                "p(95)<5000": true
+            }
+        },
+        "group_duration": {
+            "avg": 22444.23671809229,
+            "min": 463.326948,
+            "med": 15001.09333,
+            "max": 60907.505565,
+            "p(90)": 45605.2408182,
+            "p(95)": 46469.89470539988
+        },
+        "erp_dashboard_duration": {
+            "avg": 13832.978265060241,
+            "min": 3047.998,
+            "med": 14999.956,
+            "max": 15000.816,
+            "p(90)": 15000.695,
+            "p(95)": 15000.752199999999,
+            "thresholds": {
+                "p(95)<5000": true
+            }
+        },
+        "vus": {
+            "value": 1,
+            "min": 0,
+            "max": 100
+        },
+        "http_req_receiving": {
+            "avg": 0.9056575028636886,
+            "min": 0,
+            "med": 0,
+            "max": 443.634,
+            "p(90)": 0.3882000000000034,
+            "p(95)": 1.2299999999999998
+        },
+        "http_req_waiting": {
+            "p(90)": 15000.6048,
+            "p(95)": 15000.666,
+            "avg": 12934.43086712487,
+            "min": 462.609,
+            "med": 14999.742,
+            "max": 15071.093
+        },
+        "erp_sales_duration": {
+            "min": 2206.571,
+            "med": 14999.9335,
+            "max": 15071.24,
+            "p(90)": 15000.746,
+            "p(95)": 15000.7922,
+            "avg": 13387.83115,
+            "thresholds": {
+                "p(95)<4000": true
+            }
+        },
+        "erp_inventory_duration": {
+            "min": 2076.234,
+            "med": 14999.9405,
+            "max": 15000.82,
+            "p(90)": 15000.68,
+            "p(95)": 15000.7225,
+            "avg": 13548.844937499998,
+            "thresholds": {
+                "p(95)<4000": true
+            }
+        },
+        "checks": {
+            "passes": 157,
+            "fails": 716,
+            "value": 0.17983963344788087
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 7164.940121019106,
+            "min": 2047.14,
+            "med": 6101.146,
+            "max": 14998.837,
+            "p(90)": 13256.3926,
+            "p(95)": 14177.5068
+        },
+        "http_req_blocked": {
+            "max": 420.347,
+            "p(90)": 20.4186,
+            "p(95)": 23.4592,
+            "avg": 8.118303550973783,
+            "min": 0,
+            "med": 0.001
+        },
+        "data_sent": {
+            "rate": 1826.9358541323804,
+            "count": 282847
+        },
+        "erp_crm_duration": {
+            "p(95)": 15000.7757,
+            "avg": 13091.953364130435,
+            "min": 2194.272,
+            "med": 14999.921,
+            "max": 15012.313,
+            "p(90)": 15000.732,
+            "thresholds": {
+                "p(95)<4000": true
+            }
+        },
+        "iteration_duration": {
+            "avg": 39571.55029177132,
+            "min": 5746.933125,
+            "med": 46683.0117525,
+            "max": 64110.666322,
+            "p(90)": 62188.5989602,
+            "p(95)": 63015.0099339
+        },
+        "erp_finance_duration": {
+            "avg": 13662.21394736842,
+            "min": 2047.14,
+            "med": 14999.934,
+            "max": 15033.815,
+            "p(90)": 15000.701,
+            "p(95)": 15000.7595,
+            "thresholds": {
+                "p(95)<4000": true
+            }
+        },
+        "vus_max": {
+            "value": 100,
+            "min": 100,
+            "max": 100
+        }
+    },
+    "setup_data": {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhODIwMzEwZC1mMTY4LTQzNzAtYjU5NC1mYmNkYjAzZTEwZTgiLCJleHAiOjE3ODI1MTIwNTksImlhdCI6MTc4MjUwODQ1OSwidHlwZSI6ImFjY2VzcyIsIm9yZ19pZCI6ImNiNjMwMWRjLWI2ZjItNDk3MS1hZGI1LTY5OGE1ZDM2ZTM2MiIsIm9yZ19zbHVnIjoicWEtYWxwaGEtY29ycCJ9.gEJvHYdZD7jpnbCfankxh6dqYAOx5F76gq4XM6yL6C8"
+    }
+}
