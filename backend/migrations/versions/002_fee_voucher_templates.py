@@ -67,10 +67,8 @@ def upgrade():
             updated_at TIMESTAMPTZ
         )
     """)
-    op.execute("""
-        CREATE INDEX IF NOT EXISTS ix_pick_lists_org ON pick_lists(organization_id);
-        CREATE INDEX IF NOT EXISTS ix_pick_lists_order ON pick_lists(sales_order_id);
-    """)
+    op.execute("CREATE INDEX IF NOT EXISTS ix_pick_lists_org ON pick_lists(organization_id)")
+    op.execute("CREATE INDEX IF NOT EXISTS ix_pick_lists_order ON pick_lists(sales_order_id)")
     op.execute("""
         CREATE TABLE IF NOT EXISTS pick_items (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
