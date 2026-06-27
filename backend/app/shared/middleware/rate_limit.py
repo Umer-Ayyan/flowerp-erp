@@ -2,7 +2,6 @@
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-import time
 import logging
 
 logger = logging.getLogger(__name__)
@@ -25,9 +24,8 @@ def _get_client_ip(request: Request) -> str:
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app, redis_client=None):
-        super().__init__(app)
-        self._redis = redis_client
+    # No constructor parameter — client is read from cache module at request time
+    # so the middleware can be registered at app definition time (before Redis connects).
 
     async def dispatch(self, request: Request, call_next):
         path = request.url.path
@@ -39,31 +37,35 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 rule = (prefix, max_req, window)
                 break
 
-        if rule and self._redis:
-            prefix, max_req, window = rule
-            ip = _get_client_ip(request)
-            key = f"rl:{prefix}:{ip}"
+        if rule:
+            # Import here to avoid circular imports; _client is None until cache.connect() runs
+            from app.core.cache.redis_client import cache
+            redis = cache._client
 
-            try:
-                pipe = self._redis.pipeline()
-                pipe.incr(key)
-                pipe.expire(key, window)
-                results = await pipe.execute()
-                count = results[0]
+            if redis:
+                prefix, max_req, window = rule
+                ip = _get_client_ip(request)
+                key = f"rl:{prefix}:{ip}"
 
-                if count > max_req:
-                    retry_after = window
-                    return JSONResponse(
-                        status_code=429,
-                        content={
-                            "error": "RATE_LIMIT_EXCEEDED",
-                            "message": f"Too many requests. Please wait {window} seconds before trying again.",
-                            "retry_after": retry_after,
-                        },
-                        headers={"Retry-After": str(retry_after)},
-                    )
-            except Exception as e:
-                # Never block the request if Redis is down
-                logger.warning(f"Rate limit check failed (Redis error): {e}")
+                try:
+                    pipe = redis.pipeline()
+                    pipe.incr(key)
+                    pipe.expire(key, window)
+                    results = await pipe.execute()
+                    count = results[0]
+
+                    if count > max_req:
+                        return JSONResponse(
+                            status_code=429,
+                            content={
+                                "error": "RATE_LIMIT_EXCEEDED",
+                                "message": f"Too many requests. Please wait {window} seconds before trying again.",
+                                "retry_after": window,
+                            },
+                            headers={"Retry-After": str(window)},
+                        )
+                except Exception as e:
+                    # Never block the request if Redis is down
+                    logger.warning(f"Rate limit check failed (Redis error): {e}")
 
         return await call_next(request)

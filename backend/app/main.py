@@ -26,12 +26,7 @@ if settings.SENTRY_DSN:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await cache.connect()
-    # Attach rate limiter now that Redis is ready — must happen before first request
-    try:
-        app.add_middleware(RateLimitMiddleware, redis_client=cache._client)
-        logging.info("✅ Rate limiter attached")
-    except Exception as e:
-        logging.warning(f"Rate limiter not attached (non-fatal): {e}")
+    logging.info("✅ Redis connected — rate limiter active")
     # Ensure any new columns exist (safe ALTER IF NOT EXISTS)
     try:
         from app.core.database.base import engine
@@ -1386,6 +1381,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(RateLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_HOSTS,
