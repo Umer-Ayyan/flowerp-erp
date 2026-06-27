@@ -90,7 +90,7 @@ async def list_orders(
 ):
     q = select(RestaurantOrder).where(
         RestaurantOrder.organization_id == current_user.organization_id,
-        not RestaurantOrder.is_deleted,
+        RestaurantOrder.is_deleted == False,
     )
     if status:
         q = q.where(RestaurantOrder.status == status)
@@ -116,7 +116,7 @@ async def kitchen_display(
         select(RestaurantOrder)
         .where(
             RestaurantOrder.organization_id == current_user.organization_id,
-            not RestaurantOrder.is_deleted,
+            RestaurantOrder.is_deleted == False,
             RestaurantOrder.status.in_([OrderStatus.CONFIRMED, OrderStatus.PREPARING]),
         )
         .order_by(RestaurantOrder.created_at)

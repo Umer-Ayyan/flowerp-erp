@@ -176,7 +176,7 @@ async def _next_number(db: AsyncSession, org_id: uuid.UUID, model, prefix: str) 
         .select_from(model)
         .where(
             model.organization_id == org_id,
-            not model.is_deleted,
+            model.is_deleted == False,
         )
     )
     count = result.scalar() or 0
@@ -211,7 +211,7 @@ async def list_students(
 ):
     q = select(Student).where(
         Student.organization_id == current_user.organization_id,
-        not Student.is_deleted,
+        Student.is_deleted == False,
     )
     if search:
         q = q.where(Student.name.ilike(f"%{search}%"))
@@ -324,7 +324,7 @@ async def list_fees(
         .join(Student, FeeCollection.student_id == Student.id)
         .where(
             FeeCollection.organization_id == current_user.organization_id,
-            not FeeCollection.is_deleted,
+            FeeCollection.is_deleted == False,
         )
     )
     if student_id:
@@ -382,7 +382,7 @@ async def list_defaulters(
         .join(Student, FeeCollection.student_id == Student.id)
         .where(
             FeeCollection.organization_id == current_user.organization_id,
-            not FeeCollection.is_deleted,
+            FeeCollection.is_deleted == False,
             FeeCollection.status.in_(["unpaid", "partial"]),
         )
         .order_by(FeeCollection.created_at.desc())
@@ -407,7 +407,7 @@ async def generate_vouchers(
 
     q = select(Student).where(
         Student.organization_id == current_user.organization_id,
-        not Student.is_deleted,
+        Student.is_deleted == False,
         Student.status == "active",
     )
     if class_id:
@@ -424,7 +424,7 @@ async def generate_vouchers(
                 .select_from(FeeCollection)
                 .where(
                     FeeCollection.organization_id == current_user.organization_id,
-                    not FeeCollection.is_deleted,
+                    FeeCollection.is_deleted == False,
                 )
             )
         ).scalar() or 0
@@ -532,7 +532,7 @@ async def get_attendance(
         .join(Student, StudentAttendance.student_id == Student.id)
         .where(
             StudentAttendance.organization_id == current_user.organization_id,
-            not StudentAttendance.is_deleted,
+            StudentAttendance.is_deleted == False,
         )
     )
     if att_date:
@@ -560,7 +560,7 @@ async def list_classes(
         .outerjoin(Teacher, SchoolClass.class_teacher_id == Teacher.id)
         .where(
             SchoolClass.organization_id == current_user.organization_id,
-            not SchoolClass.is_deleted,
+            SchoolClass.is_deleted == False,
         )
         .order_by(SchoolClass.name)
     )
@@ -625,7 +625,7 @@ async def list_teachers(
         select(Teacher)
         .where(
             Teacher.organization_id == current_user.organization_id,
-            not Teacher.is_deleted,
+            Teacher.is_deleted == False,
         )
         .order_by(Teacher.name)
     )
@@ -717,7 +717,7 @@ async def list_payroll(
         .join(Teacher, TeacherPayroll.teacher_id == Teacher.id)
         .where(
             TeacherPayroll.organization_id == current_user.organization_id,
-            not TeacherPayroll.is_deleted,
+            TeacherPayroll.is_deleted == False,
         )
     )
     if month:
@@ -799,7 +799,7 @@ async def list_subjects(
 ):
     q = select(Subject).where(
         Subject.organization_id == current_user.organization_id,
-        not Subject.is_deleted,
+        Subject.is_deleted == False,
     )
     if class_id:
         q = q.where(Subject.class_id == uuid.UUID(class_id))
@@ -870,7 +870,7 @@ async def get_timetable(
         .outerjoin(Teacher, TimetablePeriod.teacher_id == Teacher.id)
         .where(
             TimetablePeriod.organization_id == current_user.organization_id,
-            not TimetablePeriod.is_deleted,
+            TimetablePeriod.is_deleted == False,
             TimetablePeriod.class_id == uuid.UUID(class_id),
         )
         .order_by(TimetablePeriod.day, TimetablePeriod.period_number)
@@ -897,7 +897,7 @@ async def upsert_timetable(
             TimetablePeriod.class_id == class_id,
             TimetablePeriod.day == day,
             TimetablePeriod.period_number == period_number,
-            not TimetablePeriod.is_deleted,
+            TimetablePeriod.is_deleted == False,
         )
     )
     period = existing.scalar_one_or_none()
@@ -954,7 +954,7 @@ async def list_exams(
         select(Exam)
         .where(
             Exam.organization_id == current_user.organization_id,
-            not Exam.is_deleted,
+            Exam.is_deleted == False,
         )
         .order_by(Exam.start_date.desc())
     )
@@ -995,7 +995,7 @@ async def get_exam_results(
         .where(
             ExamResult.organization_id == current_user.organization_id,
             ExamResult.exam_id == uuid.UUID(exam_id),
-            not ExamResult.is_deleted,
+            ExamResult.is_deleted == False,
         )
         .order_by(Student.name)
     )
@@ -1077,7 +1077,7 @@ async def get_summary(
             .select_from(Student)
             .where(
                 Student.organization_id == org_id,
-                not Student.is_deleted,
+                Student.is_deleted == False,
                 Student.status == "active",
             )
         )
@@ -1088,7 +1088,7 @@ async def get_summary(
         await db.execute(
             select(func.sum(FeeCollection.paid_amount)).where(
                 FeeCollection.organization_id == org_id,
-                not FeeCollection.is_deleted,
+                FeeCollection.is_deleted == False,
                 FeeCollection.month == month_str,
             )
         )
@@ -1100,7 +1100,7 @@ async def get_summary(
             .select_from(StudentAttendance)
             .where(
                 StudentAttendance.organization_id == org_id,
-                not StudentAttendance.is_deleted,
+                StudentAttendance.is_deleted == False,
                 StudentAttendance.date == today,
             )
         )
@@ -1112,7 +1112,7 @@ async def get_summary(
             .select_from(StudentAttendance)
             .where(
                 StudentAttendance.organization_id == org_id,
-                not StudentAttendance.is_deleted,
+                StudentAttendance.is_deleted == False,
                 StudentAttendance.date == today,
                 StudentAttendance.status == "present",
             )
@@ -1127,7 +1127,7 @@ async def get_summary(
             .select_from(Teacher)
             .where(
                 Teacher.organization_id == org_id,
-                not Teacher.is_deleted,
+                Teacher.is_deleted == False,
                 Teacher.status == "active",
             )
         )
@@ -1137,7 +1137,7 @@ async def get_summary(
         await db.execute(
             select(func.sum(TeacherPayroll.net_salary)).where(
                 TeacherPayroll.organization_id == org_id,
-                not TeacherPayroll.is_deleted,
+                TeacherPayroll.is_deleted == False,
                 TeacherPayroll.month == month_str,
                 TeacherPayroll.status == "paid",
             )
@@ -1150,7 +1150,7 @@ async def get_summary(
             .select_from(Exam)
             .where(
                 Exam.organization_id == org_id,
-                not Exam.is_deleted,
+                Exam.is_deleted == False,
                 Exam.status == "upcoming",
             )
         )
@@ -1198,7 +1198,7 @@ async def list_voucher_templates(
                 select(FeeVoucherTemplate)
                 .where(
                     FeeVoucherTemplate.organization_id == current_user.organization_id,
-                    not FeeVoucherTemplate.is_deleted,
+                    FeeVoucherTemplate.is_deleted == False,
                 )
                 .order_by(FeeVoucherTemplate.created_at.desc())
             )

@@ -45,7 +45,7 @@ async def _next_pick_number(org_id: uuid.UUID, db: AsyncSession) -> str:
     year = datetime.now().year
     count = (
         await db.execute(
-            select(func.count(PickList.id)).where(PickList.organization_id == org_id, not PickList.is_deleted)
+            select(func.count(PickList.id)).where(PickList.organization_id == org_id, PickList.is_deleted == False)
         )
     ).scalar() or 0
     return f"PICK-{year}-{count + 1:04d}"
@@ -99,7 +99,7 @@ async def list_pick_lists(
 ):
     q = select(PickList).where(
         PickList.organization_id == current_user.organization_id,
-        not PickList.is_deleted,
+        PickList.is_deleted == False,
     )
     if status:
         q = q.where(PickList.status == status)
@@ -109,7 +109,7 @@ async def list_pick_lists(
     # eager-load items count without relationships
     result = []
     for pl in rows:
-        items_q = await db.execute(select(PickItem).where(PickItem.pick_list_id == pl.id, not PickItem.is_deleted))
+        items_q = await db.execute(select(PickItem).where(PickItem.pick_list_id == pl.id, PickItem.is_deleted == False))
         pl.items = list(items_q.scalars().all())
         result.append(_pick_list_dict(pl))
     return result
@@ -211,7 +211,7 @@ async def get_pick_list(
     if not pl:
         raise HTTPException(404, "Pick list not found")
     items = (
-        (await db.execute(select(PickItem).where(PickItem.pick_list_id == pl.id, not PickItem.is_deleted)))
+        (await db.execute(select(PickItem).where(PickItem.pick_list_id == pl.id, PickItem.is_deleted == False)))
         .scalars()
         .all()
     )
@@ -285,7 +285,7 @@ async def update_pick_item(
 
     # Auto-complete if all items done
     all_items = (
-        (await db.execute(select(PickItem).where(PickItem.pick_list_id == uuid.UUID(pick_id), not PickItem.is_deleted)))
+        (await db.execute(select(PickItem).where(PickItem.pick_list_id == uuid.UUID(pick_id), PickItem.is_deleted == False)))
         .scalars()
         .all()
     )
@@ -323,21 +323,21 @@ async def picking_stats(
     pending = (
         await db.execute(
             select(func.count(PickList.id)).where(
-                PickList.organization_id == org, PickList.status == "pending", not PickList.is_deleted
+                PickList.organization_id == org, PickList.status == "pending", PickList.is_deleted == False
             )
         )
     ).scalar()
     in_progress = (
         await db.execute(
             select(func.count(PickList.id)).where(
-                PickList.organization_id == org, PickList.status == "in_progress", not PickList.is_deleted
+                PickList.organization_id == org, PickList.status == "in_progress", PickList.is_deleted == False
             )
         )
     ).scalar()
     completed = (
         await db.execute(
             select(func.count(PickList.id)).where(
-                PickList.organization_id == org, PickList.status == "completed", not PickList.is_deleted
+                PickList.organization_id == org, PickList.status == "completed", PickList.is_deleted == False
             )
         )
     ).scalar()

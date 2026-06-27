@@ -116,7 +116,7 @@ async def list_jobs(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(JobOrder).where(JobOrder.organization_id == org_id, not JobOrder.is_deleted)
+    q = select(JobOrder).where(JobOrder.organization_id == org_id, JobOrder.is_deleted == False)
     if search:
         like = f"%{search}%"
         q = q.where(
@@ -168,7 +168,7 @@ async def get_job(
 ):
     org_id = _org(current_user)
     result = await db.execute(
-        select(JobOrder).where(JobOrder.id == job_id, JobOrder.organization_id == org_id, not JobOrder.is_deleted)
+        select(JobOrder).where(JobOrder.id == job_id, JobOrder.organization_id == org_id, JobOrder.is_deleted == False)
     )
     j = result.scalar_one_or_none()
     if not j:

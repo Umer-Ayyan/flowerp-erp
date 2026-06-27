@@ -25,7 +25,7 @@ class ExpenseService:
         result = await self.db.execute(
             select(ExpenseCategory).where(
                 ExpenseCategory.organization_id == self.org_id,
-                not ExpenseCategory.is_deleted,
+                ExpenseCategory.is_deleted == False,
             )
         )
         return result.scalars().all()
@@ -52,7 +52,7 @@ class ExpenseService:
             select(Expense).where(
                 Expense.id == expense_id,
                 Expense.organization_id == self.org_id,
-                not Expense.is_deleted,
+                Expense.is_deleted == False,
             )
         )
         expense = result.scalar_one_or_none()
@@ -65,7 +65,7 @@ class ExpenseService:
             select(Expense)
             .where(
                 Expense.organization_id == self.org_id,
-                not Expense.is_deleted,
+                Expense.is_deleted == False,
             )
             .order_by(Expense.expense_date.desc())
         )

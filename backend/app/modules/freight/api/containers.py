@@ -94,7 +94,7 @@ async def list_containers(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(Container).where(Container.organization_id == org_id, not Container.is_deleted)
+    q = select(Container).where(Container.organization_id == org_id, Container.is_deleted == False)
     if search:
         like = f"%{search}%"
         q = q.where(

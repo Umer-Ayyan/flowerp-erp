@@ -57,7 +57,7 @@ class PayrollService:
             select(Employee).where(
                 Employee.organization_id == self.org_id,
                 Employee.status.in_([EmployeeStatus.ACTIVE, EmployeeStatus.PROBATION]),
-                not Employee.is_deleted,
+                Employee.is_deleted == False,
             )
         )
         employees = employees_result.scalars().all()
@@ -91,7 +91,7 @@ class PayrollService:
                 Attendance.organization_id == self.org_id,
                 Attendance.attendance_date >= run.from_date,
                 Attendance.attendance_date <= run.to_date,
-                not Attendance.is_deleted,
+                Attendance.is_deleted == False,
             )
         )
         attendances = attendance_result.scalars().all()
@@ -178,7 +178,7 @@ class PayrollService:
             select(PayrollRun)
             .where(
                 PayrollRun.organization_id == self.org_id,
-                not PayrollRun.is_deleted,
+                PayrollRun.is_deleted == False,
             )
             .order_by(PayrollRun.year.desc(), PayrollRun.month.desc())
         )

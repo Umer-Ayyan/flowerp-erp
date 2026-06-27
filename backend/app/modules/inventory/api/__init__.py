@@ -107,7 +107,7 @@ async def list_uom(
 
     result = await db.execute(
         select(UnitOfMeasure)
-        .where(UnitOfMeasure.organization_id == current_user.organization_id, not UnitOfMeasure.is_deleted)
+        .where(UnitOfMeasure.organization_id == current_user.organization_id, UnitOfMeasure.is_deleted == False)
         .order_by(UnitOfMeasure.name)
     )
     items = result.scalars().all()

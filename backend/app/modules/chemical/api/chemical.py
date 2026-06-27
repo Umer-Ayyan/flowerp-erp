@@ -82,7 +82,7 @@ async def list_chemical_products(
 ):
     result = await db.execute(
         select(ChemicalProduct)
-        .where(ChemicalProduct.organization_id == current_user.organization_id, not ChemicalProduct.is_deleted)
+        .where(ChemicalProduct.organization_id == current_user.organization_id, ChemicalProduct.is_deleted == False)
         .order_by(ChemicalProduct.name)
     )
     products = result.scalars().all()
@@ -128,7 +128,7 @@ async def list_batch_productions(
 ):
     result = await db.execute(
         select(BatchProduction)
-        .where(BatchProduction.organization_id == current_user.organization_id, not BatchProduction.is_deleted)
+        .where(BatchProduction.organization_id == current_user.organization_id, BatchProduction.is_deleted == False)
         .order_by(BatchProduction.created_at.desc())
     )
     batches = result.scalars().all()
@@ -174,7 +174,7 @@ async def list_chemical_orders(
 ):
     result = await db.execute(
         select(ChemicalOrder)
-        .where(ChemicalOrder.organization_id == current_user.organization_id, not ChemicalOrder.is_deleted)
+        .where(ChemicalOrder.organization_id == current_user.organization_id, ChemicalOrder.is_deleted == False)
         .order_by(ChemicalOrder.created_at.desc())
     )
     orders = result.scalars().all()
@@ -217,7 +217,7 @@ async def list_raw_materials(
 ):
     result = await db.execute(
         select(RawMaterialStock)
-        .where(RawMaterialStock.organization_id == current_user.organization_id, not RawMaterialStock.is_deleted)
+        .where(RawMaterialStock.organization_id == current_user.organization_id, RawMaterialStock.is_deleted == False)
         .order_by(RawMaterialStock.material_name)
     )
     materials = result.scalars().all()
@@ -262,7 +262,7 @@ async def chemical_dashboard(
     product_count = await db.execute(
         select(func.count())
         .select_from(ChemicalProduct)
-        .where(ChemicalProduct.organization_id == org_id, not ChemicalProduct.is_deleted)
+        .where(ChemicalProduct.organization_id == org_id, ChemicalProduct.is_deleted == False)
     )
 
     low_stock = await db.execute(
@@ -270,7 +270,7 @@ async def chemical_dashboard(
         .select_from(ChemicalProduct)
         .where(
             ChemicalProduct.organization_id == org_id,
-            not ChemicalProduct.is_deleted,
+            ChemicalProduct.is_deleted == False,
             ChemicalProduct.current_stock < ChemicalProduct.min_stock,
         )
     )
@@ -280,7 +280,7 @@ async def chemical_dashboard(
         .select_from(ChemicalOrder)
         .where(
             ChemicalOrder.organization_id == org_id,
-            not ChemicalOrder.is_deleted,
+            ChemicalOrder.is_deleted == False,
             ChemicalOrder.status == ChemicalOrderStatus.PENDING,
         )
     )
@@ -290,7 +290,7 @@ async def chemical_dashboard(
         .select_from(BatchProduction)
         .where(
             BatchProduction.organization_id == org_id,
-            not BatchProduction.is_deleted,
+            BatchProduction.is_deleted == False,
             BatchProduction.status == BatchStatus.IN_PROGRESS,
         )
     )

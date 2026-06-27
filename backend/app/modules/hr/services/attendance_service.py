@@ -20,7 +20,7 @@ class AttendanceService:
                 Attendance.employee_id == data.employee_id,
                 Attendance.attendance_date == data.attendance_date,
                 Attendance.organization_id == self.org_id,
-                not Attendance.is_deleted,
+                Attendance.is_deleted == False,
             )
         )
         if existing.scalar_one_or_none():
@@ -74,7 +74,7 @@ class AttendanceService:
                 Attendance.organization_id == self.org_id,
                 Attendance.attendance_date >= from_date,
                 Attendance.attendance_date <= to_date,
-                not Attendance.is_deleted,
+                Attendance.is_deleted == False,
             )
             .order_by(Attendance.attendance_date)
         )
@@ -146,7 +146,7 @@ class AttendanceService:
             select(Leave)
             .where(
                 Leave.organization_id == self.org_id,
-                not Leave.is_deleted,
+                Leave.is_deleted == False,
             )
             .order_by(Leave.created_at.desc())
         )

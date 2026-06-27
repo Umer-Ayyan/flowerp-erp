@@ -33,7 +33,7 @@ async def list_tables(
 ):
     q = select(RestaurantTable).where(
         RestaurantTable.organization_id == current_user.organization_id,
-        not RestaurantTable.is_deleted,
+        RestaurantTable.is_deleted == False,
     )
     if floor:
         q = q.where(RestaurantTable.floor == floor)

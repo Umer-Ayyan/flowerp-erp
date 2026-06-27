@@ -56,14 +56,14 @@ async def get_platform_stats(
 
     total_orgs = (
         await db.execute(
-            select(func.count(Organization.id)).where(not Organization.is_deleted, not Organization.is_demo)
+            select(func.count(Organization.id)).where(Organization.is_deleted == False, not Organization.is_demo)
         )
     ).scalar()
 
     active_orgs = (
         await db.execute(
             select(func.count(Organization.id)).where(
-                not Organization.is_deleted, not Organization.is_demo, Organization.status == OrganizationStatus.ACTIVE
+                Organization.is_deleted == False, not Organization.is_demo, Organization.status == OrganizationStatus.ACTIVE
             )
         )
     ).scalar()
@@ -71,7 +71,7 @@ async def get_platform_stats(
     trial_orgs = (
         await db.execute(
             select(func.count(Organization.id)).where(
-                not Organization.is_deleted, not Organization.is_demo, Organization.plan == SubscriptionPlan.TRIAL
+                Organization.is_deleted == False, not Organization.is_demo, Organization.plan == SubscriptionPlan.TRIAL
             )
         )
     ).scalar()
@@ -79,7 +79,7 @@ async def get_platform_stats(
     expired_orgs = (
         await db.execute(
             select(func.count(Organization.id)).where(
-                not Organization.is_deleted,
+                Organization.is_deleted == False,
                 not Organization.is_demo,
                 Organization.plan == SubscriptionPlan.TRIAL,
                 Organization.trial_ends_at < now,
@@ -90,7 +90,7 @@ async def get_platform_stats(
     suspended_orgs = (
         await db.execute(
             select(func.count(Organization.id)).where(
-                not Organization.is_deleted,
+                Organization.is_deleted == False,
                 not Organization.is_demo,
                 Organization.status == OrganizationStatus.SUSPENDED,
             )
@@ -98,15 +98,15 @@ async def get_platform_stats(
     ).scalar()
 
     demo_orgs = (
-        await db.execute(select(func.count(Organization.id)).where(Organization.is_demo, not Organization.is_deleted))
+        await db.execute(select(func.count(Organization.id)).where(Organization.is_demo, Organization.is_deleted == False))
     ).scalar()
 
-    total_users = (await db.execute(select(func.count(User.id)).where(not User.is_deleted))).scalar()
+    total_users = (await db.execute(select(func.count(User.id)).where(User.is_deleted == False))).scalar()
 
     new_orgs_30d = (
         await db.execute(
             select(func.count(Organization.id)).where(
-                not Organization.is_deleted, not Organization.is_demo, Organization.created_at >= thirty_days_ago
+                Organization.is_deleted == False, not Organization.is_demo, Organization.created_at >= thirty_days_ago
             )
         )
     ).scalar()
@@ -114,7 +114,7 @@ async def get_platform_stats(
     new_orgs_7d = (
         await db.execute(
             select(func.count(Organization.id)).where(
-                not Organization.is_deleted, not Organization.is_demo, Organization.created_at >= seven_days_ago
+                Organization.is_deleted == False, not Organization.is_demo, Organization.created_at >= seven_days_ago
             )
         )
     ).scalar()
@@ -130,7 +130,7 @@ async def get_platform_stats(
         count = (
             await db.execute(
                 select(func.count(Organization.id)).where(
-                    not Organization.is_deleted,
+                    Organization.is_deleted == False,
                     not Organization.is_demo,
                     Organization.created_at >= day_start,
                     Organization.created_at < day_end,
@@ -174,7 +174,7 @@ async def list_organizations(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
 ):
-    query = select(Organization).where(not Organization.is_deleted)
+    query = select(Organization).where(Organization.is_deleted == False)
     if not include_demo:
         query = query.where(not Organization.is_demo)
     if search:
@@ -203,7 +203,7 @@ async def list_organizations(
     for o in orgs:
         # user count
         uc = (
-            await db.execute(select(func.count(User.id)).where(User.organization_id == o.id, not User.is_deleted))
+            await db.execute(select(func.count(User.id)).where(User.organization_id == o.id, User.is_deleted == False))
         ).scalar()
 
         org_list.append(
@@ -244,7 +244,7 @@ async def get_organization(
         raise HTTPException(status_code=404, detail="Organization not found")
 
     users_result = await db.execute(
-        select(User).where(User.organization_id == org_id, not User.is_deleted).order_by(desc(User.created_at))
+        select(User).where(User.organization_id == org_id, User.is_deleted == False).order_by(desc(User.created_at))
     )
     users = users_result.scalars().all()
 
@@ -254,7 +254,7 @@ async def get_organization(
 
         wh_count = (
             await db.execute(
-                select(func.count(Warehouse.id)).where(Warehouse.organization_id == org_id, not Warehouse.is_deleted)
+                select(func.count(Warehouse.id)).where(Warehouse.organization_id == org_id, Warehouse.is_deleted == False)
             )
         ).scalar()
     except Exception:
@@ -433,7 +433,7 @@ async def delete_organization(
         raise HTTPException(status_code=404, detail="Organization not found")
     org.is_deleted = True
     # Also soft-delete all users
-    users_result = await db.execute(select(User).where(User.organization_id == org_id, not User.is_deleted))
+    users_result = await db.execute(select(User).where(User.organization_id == org_id, User.is_deleted == False))
     for u in users_result.scalars().all():
         u.is_deleted = True
     await db.commit()
@@ -452,7 +452,7 @@ async def list_all_users(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
 ):
-    query = select(User).where(not User.is_deleted)
+    query = select(User).where(User.is_deleted == False)
     if search:
         query = query.where(
             or_(
@@ -666,7 +666,7 @@ async def get_audit_logs(
 ):
     from app.modules.auth.models.audit_log import AuditLog
 
-    query = select(AuditLog).where(not AuditLog.is_deleted)
+    query = select(AuditLog).where(AuditLog.is_deleted == False)
     if org_id:
         import uuid as _uuid
 
@@ -710,7 +710,7 @@ async def recent_activity(
     """Recent registrations and logins."""
     recent_orgs_result = await db.execute(
         select(Organization)
-        .where(not Organization.is_deleted, not Organization.is_demo)
+        .where(Organization.is_deleted == False, not Organization.is_demo)
         .order_by(desc(Organization.created_at))
         .limit(limit)
     )
@@ -718,7 +718,7 @@ async def recent_activity(
 
     recent_logins_result = await db.execute(
         select(User)
-        .where(not User.is_deleted, User.last_login_at.isnot(None))
+        .where(User.is_deleted == False, User.last_login_at.isnot(None))
         .order_by(desc(User.last_login_at))
         .limit(limit)
     )

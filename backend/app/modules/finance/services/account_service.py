@@ -19,7 +19,7 @@ class AccountService:
             select(Account).where(
                 Account.code == data.code,
                 Account.organization_id == self.org_id,
-                not Account.is_deleted,
+                Account.is_deleted == False,
             )
         )
         if existing.scalar_one_or_none():
@@ -36,7 +36,7 @@ class AccountService:
             select(Account).where(
                 Account.id == account_id,
                 Account.organization_id == self.org_id,
-                not Account.is_deleted,
+                Account.is_deleted == False,
             )
         )
         account = result.scalar_one_or_none()
@@ -49,7 +49,7 @@ class AccountService:
             select(Account)
             .where(
                 Account.organization_id == self.org_id,
-                not Account.is_deleted,
+                Account.is_deleted == False,
                 Account.is_active,
             )
             .order_by(Account.code)
@@ -113,7 +113,7 @@ class AccountService:
             select(JournalEntry)
             .where(
                 JournalEntry.organization_id == self.org_id,
-                not JournalEntry.is_deleted,
+                JournalEntry.is_deleted == False,
             )
             .order_by(JournalEntry.entry_date.desc())
         )

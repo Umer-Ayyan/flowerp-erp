@@ -200,7 +200,7 @@ async def list_payment_requests(
     status: Optional[str] = None,
 ):
     """List all payment requests with org info. Superadmin only."""
-    query = select(PaymentRequest).where(not PaymentRequest.is_deleted)
+    query = select(PaymentRequest).where(PaymentRequest.is_deleted == False)
     if status and status in [s.value for s in PaymentRequestStatus]:
         query = query.where(PaymentRequest.status == PaymentRequestStatus(status))
     query = query.order_by(desc(PaymentRequest.created_at))
@@ -280,7 +280,7 @@ async def approve_payment_request(
         select(User)
         .where(
             User.organization_id == org.id,
-            not User.is_deleted,
+            User.is_deleted == False,
         )
         .order_by(User.created_at)
         .limit(1)
@@ -334,7 +334,7 @@ async def reject_payment_request(
             select(User)
             .where(
                 User.organization_id == org2.id,
-                not User.is_deleted,
+                User.is_deleted == False,
             )
             .order_by(User.created_at)
             .limit(1)
@@ -370,7 +370,7 @@ async def seed_demo_data_endpoint(
     product_count = await db.execute(
         select(func.count(Product.id)).where(
             Product.organization_id == current_user.organization_id,
-            not Product.is_deleted,
+            Product.is_deleted == False,
         )
     )
     count = product_count.scalar() or 0

@@ -62,7 +62,7 @@ class PaymentService:
             select(Payment).where(
                 Payment.id == payment_id,
                 Payment.organization_id == self.org_id,
-                not Payment.is_deleted,
+                Payment.is_deleted == False,
             )
         )
         payment = result.scalar_one_or_none()
@@ -75,7 +75,7 @@ class PaymentService:
             select(Payment)
             .where(
                 Payment.organization_id == self.org_id,
-                not Payment.is_deleted,
+                Payment.is_deleted == False,
             )
             .order_by(Payment.payment_date.desc())
         )
@@ -91,7 +91,7 @@ class PaymentService:
             .where(
                 Invoice.customer_id == customer_id,
                 Invoice.organization_id == self.org_id,
-                not Invoice.is_deleted,
+                Invoice.is_deleted == False,
             )
             .order_by(Invoice.invoice_date)
         )
@@ -103,7 +103,7 @@ class PaymentService:
                 Payment.partner_id == customer_id,
                 Payment.partner_type == "customer",
                 Payment.organization_id == self.org_id,
-                not Payment.is_deleted,
+                Payment.is_deleted == False,
             )
             .order_by(Payment.payment_date)
         )

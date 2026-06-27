@@ -92,7 +92,7 @@ EMPLOYEES = [
 
 async def _get_or_create_warehouse(org_id: uuid.UUID, db: AsyncSession) -> "Warehouse":
     result = await db.execute(
-        select(Warehouse).where(Warehouse.organization_id == org_id, not Warehouse.is_deleted).limit(1)
+        select(Warehouse).where(Warehouse.organization_id == org_id, Warehouse.is_deleted == False).limit(1)
     )
     wh = result.scalar_one_or_none()
     if not wh:

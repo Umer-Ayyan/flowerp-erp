@@ -32,7 +32,7 @@ async def get_ar_aging(
         select(Invoice).where(
             Invoice.organization_id == org_id,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID]),
-            not Invoice.is_deleted,
+            Invoice.is_deleted == False,
         )
     )
     invoices = result.scalars().all()
@@ -88,7 +88,7 @@ async def get_profit_loss(
             Invoice.invoice_date >= from_date,
             Invoice.invoice_date <= to_date,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID]),
-            not Invoice.is_deleted,
+            Invoice.is_deleted == False,
         )
     )
     total_revenue = float(revenue_result.scalar() or 0)
@@ -115,7 +115,7 @@ async def get_profit_loss(
             Expense.expense_date >= from_date,
             Expense.expense_date <= to_date,
             Expense.status.in_([ExpenseStatus.APPROVED, ExpenseStatus.PAID]),
-            not Expense.is_deleted,
+            Expense.is_deleted == False,
         )
     )
     total_expenses = float(expenses_result.scalar() or 0)
@@ -159,7 +159,7 @@ async def get_inventory_movement_report(
             StockMovement.organization_id == org_id,
             StockMovement.created_at >= from_date,
             StockMovement.created_at <= to_date,
-            not Product.is_deleted,
+            Product.is_deleted == False,
         )
         .group_by(Product.id, Product.name, Product.sku)
         .order_by(Product.name)
@@ -202,7 +202,7 @@ async def stock_valuation_pdf(
         .join(StockLevel, StockLevel.product_id == Product.id)
         .where(
             Product.organization_id == current_user.organization_id,
-            not Product.is_deleted,
+            Product.is_deleted == False,
         )
     )
     rows = stock_query.all()
@@ -256,7 +256,7 @@ async def get_balance_sheet(
             Invoice.organization_id == org_id,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID]),
             Invoice.invoice_date <= today,
-            not Invoice.is_deleted,
+            Invoice.is_deleted == False,
         )
     )
     accounts_receivable = float(ar_res.scalar() or 0)
@@ -267,7 +267,7 @@ async def get_balance_sheet(
             Payment.organization_id == org_id,
             Payment.payment_type == PaymentType.CUSTOMER_RECEIPT,
             Payment.payment_date <= today,
-            not Payment.is_deleted,
+            Payment.is_deleted == False,
         )
     )
     cash_inflow = float(cash_inflow_res.scalar() or 0)
@@ -277,7 +277,7 @@ async def get_balance_sheet(
             Payment.organization_id == org_id,
             Payment.payment_type == PaymentType.VENDOR_PAYMENT,
             Payment.payment_date <= today,
-            not Payment.is_deleted,
+            Payment.is_deleted == False,
         )
     )
     cash_outflow = float(cash_outflow_res.scalar() or 0)
@@ -293,7 +293,7 @@ async def get_balance_sheet(
             PurchaseOrder.organization_id == org_id,
             PurchaseOrder.status.notin_([POStatus.DRAFT, POStatus.CANCELLED]),
             PurchaseOrder.order_date <= today,
-            not PurchaseOrder.is_deleted,
+            PurchaseOrder.is_deleted == False,
         )
     )
     accounts_payable = float(ap_res.scalar() or 0)
@@ -308,7 +308,7 @@ async def get_balance_sheet(
             Invoice.organization_id == org_id,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID]),
             Invoice.invoice_date <= today,
-            not Invoice.is_deleted,
+            Invoice.is_deleted == False,
         )
     )
     total_revenue = float(rev_res.scalar() or 0)
@@ -329,7 +329,7 @@ async def get_balance_sheet(
             Expense.organization_id == org_id,
             Expense.status.in_([ExpenseStatus.APPROVED, ExpenseStatus.PAID]),
             Expense.expense_date <= today,
-            not Expense.is_deleted,
+            Expense.is_deleted == False,
         )
     )
     total_expenses = float(exp_res.scalar() or 0)

@@ -38,7 +38,7 @@ async def list_machines(
 ):
     q = select(Machine).where(
         Machine.organization_id == current_user.organization_id,
-        not Machine.is_deleted,
+        Machine.is_deleted == False,
     )
     if status:
         q = q.where(Machine.status == status)

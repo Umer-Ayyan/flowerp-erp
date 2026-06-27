@@ -91,7 +91,7 @@ async def vendor_ledger(
 
     # Get vendor
     v_res = await db.execute(
-        select(Vendor).where(Vendor.id == vendor_id, Vendor.organization_id == org_id, not Vendor.is_deleted)
+        select(Vendor).where(Vendor.id == vendor_id, Vendor.organization_id == org_id, Vendor.is_deleted == False)
     )
     vendor = v_res.scalar_one_or_none()
     if not vendor:
@@ -108,7 +108,7 @@ async def vendor_ledger(
         .where(
             PurchaseOrder.vendor_id == vendor_id,
             PurchaseOrder.organization_id == org_id,
-            not PurchaseOrder.is_deleted,
+            PurchaseOrder.is_deleted == False,
             PurchaseOrder.status.notin_(["draft", "cancelled"]),
         )
         .order_by(PurchaseOrder.order_date, PurchaseOrder.created_at)

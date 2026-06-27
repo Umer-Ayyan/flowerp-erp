@@ -107,7 +107,7 @@ async def list_invoices(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(FreightInvoice).where(FreightInvoice.organization_id == org_id, not FreightInvoice.is_deleted)
+    q = select(FreightInvoice).where(FreightInvoice.organization_id == org_id, FreightInvoice.is_deleted == False)
     if search:
         like = f"%{search}%"
         q = q.where(

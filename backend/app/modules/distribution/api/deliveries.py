@@ -46,7 +46,7 @@ async def list_deliveries(
         select(DeliveryOrder)
         .where(
             DeliveryOrder.organization_id == current_user.organization_id,
-            not DeliveryOrder.is_deleted,
+            DeliveryOrder.is_deleted == False,
         )
         .order_by(DeliveryOrder.delivery_date.desc())
     )

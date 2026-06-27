@@ -52,7 +52,7 @@ async def list_categories(
         select(MenuCategory)
         .where(
             MenuCategory.organization_id == current_user.organization_id,
-            not MenuCategory.is_deleted,
+            MenuCategory.is_deleted == False,
         )
         .order_by(MenuCategory.sort_order, MenuCategory.name)
     )
@@ -136,7 +136,7 @@ async def list_items(
 ):
     q = select(MenuItem).where(
         MenuItem.organization_id == current_user.organization_id,
-        not MenuItem.is_deleted,
+        MenuItem.is_deleted == False,
     )
     if category_id:
         q = q.where(MenuItem.category_id == uuid.UUID(category_id))

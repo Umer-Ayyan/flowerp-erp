@@ -32,7 +32,7 @@ async def seed_demo_data(
 
     # Guard: check if demo data already seeded (any customer for this org)
     existing = await db.execute(
-        select(Customer).where(Customer.organization_id == org_id, not Customer.is_deleted).limit(1)
+        select(Customer).where(Customer.organization_id == org_id, Customer.is_deleted == False).limit(1)
     )
     if existing.scalar_one_or_none():
         raise HTTPException(400, detail="Demo data has already been seeded for this organisation.")

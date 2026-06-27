@@ -18,7 +18,7 @@ class ProductService:
             select(UnitOfMeasure)
             .where(
                 UnitOfMeasure.organization_id == self.org_id,
-                not UnitOfMeasure.is_deleted,
+                UnitOfMeasure.is_deleted == False,
             )
             .limit(1)
         )
@@ -34,7 +34,7 @@ class ProductService:
             select(Product).where(
                 Product.sku == data.sku,
                 Product.organization_id == self.org_id,
-                not Product.is_deleted,
+                Product.is_deleted == False,
             )
         )
         if existing.scalar_one_or_none():
@@ -57,7 +57,7 @@ class ProductService:
             select(Product).where(
                 Product.id == product_id,
                 Product.organization_id == self.org_id,
-                not Product.is_deleted,
+                Product.is_deleted == False,
             )
         )
         product = result.scalar_one_or_none()
@@ -70,7 +70,7 @@ class ProductService:
             select(Product).where(
                 Product.barcode == barcode,
                 Product.organization_id == self.org_id,
-                not Product.is_deleted,
+                Product.is_deleted == False,
             )
         )
         product = result.scalar_one_or_none()
@@ -81,7 +81,7 @@ class ProductService:
     async def list_products(self, params: PaginationParams, category_id: uuid.UUID = None) -> PaginatedResponse:
         query = select(Product).where(
             Product.organization_id == self.org_id,
-            not Product.is_deleted,
+            Product.is_deleted == False,
         )
         if params.search:
             query = query.where(
@@ -118,7 +118,7 @@ class ProductService:
         result = await self.db.execute(
             select(ProductCategory).where(
                 ProductCategory.organization_id == self.org_id,
-                not ProductCategory.is_deleted,
+                ProductCategory.is_deleted == False,
             )
         )
         return result.scalars().all()
@@ -139,7 +139,7 @@ class ProductService:
         result = await self.db.execute(
             select(UnitOfMeasure).where(
                 UnitOfMeasure.organization_id == self.org_id,
-                not UnitOfMeasure.is_deleted,
+                UnitOfMeasure.is_deleted == False,
             )
         )
         return result.scalars().all()

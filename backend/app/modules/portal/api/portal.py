@@ -70,7 +70,7 @@ async def get_portal_customer(
     result = await db.execute(
         select(PortalCustomer).where(
             PortalCustomer.id == uuid.UUID(customer_id),
-            not PortalCustomer.is_deleted,
+            PortalCustomer.is_deleted == False,
             PortalCustomer.is_active,
         )
     )
@@ -117,7 +117,7 @@ class CustomerProfile(PydanticModel):
 async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)):
     # Look up org by slug
     org_res = await db.execute(
-        select(Organization).where(Organization.slug == body.org_slug, not Organization.is_deleted)
+        select(Organization).where(Organization.slug == body.org_slug, Organization.is_deleted == False)
     )
     org = org_res.scalar_one_or_none()
     if not org:
@@ -128,7 +128,7 @@ async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)):
         select(PortalCustomer).where(
             PortalCustomer.organization_id == org.id,
             PortalCustomer.email == body.email.lower(),
-            not PortalCustomer.is_deleted,
+            PortalCustomer.is_deleted == False,
         )
     )
     if existing.scalar_one_or_none():
@@ -152,7 +152,7 @@ async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)):
 async def login(body: LoginRequest, response: Response, db: AsyncSession = Depends(get_db)):
     # Look up org
     org_res = await db.execute(
-        select(Organization).where(Organization.slug == body.org_slug, not Organization.is_deleted)
+        select(Organization).where(Organization.slug == body.org_slug, Organization.is_deleted == False)
     )
     org = org_res.scalar_one_or_none()
     if not org:
@@ -163,7 +163,7 @@ async def login(body: LoginRequest, response: Response, db: AsyncSession = Depen
         select(PortalCustomer).where(
             PortalCustomer.organization_id == org.id,
             PortalCustomer.email == body.email.lower(),
-            not PortalCustomer.is_deleted,
+            PortalCustomer.is_deleted == False,
         )
     )
     customer = cust_res.scalar_one_or_none()
@@ -226,7 +226,7 @@ async def _get_customer_record(org_id: uuid.UUID, email: str, db: AsyncSession) 
         select(Customer).where(
             Customer.organization_id == org_id,
             Customer.email == email,
-            not Customer.is_deleted,
+            Customer.is_deleted == False,
         )
     )
     return res.scalar_one_or_none()
@@ -250,7 +250,7 @@ async def list_invoices(
     q = select(Invoice).where(
         Invoice.organization_id == current.organization_id,
         Invoice.customer_id == cust.id,
-        not Invoice.is_deleted,
+        Invoice.is_deleted == False,
     )
     if status_filter:
         q = q.where(Invoice.status == status_filter)
@@ -298,7 +298,7 @@ async def get_invoice(
             Invoice.id == invoice_id,
             Invoice.organization_id == current.organization_id,
             Invoice.customer_id == cust.id,
-            not Invoice.is_deleted,
+            Invoice.is_deleted == False,
         )
     )
     inv = res.scalar_one_or_none()
@@ -309,7 +309,7 @@ async def get_invoice(
     items_res = await db.execute(
         select(InvoiceItem).where(
             InvoiceItem.invoice_id == inv.id,
-            not InvoiceItem.is_deleted,
+            InvoiceItem.is_deleted == False,
         )
     )
     items = items_res.scalars().all()
@@ -362,7 +362,7 @@ async def list_orders(
     q = select(SalesOrder).where(
         SalesOrder.organization_id == current.organization_id,
         SalesOrder.customer_id == cust.id,
-        not SalesOrder.is_deleted,
+        SalesOrder.is_deleted == False,
     )
 
     total_res = await db.execute(select(func.count()).select_from(q.subquery()))
@@ -405,7 +405,7 @@ async def get_order(
             SalesOrder.id == order_id,
             SalesOrder.organization_id == current.organization_id,
             SalesOrder.customer_id == cust.id,
-            not SalesOrder.is_deleted,
+            SalesOrder.is_deleted == False,
         )
     )
     order = res.scalar_one_or_none()
@@ -451,7 +451,7 @@ async def list_payments(
         .where(
             Invoice.customer_id == cust.id,
             Invoice.organization_id == current.organization_id,
-            not Payment.is_deleted,
+            Payment.is_deleted == False,
         )
     )
 
@@ -507,7 +507,7 @@ async def get_dashboard(
         ).where(
             Invoice.customer_id == cust.id,
             Invoice.organization_id == current.organization_id,
-            not Invoice.is_deleted,
+            Invoice.is_deleted == False,
         )
     )
     row = agg_res.one()
@@ -518,7 +518,7 @@ async def get_dashboard(
         .where(
             Invoice.customer_id == cust.id,
             Invoice.organization_id == current.organization_id,
-            not Invoice.is_deleted,
+            Invoice.is_deleted == False,
         )
         .order_by(Invoice.invoice_date.desc())
         .limit(5)
@@ -531,7 +531,7 @@ async def get_dashboard(
         .where(
             SalesOrder.customer_id == cust.id,
             SalesOrder.organization_id == current.organization_id,
-            not SalesOrder.is_deleted,
+            SalesOrder.is_deleted == False,
         )
         .order_by(SalesOrder.order_date.desc())
         .limit(5)

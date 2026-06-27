@@ -37,7 +37,7 @@ async def list_qc(
 ):
     q = select(QualityCheck).where(
         QualityCheck.organization_id == current_user.organization_id,
-        not QualityCheck.is_deleted,
+        QualityCheck.is_deleted == False,
     )
     if status:
         q = q.where(QualityCheck.status == status)

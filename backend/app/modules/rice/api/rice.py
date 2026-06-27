@@ -81,7 +81,7 @@ async def list_paddy_lots(
 ):
     result = await db.execute(
         select(PaddyLot)
-        .where(PaddyLot.organization_id == current_user.organization_id, not PaddyLot.is_deleted)
+        .where(PaddyLot.organization_id == current_user.organization_id, PaddyLot.is_deleted == False)
         .order_by(PaddyLot.created_at.desc())
     )
     lots = result.scalars().all()
@@ -124,7 +124,7 @@ async def list_milling_records(
 ):
     result = await db.execute(
         select(MillingRecord)
-        .where(MillingRecord.organization_id == current_user.organization_id, not MillingRecord.is_deleted)
+        .where(MillingRecord.organization_id == current_user.organization_id, MillingRecord.is_deleted == False)
         .order_by(MillingRecord.created_at.desc())
     )
     records = result.scalars().all()
@@ -168,7 +168,7 @@ async def list_rice_stock(
 ):
     result = await db.execute(
         select(RiceStock)
-        .where(RiceStock.organization_id == current_user.organization_id, not RiceStock.is_deleted)
+        .where(RiceStock.organization_id == current_user.organization_id, RiceStock.is_deleted == False)
         .order_by(RiceStock.created_at.desc())
     )
     stocks = result.scalars().all()
@@ -209,7 +209,7 @@ async def list_rice_orders(
 ):
     result = await db.execute(
         select(RiceOrder)
-        .where(RiceOrder.organization_id == current_user.organization_id, not RiceOrder.is_deleted)
+        .where(RiceOrder.organization_id == current_user.organization_id, RiceOrder.is_deleted == False)
         .order_by(RiceOrder.created_at.desc())
     )
     orders = result.scalars().all()
@@ -258,14 +258,14 @@ async def rice_dashboard(
 
     total_paddy = await db.execute(
         select(func.coalesce(func.sum(PaddyLot.quantity_kg), 0)).where(
-            PaddyLot.organization_id == org_id, not PaddyLot.is_deleted
+            PaddyLot.organization_id == org_id, PaddyLot.is_deleted == False
         )
     )
     total_paddy_kg = float(total_paddy.scalar() or 0)
 
     total_bags = await db.execute(
         select(func.coalesce(func.sum(RiceStock.quantity_bags), 0)).where(
-            RiceStock.organization_id == org_id, not RiceStock.is_deleted
+            RiceStock.organization_id == org_id, RiceStock.is_deleted == False
         )
     )
     total_rice_bags = float(total_bags.scalar() or 0)
@@ -274,7 +274,7 @@ async def rice_dashboard(
         select(func.count())
         .select_from(RiceOrder)
         .where(
-            RiceOrder.organization_id == org_id, not RiceOrder.is_deleted, RiceOrder.status == RiceOrderStatus.PENDING
+            RiceOrder.organization_id == org_id, RiceOrder.is_deleted == False, RiceOrder.status == RiceOrderStatus.PENDING
         )
     )
     pending_count = int(pending_orders.scalar() or 0)
@@ -285,7 +285,7 @@ async def rice_dashboard(
     revenue = await db.execute(
         select(func.coalesce(func.sum(RiceOrder.total_amount), 0)).where(
             RiceOrder.organization_id == org_id,
-            not RiceOrder.is_deleted,
+            RiceOrder.is_deleted == False,
             RiceOrder.order_date >= this_month,
         )
     )

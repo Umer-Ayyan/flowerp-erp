@@ -31,7 +31,7 @@ async def get_dashboard_stats(
             SalesOrder.organization_id == org_id,
             SalesOrder.order_date == today,
             SalesOrder.status != SalesOrderStatus.CANCELLED,
-            not SalesOrder.is_deleted,
+            SalesOrder.is_deleted == False,
         )
     )
     ot_row = orders_today.first()
@@ -41,14 +41,14 @@ async def get_dashboard_stats(
             Invoice.organization_id == org_id,
             Invoice.invoice_date >= month_start,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID]),
-            not Invoice.is_deleted,
+            Invoice.is_deleted == False,
         )
     )
 
     total_products = await db.execute(
         select(func.count(Product.id)).where(
             Product.organization_id == org_id,
-            not Product.is_deleted,
+            Product.is_deleted == False,
         )
     )
 
@@ -71,7 +71,7 @@ async def get_dashboard_stats(
                     SalesOrderStatus.DISPATCHED,
                 ]
             ),
-            not SalesOrder.is_deleted,
+            SalesOrder.is_deleted == False,
         )
     )
 
@@ -80,7 +80,7 @@ async def get_dashboard_stats(
             Invoice.organization_id == org_id,
             Invoice.due_date < today,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID]),
-            not Invoice.is_deleted,
+            Invoice.is_deleted == False,
         )
     )
     oi_row = overdue_invoices.first()
@@ -89,7 +89,7 @@ async def get_dashboard_stats(
         select(func.count(Employee.id)).where(
             Employee.organization_id == org_id,
             Employee.status == EmployeeStatus.ACTIVE,
-            not Employee.is_deleted,
+            Employee.is_deleted == False,
         )
     )
 
@@ -125,7 +125,7 @@ async def get_sales_trend(
             SalesOrder.organization_id == org_id,
             SalesOrder.order_date >= from_date,
             SalesOrder.status != SalesOrderStatus.CANCELLED,
-            not SalesOrder.is_deleted,
+            SalesOrder.is_deleted == False,
         )
         .group_by("day")
         .order_by("day")
@@ -168,7 +168,7 @@ async def get_top_products(
             SalesOrder.organization_id == org_id,
             SalesOrder.order_date >= from_date,
             SalesOrder.status != SalesOrderStatus.CANCELLED,
-            not SalesOrder.is_deleted,
+            SalesOrder.is_deleted == False,
         )
         .group_by(Product.id, Product.name, Product.sku)
         .order_by(func.sum(SalesOrderItem.line_total).desc())
@@ -206,7 +206,7 @@ async def get_stock_valuation(
         .where(
             StockLevel.organization_id == org_id,
             StockLevel.quantity_on_hand > 0,
-            not Product.is_deleted,
+            Product.is_deleted == False,
         )
         .order_by(func.desc("value"))
     )

@@ -213,7 +213,7 @@ class StockService:
             )
             .where(
                 StockLevel.organization_id == self.org_id,
-                not StockLevel.is_deleted,
+                StockLevel.is_deleted == False,
             )
         )
         if warehouse_id:

@@ -43,7 +43,7 @@ async def seed_chart_of_accounts(db: AsyncSession, organization_id: uuid.UUID) -
     existing_result = await db.execute(
         select(Account.code).where(
             Account.organization_id == organization_id,
-            not Account.is_deleted,
+            Account.is_deleted == False,
         )
     )
     existing_codes = {row[0] for row in existing_result.all()}

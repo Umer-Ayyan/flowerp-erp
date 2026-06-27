@@ -41,7 +41,7 @@ async def create_user(
             await db.execute(
                 select(func.count(User.id)).where(
                     User.organization_id == current_user.organization_id,
-                    not User.is_deleted,
+                    User.is_deleted == False,
                 )
             )
         ).scalar()
