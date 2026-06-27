@@ -9,7 +9,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 revision = "001_initial_billing"
-down_revision = None
+down_revision = "000_create_base_schema"
 branch_labels = None
 depends_on = None
 
