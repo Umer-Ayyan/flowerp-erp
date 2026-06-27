@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -11,7 +11,7 @@ from app.modules.auth.api.deps import require_permissions
 from app.modules.auth.models.user import User
 from app.modules.auth.models.organization import Organization
 from app.modules.sales.services.invoice_service import InvoiceService
-from app.modules.sales.schemas.invoice import InvoiceCreate, InvoiceResponse, InvoiceListResponse
+from app.modules.sales.schemas.invoice import InvoiceCreate, InvoiceResponse
 from app.modules.sales.models.invoice import InvoiceStatus
 from app.shared.utils import PaginationParams
 from app.shared.utils.pdf import generate_invoice_pdf
@@ -90,7 +90,9 @@ async def get_invoice(
         "customer": {
             "name": inv.customer.name if inv.customer else None,
             "payment_terms_days": getattr(inv.customer, "payment_terms_days", 30),
-        } if inv.customer else None,
+        }
+        if inv.customer
+        else None,
         "status": inv.status,
         "invoice_date": inv.invoice_date,
         "due_date": inv.due_date,

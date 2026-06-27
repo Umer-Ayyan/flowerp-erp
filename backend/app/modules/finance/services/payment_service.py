@@ -5,7 +5,7 @@ import uuid
 from app.modules.finance.models.payment import Payment, PaymentStatus
 from app.modules.finance.schemas.payment import PaymentCreate
 from app.modules.sales.models.invoice import Invoice, InvoiceStatus
-from app.shared.exceptions import NotFoundError, BusinessRuleError
+from app.shared.exceptions import NotFoundError
 from app.shared.utils.numbering import generate_number
 from app.shared.utils.pagination import PaginationParams, paginate
 
@@ -50,6 +50,7 @@ class PaymentService:
         await self.db.refresh(payment)
 
         from app.modules.finance.services.gl_service import GLService
+
         gl = GLService(self.db, self.org_id)
         if data.payment_type == "receipt":
             await gl.post_payment_receipt(payment, created_by)
@@ -61,7 +62,7 @@ class PaymentService:
             select(Payment).where(
                 Payment.id == payment_id,
                 Payment.organization_id == self.org_id,
-                Payment.is_deleted == False,
+                not Payment.is_deleted,
             )
         )
         payment = result.scalar_one_or_none()
@@ -70,10 +71,14 @@ class PaymentService:
         return payment
 
     async def list(self, params: PaginationParams, partner_type: str = None):
-        query = select(Payment).where(
-            Payment.organization_id == self.org_id,
-            Payment.is_deleted == False,
-        ).order_by(Payment.payment_date.desc())
+        query = (
+            select(Payment)
+            .where(
+                Payment.organization_id == self.org_id,
+                not Payment.is_deleted,
+            )
+            .order_by(Payment.payment_date.desc())
+        )
         if partner_type:
             query = query.where(Payment.partner_type == partner_type)
         if params.search:
@@ -82,21 +87,25 @@ class PaymentService:
 
     async def get_customer_ledger(self, customer_id: uuid.UUID) -> dict:
         invoices_result = await self.db.execute(
-            select(Invoice).where(
+            select(Invoice)
+            .where(
                 Invoice.customer_id == customer_id,
                 Invoice.organization_id == self.org_id,
-                Invoice.is_deleted == False,
-            ).order_by(Invoice.invoice_date)
+                not Invoice.is_deleted,
+            )
+            .order_by(Invoice.invoice_date)
         )
         invoices = invoices_result.scalars().all()
 
         payments_result = await self.db.execute(
-            select(Payment).where(
+            select(Payment)
+            .where(
                 Payment.partner_id == customer_id,
                 Payment.partner_type == "customer",
                 Payment.organization_id == self.org_id,
-                Payment.is_deleted == False,
-            ).order_by(Payment.payment_date)
+                not Payment.is_deleted,
+            )
+            .order_by(Payment.payment_date)
         )
         payments = payments_result.scalars().all()
 

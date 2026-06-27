@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Integer, Boolean, ForeignKey, Date, DateTime
+from sqlalchemy import String, Text, Float, Integer, Boolean, ForeignKey, Date
 from sqlalchemy.dialects.postgresql import UUID
-from datetime import datetime, date
+from datetime import date
 import uuid
 
 from app.core.database import TenantModel
@@ -48,13 +48,17 @@ class AutomotiveJobCard(TenantModel):
     notes: Mapped[str | None] = mapped_column(Text)
 
     vehicle: Mapped["AutomotiveVehicle | None"] = relationship("AutomotiveVehicle", back_populates="job_cards")
-    items: Mapped[list["AutomotiveJobCardItem"]] = relationship("AutomotiveJobCardItem", back_populates="job_card", cascade="all, delete-orphan")
+    items: Mapped[list["AutomotiveJobCardItem"]] = relationship(
+        "AutomotiveJobCardItem", back_populates="job_card", cascade="all, delete-orphan"
+    )
 
 
 class AutomotiveJobCardItem(TenantModel):
     __tablename__ = "automotive_job_card_items"
 
-    job_card_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("automotive_job_cards.id"), nullable=False)
+    job_card_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("automotive_job_cards.id"), nullable=False
+    )
     item_type: Mapped[str] = mapped_column(String(20), default="part")  # part / labour
     description: Mapped[str | None] = mapped_column(String(500))
     part_number: Mapped[str | None] = mapped_column(String(100))

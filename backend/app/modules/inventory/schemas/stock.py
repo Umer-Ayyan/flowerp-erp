@@ -3,7 +3,7 @@ from typing import Optional, List
 from datetime import datetime
 import uuid
 
-from app.modules.inventory.models.stock import MovementType, AdjustmentReason, TransferStatus
+from app.modules.inventory.models.stock import MovementType, AdjustmentReason
 
 
 class StockLevelResponse(BaseModel):

@@ -18,7 +18,7 @@ class CustomerService:
             select(Customer).where(
                 Customer.code == data.code,
                 Customer.organization_id == self.org_id,
-                Customer.is_deleted == False,
+                not Customer.is_deleted,
             )
         )
         if existing.scalar_one_or_none():
@@ -47,7 +47,7 @@ class CustomerService:
             select(Customer).where(
                 Customer.id == customer_id,
                 Customer.organization_id == self.org_id,
-                Customer.is_deleted == False,
+                not Customer.is_deleted,
             )
         )
         customer = result.scalar_one_or_none()
@@ -58,13 +58,13 @@ class CustomerService:
     async def list(self, params: PaginationParams, customer_type=None):
         query = select(Customer).where(
             Customer.organization_id == self.org_id,
-            Customer.is_deleted == False,
+            not Customer.is_deleted,
         )
         if params.search:
             query = query.where(
-                (Customer.name.ilike(f"%{params.search}%")) |
-                (Customer.code.ilike(f"%{params.search}%")) |
-                (Customer.phone.ilike(f"%{params.search}%"))
+                (Customer.name.ilike(f"%{params.search}%"))
+                | (Customer.code.ilike(f"%{params.search}%"))
+                | (Customer.phone.ilike(f"%{params.search}%"))
             )
         if customer_type:
             query = query.where(Customer.type == customer_type)
@@ -88,7 +88,7 @@ class CustomerService:
         result = await self.db.execute(
             select(CustomerAddress).where(
                 CustomerAddress.customer_id == customer_id,
-                CustomerAddress.is_deleted == False,
+                not CustomerAddress.is_deleted,
             )
         )
         return result.scalars().all()

@@ -55,6 +55,7 @@ def _order_dict(o: SteelOrder) -> dict:
 
 # ── Products ──────────────────────────────────────────────────────────────────
 
+
 @router.get("/products/low-stock")
 async def list_low_stock(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     result = await db.execute(
@@ -68,12 +69,16 @@ async def list_low_stock(db: AsyncSession = Depends(get_db), current_user: User 
 
 @router.get("/products")
 async def list_products(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(SteelProduct).where(SteelProduct.tenant_id == current_user.tenant_id).order_by(SteelProduct.name))
+    result = await db.execute(
+        select(SteelProduct).where(SteelProduct.tenant_id == current_user.tenant_id).order_by(SteelProduct.name)
+    )
     return [_product_dict(p) for p in result.scalars()]
 
 
 @router.post("/products")
-async def create_product(data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def create_product(
+    data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     p = SteelProduct(tenant_id=current_user.tenant_id, **{k: v for k, v in data.items() if hasattr(SteelProduct, k)})
     db.add(p)
     await db.commit()
@@ -82,12 +87,31 @@ async def create_product(data: dict, db: AsyncSession = Depends(get_db), current
 
 
 @router.put("/products/{product_id}")
-async def update_product(product_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(SteelProduct).where(SteelProduct.id == uuid.UUID(product_id), SteelProduct.tenant_id == current_user.tenant_id))
+async def update_product(
+    product_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(SteelProduct).where(
+            SteelProduct.id == uuid.UUID(product_id), SteelProduct.tenant_id == current_user.tenant_id
+        )
+    )
     p = result.scalar_one_or_none()
     if not p:
         raise HTTPException(404, "Product not found")
-    for field in ["name", "category", "grade", "size", "unit", "weight_per_unit", "quantity", "min_stock", "cost_price", "sale_price", "supplier", "location"]:
+    for field in [
+        "name",
+        "category",
+        "grade",
+        "size",
+        "unit",
+        "weight_per_unit",
+        "quantity",
+        "min_stock",
+        "cost_price",
+        "sale_price",
+        "supplier",
+        "location",
+    ]:
         if field in data:
             setattr(p, field, data[field])
     await db.commit()
@@ -96,6 +120,7 @@ async def update_product(product_id: str, data: dict, db: AsyncSession = Depends
 
 
 # ── Orders ────────────────────────────────────────────────────────────────────
+
 
 @router.get("/orders")
 async def list_orders(
@@ -113,7 +138,9 @@ async def list_orders(
 @router.post("/orders")
 async def create_order(data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     year = datetime.now(timezone.utc).year
-    count_result = await db.execute(select(func.count()).select_from(SteelOrder).where(SteelOrder.tenant_id == current_user.tenant_id))
+    count_result = await db.execute(
+        select(func.count()).select_from(SteelOrder).where(SteelOrder.tenant_id == current_user.tenant_id)
+    )
     count = count_result.scalar() or 0
     prefix = "PO" if data.get("order_type") == "purchase" else "SO"
     order_number = f"{prefix}-{year}-{(count + 1):04d}"
@@ -141,7 +168,9 @@ async def create_order(data: dict, db: AsyncSession = Depends(get_db), current_u
 
 @router.get("/orders/{order_id}")
 async def get_order(order_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(SteelOrder).where(SteelOrder.id == uuid.UUID(order_id), SteelOrder.tenant_id == current_user.tenant_id))
+    result = await db.execute(
+        select(SteelOrder).where(SteelOrder.id == uuid.UUID(order_id), SteelOrder.tenant_id == current_user.tenant_id)
+    )
     o = result.scalar_one_or_none()
     if not o:
         raise HTTPException(404, "Order not found")
@@ -149,12 +178,26 @@ async def get_order(order_id: str, db: AsyncSession = Depends(get_db), current_u
 
 
 @router.put("/orders/{order_id}")
-async def update_order(order_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(SteelOrder).where(SteelOrder.id == uuid.UUID(order_id), SteelOrder.tenant_id == current_user.tenant_id))
+async def update_order(
+    order_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(SteelOrder).where(SteelOrder.id == uuid.UUID(order_id), SteelOrder.tenant_id == current_user.tenant_id)
+    )
     o = result.scalar_one_or_none()
     if not o:
         raise HTTPException(404, "Order not found")
-    for field in ["status", "payment_status", "notes", "delivery_date", "items", "subtotal", "discount", "total_weight_kg", "total_amount"]:
+    for field in [
+        "status",
+        "payment_status",
+        "notes",
+        "delivery_date",
+        "items",
+        "subtotal",
+        "discount",
+        "total_weight_kg",
+        "total_amount",
+    ]:
         if field in data:
             setattr(o, field, data[field])
     await db.commit()
@@ -164,13 +207,15 @@ async def update_order(order_id: str, data: dict, db: AsyncSession = Depends(get
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/dashboard")
 async def steel_dashboard(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     today = date.today()
 
     stock_value_result = await db.execute(
-        select(func.coalesce(func.sum(SteelProduct.quantity * SteelProduct.cost_price), 0))
-        .where(SteelProduct.tenant_id == current_user.tenant_id)
+        select(func.coalesce(func.sum(SteelProduct.quantity * SteelProduct.cost_price), 0)).where(
+            SteelProduct.tenant_id == current_user.tenant_id
+        )
     )
     stock_value = float(stock_value_result.scalar() or 0)
 
@@ -184,7 +229,9 @@ async def steel_dashboard(db: AsyncSession = Depends(get_db), current_user: User
     today_sales = float(today_sales_result.scalar() or 0)
 
     pending_result = await db.execute(
-        select(func.count()).select_from(SteelOrder).where(
+        select(func.count())
+        .select_from(SteelOrder)
+        .where(
             SteelOrder.tenant_id == current_user.tenant_id,
             SteelOrder.status == "pending",
         )
@@ -192,7 +239,9 @@ async def steel_dashboard(db: AsyncSession = Depends(get_db), current_user: User
     pending_orders = pending_result.scalar() or 0
 
     low_stock_result = await db.execute(
-        select(func.count()).select_from(SteelProduct).where(
+        select(func.count())
+        .select_from(SteelProduct)
+        .where(
             SteelProduct.tenant_id == current_user.tenant_id,
             SteelProduct.quantity <= SteelProduct.min_stock,
         )

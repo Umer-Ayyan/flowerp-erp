@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, or_, and_
+from sqlalchemy import select, func
 from typing import Optional
 import uuid
-from datetime import datetime, timezone, date, timedelta
+from datetime import datetime, timezone, timedelta
 
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
@@ -27,11 +27,7 @@ def _activity_dict(a: CRMActivity) -> dict:
         "due_date": a.due_date.isoformat() if a.due_date else None,
         "completed_at": a.completed_at.isoformat() if a.completed_at else None,
         "duration_minutes": a.duration_minutes,
-        "is_overdue": (
-            a.status == ActivityStatus.PENDING and
-            a.due_date and
-            a.due_date < datetime.now(timezone.utc)
-        ),
+        "is_overdue": (a.status == ActivityStatus.PENDING and a.due_date and a.due_date < datetime.now(timezone.utc)),
         "created_at": a.created_at.isoformat() if a.created_at else None,
     }
 
@@ -64,7 +60,9 @@ async def list_activities(
         cutoff = datetime.now(timezone.utc) + timedelta(days=upcoming_days)
         q = q.where(CRMActivity.due_date <= cutoff, CRMActivity.status == "pending")
     total = await db.scalar(select(func.count()).select_from(q.subquery()))
-    rows = (await db.execute(q.order_by(CRMActivity.due_date.asc().nullslast()).offset(skip).limit(limit))).scalars().all()
+    rows = (
+        (await db.execute(q.order_by(CRMActivity.due_date.asc().nullslast()).offset(skip).limit(limit))).scalars().all()
+    )
     return {"total": total, "items": [_activity_dict(a) for a in rows]}
 
 
@@ -74,8 +72,17 @@ async def create_activity(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    allowed = ["lead_id", "contact_id", "assigned_to_id", "activity_type", "status",
-               "subject", "description", "due_date", "duration_minutes"]
+    allowed = [
+        "lead_id",
+        "contact_id",
+        "assigned_to_id",
+        "activity_type",
+        "status",
+        "subject",
+        "description",
+        "due_date",
+        "duration_minutes",
+    ]
     kwargs = {k: v for k, v in data.items() if k in allowed}
     for fk in ("lead_id", "contact_id", "assigned_to_id"):
         if kwargs.get(fk):
@@ -90,7 +97,9 @@ async def create_activity(
 
 
 @router.put("/{activity_id}")
-async def update_activity(activity_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def update_activity(
+    activity_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     a = await db.get(CRMActivity, uuid.UUID(activity_id))
     if not a or a.organization_id != current_user.organization_id or a.deleted_at:
         raise HTTPException(404, "Activity not found")
@@ -110,7 +119,9 @@ async def update_activity(activity_id: str, data: dict, current_user: User = Dep
 
 
 @router.delete("/{activity_id}")
-async def delete_activity(activity_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def delete_activity(
+    activity_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     a = await db.get(CRMActivity, uuid.UUID(activity_id))
     if not a or a.organization_id != current_user.organization_id or a.deleted_at:
         raise HTTPException(404, "Activity not found")

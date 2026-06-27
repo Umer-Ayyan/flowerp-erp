@@ -91,7 +91,7 @@ export default function PaymentRequestsPage() {
     setApproving(true);
     setActionError('');
     try {
-      await api.post(`/auth/admin/payment-requests/${approveTarget.id}/approve`); // eslint-disable-line @typescript-eslint/no-unused-vars
+      await api.post(`/auth/admin/payment-requests/${approveTarget.id}/approve`);
       setApproveTarget(null);
       fetchRequests(true);
     } catch (e: unknown) {
@@ -109,7 +109,7 @@ export default function PaymentRequestsPage() {
     setRejecting(true);
     setActionError('');
     try {
-      await api.post(`/auth/admin/payment-requests/${rejectTarget.id}/reject`, { reason: rejectReason }); // eslint-disable-line @typescript-eslint/no-unused-vars
+      await api.post(`/auth/admin/payment-requests/${rejectTarget.id}/reject`, { reason: rejectReason });
       setRejectTarget(null);
       setRejectReason('');
       fetchRequests(true);

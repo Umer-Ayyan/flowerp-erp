@@ -49,10 +49,12 @@ async def list_categories(
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
-        select(MenuCategory).where(
+        select(MenuCategory)
+        .where(
             MenuCategory.organization_id == current_user.organization_id,
-            MenuCategory.is_deleted == False,
-        ).order_by(MenuCategory.sort_order, MenuCategory.name)
+            not MenuCategory.is_deleted,
+        )
+        .order_by(MenuCategory.sort_order, MenuCategory.name)
     )
     cats = result.scalars().all()
     for c in cats:
@@ -134,12 +136,12 @@ async def list_items(
 ):
     q = select(MenuItem).where(
         MenuItem.organization_id == current_user.organization_id,
-        MenuItem.is_deleted == False,
+        not MenuItem.is_deleted,
     )
     if category_id:
         q = q.where(MenuItem.category_id == uuid.UUID(category_id))
     if available_only:
-        q = q.where(MenuItem.is_available == True)
+        q = q.where(MenuItem.is_available)
     q = q.order_by(MenuItem.sort_order, MenuItem.name)
     result = await db.execute(q)
     return [_item_dict(i) for i in result.scalars().all()]
@@ -157,7 +159,9 @@ async def create_item(
         try:
             resolved_category_id = uuid.UUID(str(category_id_str))
         except (ValueError, AttributeError):
-            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "category_id must be a valid UUID"})
+            raise HTTPException(
+                status_code=422, detail={"error": "VALIDATION_ERROR", "message": "category_id must be a valid UUID"}
+            )
     elif payload.get("category"):
         cat_name = str(payload["category"])
         cat_result = await db.execute(
@@ -173,7 +177,9 @@ async def create_item(
             await db.flush()
         resolved_category_id = cat.id
     else:
-        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "category_id or category name is required"})
+        raise HTTPException(
+            status_code=422, detail={"error": "VALIDATION_ERROR", "message": "category_id or category name is required"}
+        )
 
     if not payload.get("name"):
         raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "name is required"})
@@ -218,8 +224,21 @@ async def update_item(
     item = result.scalar_one_or_none()
     if not item:
         raise HTTPException(404, "Menu item not found")
-    for field in ["name", "description", "price", "cost", "tax_rate", "is_available",
-                  "is_vegetarian", "preparation_time", "image_url", "variants", "allergens", "sort_order", "category_id"]:
+    for field in [
+        "name",
+        "description",
+        "price",
+        "cost",
+        "tax_rate",
+        "is_available",
+        "is_vegetarian",
+        "preparation_time",
+        "image_url",
+        "variants",
+        "allergens",
+        "sort_order",
+        "category_id",
+    ]:
         if field in payload:
             val = payload[field]
             if field == "category_id":

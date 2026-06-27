@@ -1,4 +1,5 @@
 """Quotations & Rate Cards."""
+
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import String, Text, Enum as SAEnum, Numeric, DateTime, ForeignKey, JSON, Integer, Boolean
 from sqlalchemy.dialects.postgresql import UUID
@@ -10,17 +11,19 @@ from app.core.database import BaseModel
 
 
 class QuoteStatus(str, enum.Enum):
-    DRAFT    = "draft"
-    SENT     = "sent"
+    DRAFT = "draft"
+    SENT = "sent"
     ACCEPTED = "accepted"
     REJECTED = "rejected"
-    EXPIRED  = "expired"
+    EXPIRED = "expired"
 
 
 class Quotation(BaseModel):
     __tablename__ = "quotations"
 
-    organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True
+    )
 
     quote_no: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     status: Mapped[QuoteStatus] = mapped_column(SAEnum(QuoteStatus, native_enum=False), default=QuoteStatus.DRAFT)
@@ -60,9 +63,12 @@ class Quotation(BaseModel):
 
 class RateCard(BaseModel):
     """Saved rate template for a specific lane/carrier combination."""
+
     __tablename__ = "rate_cards"
 
-    organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True
+    )
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     mode: Mapped[str | None] = mapped_column(String(20))

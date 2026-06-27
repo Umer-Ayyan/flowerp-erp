@@ -4,7 +4,7 @@ import re
 
 from app.modules.auth.models.organization import Organization, OrganizationSettings
 from app.modules.auth.models.user import User, Role, RolePermission, UserRole, UserStatus
-from app.modules.auth.schemas.organization import OrganizationCreate, OrganizationUpdate, OrganizationResponse
+from app.modules.auth.schemas.organization import OrganizationCreate, OrganizationUpdate
 from app.core.security import get_password_hash, ROLE_PERMISSIONS
 from app.core.security.permissions import ROLE_PERMISSIONS
 from app.shared.exceptions import DuplicateError, NotFoundError
@@ -16,9 +16,7 @@ class OrganizationService:
 
     async def create_organization(self, data: OrganizationCreate) -> Organization:
         slug = re.sub(r"[^a-z0-9-]", "-", data.slug.lower()).strip("-")
-        existing = await self.db.execute(
-            select(Organization).where(Organization.slug == slug)
-        )
+        existing = await self.db.execute(select(Organization).where(Organization.slug == slug))
         if existing.scalar_one_or_none():
             raise DuplicateError("Organization", "slug")
 
@@ -91,7 +89,7 @@ class OrganizationService:
 
     async def get_organization(self, org_id) -> Organization:
         result = await self.db.execute(
-            select(Organization).where(Organization.id == org_id, Organization.is_deleted == False)
+            select(Organization).where(Organization.id == org_id, not Organization.is_deleted)
         )
         org = result.scalar_one_or_none()
         if not org:

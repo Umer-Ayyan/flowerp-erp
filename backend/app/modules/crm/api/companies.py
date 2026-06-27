@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
 from typing import Optional
@@ -45,11 +45,13 @@ async def list_companies(
         CRMCompany.deleted_at.is_(None),
     )
     if search:
-        q = q.where(or_(
-            CRMCompany.name.ilike(f"%{search}%"),
-            CRMCompany.email.ilike(f"%{search}%"),
-            CRMCompany.city.ilike(f"%{search}%"),
-        ))
+        q = q.where(
+            or_(
+                CRMCompany.name.ilike(f"%{search}%"),
+                CRMCompany.email.ilike(f"%{search}%"),
+                CRMCompany.city.ilike(f"%{search}%"),
+            )
+        )
     if industry:
         q = q.where(CRMCompany.industry == industry)
     total = await db.scalar(select(func.count()).select_from(q.subquery()))
@@ -63,12 +65,28 @@ async def create_company(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    c = CRMCompany(organization_id=current_user.organization_id, **{
-        k: v for k, v in data.items() if k in [
-            "name", "industry", "website", "phone", "email", "address",
-            "city", "country", "annual_revenue", "employee_count", "notes", "tags"
-        ]
-    })
+    c = CRMCompany(
+        organization_id=current_user.organization_id,
+        **{
+            k: v
+            for k, v in data.items()
+            if k
+            in [
+                "name",
+                "industry",
+                "website",
+                "phone",
+                "email",
+                "address",
+                "city",
+                "country",
+                "annual_revenue",
+                "employee_count",
+                "notes",
+                "tags",
+            ]
+        },
+    )
     db.add(c)
     await db.commit()
     await db.refresh(c)
@@ -76,7 +94,9 @@ async def create_company(
 
 
 @router.get("/{company_id}")
-async def get_company(company_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def get_company(
+    company_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     c = await db.get(CRMCompany, uuid.UUID(company_id))
     if not c or c.organization_id != current_user.organization_id or c.deleted_at:
         raise HTTPException(404, "Company not found")
@@ -84,7 +104,9 @@ async def get_company(company_id: str, current_user: User = Depends(get_current_
 
 
 @router.put("/{company_id}")
-async def update_company(company_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def update_company(
+    company_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     c = await db.get(CRMCompany, uuid.UUID(company_id))
     if not c or c.organization_id != current_user.organization_id or c.deleted_at:
         raise HTTPException(404, "Company not found")
@@ -97,8 +119,11 @@ async def update_company(company_id: str, data: dict, current_user: User = Depen
 
 
 @router.delete("/{company_id}")
-async def delete_company(company_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def delete_company(
+    company_id: str, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     from datetime import datetime, timezone
+
     c = await db.get(CRMCompany, uuid.UUID(company_id))
     if not c or c.organization_id != current_user.organization_id or c.deleted_at:
         raise HTTPException(404, "Company not found")

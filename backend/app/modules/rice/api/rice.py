@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from pydantic import BaseModel
@@ -9,12 +9,21 @@ import uuid
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
-from app.modules.rice.models.rice import PaddyLot, MillingRecord, RiceStock, RiceOrder, PaddyStatus, RiceGrade, RiceOrderStatus
+from app.modules.rice.models.rice import (
+    PaddyLot,
+    MillingRecord,
+    RiceStock,
+    RiceOrder,
+    PaddyStatus,
+    RiceGrade,
+    RiceOrderStatus,
+)
 
 router = APIRouter(prefix="/rice", tags=["Rice Mill"])
 
 
 # ── Schemas ──────────────────────────────────────────────────────────────────
+
 
 class PaddyLotCreate(BaseModel):
     lot_number: str
@@ -64,6 +73,7 @@ class RiceOrderCreate(BaseModel):
 
 # ── Paddy Lots ────────────────────────────────────────────────────────────────
 
+
 @router.get("/paddy-lots")
 async def list_paddy_lots(
     db: AsyncSession = Depends(get_db),
@@ -71,7 +81,7 @@ async def list_paddy_lots(
 ):
     result = await db.execute(
         select(PaddyLot)
-        .where(PaddyLot.organization_id == current_user.organization_id, PaddyLot.is_deleted == False)
+        .where(PaddyLot.organization_id == current_user.organization_id, not PaddyLot.is_deleted)
         .order_by(PaddyLot.created_at.desc())
     )
     lots = result.scalars().all()
@@ -106,6 +116,7 @@ async def create_paddy_lot(
 
 # ── Milling Records ────────────────────────────────────────────────────────────
 
+
 @router.get("/milling")
 async def list_milling_records(
     db: AsyncSession = Depends(get_db),
@@ -113,7 +124,7 @@ async def list_milling_records(
 ):
     result = await db.execute(
         select(MillingRecord)
-        .where(MillingRecord.organization_id == current_user.organization_id, MillingRecord.is_deleted == False)
+        .where(MillingRecord.organization_id == current_user.organization_id, not MillingRecord.is_deleted)
         .order_by(MillingRecord.created_at.desc())
     )
     records = result.scalars().all()
@@ -149,6 +160,7 @@ async def create_milling_record(
 
 # ── Rice Stock ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/stock")
 async def list_rice_stock(
     db: AsyncSession = Depends(get_db),
@@ -156,7 +168,7 @@ async def list_rice_stock(
 ):
     result = await db.execute(
         select(RiceStock)
-        .where(RiceStock.organization_id == current_user.organization_id, RiceStock.is_deleted == False)
+        .where(RiceStock.organization_id == current_user.organization_id, not RiceStock.is_deleted)
         .order_by(RiceStock.created_at.desc())
     )
     stocks = result.scalars().all()
@@ -189,6 +201,7 @@ async def create_rice_stock(
 
 # ── Rice Orders ────────────────────────────────────────────────────────────────
 
+
 @router.get("/orders")
 async def list_rice_orders(
     db: AsyncSession = Depends(get_db),
@@ -196,7 +209,7 @@ async def list_rice_orders(
 ):
     result = await db.execute(
         select(RiceOrder)
-        .where(RiceOrder.organization_id == current_user.organization_id, RiceOrder.is_deleted == False)
+        .where(RiceOrder.organization_id == current_user.organization_id, not RiceOrder.is_deleted)
         .order_by(RiceOrder.created_at.desc())
     )
     orders = result.scalars().all()
@@ -235,6 +248,7 @@ async def create_rice_order(
 
 # ── Dashboard KPIs ─────────────────────────────────────────────────────────────
 
+
 @router.get("/dashboard")
 async def rice_dashboard(
     db: AsyncSession = Depends(get_db),
@@ -243,30 +257,35 @@ async def rice_dashboard(
     org_id = current_user.organization_id
 
     total_paddy = await db.execute(
-        select(func.coalesce(func.sum(PaddyLot.quantity_kg), 0))
-        .where(PaddyLot.organization_id == org_id, PaddyLot.is_deleted == False)
+        select(func.coalesce(func.sum(PaddyLot.quantity_kg), 0)).where(
+            PaddyLot.organization_id == org_id, not PaddyLot.is_deleted
+        )
     )
     total_paddy_kg = float(total_paddy.scalar() or 0)
 
     total_bags = await db.execute(
-        select(func.coalesce(func.sum(RiceStock.quantity_bags), 0))
-        .where(RiceStock.organization_id == org_id, RiceStock.is_deleted == False)
+        select(func.coalesce(func.sum(RiceStock.quantity_bags), 0)).where(
+            RiceStock.organization_id == org_id, not RiceStock.is_deleted
+        )
     )
     total_rice_bags = float(total_bags.scalar() or 0)
 
     pending_orders = await db.execute(
-        select(func.count()).select_from(RiceOrder)
-        .where(RiceOrder.organization_id == org_id, RiceOrder.is_deleted == False, RiceOrder.status == RiceOrderStatus.PENDING)
+        select(func.count())
+        .select_from(RiceOrder)
+        .where(
+            RiceOrder.organization_id == org_id, not RiceOrder.is_deleted, RiceOrder.status == RiceOrderStatus.PENDING
+        )
     )
     pending_count = int(pending_orders.scalar() or 0)
 
     from datetime import date
+
     this_month = date.today().replace(day=1)
     revenue = await db.execute(
-        select(func.coalesce(func.sum(RiceOrder.total_amount), 0))
-        .where(
+        select(func.coalesce(func.sum(RiceOrder.total_amount), 0)).where(
             RiceOrder.organization_id == org_id,
-            RiceOrder.is_deleted == False,
+            not RiceOrder.is_deleted,
             RiceOrder.order_date >= this_month,
         )
     )

@@ -5,7 +5,7 @@ import uuid
 import calendar
 
 from app.modules.hr.models.employee import Employee, EmployeeStatus
-from app.modules.hr.models.payroll import PayrollRun, Payslip, SalaryComponent, PayrollStatus
+from app.modules.hr.models.payroll import PayrollRun, Payslip, PayrollStatus
 from app.modules.hr.models.attendance import Attendance, AttendanceStatus
 from app.modules.hr.schemas.payroll import PayrollRunCreate
 from app.shared.exceptions import NotFoundError, BusinessRuleError
@@ -57,7 +57,7 @@ class PayrollService:
             select(Employee).where(
                 Employee.organization_id == self.org_id,
                 Employee.status.in_([EmployeeStatus.ACTIVE, EmployeeStatus.PROBATION]),
-                Employee.is_deleted == False,
+                not Employee.is_deleted,
             )
         )
         employees = employees_result.scalars().all()
@@ -91,14 +91,12 @@ class PayrollService:
                 Attendance.organization_id == self.org_id,
                 Attendance.attendance_date >= run.from_date,
                 Attendance.attendance_date <= run.to_date,
-                Attendance.is_deleted == False,
+                not Attendance.is_deleted,
             )
         )
         attendances = attendance_result.scalars().all()
 
-        present_days = sum(1 for a in attendances if a.status in [
-            AttendanceStatus.PRESENT, AttendanceStatus.LATE
-        ])
+        present_days = sum(1 for a in attendances if a.status in [AttendanceStatus.PRESENT, AttendanceStatus.LATE])
         half_days = sum(1 for a in attendances if a.status == AttendanceStatus.HALF_DAY)
         leave_days = sum(1 for a in attendances if a.status == AttendanceStatus.LEAVE)
         overtime_hours = sum(float(a.overtime_hours) for a in attendances)
@@ -177,10 +175,12 @@ class PayrollService:
 
     async def list_runs(self) -> list:
         result = await self.db.execute(
-            select(PayrollRun).where(
+            select(PayrollRun)
+            .where(
                 PayrollRun.organization_id == self.org_id,
-                PayrollRun.is_deleted == False,
-            ).order_by(PayrollRun.year.desc(), PayrollRun.month.desc())
+                not PayrollRun.is_deleted,
+            )
+            .order_by(PayrollRun.year.desc(), PayrollRun.month.desc())
         )
         return result.scalars().all()
 

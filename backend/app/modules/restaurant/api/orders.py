@@ -8,8 +8,14 @@ from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.restaurant.models.restaurant import (
-    RestaurantOrder, OrderItem, RestaurantTable,
-    OrderStatus, TableStatus, ItemStatus, PaymentMethod, MenuItem
+    RestaurantOrder,
+    OrderItem,
+    RestaurantTable,
+    OrderStatus,
+    TableStatus,
+    ItemStatus,
+    PaymentMethod,
+    MenuItem,
 )
 
 router = APIRouter()
@@ -62,8 +68,7 @@ def _calc_totals(items_data: list, discount_pct: float = 0) -> dict:
     discount_amount = subtotal * (discount_pct / 100)
     after_discount = subtotal - discount_amount
     tax_amount = sum(
-        (float(i["qty"]) * float(i["unit_price"])) * (float(i.get("tax_rate", 0)) / 100)
-        for i in items_data
+        (float(i["qty"]) * float(i["unit_price"])) * (float(i.get("tax_rate", 0)) / 100) for i in items_data
     )
     total = after_discount + tax_amount
     return {
@@ -85,7 +90,7 @@ async def list_orders(
 ):
     q = select(RestaurantOrder).where(
         RestaurantOrder.organization_id == current_user.organization_id,
-        RestaurantOrder.is_deleted == False,
+        not RestaurantOrder.is_deleted,
     )
     if status:
         q = q.where(RestaurantOrder.status == status)
@@ -107,11 +112,15 @@ async def kitchen_display(
     db: AsyncSession = Depends(get_db),
 ):
     """Active orders for kitchen display — items not yet served."""
-    q = select(RestaurantOrder).where(
-        RestaurantOrder.organization_id == current_user.organization_id,
-        RestaurantOrder.is_deleted == False,
-        RestaurantOrder.status.in_([OrderStatus.CONFIRMED, OrderStatus.PREPARING]),
-    ).order_by(RestaurantOrder.created_at)
+    q = (
+        select(RestaurantOrder)
+        .where(
+            RestaurantOrder.organization_id == current_user.organization_id,
+            not RestaurantOrder.is_deleted,
+            RestaurantOrder.status.in_([OrderStatus.CONFIRMED, OrderStatus.PREPARING]),
+        )
+        .order_by(RestaurantOrder.created_at)
+    )
     result = await db.execute(q)
     orders = result.scalars().all()
     for o in orders:
@@ -142,7 +151,10 @@ async def create_order(
             try:
                 mi_id = uuid.UUID(str(i["menu_item_id"]))
             except (ValueError, AttributeError):
-                raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "menu_item_id must be a valid UUID"})
+                raise HTTPException(
+                    status_code=422,
+                    detail={"error": "VALIDATION_ERROR", "message": "menu_item_id must be a valid UUID"},
+                )
             mi_result = await db.execute(select(MenuItem).where(MenuItem.id == mi_id))
             mi = mi_result.scalar_one_or_none()
             if mi:
@@ -151,9 +163,21 @@ async def create_order(
                 if item_dict.get("item_name") is None:
                     item_dict["item_name"] = mi.name
         if item_dict.get("unit_price") is None:
-            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "each order item requires unit_price or a valid menu_item_id"})
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error": "VALIDATION_ERROR",
+                    "message": "each order item requires unit_price or a valid menu_item_id",
+                },
+            )
         if item_dict.get("item_name") is None:
-            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "each order item requires item_name or a valid menu_item_id"})
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error": "VALIDATION_ERROR",
+                    "message": "each order item requires item_name or a valid menu_item_id",
+                },
+            )
         resolved_items.append(item_dict)
 
     totals = _calc_totals(resolved_items, discount_pct)
@@ -178,21 +202,23 @@ async def create_order(
 
     for i in resolved_items:
         line_total = float(i["qty"]) * float(i["unit_price"])
-        db.add(OrderItem(
-            organization_id=current_user.organization_id,
-            order_id=order.id,
-            menu_item_id=uuid.UUID(str(i["menu_item_id"])) if i.get("menu_item_id") else None,
-            item_name=i["item_name"],
-            variant=i.get("variant"),
-            qty=float(i["qty"]),
-            unit_price=float(i["unit_price"]),
-            discount=float(i.get("discount", 0)),
-            tax_rate=float(i.get("tax_rate", 0)),
-            line_total=round(line_total, 2),
-            notes=i.get("notes"),
-            status=ItemStatus.PENDING,
-            kot_sent=False,
-        ))
+        db.add(
+            OrderItem(
+                organization_id=current_user.organization_id,
+                order_id=order.id,
+                menu_item_id=uuid.UUID(str(i["menu_item_id"])) if i.get("menu_item_id") else None,
+                item_name=i["item_name"],
+                variant=i.get("variant"),
+                qty=float(i["qty"]),
+                unit_price=float(i["unit_price"]),
+                discount=float(i.get("discount", 0)),
+                tax_rate=float(i.get("tax_rate", 0)),
+                line_total=round(line_total, 2),
+                notes=i.get("notes"),
+                status=ItemStatus.PENDING,
+                kot_sent=False,
+            )
+        )
 
     # Mark table as occupied
     if order.table_id:
@@ -303,21 +329,23 @@ async def add_items_to_order(
 
     for i in payload.get("items", []):
         line_total = float(i["qty"]) * float(i["unit_price"])
-        db.add(OrderItem(
-            organization_id=current_user.organization_id,
-            order_id=o.id,
-            menu_item_id=uuid.UUID(i["menu_item_id"]) if i.get("menu_item_id") else None,
-            item_name=i["item_name"],
-            variant=i.get("variant"),
-            qty=float(i["qty"]),
-            unit_price=float(i["unit_price"]),
-            discount=float(i.get("discount", 0)),
-            tax_rate=float(i.get("tax_rate", 0)),
-            line_total=round(line_total, 2),
-            notes=i.get("notes"),
-            status=ItemStatus.PENDING,
-            kot_sent=False,
-        ))
+        db.add(
+            OrderItem(
+                organization_id=current_user.organization_id,
+                order_id=o.id,
+                menu_item_id=uuid.UUID(i["menu_item_id"]) if i.get("menu_item_id") else None,
+                item_name=i["item_name"],
+                variant=i.get("variant"),
+                qty=float(i["qty"]),
+                unit_price=float(i["unit_price"]),
+                discount=float(i.get("discount", 0)),
+                tax_rate=float(i.get("tax_rate", 0)),
+                line_total=round(line_total, 2),
+                notes=i.get("notes"),
+                status=ItemStatus.PENDING,
+                kot_sent=False,
+            )
+        )
 
     await db.flush()
     await db.refresh(o, ["items"])

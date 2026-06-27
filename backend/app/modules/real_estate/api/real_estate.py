@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from datetime import date, timedelta
+from datetime import date
 from dateutil.relativedelta import relativedelta
 import uuid
 
@@ -81,14 +81,19 @@ def _installment_dict(i: Installment) -> dict:
 
 # ── Properties ────────────────────────────────────────────────────────────────
 
+
 @router.get("/properties")
 async def list_properties(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Property).where(Property.tenant_id == current_user.tenant_id).order_by(Property.name))
+    result = await db.execute(
+        select(Property).where(Property.tenant_id == current_user.tenant_id).order_by(Property.name)
+    )
     return [_property_dict(p) for p in result.scalars()]
 
 
 @router.post("/properties")
-async def create_property(data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def create_property(
+    data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     p = Property(
         tenant_id=current_user.tenant_id,
         name=data.get("name", ""),
@@ -106,8 +111,12 @@ async def create_property(data: dict, db: AsyncSession = Depends(get_db), curren
 
 
 @router.get("/properties/{property_id}")
-async def get_property(property_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Property).where(Property.id == uuid.UUID(property_id), Property.tenant_id == current_user.tenant_id))
+async def get_property(
+    property_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(Property).where(Property.id == uuid.UUID(property_id), Property.tenant_id == current_user.tenant_id)
+    )
     p = result.scalar_one_or_none()
     if not p:
         raise HTTPException(404, "Property not found")
@@ -115,8 +124,12 @@ async def get_property(property_id: str, db: AsyncSession = Depends(get_db), cur
 
 
 @router.put("/properties/{property_id}")
-async def update_property(property_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Property).where(Property.id == uuid.UUID(property_id), Property.tenant_id == current_user.tenant_id))
+async def update_property(
+    property_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(Property).where(Property.id == uuid.UUID(property_id), Property.tenant_id == current_user.tenant_id)
+    )
     p = result.scalar_one_or_none()
     if not p:
         raise HTTPException(404, "Property not found")
@@ -130,6 +143,7 @@ async def update_property(property_id: str, data: dict, db: AsyncSession = Depen
 
 # ── Units ─────────────────────────────────────────────────────────────────────
 
+
 @router.get("/units")
 async def list_units(
     property_id: str | None = Query(None),
@@ -137,6 +151,7 @@ async def list_units(
     current_user: User = Depends(get_current_user),
 ):
     from sqlalchemy.orm import selectinload
+
     q = select(Unit).where(Unit.tenant_id == current_user.tenant_id).options(selectinload(Unit.property))
     if property_id:
         q = q.where(Unit.property_id == uuid.UUID(property_id))
@@ -165,8 +180,12 @@ async def create_unit(data: dict, db: AsyncSession = Depends(get_db), current_us
 
 
 @router.put("/units/{unit_id}")
-async def update_unit(unit_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Unit).where(Unit.id == uuid.UUID(unit_id), Unit.tenant_id == current_user.tenant_id))
+async def update_unit(
+    unit_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(Unit).where(Unit.id == uuid.UUID(unit_id), Unit.tenant_id == current_user.tenant_id)
+    )
     u = result.scalar_one_or_none()
     if not u:
         raise HTTPException(404, "Unit not found")
@@ -180,14 +199,19 @@ async def update_unit(unit_id: str, data: dict, db: AsyncSession = Depends(get_d
 
 # ── Bookings ──────────────────────────────────────────────────────────────────
 
+
 @router.get("/bookings")
 async def list_bookings(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Booking).where(Booking.tenant_id == current_user.tenant_id).order_by(Booking.created_at.desc()))
+    result = await db.execute(
+        select(Booking).where(Booking.tenant_id == current_user.tenant_id).order_by(Booking.created_at.desc())
+    )
     return [_booking_dict(b) for b in result.scalars()]
 
 
 @router.post("/bookings")
-async def create_booking(data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def create_booking(
+    data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     unit_id = uuid.UUID(data["unit_id"])
     # Get unit info
     unit_result = await db.execute(select(Unit).where(Unit.id == unit_id))
@@ -230,8 +254,12 @@ async def create_booking(data: dict, db: AsyncSession = Depends(get_db), current
 
 
 @router.get("/bookings/{booking_id}")
-async def get_booking(booking_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Booking).where(Booking.id == uuid.UUID(booking_id), Booking.tenant_id == current_user.tenant_id))
+async def get_booking(
+    booking_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(Booking).where(Booking.id == uuid.UUID(booking_id), Booking.tenant_id == current_user.tenant_id)
+    )
     b = result.scalar_one_or_none()
     if not b:
         raise HTTPException(404, "Booking not found")
@@ -239,12 +267,24 @@ async def get_booking(booking_id: str, db: AsyncSession = Depends(get_db), curre
 
 
 @router.put("/bookings/{booking_id}")
-async def update_booking(booking_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Booking).where(Booking.id == uuid.UUID(booking_id), Booking.tenant_id == current_user.tenant_id))
+async def update_booking(
+    booking_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(Booking).where(Booking.id == uuid.UUID(booking_id), Booking.tenant_id == current_user.tenant_id)
+    )
     b = result.scalar_one_or_none()
     if not b:
         raise HTTPException(404, "Booking not found")
-    for field in ["customer_name", "customer_phone", "customer_cnic", "status", "notes", "paid_amount", "remaining_amount"]:
+    for field in [
+        "customer_name",
+        "customer_phone",
+        "customer_cnic",
+        "status",
+        "notes",
+        "paid_amount",
+        "remaining_amount",
+    ]:
         if field in data:
             setattr(b, field, data[field])
     await db.commit()
@@ -254,18 +294,26 @@ async def update_booking(booking_id: str, data: dict, db: AsyncSession = Depends
 
 # ── Installments ──────────────────────────────────────────────────────────────
 
+
 @router.get("/bookings/{booking_id}/installments")
-async def list_installments(booking_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def list_installments(
+    booking_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     result = await db.execute(
-        select(Installment).where(Installment.booking_id == uuid.UUID(booking_id))
+        select(Installment)
+        .where(Installment.booking_id == uuid.UUID(booking_id))
         .order_by(Installment.installment_number)
     )
     return [_installment_dict(i) for i in result.scalars()]
 
 
 @router.post("/bookings/{booking_id}/installments/generate")
-async def generate_installments(booking_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Booking).where(Booking.id == uuid.UUID(booking_id), Booking.tenant_id == current_user.tenant_id))
+async def generate_installments(
+    booking_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    result = await db.execute(
+        select(Booking).where(Booking.id == uuid.UUID(booking_id), Booking.tenant_id == current_user.tenant_id)
+    )
     b = result.scalar_one_or_none()
     if not b:
         raise HTTPException(404, "Booking not found")
@@ -297,7 +345,9 @@ async def generate_installments(booking_id: str, db: AsyncSession = Depends(get_
 
 
 @router.put("/installments/{installment_id}/pay")
-async def pay_installment(installment_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def pay_installment(
+    installment_id: str, data: dict, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     result = await db.execute(select(Installment).where(Installment.id == uuid.UUID(installment_id)))
     inst = result.scalar_one_or_none()
     if not inst:
@@ -325,18 +375,29 @@ async def pay_installment(installment_id: str, data: dict, db: AsyncSession = De
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/dashboard")
 async def re_dashboard(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     today = date.today()
     first_of_month = today.replace(day=1)
 
-    total_units_result = await db.execute(select(func.count()).select_from(Unit).where(Unit.tenant_id == current_user.tenant_id))
+    total_units_result = await db.execute(
+        select(func.count()).select_from(Unit).where(Unit.tenant_id == current_user.tenant_id)
+    )
     total_units = total_units_result.scalar() or 0
 
-    available_result = await db.execute(select(func.count()).select_from(Unit).where(Unit.tenant_id == current_user.tenant_id, Unit.status == "available"))
+    available_result = await db.execute(
+        select(func.count())
+        .select_from(Unit)
+        .where(Unit.tenant_id == current_user.tenant_id, Unit.status == "available")
+    )
     available_units = available_result.scalar() or 0
 
-    booked_result = await db.execute(select(func.count()).select_from(Unit).where(Unit.tenant_id == current_user.tenant_id, Unit.status.in_(["booked", "sold"])))
+    booked_result = await db.execute(
+        select(func.count())
+        .select_from(Unit)
+        .where(Unit.tenant_id == current_user.tenant_id, Unit.status.in_(["booked", "sold"]))
+    )
     booked_units = booked_result.scalar() or 0
 
     monthly_collection_result = await db.execute(
@@ -348,16 +409,16 @@ async def re_dashboard(db: AsyncSession = Depends(get_db), current_user: User = 
     monthly_collection = float(monthly_collection_result.scalar() or 0)
 
     overdue_result = await db.execute(
-        select(func.count()).select_from(Installment).where(
+        select(func.count())
+        .select_from(Installment)
+        .where(
             Installment.status == "overdue",
         )
     )
     overdue_count = overdue_result.scalar() or 0
 
     # Also auto-mark overdue
-    await db.execute(
-        select(Installment).where(Installment.due_date < today, Installment.status == "pending")
-    )
+    await db.execute(select(Installment).where(Installment.due_date < today, Installment.status == "pending"))
 
     return {
         "total_units": total_units,

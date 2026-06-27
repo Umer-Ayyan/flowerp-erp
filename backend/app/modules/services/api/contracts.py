@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
 from typing import Optional
@@ -8,7 +8,7 @@ from datetime import datetime, timezone, date
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
-from app.modules.services.models.services import ServiceContract, ContractStatus
+from app.modules.services.models.services import ServiceContract
 
 router = APIRouter()
 
@@ -46,7 +46,9 @@ def _contract_dict(c: ServiceContract) -> dict:
 
 
 async def _next_no(org_id, db) -> str:
-    count = await db.scalar(select(func.count()).where(ServiceContract.organization_id == org_id, ServiceContract.deleted_at.is_(None)))
+    count = await db.scalar(
+        select(func.count()).where(ServiceContract.organization_id == org_id, ServiceContract.deleted_at.is_(None))
+    )
     return f"SC-{(count or 0) + 1:04d}"
 
 
@@ -65,11 +67,13 @@ async def list_contracts(
         ServiceContract.deleted_at.is_(None),
     )
     if search:
-        q = q.where(or_(
-            ServiceContract.customer_name.ilike(f"%{search}%"),
-            ServiceContract.title.ilike(f"%{search}%"),
-            ServiceContract.contract_no.ilike(f"%{search}%"),
-        ))
+        q = q.where(
+            or_(
+                ServiceContract.customer_name.ilike(f"%{search}%"),
+                ServiceContract.title.ilike(f"%{search}%"),
+                ServiceContract.contract_no.ilike(f"%{search}%"),
+            )
+        )
     if status:
         q = q.where(ServiceContract.status == status)
     if contract_type:
@@ -80,12 +84,32 @@ async def list_contracts(
 
 
 @router.post("")
-async def create_contract(data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    allowed = ["customer_name", "customer_phone", "customer_email", "customer_address",
-               "contract_type", "status", "title", "description", "scope_of_work",
-               "start_date", "end_date", "value", "billing_cycle", "payment_terms",
-               "covered_items", "inclusions", "exclusions", "visits_per_year",
-               "response_time_hours", "assigned_team", "notes"]
+async def create_contract(
+    data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
+    allowed = [
+        "customer_name",
+        "customer_phone",
+        "customer_email",
+        "customer_address",
+        "contract_type",
+        "status",
+        "title",
+        "description",
+        "scope_of_work",
+        "start_date",
+        "end_date",
+        "value",
+        "billing_cycle",
+        "payment_terms",
+        "covered_items",
+        "inclusions",
+        "exclusions",
+        "visits_per_year",
+        "response_time_hours",
+        "assigned_team",
+        "notes",
+    ]
     kwargs = {k: v for k, v in data.items() if k in allowed}
     for dk in ("start_date", "end_date"):
         if kwargs.get(dk):
@@ -107,7 +131,9 @@ async def get_contract(cid: str, current_user: User = Depends(get_current_user),
 
 
 @router.put("/{cid}")
-async def update_contract(cid: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def update_contract(
+    cid: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     c = await db.get(ServiceContract, uuid.UUID(cid))
     if not c or c.organization_id != current_user.organization_id or c.deleted_at:
         raise HTTPException(404)

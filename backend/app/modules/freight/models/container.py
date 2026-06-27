@@ -1,6 +1,7 @@
 """Container Management."""
+
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import String, Text, Enum as SAEnum, Numeric, DateTime, ForeignKey, Integer, Boolean
+from sqlalchemy import String, Text, Enum as SAEnum, Numeric, DateTime, ForeignKey, Integer
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime
 import uuid
@@ -10,36 +11,40 @@ from app.core.database import BaseModel
 
 
 class ContainerType(str, enum.Enum):
-    DRY_20    = "20GP"
-    DRY_40    = "40GP"
-    HC_40     = "40HC"
-    HC_45     = "45HC"
+    DRY_20 = "20GP"
+    DRY_40 = "40GP"
+    HC_40 = "40HC"
+    HC_45 = "45HC"
     REEFER_20 = "20RF"
     REEFER_40 = "40RF"
-    OPEN_TOP  = "OT"
+    OPEN_TOP = "OT"
     FLAT_RACK = "FR"
-    TANK      = "TK"
+    TANK = "TK"
 
 
 class ContainerStatus(str, enum.Enum):
-    EMPTY      = "empty"
-    LOADED     = "loaded"
+    EMPTY = "empty"
+    LOADED = "loaded"
     IN_TRANSIT = "in_transit"
-    AT_PORT    = "at_port"
+    AT_PORT = "at_port"
     AT_CUSTOMS = "at_customs"
-    DELIVERED  = "delivered"
-    RETURNED   = "returned"
+    DELIVERED = "delivered"
+    RETURNED = "returned"
 
 
 class Container(BaseModel):
     __tablename__ = "containers"
 
-    organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True
+    )
 
     container_no: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     seal_no: Mapped[str | None] = mapped_column(String(30))
     container_type: Mapped[ContainerType] = mapped_column(SAEnum(ContainerType, native_enum=False), nullable=False)
-    status: Mapped[ContainerStatus] = mapped_column(SAEnum(ContainerStatus, native_enum=False), default=ContainerStatus.EMPTY)
+    status: Mapped[ContainerStatus] = mapped_column(
+        SAEnum(ContainerStatus, native_enum=False), default=ContainerStatus.EMPTY
+    )
 
     # Linked shipment
     shipment_ref: Mapped[str | None] = mapped_column(String(50))

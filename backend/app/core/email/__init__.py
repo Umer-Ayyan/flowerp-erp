@@ -1,4 +1,5 @@
 """Email service — uses Resend API (resend.com) or logs to console if not configured."""
+
 import logging
 import httpx
 from app.core.config import settings
@@ -70,6 +71,7 @@ def _cta_button(label: str, url: str) -> str:
 
 # ── Billing email templates ────────────────────────────────────────────────────
 
+
 def payment_submitted_admin(
     org_name: str, plan: str, amount: float, method: str, tx_id: str, review_url: str
 ) -> tuple[str, str]:
@@ -110,7 +112,9 @@ def payment_approved_user(user_name: str, plan: str, days: int) -> tuple[str, st
       </p>
       <p style="text-align:center;margin:0 0 8px;">{_cta_button("Open FlowERP →", "https://flowerp.suvora.tech")}</p>
     """
-    header = '<p style="color:#e2e8f0;font-size:16px;font-weight:700;margin:0 0 16px;">Your subscription is now active!</p>'
+    header = (
+        '<p style="color:#e2e8f0;font-size:16px;font-weight:700;margin:0 0 16px;">Your subscription is now active!</p>'
+    )
     footer = '<p style="color:#64748b;font-size:11px;text-align:center;margin:0;">Need help? WhatsApp: <a href="https://wa.me/923021234790" style="color:#7c3aed;">0302-1234790</a></p>'
     html = _base_layout(header, body, footer)
     return subject, html
@@ -138,6 +142,7 @@ def payment_rejected_user(user_name: str, plan: str, reason: str) -> tuple[str, 
 
 
 # ── OTP / auth templates ───────────────────────────────────────────────────────
+
 
 def _otp_box_html(otp: str, name: str, title: str, subtitle: str) -> str:
     return f"""<!DOCTYPE html>
@@ -172,7 +177,8 @@ def _otp_box_html(otp: str, name: str, title: str, subtitle: str) -> str:
 
 def otp_email_html(otp: str, name: str) -> str:
     return _otp_box_html(
-        otp, name,
+        otp,
+        name,
         title="Verification Code",
         subtitle="Use the code below to verify your email and complete registration.",
     )
@@ -180,7 +186,8 @@ def otp_email_html(otp: str, name: str) -> str:
 
 def reset_password_email_html(otp: str, name: str) -> str:
     return _otp_box_html(
-        otp, name,
+        otp,
+        name,
         title="Password Reset Code",
         subtitle="Use the code below to reset your FlowERP password.",
     )

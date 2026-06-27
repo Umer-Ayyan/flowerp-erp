@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Integer, Boolean, ForeignKey, Date
+from sqlalchemy import String, Text, Float, Integer, ForeignKey, Date
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import date
 import uuid
@@ -11,7 +11,9 @@ class Property(TenantModel):
     __tablename__ = "re_properties"
 
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    property_type: Mapped[str] = mapped_column(String(50), default="residential")  # residential/commercial/plot/apartment
+    property_type: Mapped[str] = mapped_column(
+        String(50), default="residential"
+    )  # residential/commercial/plot/apartment
     location: Mapped[str | None] = mapped_column(String(500))
     city: Mapped[str | None] = mapped_column(String(100))
     total_units: Mapped[int] = mapped_column(Integer, default=0)
@@ -58,7 +60,9 @@ class Booking(TenantModel):
     notes: Mapped[str | None] = mapped_column(Text)
 
     unit: Mapped["Unit"] = relationship("Unit", back_populates="bookings")
-    installments: Mapped[list["Installment"]] = relationship("Installment", back_populates="booking", cascade="all, delete-orphan")
+    installments: Mapped[list["Installment"]] = relationship(
+        "Installment", back_populates="booking", cascade="all, delete-orphan"
+    )
 
 
 class Installment(TenantModel):

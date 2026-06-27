@@ -9,9 +9,9 @@ from app.core.database import TenantModel
 
 
 class PriceType(str, enum.Enum):
-    FIXED = "fixed"          # Fixed price
-    DISCOUNT = "discount"    # % off list price
-    FORMULA = "formula"      # cost + margin%
+    FIXED = "fixed"  # Fixed price
+    DISCOUNT = "discount"  # % off list price
+    FORMULA = "formula"  # cost + margin%
 
 
 class PriceList(TenantModel):

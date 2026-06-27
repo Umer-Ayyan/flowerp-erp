@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional, TYPE_CHECKING, Any
+from typing import Optional, Any
 
 
 class LoginRequest(BaseModel):

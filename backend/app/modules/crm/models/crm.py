@@ -86,8 +86,12 @@ class CRMContact(TenantModel):
     mobile: Mapped[str | None] = mapped_column(String(30))
     position: Mapped[str | None] = mapped_column(String(100))
     department: Mapped[str | None] = mapped_column(String(100))
-    company_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("crm_companies.id"), nullable=True)
-    contact_type: Mapped[ContactType] = mapped_column(SAEnum(ContactType, native_enum=False), default=ContactType.PROSPECT)
+    company_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crm_companies.id"), nullable=True
+    )
+    contact_type: Mapped[ContactType] = mapped_column(
+        SAEnum(ContactType, native_enum=False), default=ContactType.PROSPECT
+    )
     linkedin: Mapped[str | None] = mapped_column(String(255))
     notes: Mapped[str | None] = mapped_column(Text)
     is_primary: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -95,7 +99,9 @@ class CRMContact(TenantModel):
 
     company: Mapped["CRMCompany | None"] = relationship("CRMCompany", back_populates="contacts")
     leads: Mapped[list["Lead"]] = relationship("Lead", back_populates="contact")
-    activities: Mapped[list["CRMActivity"]] = relationship("CRMActivity", back_populates="contact", foreign_keys="[CRMActivity.contact_id]")
+    activities: Mapped[list["CRMActivity"]] = relationship(
+        "CRMActivity", back_populates="contact", foreign_keys="[CRMActivity.contact_id]"
+    )
 
     @property
     def full_name(self) -> str:
@@ -116,8 +122,12 @@ class Lead(TenantModel):
     phone: Mapped[str | None] = mapped_column(String(30))
 
     # Linked records
-    company_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("crm_companies.id"), nullable=True)
-    contact_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("crm_contacts.id"), nullable=True)
+    company_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crm_companies.id"), nullable=True
+    )
+    contact_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crm_contacts.id"), nullable=True
+    )
     assigned_to_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
 
     # Pipeline
@@ -140,7 +150,9 @@ class Lead(TenantModel):
 
     company: Mapped["CRMCompany | None"] = relationship("CRMCompany", back_populates="leads")
     contact: Mapped["CRMContact | None"] = relationship("CRMContact", back_populates="leads")
-    activities: Mapped[list["CRMActivity"]] = relationship("CRMActivity", back_populates="lead", foreign_keys="[CRMActivity.lead_id]")
+    activities: Mapped[list["CRMActivity"]] = relationship(
+        "CRMActivity", back_populates="lead", foreign_keys="[CRMActivity.lead_id]"
+    )
 
 
 # ── Activity / Task ──────────────────────────────────────────────────────────────
@@ -148,11 +160,17 @@ class CRMActivity(TenantModel):
     __tablename__ = "crm_activities"
 
     lead_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("leads.id"), nullable=True)
-    contact_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("crm_contacts.id"), nullable=True)
+    contact_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("crm_contacts.id"), nullable=True
+    )
     assigned_to_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
 
-    activity_type: Mapped[ActivityType] = mapped_column(SAEnum(ActivityType, native_enum=False), default=ActivityType.TASK)
-    status: Mapped[ActivityStatus] = mapped_column(SAEnum(ActivityStatus, native_enum=False), default=ActivityStatus.PENDING)
+    activity_type: Mapped[ActivityType] = mapped_column(
+        SAEnum(ActivityType, native_enum=False), default=ActivityType.TASK
+    )
+    status: Mapped[ActivityStatus] = mapped_column(
+        SAEnum(ActivityStatus, native_enum=False), default=ActivityStatus.PENDING
+    )
 
     subject: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
@@ -163,4 +181,6 @@ class CRMActivity(TenantModel):
     duration_minutes: Mapped[int | None] = mapped_column(Integer)
 
     lead: Mapped["Lead | None"] = relationship("Lead", back_populates="activities", foreign_keys=[lead_id])
-    contact: Mapped["CRMContact | None"] = relationship("CRMContact", back_populates="activities", foreign_keys=[contact_id])
+    contact: Mapped["CRMContact | None"] = relationship(
+        "CRMContact", back_populates="activities", foreign_keys=[contact_id]
+    )

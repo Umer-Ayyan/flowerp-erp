@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
 from sqlalchemy.orm import selectinload
@@ -9,7 +9,7 @@ from datetime import datetime, timezone, date
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
-from app.modules.services.models.services import JobCard, JobCardItem, JobCardStatus, JobPriority
+from app.modules.services.models.services import JobCard, JobCardItem
 
 router = APIRouter()
 
@@ -90,16 +90,22 @@ async def list_jobs(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    q = select(JobCard).options(selectinload(JobCard.items)).where(
-        JobCard.organization_id == current_user.organization_id,
-        JobCard.deleted_at.is_(None),
+    q = (
+        select(JobCard)
+        .options(selectinload(JobCard.items))
+        .where(
+            JobCard.organization_id == current_user.organization_id,
+            JobCard.deleted_at.is_(None),
+        )
     )
     if search:
-        q = q.where(or_(
-            JobCard.customer_name.ilike(f"%{search}%"),
-            JobCard.title.ilike(f"%{search}%"),
-            JobCard.job_no.ilike(f"%{search}%"),
-        ))
+        q = q.where(
+            or_(
+                JobCard.customer_name.ilike(f"%{search}%"),
+                JobCard.title.ilike(f"%{search}%"),
+                JobCard.job_no.ilike(f"%{search}%"),
+            )
+        )
     if status:
         q = q.where(JobCard.status == status)
     if priority:
@@ -113,10 +119,25 @@ async def list_jobs(
 
 @router.post("")
 async def create_job(data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    allowed = ["contract_id", "assigned_to_id", "status", "priority", "customer_name",
-               "customer_phone", "customer_email", "customer_address", "title",
-               "problem_description", "equipment_name", "equipment_serial", "equipment_model",
-               "reported_date", "scheduled_date", "is_billable", "notes"]
+    allowed = [
+        "contract_id",
+        "assigned_to_id",
+        "status",
+        "priority",
+        "customer_name",
+        "customer_phone",
+        "customer_email",
+        "customer_address",
+        "title",
+        "problem_description",
+        "equipment_name",
+        "equipment_serial",
+        "equipment_model",
+        "reported_date",
+        "scheduled_date",
+        "is_billable",
+        "notes",
+    ]
     kwargs = {k: v for k, v in data.items() if k in allowed}
     if kwargs.get("contract_id"):
         kwargs["contract_id"] = uuid.UUID(kwargs["contract_id"])
@@ -147,7 +168,9 @@ async def get_job(job_id: str, current_user: User = Depends(get_current_user), d
 
 
 @router.put("/{job_id}")
-async def update_job(job_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def update_job(
+    job_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     result = await db.execute(
         select(JobCard).options(selectinload(JobCard.items)).where(JobCard.id == uuid.UUID(job_id))
     )

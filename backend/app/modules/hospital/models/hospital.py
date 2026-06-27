@@ -55,9 +55,13 @@ class OPDVisit(TenantModel):
     __tablename__ = "hospital_opd_visits"
 
     visit_number: Mapped[str] = mapped_column(String(20), nullable=False)
-    patient_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"), nullable=False)
+    patient_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_patients.id"), nullable=False
+    )
     referring_doctor: Mapped[str | None] = mapped_column(String(255))
-    doctor_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_doctors.id"), nullable=True)
+    doctor_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_doctors.id"), nullable=True
+    )
     visit_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     chief_complaint: Mapped[str | None] = mapped_column(Text)
     diagnosis: Mapped[str | None] = mapped_column(Text)
@@ -75,11 +79,17 @@ class IPDAdmission(TenantModel):
     __tablename__ = "hospital_ipd_admissions"
 
     admission_number: Mapped[str] = mapped_column(String(20), nullable=False)
-    patient_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"), nullable=False)
+    patient_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_patients.id"), nullable=False
+    )
     doctor_id: Mapped[str | None] = mapped_column(String(255))
-    attending_doctor_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_doctors.id"), nullable=True)
+    attending_doctor_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_doctors.id"), nullable=True
+    )
     ward: Mapped[str | None] = mapped_column(String(100))
-    ward_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_wards.id"), nullable=True)
+    ward_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_wards.id"), nullable=True
+    )
     bed_number: Mapped[str | None] = mapped_column(String(20))
     bed_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_beds.id"), nullable=True)
     admission_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -98,7 +108,9 @@ class LabTest(TenantModel):
     __tablename__ = "hospital_lab_tests"
 
     test_number: Mapped[str] = mapped_column(String(20), nullable=False)
-    patient_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"), nullable=False)
+    patient_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_patients.id"), nullable=False
+    )
     visit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_opd_visits.id"))
     test_name: Mapped[str] = mapped_column(String(255), nullable=False)
     test_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -159,7 +171,9 @@ class Bed(TenantModel):
     bed_number: Mapped[str] = mapped_column(String(20), nullable=False)
     ward_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_wards.id"))
     status: Mapped[str] = mapped_column(String(20), default="available")
-    patient_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"), nullable=True)
+    patient_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_patients.id"), nullable=True
+    )
 
     ward: Mapped["Ward"] = relationship("Ward", back_populates="beds")
     patient: Mapped["Patient | None"] = relationship("Patient", foreign_keys=[patient_id])
@@ -185,8 +199,12 @@ class Prescription(TenantModel):
 
     prescription_number: Mapped[str] = mapped_column(String(20), nullable=False)
     patient_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"))
-    doctor_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_doctors.id"), nullable=True)
-    visit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_opd_visits.id"), nullable=True)
+    doctor_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_doctors.id"), nullable=True
+    )
+    visit_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_opd_visits.id"), nullable=True
+    )
     prescribed_date: Mapped[date | None] = mapped_column(Date)
     notes: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(20), default="active")
@@ -200,7 +218,9 @@ class PrescriptionItem(TenantModel):
     __tablename__ = "hospital_prescription_items"
 
     prescription_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_prescriptions.id"))
-    medicine_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_pharmacy.id"), nullable=True)
+    medicine_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_pharmacy.id"), nullable=True
+    )
     medicine_name: Mapped[str] = mapped_column(String(255), nullable=False)
     dosage: Mapped[str | None] = mapped_column(String(100))
     duration: Mapped[str | None] = mapped_column(String(50))
@@ -216,7 +236,9 @@ class Bill(TenantModel):
 
     bill_number: Mapped[str] = mapped_column(String(20), nullable=False)
     patient_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"))
-    admission_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_ipd_admissions.id"), nullable=True)
+    admission_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_ipd_admissions.id"), nullable=True
+    )
     bill_date: Mapped[date | None] = mapped_column(Date)
     subtotal: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
     discount: Mapped[float] = mapped_column(Numeric(14, 2), default=0)
@@ -250,7 +272,9 @@ class Vitals(TenantModel):
     __tablename__ = "hospital_vitals"
 
     patient_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"))
-    admission_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_ipd_admissions.id"), nullable=True)
+    admission_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("hospital_ipd_admissions.id"), nullable=True
+    )
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     blood_pressure: Mapped[str | None] = mapped_column(String(20))
     pulse: Mapped[int | None] = mapped_column(Integer)

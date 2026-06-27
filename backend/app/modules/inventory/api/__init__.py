@@ -20,6 +20,7 @@ from app.modules.auth.models.user import User
 from app.modules.inventory.schemas.stock import StockAdjustmentCreate, StockTransferCreate
 from app.modules.inventory.services.stock_service import StockService
 
+
 @router.get("/adjustments")
 async def list_adjustments_alias(
     limit: int = Query(50, le=200),
@@ -28,6 +29,7 @@ async def list_adjustments_alias(
 ):
     from sqlalchemy import select
     from app.modules.inventory.models.stock import StockAdjustment
+
     result = await db.execute(
         select(StockAdjustment)
         .where(StockAdjustment.organization_id == current_user.organization_id)
@@ -35,7 +37,20 @@ async def list_adjustments_alias(
         .limit(limit)
     )
     items = result.scalars().all()
-    return {"items": [{"id": str(i.id), "number": i.number, "adjustment_date": str(i.adjustment_date), "reason": i.reason, "notes": i.notes, "status": i.status} for i in items], "total": len(items)}
+    return {
+        "items": [
+            {
+                "id": str(i.id),
+                "number": i.number,
+                "adjustment_date": str(i.adjustment_date),
+                "reason": i.reason,
+                "notes": i.notes,
+                "status": i.status,
+            }
+            for i in items
+        ],
+        "total": len(items),
+    }
 
 
 @router.post("/adjustments", status_code=201)
@@ -57,6 +72,7 @@ async def list_transfers_alias(
 ):
     from sqlalchemy import select
     from app.modules.inventory.models.stock import StockTransfer
+
     result = await db.execute(
         select(StockTransfer)
         .where(StockTransfer.organization_id == current_user.organization_id)
@@ -64,7 +80,21 @@ async def list_transfers_alias(
         .limit(limit)
     )
     items = result.scalars().all()
-    return {"items": [{"id": str(i.id), "number": i.number, "from_warehouse_id": str(i.from_warehouse_id), "to_warehouse_id": str(i.to_warehouse_id), "status": i.status, "notes": i.notes, "created_at": str(i.created_at)} for i in items], "total": len(items)}
+    return {
+        "items": [
+            {
+                "id": str(i.id),
+                "number": i.number,
+                "from_warehouse_id": str(i.from_warehouse_id),
+                "to_warehouse_id": str(i.to_warehouse_id),
+                "status": i.status,
+                "notes": i.notes,
+                "created_at": str(i.created_at),
+            }
+            for i in items
+        ],
+        "total": len(items),
+    }
 
 
 @router.get("/uom")
@@ -74,19 +104,30 @@ async def list_uom(
 ):
     from sqlalchemy import select
     from app.modules.inventory.models.product import UnitOfMeasure
+
     result = await db.execute(
         select(UnitOfMeasure)
-        .where(UnitOfMeasure.organization_id == current_user.organization_id, UnitOfMeasure.is_deleted == False)
+        .where(UnitOfMeasure.organization_id == current_user.organization_id, not UnitOfMeasure.is_deleted)
         .order_by(UnitOfMeasure.name)
     )
     items = result.scalars().all()
     if not items:
-        defaults = [("Piece", "PCS", "count"), ("Kilogram", "KG", "weight"), ("Liter", "LTR", "volume"), ("Box", "BOX", "count"), ("Carton", "CTN", "count")]
+        defaults = [
+            ("Piece", "PCS", "count"),
+            ("Kilogram", "KG", "weight"),
+            ("Liter", "LTR", "volume"),
+            ("Box", "BOX", "count"),
+            ("Carton", "CTN", "count"),
+        ]
         for name, abbr, cat in defaults:
-            uom = UnitOfMeasure(organization_id=current_user.organization_id, name=name, abbreviation=abbr, category=cat)
+            uom = UnitOfMeasure(
+                organization_id=current_user.organization_id, name=name, abbreviation=abbr, category=cat
+            )
             db.add(uom)
         await db.commit()
-        result2 = await db.execute(select(UnitOfMeasure).where(UnitOfMeasure.organization_id == current_user.organization_id))
+        result2 = await db.execute(
+            select(UnitOfMeasure).where(UnitOfMeasure.organization_id == current_user.organization_id)
+        )
         items = result2.scalars().all()
     return {"items": [{"id": str(i.id), "name": i.name, "abbreviation": i.abbreviation} for i in items]}
 
@@ -99,7 +140,12 @@ async def create_transfer_alias(
 ):
     from app.modules.inventory.models.stock import StockTransfer, StockTransferItem, TransferStatus
     from sqlalchemy import func, select
-    result = await db.execute(select(func.count()).select_from(StockTransfer).where(StockTransfer.organization_id == current_user.organization_id))
+
+    result = await db.execute(
+        select(func.count())
+        .select_from(StockTransfer)
+        .where(StockTransfer.organization_id == current_user.organization_id)
+    )
     count = result.scalar() or 0
     transfer = StockTransfer(
         organization_id=current_user.organization_id,
@@ -113,12 +159,14 @@ async def create_transfer_alias(
     db.add(transfer)
     await db.flush()
     for item in data.items:
-        db.add(StockTransferItem(
-            organization_id=current_user.organization_id,
-            transfer_id=transfer.id,
-            product_id=item.product_id,
-            quantity_requested=item.quantity_requested,
-        ))
+        db.add(
+            StockTransferItem(
+                organization_id=current_user.organization_id,
+                transfer_id=transfer.id,
+                product_id=item.product_id,
+                quantity_requested=item.quantity_requested,
+            )
+        )
     await db.commit()
     await db.refresh(transfer)
     return {"id": str(transfer.id), "number": transfer.number}

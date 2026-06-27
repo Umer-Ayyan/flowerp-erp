@@ -7,7 +7,9 @@ from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.manufacturing.models.manufacturing import (
-    WorkOrder, WorkOrderStatus, WorkOrderMaterial, ManufacturingQualityCheck as QualityCheck, BillOfMaterials
+    WorkOrder,
+    WorkOrderStatus,
+    ManufacturingQualityCheck as QualityCheck,
 )
 
 router = APIRouter()
@@ -25,7 +27,7 @@ async def manufacturing_summary(
     # Work order counts by status
     wo_q = await db.execute(
         select(WorkOrder.status, func.count().label("cnt"))
-        .where(WorkOrder.organization_id == org_id, WorkOrder.is_deleted == False)
+        .where(WorkOrder.organization_id == org_id, not WorkOrder.is_deleted)
         .group_by(WorkOrder.status)
     )
     wo_by_status = {row.status: row.cnt for row in wo_q}
@@ -37,11 +39,12 @@ async def manufacturing_summary(
             func.sum(WorkOrder.planned_qty).label("planned"),
             func.sum(WorkOrder.produced_qty).label("produced"),
             func.sum(WorkOrder.rejected_qty).label("rejected"),
-            func.sum(WorkOrder.total_material_cost + WorkOrder.machine_cost + WorkOrder.labour_cost + WorkOrder.overhead_cost).label("total_cost"),
-        )
-        .where(
+            func.sum(
+                WorkOrder.total_material_cost + WorkOrder.machine_cost + WorkOrder.labour_cost + WorkOrder.overhead_cost
+            ).label("total_cost"),
+        ).where(
             WorkOrder.organization_id == org_id,
-            WorkOrder.is_deleted == False,
+            not WorkOrder.is_deleted,
             WorkOrder.created_at >= since,
         )
     )
@@ -50,12 +53,13 @@ async def manufacturing_summary(
     # QC stats
     qc_q = await db.execute(
         select(
-            QualityCheck.status, func.count().label("cnt"),
+            QualityCheck.status,
+            func.count().label("cnt"),
             func.sum(QualityCheck.checked_qty).label("checked"),
             func.sum(QualityCheck.passed_qty).label("passed"),
             func.sum(QualityCheck.failed_qty).label("failed"),
         )
-        .where(QualityCheck.organization_id == org_id, QualityCheck.is_deleted == False)
+        .where(QualityCheck.organization_id == org_id, not QualityCheck.is_deleted)
         .group_by(QualityCheck.status)
     )
     qc_by_status = {}
@@ -74,11 +78,13 @@ async def manufacturing_summary(
             WorkOrder.product_name,
             func.sum(WorkOrder.produced_qty).label("produced"),
             func.count().label("wo_count"),
-            func.sum(WorkOrder.total_material_cost + WorkOrder.machine_cost + WorkOrder.labour_cost + WorkOrder.overhead_cost).label("total_cost"),
+            func.sum(
+                WorkOrder.total_material_cost + WorkOrder.machine_cost + WorkOrder.labour_cost + WorkOrder.overhead_cost
+            ).label("total_cost"),
         )
         .where(
             WorkOrder.organization_id == org_id,
-            WorkOrder.is_deleted == False,
+            not WorkOrder.is_deleted,
             WorkOrder.status == WorkOrderStatus.COMPLETED,
         )
         .group_by(WorkOrder.product_name)
@@ -99,18 +105,20 @@ async def manufacturing_summary(
     # Monthly production trend (last 6 months)
     trend_q = await db.execute(
         select(
-            func.date_trunc('month', WorkOrder.created_at).label("month"),
+            func.date_trunc("month", WorkOrder.created_at).label("month"),
             func.count().label("wo_count"),
             func.sum(WorkOrder.produced_qty).label("produced"),
-            func.sum(WorkOrder.total_material_cost + WorkOrder.machine_cost + WorkOrder.labour_cost + WorkOrder.overhead_cost).label("cost"),
+            func.sum(
+                WorkOrder.total_material_cost + WorkOrder.machine_cost + WorkOrder.labour_cost + WorkOrder.overhead_cost
+            ).label("cost"),
         )
         .where(
             WorkOrder.organization_id == org_id,
-            WorkOrder.is_deleted == False,
+            not WorkOrder.is_deleted,
             WorkOrder.created_at >= datetime.now(timezone.utc) - timedelta(days=180),
         )
-        .group_by(func.date_trunc('month', WorkOrder.created_at))
-        .order_by(func.date_trunc('month', WorkOrder.created_at))
+        .group_by(func.date_trunc("month", WorkOrder.created_at))
+        .order_by(func.date_trunc("month", WorkOrder.created_at))
     )
     trend = [
         {
@@ -156,7 +164,7 @@ async def cost_analysis(
         select(WorkOrder)
         .where(
             WorkOrder.organization_id == org_id,
-            WorkOrder.is_deleted == False,
+            not WorkOrder.is_deleted,
             WorkOrder.status == WorkOrderStatus.COMPLETED,
         )
         .order_by(WorkOrder.actual_end.desc())
@@ -171,18 +179,20 @@ async def cost_analysis(
         mat_cost = sum(float(m.consumed_qty or m.required_qty) * float(m.unit_cost or 0) for m in wo.material_lines)
         total = mat_cost + float(wo.machine_cost or 0) + float(wo.labour_cost or 0) + float(wo.overhead_cost or 0)
         produced = float(wo.produced_qty or 0)
-        result.append({
-            "wo_no": wo.wo_no,
-            "product_name": wo.product_name,
-            "produced_qty": produced,
-            "unit": wo.unit,
-            "material_cost": round(mat_cost, 2),
-            "machine_cost": round(float(wo.machine_cost or 0), 2),
-            "labour_cost": round(float(wo.labour_cost or 0), 2),
-            "overhead_cost": round(float(wo.overhead_cost or 0), 2),
-            "total_cost": round(total, 2),
-            "cost_per_unit": round(total / produced, 2) if produced > 0 else 0,
-            "completed_at": wo.actual_end.isoformat() if wo.actual_end else None,
-        })
+        result.append(
+            {
+                "wo_no": wo.wo_no,
+                "product_name": wo.product_name,
+                "produced_qty": produced,
+                "unit": wo.unit,
+                "material_cost": round(mat_cost, 2),
+                "machine_cost": round(float(wo.machine_cost or 0), 2),
+                "labour_cost": round(float(wo.labour_cost or 0), 2),
+                "overhead_cost": round(float(wo.overhead_cost or 0), 2),
+                "total_cost": round(total, 2),
+                "cost_per_unit": round(total / produced, 2) if produced > 0 else 0,
+                "completed_at": wo.actual_end.isoformat() if wo.actual_end else None,
+            }
+        )
 
     return result

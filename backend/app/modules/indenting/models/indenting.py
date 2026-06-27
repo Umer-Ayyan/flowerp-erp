@@ -2,10 +2,11 @@
 Indenting / Commission Agent Module Models
 Handles: Principals, Indent Orders, Commission tracking, Buyer-Seller billing
 """
+
 import uuid
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
-from sqlalchemy import String, Text, Numeric, Date, DateTime, ForeignKey, Integer, Boolean
+from sqlalchemy import String, Text, Numeric, Date, ForeignKey, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base, TenantModel, SoftDeleteMixin
@@ -30,6 +31,7 @@ class CommissionStatus(str, enum.Enum):
 
 class Principal(TenantModel, SoftDeleteMixin):
     """Foreign principal / supplier that the agent represents."""
+
     __tablename__ = "indent_principals"
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
@@ -48,6 +50,7 @@ class Principal(TenantModel, SoftDeleteMixin):
 
 class IndentOrder(TenantModel, SoftDeleteMixin):
     """An indent placed by a local buyer for goods from a principal."""
+
     __tablename__ = "indent_orders"
 
     indent_number: Mapped[str] = mapped_column(String(50), nullable=False)
@@ -61,9 +64,7 @@ class IndentOrder(TenantModel, SoftDeleteMixin):
     expected_shipment: Mapped[date | None] = mapped_column(Date)
     actual_shipment: Mapped[date | None] = mapped_column(Date)
 
-    status: Mapped[IndentStatus] = mapped_column(
-        SAEnum(IndentStatus, native_enum=False), default=IndentStatus.DRAFT
-    )
+    status: Mapped[IndentStatus] = mapped_column(SAEnum(IndentStatus, native_enum=False), default=IndentStatus.DRAFT)
 
     currency: Mapped[str] = mapped_column(String(10), default="USD")
     exchange_rate: Mapped[Decimal] = mapped_column(Numeric(10, 4), default=Decimal("1.0000"))
@@ -86,6 +87,7 @@ class IndentOrder(TenantModel, SoftDeleteMixin):
 
 class IndentItem(Base):
     """Line item in an indent order."""
+
     __tablename__ = "indent_items"
 
     id: Mapped[uuid.UUID] = mapped_column(default=uuid.uuid4, primary_key=True)

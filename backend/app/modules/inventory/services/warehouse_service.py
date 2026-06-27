@@ -17,7 +17,7 @@ class WarehouseService:
             select(Warehouse).where(
                 Warehouse.code == data.code,
                 Warehouse.organization_id == self.org_id,
-                Warehouse.is_deleted == False,
+                not Warehouse.is_deleted,
             )
         )
         if existing.scalar_one_or_none():
@@ -27,8 +27,8 @@ class WarehouseService:
             result = await self.db.execute(
                 select(Warehouse).where(
                     Warehouse.organization_id == self.org_id,
-                    Warehouse.is_default == True,
-                    Warehouse.is_deleted == False,
+                    Warehouse.is_default,
+                    not Warehouse.is_deleted,
                 )
             )
             for w in result.scalars().all():
@@ -45,7 +45,7 @@ class WarehouseService:
             select(Warehouse).where(
                 Warehouse.id == warehouse_id,
                 Warehouse.organization_id == self.org_id,
-                Warehouse.is_deleted == False,
+                not Warehouse.is_deleted,
             )
         )
         warehouse = result.scalar_one_or_none()
@@ -57,7 +57,7 @@ class WarehouseService:
         result = await self.db.execute(
             select(Warehouse).where(
                 Warehouse.organization_id == self.org_id,
-                Warehouse.is_deleted == False,
+                not Warehouse.is_deleted,
             )
         )
         return result.scalars().all()

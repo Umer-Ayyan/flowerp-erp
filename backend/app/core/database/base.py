@@ -1,8 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, MappedColumn, mapped_column
-from sqlalchemy import DateTime, String, Boolean, text
+from sqlalchemy import DateTime, Boolean, text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.pool import NullPool, AsyncAdaptedQueuePool
+from sqlalchemy.pool import NullPool
 from datetime import datetime, timezone
 import uuid
 
@@ -54,9 +54,8 @@ class SoftDeleteMixin:
 
 class TenantMixin:
     """Multi-tenancy: every record belongs to an organization."""
-    organization_id: MappedColumn[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), nullable=False, index=True
-    )
+
+    organization_id: MappedColumn[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
 
 
 class BaseModel(Base, TimestampMixin, SoftDeleteMixin):
@@ -72,6 +71,7 @@ class BaseModel(Base, TimestampMixin, SoftDeleteMixin):
 
 class TenantModel(BaseModel, TenantMixin):
     """Base for all tenant-scoped models."""
+
     __abstract__ = True
 
 

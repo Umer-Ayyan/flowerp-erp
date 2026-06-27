@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Numeric, Enum as SAEnum, ForeignKey, Date, Boolean, Integer, JSON
+from sqlalchemy import String, Text, Enum as SAEnum, ForeignKey, Date, Integer, JSON
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import date
 import uuid
@@ -66,7 +66,9 @@ class DeliveryOrder(TenantModel):
     number: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
     route_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("routes.id"))
     warehouse_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("warehouses.id"), nullable=False)
-    status: Mapped[DeliveryStatus] = mapped_column(SAEnum(DeliveryStatus, native_enum=False), default=DeliveryStatus.PLANNED)
+    status: Mapped[DeliveryStatus] = mapped_column(
+        SAEnum(DeliveryStatus, native_enum=False), default=DeliveryStatus.PLANNED
+    )
     delivery_date: Mapped[date] = mapped_column(Date, nullable=False)
     driver_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     vehicle: Mapped[str | None] = mapped_column(String(100))
@@ -84,7 +86,9 @@ class DeliveryOrderItem(TenantModel):
     delivery_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("delivery_orders.id"), nullable=False)
     sales_order_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("sales_orders.id"), nullable=False)
     customer_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("customers.id"), nullable=False)
-    status: Mapped[DeliveryStatus] = mapped_column(SAEnum(DeliveryStatus, native_enum=False), default=DeliveryStatus.PLANNED)
+    status: Mapped[DeliveryStatus] = mapped_column(
+        SAEnum(DeliveryStatus, native_enum=False), default=DeliveryStatus.PLANNED
+    )
     delivery_notes: Mapped[str | None] = mapped_column(Text)
     signature_url: Mapped[str | None] = mapped_column(String(500))
     proof_photo_url: Mapped[str | None] = mapped_column(String(500))
@@ -98,4 +102,3 @@ class DeliveryOrderItem(TenantModel):
 
 
 from app.modules.sales.models.customer import Customer
-from app.modules.sales.models.order import SalesOrder

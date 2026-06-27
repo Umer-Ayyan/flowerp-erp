@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from pydantic import BaseModel
-from typing import Optional, List
+from typing import Optional
 import uuid
 
 from app.core.database import get_db
@@ -41,7 +41,7 @@ async def list_routes(
     result = await db.execute(
         select(Route).where(
             Route.organization_id == current_user.organization_id,
-            Route.is_deleted == False,
+            not Route.is_deleted,
         )
     )
     return result.scalars().all()
@@ -54,6 +54,7 @@ async def create_route(
     db: AsyncSession = Depends(get_db),
 ):
     from app.shared.utils.numbering import generate_number
+
     number = await generate_number(db, "route", current_user.organization_id, "routes")
 
     route = Route(
@@ -80,6 +81,7 @@ async def get_route(
     route = result.scalar_one_or_none()
     if not route:
         from app.shared.exceptions import NotFoundError
+
         raise NotFoundError("Route", str(route_id))
     await db.refresh(route, ["stops"])
     return route
@@ -98,6 +100,7 @@ async def update_route(
     route = result.scalar_one_or_none()
     if not route:
         from app.shared.exceptions import NotFoundError
+
         raise NotFoundError("Route", str(route_id))
     for k, v in data.model_dump(exclude_unset=True).items():
         setattr(route, k, v)

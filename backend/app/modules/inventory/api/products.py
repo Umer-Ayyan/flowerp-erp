@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 import uuid
@@ -9,8 +9,12 @@ from app.modules.auth.api.deps import require_permissions
 from app.modules.auth.models.user import User
 from app.modules.inventory.services.product_service import ProductService
 from app.modules.inventory.schemas.product import (
-    ProductCreate, ProductUpdate, ProductResponse, ProductListResponse,
-    CategoryCreate, CategoryResponse,
+    ProductCreate,
+    ProductUpdate,
+    ProductResponse,
+    ProductListResponse,
+    CategoryCreate,
+    CategoryResponse,
 )
 from app.shared.utils import PaginationParams
 

@@ -1,9 +1,9 @@
 """Demo data seeder — POST /auth/seed-demo-data"""
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from datetime import date, timedelta
-import uuid
 
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
@@ -32,7 +32,7 @@ async def seed_demo_data(
 
     # Guard: check if demo data already seeded (any customer for this org)
     existing = await db.execute(
-        select(Customer).where(Customer.organization_id == org_id, Customer.is_deleted == False).limit(1)
+        select(Customer).where(Customer.organization_id == org_id, not Customer.is_deleted).limit(1)
     )
     if existing.scalar_one_or_none():
         raise HTTPException(400, detail="Demo data has already been seeded for this organisation.")
@@ -67,10 +67,10 @@ async def seed_demo_data(
     # ── 3. Products with stock ────────────────────────────────────────────────
     products_data = [
         ("PRD-001", "Basmati Rice 25kg", 1800, 2200, 50),
-        ("PRD-002", "Vegetable Oil 5L",  520,   650, 120),
-        ("PRD-003", "Sugar 50kg Bag",    3200,  3700, 80),
-        ("PRD-004", "Wheat Flour 20kg",  1100,  1350, 60),
-        ("PRD-005", "Salt 1kg",          45,    65,   200),
+        ("PRD-002", "Vegetable Oil 5L", 520, 650, 120),
+        ("PRD-003", "Sugar 50kg Bag", 3200, 3700, 80),
+        ("PRD-004", "Wheat Flour 20kg", 1100, 1350, 60),
+        ("PRD-005", "Salt 1kg", 45, 65, 200),
     ]
     products = []
     for sku, name, cost, sale, qty in products_data:
@@ -117,9 +117,9 @@ async def seed_demo_data(
 
     # ── 4. Customers ──────────────────────────────────────────────────────────
     customers_data = [
-        ("CUST-001", "Ahmed Traders",           "03001234567", "ahmed@ahmedtraders.pk"),
-        ("CUST-002", "National Supply Co",      "03111234567", "info@nationalsupply.pk"),
-        ("CUST-003", "Al-Barakah Enterprises",  "03211234567", "contact@albarakah.pk"),
+        ("CUST-001", "Ahmed Traders", "03001234567", "ahmed@ahmedtraders.pk"),
+        ("CUST-002", "National Supply Co", "03111234567", "info@nationalsupply.pk"),
+        ("CUST-003", "Al-Barakah Enterprises", "03211234567", "contact@albarakah.pk"),
     ]
     customers = []
     for code, name, phone, email in customers_data:
@@ -184,9 +184,9 @@ async def seed_demo_data(
 
     # ── 6. Suppliers (Vendors) ────────────────────────────────────────────────
     vendors_data = [
-        ("VEN-001", "Pakistan Agri Supplies",  "042-1234567",  "info@pakagri.pk"),
-        ("VEN-002", "National Food Corporation","021-9876543",  "nfc@nfc.gov.pk"),
-        ("VEN-003", "Al-Khair Trading Co",     "03331234567",  "sales@alkhair.pk"),
+        ("VEN-001", "Pakistan Agri Supplies", "042-1234567", "info@pakagri.pk"),
+        ("VEN-002", "National Food Corporation", "021-9876543", "nfc@nfc.gov.pk"),
+        ("VEN-003", "Al-Khair Trading Co", "03331234567", "sales@alkhair.pk"),
     ]
     vendors = []
     for code, name, phone, email in vendors_data:
@@ -230,9 +230,9 @@ async def seed_demo_data(
 
     # ── 8. Students ──────────────────────────────────────────────────────────
     students_data = [
-        ("STU-001", "Ali Hassan",      "Hassan Ahmed",  "Class 5", "A", "male"),
-        ("STU-002", "Fatima Zahra",    "Zahra Malik",   "Class 6", "B", "female"),
-        ("STU-003", "Usman Farooq",    "Farooq Ahmed",  "Class 5", "A", "male"),
+        ("STU-001", "Ali Hassan", "Hassan Ahmed", "Class 5", "A", "male"),
+        ("STU-002", "Fatima Zahra", "Zahra Malik", "Class 6", "B", "female"),
+        ("STU-003", "Usman Farooq", "Farooq Ahmed", "Class 5", "A", "male"),
     ]
     students = []
     for num, name, father, cls, sec, gender in students_data:
@@ -257,7 +257,7 @@ async def seed_demo_data(
     for i, (student, month) in enumerate(zip(students[:2], ["January 2026", "February 2026"])):
         fee = FeeCollection(
             organization_id=org_id,
-            receipt_number=f"FEE-2026-{i+1:03d}",
+            receipt_number=f"FEE-2026-{i + 1:03d}",
             student_id=student.id,
             month=month,
             amount=3500,

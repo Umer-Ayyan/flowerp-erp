@@ -56,7 +56,9 @@ class DealPayment(TenantModel):
     deal_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("trading_deals.id"), nullable=False)
     payment_date: Mapped[date | None] = mapped_column(Date)
     amount: Mapped[float] = mapped_column(Float, default=0)
-    payment_type: Mapped[PaymentType] = mapped_column(SAEnum(PaymentType, native_enum=False), default=PaymentType.PARTIAL)
+    payment_type: Mapped[PaymentType] = mapped_column(
+        SAEnum(PaymentType, native_enum=False), default=PaymentType.PARTIAL
+    )
     bank_reference: Mapped[str | None] = mapped_column(String(100))
     notes: Mapped[str | None] = mapped_column(Text)
 

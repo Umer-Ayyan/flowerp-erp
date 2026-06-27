@@ -22,7 +22,19 @@ async def list_grns(
     service = GRNService(db, current_user.organization_id)
     result = await service.list(params)
     return {
-        "items": [{"id": str(g.id), "number": g.number, "status": g.status, "receipt_date": str(g.receipt_date), "vendor_id": str(g.vendor_id) if g.vendor_id else None, "warehouse_id": str(g.warehouse_id), "notes": g.notes, "created_at": str(g.created_at)} for g in result.items],
+        "items": [
+            {
+                "id": str(g.id),
+                "number": g.number,
+                "status": g.status,
+                "receipt_date": str(g.receipt_date),
+                "vendor_id": str(g.vendor_id) if g.vendor_id else None,
+                "warehouse_id": str(g.warehouse_id),
+                "notes": g.notes,
+                "created_at": str(g.created_at),
+            }
+            for g in result.items
+        ],
         "total": result.total,
         "page": result.page,
         "pages": result.total_pages,

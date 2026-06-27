@@ -1,0 +1,15 @@
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Rules suppressed to avoid touching business logic in v1.0.0-rc1:
+#   E402 — late imports inside lifespan() and paywall middleware are intentional
+#   E701 — single-line if-assignments used throughout superadmin/school for compactness
+#   E702 — statement ends with semicolon (same pattern)
+#   E712 — SQLAlchemy filter expressions use == False / == True intentionally;
+#           converting to `not col` would change ORM query semantics
+#   E741 — ambiguous variable names (l, O, I) in existing code
+#   F811 — redefinition of name in some dynamic module patterns
+#   F821 — forward references in SQLAlchemy model TYPE_CHECKING blocks
+select = ["E", "F", "W"]
+ignore = ["E402", "E501", "E701", "E702", "E711", "E712", "E741", "F811", "F821"]

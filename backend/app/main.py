@@ -37,19 +37,17 @@ async def lifespan(app: FastAPI):
     try:
         from app.core.database.base import engine
         from sqlalchemy import text
+
         async with engine.begin() as conn:
-            await conn.execute(text(
-                "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS is_demo BOOLEAN DEFAULT FALSE"
-            ))
-            await conn.execute(text(
-                "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ"
-            ))
+            await conn.execute(text("ALTER TABLE organizations ADD COLUMN IF NOT EXISTS is_demo BOOLEAN DEFAULT FALSE"))
+            await conn.execute(text("ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ"))
             # Fix default max_warehouses from 1 → 2 for trial orgs
-            await conn.execute(text(
-                "UPDATE organizations SET max_warehouses = 2 WHERE plan = 'trial' AND max_warehouses = 1"
-            ))
+            await conn.execute(
+                text("UPDATE organizations SET max_warehouses = 2 WHERE plan = 'trial' AND max_warehouses = 1")
+            )
             # Create audit_logs table if not exists
-            await conn.execute(text("""
+            await conn.execute(
+                text("""
                 CREATE TABLE IF NOT EXISTS audit_logs (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     user_id UUID,
@@ -68,28 +66,22 @@ async def lifespan(app: FastAPI):
                     is_deleted BOOLEAN DEFAULT FALSE,
                     deleted_at TIMESTAMPTZ
                 )
-            """))
-            await conn.execute(text(
-                "ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ"
-            ))
-            await conn.execute(text(
-                "CREATE INDEX IF NOT EXISTS ix_audit_logs_org_id ON audit_logs(org_id)"
-            ))
-            await conn.execute(text(
-                "CREATE INDEX IF NOT EXISTS ix_audit_logs_user_id ON audit_logs(user_id)"
-            ))
-            await conn.execute(text(
-                "CREATE INDEX IF NOT EXISTS ix_audit_logs_action ON audit_logs(action)"
-            ))
+            """)
+            )
+            await conn.execute(text("ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ"))
+            await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_audit_logs_org_id ON audit_logs(org_id)"))
+            await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_audit_logs_user_id ON audit_logs(user_id)"))
+            await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_audit_logs_action ON audit_logs(action)"))
             # ── Industry & modules columns ─────────────────────────────────
-            await conn.execute(text(
-                "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS industry VARCHAR(50) DEFAULT 'general'"
-            ))
-            await conn.execute(text(
-                "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_modules JSONB DEFAULT '[]'::jsonb"
-            ))
+            await conn.execute(
+                text("ALTER TABLE organizations ADD COLUMN IF NOT EXISTS industry VARCHAR(50) DEFAULT 'general'")
+            )
+            await conn.execute(
+                text("ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_modules JSONB DEFAULT '[]'::jsonb")
+            )
             # ── Portal Customers table ─────────────────────────────────────
-            await conn.execute(text("""
+            await conn.execute(
+                text("""
                 CREATE TABLE IF NOT EXISTS portal_customers (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -105,39 +97,49 @@ async def lifespan(app: FastAPI):
                     is_deleted BOOLEAN DEFAULT FALSE,
                     deleted_at TIMESTAMPTZ
                 )
-            """))
-            await conn.execute(text(
-                "CREATE INDEX IF NOT EXISTS ix_portal_customers_org_id ON portal_customers(organization_id)"
-            ))
-            await conn.execute(text(
-                "CREATE INDEX IF NOT EXISTS ix_portal_customers_email ON portal_customers(email)"
-            ))
+            """)
+            )
+            await conn.execute(
+                text("CREATE INDEX IF NOT EXISTS ix_portal_customers_org_id ON portal_customers(organization_id)")
+            )
+            await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_portal_customers_email ON portal_customers(email)"))
         try:
             async with engine.begin() as cx:
-                await cx.execute(text(
-                    "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_features JSONB DEFAULT '[]'::jsonb"
-                ))
+                await cx.execute(
+                    text(
+                        "ALTER TABLE organizations ADD COLUMN IF NOT EXISTS enabled_features JSONB DEFAULT '[]'::jsonb"
+                    )
+                )
         except Exception as e:
             logging.warning("Migration skipped (non-fatal): enabled_features column: %s", e)
         # ── Add missing deleted_at column to FF tables (SoftDeleteMixin) ──
-        ff_tables = ["job_orders", "quotations", "rate_cards", "freight_invoices",
-                     "containers", "shipments", "fleet_vehicles", "fleet_drivers",
-                     "fleet_trips", "fleet_maintenance", "customs_declarations",
-                     "hs_codes", "customs_documents"]
+        ff_tables = [
+            "job_orders",
+            "quotations",
+            "rate_cards",
+            "freight_invoices",
+            "containers",
+            "shipments",
+            "fleet_vehicles",
+            "fleet_drivers",
+            "fleet_trips",
+            "fleet_maintenance",
+            "customs_declarations",
+            "hs_codes",
+            "customs_documents",
+        ]
         for tbl in ff_tables:
             try:
                 async with engine.begin() as cx:
-                    await cx.execute(text(
-                        f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ"
-                    ))
+                    await cx.execute(text(f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ"))
             except Exception as e:
                 logging.warning("Migration skipped (non-fatal): deleted_at on %s: %s", tbl, e)
         logging.info("✅ deleted_at columns ensured on FF tables")
         # ── Manufacturing tables ──────────────────────────────────────────────
         try:
-            from app.modules.manufacturing.models.manufacturing import BillOfMaterials, BOMItem, WorkOrder, WorkOrderMaterial, ManufacturingQualityCheck as QualityCheck, Machine
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS machines (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -157,9 +159,11 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS bill_of_materials (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -176,8 +180,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS bom_items (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -193,8 +199,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS work_orders (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -219,8 +227,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS work_order_materials (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -236,8 +246,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS quality_checks (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -256,7 +268,8 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             logging.info("✅ Manufacturing tables created")
         except Exception as e:
             logging.warning(f"Manufacturing migration warning: {e}")
@@ -277,7 +290,8 @@ async def lifespan(app: FastAPI):
         # ── Restaurant tables ─────────────────────────────────────────────────
         try:
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS menu_categories (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -291,8 +305,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS menu_items (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -314,8 +330,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS restaurant_tables (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -331,8 +349,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS restaurant_orders (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -359,8 +379,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS order_items (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL,
@@ -381,14 +403,16 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             logging.info("✅ Restaurant tables created")
         except Exception as e:
             logging.warning(f"Restaurant migration warning: {e}")
         # ── CRM tables ────────────────────────────────────────────────────────
         try:
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS crm_companies (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -408,8 +432,10 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS crm_contacts (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -430,8 +456,10 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS leads (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -460,8 +488,10 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS crm_activities (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -480,14 +510,16 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             logging.info("✅ CRM tables created")
         except Exception as e:
             logging.warning(f"CRM migration warning: {e}")
         # ── Assets tables ──────────────────────────────────────────────────────
         try:
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS asset_categories (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -501,8 +533,10 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS assets (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -534,8 +568,10 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS asset_depreciations (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -551,8 +587,10 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS asset_maintenance (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -571,14 +609,16 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             logging.info("✅ Assets tables created")
         except Exception as e:
             logging.warning(f"Assets migration warning: {e}")
         # ── Services tables ────────────────────────────────────────────────────
         try:
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS service_contracts (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -609,8 +649,10 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS job_cards (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -653,8 +695,10 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS job_card_items (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -673,14 +717,16 @@ async def lifespan(app: FastAPI):
                         updated_at TIMESTAMPTZ DEFAULT now(),
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             logging.info("✅ Services tables created")
         except Exception as e:
             logging.warning(f"Services migration warning: {e}")
         # ── Indenting tables ──────────────────────────────────────────────
         try:
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS indent_principals (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -698,8 +744,10 @@ async def lifespan(app: FastAPI):
                         created_at TIMESTAMPTZ DEFAULT now(),
                         updated_at TIMESTAMPTZ DEFAULT now()
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS indent_orders (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -726,8 +774,10 @@ async def lifespan(app: FastAPI):
                         created_at TIMESTAMPTZ DEFAULT now(),
                         updated_at TIMESTAMPTZ DEFAULT now()
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS indent_items (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         order_id UUID NOT NULL REFERENCES indent_orders(id),
@@ -738,14 +788,16 @@ async def lifespan(app: FastAPI):
                         unit_price NUMERIC(14,4) DEFAULT 0,
                         total_price NUMERIC(14,2) DEFAULT 0
                     )
-                """))
+                """)
+                )
             logging.info("✅ Indenting tables created")
         except Exception as e:
             logging.warning(f"Indenting migration warning: {e}")
         # ── POS tables ─────────────────────────────────────────────────────────
         try:
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS pos_sessions (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -763,11 +815,13 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text(
-                    "CREATE INDEX IF NOT EXISTS ix_pos_sessions_org ON pos_sessions(organization_id)"
-                ))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("CREATE INDEX IF NOT EXISTS ix_pos_sessions_org ON pos_sessions(organization_id)")
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS pos_sales (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -788,14 +842,12 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text(
-                    "CREATE INDEX IF NOT EXISTS ix_pos_sales_org ON pos_sales(organization_id)"
-                ))
-                await cx.execute(text(
-                    "CREATE INDEX IF NOT EXISTS ix_pos_sales_session ON pos_sales(session_id)"
-                ))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(text("CREATE INDEX IF NOT EXISTS ix_pos_sales_org ON pos_sales(organization_id)"))
+                await cx.execute(text("CREATE INDEX IF NOT EXISTS ix_pos_sales_session ON pos_sales(session_id)"))
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS pos_sale_items (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         sale_id UUID NOT NULL REFERENCES pos_sales(id),
@@ -808,10 +860,9 @@ async def lifespan(app: FastAPI):
                         line_total NUMERIC(14,2) NOT NULL,
                         org_id UUID NOT NULL
                     )
-                """))
-                await cx.execute(text(
-                    "CREATE INDEX IF NOT EXISTS ix_pos_sale_items_sale ON pos_sale_items(sale_id)"
-                ))
+                """)
+                )
+                await cx.execute(text("CREATE INDEX IF NOT EXISTS ix_pos_sale_items_sale ON pos_sale_items(sale_id)"))
             logging.info("✅ POS tables created")
         except Exception as e:
             logging.warning(f"POS migration warning: {e}")
@@ -819,7 +870,8 @@ async def lifespan(app: FastAPI):
         # Each org's first/only user (the owner who registered) should be superuser
         try:
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     UPDATE users u
                     SET is_superuser = TRUE
                     WHERE u.is_superuser = FALSE
@@ -828,7 +880,8 @@ async def lifespan(app: FastAPI):
                         WHERE u2.organization_id = u.organization_id
                         AND u2.created_at < u.created_at
                     )
-                """))
+                """)
+                )
             logging.info("✅ Org owners set as superuser")
         except Exception as e2:
             logging.warning(f"Owner superuser migration warning: {e2}")
@@ -837,7 +890,10 @@ async def lifespan(app: FastAPI):
             ("ALTER TABLE users ADD COLUMN IF NOT EXISTS nic_hash VARCHAR(64)", "nic_hash column"),
             ("ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN DEFAULT TRUE", "email_verified column"),
             ("UPDATE users SET email_verified = TRUE WHERE email_verified IS NULL", "email_verified backfill"),
-            ("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_nic_hash ON users(nic_hash) WHERE nic_hash IS NOT NULL", "nic_hash index"),
+            (
+                "CREATE UNIQUE INDEX IF NOT EXISTS ix_users_nic_hash ON users(nic_hash) WHERE nic_hash IS NOT NULL",
+                "nic_hash index",
+            ),
         ]:
             try:
                 async with engine.begin() as cx:
@@ -848,7 +904,8 @@ async def lifespan(app: FastAPI):
         # ── Hospital tables ────────────────────────────────────────────────────
         try:
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_patients (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -866,8 +923,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_opd_visits (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -886,8 +945,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_ipd_admissions (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -908,8 +969,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_lab_tests (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -927,7 +990,8 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             logging.info("✅ Hospital tables created")
         except Exception as e:
             logging.warning(f"Hospital migration warning: {e}")
@@ -942,7 +1006,8 @@ async def lifespan(app: FastAPI):
                 ]:
                     await cx.execute(text(col_sql))
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_doctors (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -960,12 +1025,20 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
                 # OPD new columns
-                await cx.execute(text("ALTER TABLE hospital_opd_visits ADD COLUMN IF NOT EXISTS referring_doctor VARCHAR(255)"))
-                await cx.execute(text("ALTER TABLE hospital_opd_visits ADD COLUMN IF NOT EXISTS doctor_uuid UUID REFERENCES hospital_doctors(id)"))
+                await cx.execute(
+                    text("ALTER TABLE hospital_opd_visits ADD COLUMN IF NOT EXISTS referring_doctor VARCHAR(255)")
+                )
+                await cx.execute(
+                    text(
+                        "ALTER TABLE hospital_opd_visits ADD COLUMN IF NOT EXISTS doctor_uuid UUID REFERENCES hospital_doctors(id)"
+                    )
+                )
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_wards (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -978,8 +1051,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_beds (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -992,13 +1067,27 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
                 # IPD new columns
-                await cx.execute(text("ALTER TABLE hospital_ipd_admissions ADD COLUMN IF NOT EXISTS ward_id UUID REFERENCES hospital_wards(id)"))
-                await cx.execute(text("ALTER TABLE hospital_ipd_admissions ADD COLUMN IF NOT EXISTS bed_id UUID REFERENCES hospital_beds(id)"))
-                await cx.execute(text("ALTER TABLE hospital_ipd_admissions ADD COLUMN IF NOT EXISTS attending_doctor_id UUID REFERENCES hospital_doctors(id)"))
+                await cx.execute(
+                    text(
+                        "ALTER TABLE hospital_ipd_admissions ADD COLUMN IF NOT EXISTS ward_id UUID REFERENCES hospital_wards(id)"
+                    )
+                )
+                await cx.execute(
+                    text(
+                        "ALTER TABLE hospital_ipd_admissions ADD COLUMN IF NOT EXISTS bed_id UUID REFERENCES hospital_beds(id)"
+                    )
+                )
+                await cx.execute(
+                    text(
+                        "ALTER TABLE hospital_ipd_admissions ADD COLUMN IF NOT EXISTS attending_doctor_id UUID REFERENCES hospital_doctors(id)"
+                    )
+                )
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_appointments (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1016,8 +1105,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_pharmacy (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1036,8 +1127,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_prescriptions (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1053,8 +1146,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_prescription_items (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1070,9 +1165,11 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_bills (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1094,8 +1191,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_bill_items (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1110,8 +1209,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_vitals (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1130,9 +1231,11 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_doctor_payroll (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1149,8 +1252,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS hospital_ot_schedule (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1170,14 +1275,16 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             logging.info("✅ Hospital enterprise tables created")
         except Exception as e:
             logging.warning(f"Hospital enterprise migration warning: {e}")
         # ── School tables ──────────────────────────────────────────────────────
         try:
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS school_students (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1197,8 +1304,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS school_fee_collections (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1217,8 +1326,10 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
-                await cx.execute(text("""
+                """)
+                )
+                await cx.execute(
+                    text("""
                     CREATE TABLE IF NOT EXISTS school_attendance (
                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                         organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1231,10 +1342,12 @@ async def lifespan(app: FastAPI):
                         is_deleted BOOLEAN DEFAULT FALSE,
                         deleted_at TIMESTAMPTZ
                     )
-                """))
+                """)
+                )
             # New school tables
             async with engine.begin() as cx:
-                await cx.execute(text("""
+                await cx.execute(
+                    text("""
                 CREATE TABLE IF NOT EXISTS school_teachers (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1252,8 +1365,10 @@ async def lifespan(app: FastAPI):
                     is_deleted BOOLEAN DEFAULT FALSE,
                     deleted_at TIMESTAMPTZ
                 )
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 CREATE TABLE IF NOT EXISTS school_classes (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1266,26 +1381,40 @@ async def lifespan(app: FastAPI):
                     is_deleted BOOLEAN DEFAULT FALSE,
                     deleted_at TIMESTAMPTZ
                 )
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 ALTER TABLE school_students ADD COLUMN IF NOT EXISTS class_id UUID REFERENCES school_classes(id)
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 ALTER TABLE school_students ADD COLUMN IF NOT EXISTS roll_number VARCHAR(20)
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 ALTER TABLE school_students ADD COLUMN IF NOT EXISTS photo_url VARCHAR(500)
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 ALTER TABLE school_fee_collections ADD COLUMN IF NOT EXISTS voucher_number VARCHAR(30)
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 ALTER TABLE school_fee_collections ADD COLUMN IF NOT EXISTS due_date DATE
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 ALTER TABLE school_fee_collections ADD COLUMN IF NOT EXISTS fee_type VARCHAR(30) DEFAULT 'tuition'
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 CREATE TABLE IF NOT EXISTS school_teacher_payroll (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1304,8 +1433,10 @@ async def lifespan(app: FastAPI):
                     is_deleted BOOLEAN DEFAULT FALSE,
                     deleted_at TIMESTAMPTZ
                 )
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 CREATE TABLE IF NOT EXISTS school_subjects (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1320,8 +1451,10 @@ async def lifespan(app: FastAPI):
                     is_deleted BOOLEAN DEFAULT FALSE,
                     deleted_at TIMESTAMPTZ
                 )
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 CREATE TABLE IF NOT EXISTS school_timetable (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1337,8 +1470,10 @@ async def lifespan(app: FastAPI):
                     is_deleted BOOLEAN DEFAULT FALSE,
                     deleted_at TIMESTAMPTZ
                 )
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 CREATE TABLE IF NOT EXISTS school_exams (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1352,8 +1487,10 @@ async def lifespan(app: FastAPI):
                     is_deleted BOOLEAN DEFAULT FALSE,
                     deleted_at TIMESTAMPTZ
                 )
-            """))
-                await cx.execute(text("""
+            """)
+                )
+                await cx.execute(
+                    text("""
                 CREATE TABLE IF NOT EXISTS school_exam_results (
                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                     organization_id UUID NOT NULL REFERENCES organizations(id),
@@ -1368,7 +1505,8 @@ async def lifespan(app: FastAPI):
                     is_deleted BOOLEAN DEFAULT FALSE,
                     deleted_at TIMESTAMPTZ
                 )
-            """))
+            """)
+                )
             logging.info("✅ School tables created")
         except Exception as e:
             logging.warning(f"School migration warning: {e}")
@@ -1408,13 +1546,20 @@ from starlette.responses import JSONResponse as StarletteJSON
 from app.core.security.auth import verify_token
 
 _PAYWALL_EXEMPT = {
-    "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/demo",
-    "/api/v1/auth/refresh", "/api/v1/auth/logout",
-    "/api/v1/auth/trial-status", "/api/v1/auth/me",
-    "/api/docs", "/api/redoc", "/api/openapi.json",
+    "/api/v1/auth/login",
+    "/api/v1/auth/register",
+    "/api/v1/auth/demo",
+    "/api/v1/auth/refresh",
+    "/api/v1/auth/logout",
+    "/api/v1/auth/trial-status",
+    "/api/v1/auth/me",
+    "/api/docs",
+    "/api/redoc",
+    "/api/openapi.json",
 }
 
 _TRIAL_CACHE_TTL = 300  # 5 minutes — balance between freshness and DB load
+
 
 class TrialPaywallMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
@@ -1442,6 +1587,7 @@ class TrialPaywallMiddleware(BaseHTTPMiddleware):
                 import uuid
                 from app.core.database.base import AsyncSessionLocal
                 from app.modules.auth.models.organization import Organization
+
                 async with AsyncSessionLocal() as db:
                     result = await db.execute(
                         sa_select(
@@ -1452,6 +1598,7 @@ class TrialPaywallMiddleware(BaseHTTPMiddleware):
                     row = result.first()
                     if row and not row.is_demo and row.trial_ends_at:
                         from datetime import datetime, timezone
+
                         expired = datetime.now(timezone.utc) > row.trial_ends_at
                         status = "expired" if expired else "ok"
                     else:
@@ -1464,13 +1611,14 @@ class TrialPaywallMiddleware(BaseHTTPMiddleware):
                     content={
                         "code": "TRIAL_EXPIRED",
                         "message": "Your 14-day free trial has expired. Please upgrade to continue.",
-                    }
+                    },
                 )
         except Exception as e:
             # Trial paywall check failed — fail open so a middleware error never
             # blocks legitimate requests. Log at warning level for visibility.
             logging.warning("TrialPaywallMiddleware error (failing open): %s", e)
         return await call_next(request)
+
 
 app.add_middleware(TrialPaywallMiddleware)
 
@@ -1502,6 +1650,7 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 async def health_check():
     """Deep health check — probes database and Redis."""
     import time
+
     checks: dict = {}
     overall = "healthy"
 
@@ -1509,6 +1658,7 @@ async def health_check():
     try:
         from app.core.database.base import engine
         from sqlalchemy import text
+
         t0 = time.monotonic()
         async with engine.connect() as conn:
             await conn.execute(text("SELECT 1"))
@@ -1528,6 +1678,7 @@ async def health_check():
 
     status_code = 200 if overall == "healthy" else 503
     from fastapi.responses import JSONResponse
+
     return JSONResponse(
         status_code=status_code,
         content={

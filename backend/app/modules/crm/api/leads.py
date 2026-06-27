@@ -1,7 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, or_, and_
-from sqlalchemy.orm import selectinload
+from sqlalchemy import select, func, or_
 from typing import Optional
 import uuid
 from datetime import datetime, timezone, date
@@ -9,7 +8,7 @@ from datetime import datetime, timezone, date
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
-from app.modules.crm.models.crm import Lead, LeadStatus, LeadSource
+from app.modules.crm.models.crm import Lead
 
 router = APIRouter()
 
@@ -54,9 +53,7 @@ def _lead_dict(l: Lead) -> dict:
 
 
 async def _next_lead_no(org_id, db: AsyncSession) -> str:
-    count = await db.scalar(
-        select(func.count()).where(Lead.organization_id == org_id, Lead.deleted_at.is_(None))
-    )
+    count = await db.scalar(select(func.count()).where(Lead.organization_id == org_id, Lead.deleted_at.is_(None)))
     return f"LEAD-{(count or 0) + 1:04d}"
 
 
@@ -76,12 +73,14 @@ async def list_leads(
         Lead.deleted_at.is_(None),
     )
     if search:
-        q = q.where(or_(
-            Lead.title.ilike(f"%{search}%"),
-            Lead.company_name.ilike(f"%{search}%"),
-            Lead.contact_name.ilike(f"%{search}%"),
-            Lead.email.ilike(f"%{search}%"),
-        ))
+        q = q.where(
+            or_(
+                Lead.title.ilike(f"%{search}%"),
+                Lead.company_name.ilike(f"%{search}%"),
+                Lead.contact_name.ilike(f"%{search}%"),
+                Lead.email.ilike(f"%{search}%"),
+            )
+        )
     if status:
         q = q.where(Lead.status == status)
     if source:
@@ -99,24 +98,34 @@ async def get_pipeline(
     db: AsyncSession = Depends(get_db),
 ):
     """Kanban pipeline view — leads grouped by stage, excluding won/lost."""
-    rows = (await db.execute(
-        select(Lead).where(
-            Lead.organization_id == current_user.organization_id,
-            Lead.deleted_at.is_(None),
-            Lead.status.notin_(["won", "lost"]),
-        ).order_by(Lead.pipeline_stage, Lead.created_at.desc())
-    )).scalars().all()
+    rows = (
+        (
+            await db.execute(
+                select(Lead)
+                .where(
+                    Lead.organization_id == current_user.organization_id,
+                    Lead.deleted_at.is_(None),
+                    Lead.status.notin_(["won", "lost"]),
+                )
+                .order_by(Lead.pipeline_stage, Lead.created_at.desc())
+            )
+        )
+        .scalars()
+        .all()
+    )
 
     stages = []
     for s in PIPELINE_STAGES:
         stage_leads = [_lead_dict(l) for l in rows if l.pipeline_stage == s["index"]]
-        stages.append({
-            **s,
-            "leads": stage_leads,
-            "count": len(stage_leads),
-            "total_value": sum(l["value"] for l in stage_leads),
-            "weighted_value": sum(l["weighted_value"] for l in stage_leads),
-        })
+        stages.append(
+            {
+                **s,
+                "leads": stage_leads,
+                "count": len(stage_leads),
+                "total_value": sum(l["value"] for l in stage_leads),
+                "weighted_value": sum(l["weighted_value"] for l in stage_leads),
+            }
+        )
     return {"stages": stages}
 
 
@@ -126,9 +135,26 @@ async def create_lead(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    allowed = ["title", "company_name", "contact_name", "email", "phone", "company_id", "contact_id",
-               "assigned_to_id", "source", "status", "pipeline_stage", "value", "currency",
-               "probability", "expected_close_date", "description", "notes", "tags"]
+    allowed = [
+        "title",
+        "company_name",
+        "contact_name",
+        "email",
+        "phone",
+        "company_id",
+        "contact_id",
+        "assigned_to_id",
+        "source",
+        "status",
+        "pipeline_stage",
+        "value",
+        "currency",
+        "probability",
+        "expected_close_date",
+        "description",
+        "notes",
+        "tags",
+    ]
     kwargs = {k: v for k, v in data.items() if k in allowed}
     for fk in ("company_id", "contact_id", "assigned_to_id"):
         if kwargs.get(fk):
@@ -152,7 +178,9 @@ async def get_lead(lead_id: str, current_user: User = Depends(get_current_user),
 
 
 @router.put("/{lead_id}")
-async def update_lead(lead_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def update_lead(
+    lead_id: str, data: dict, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
     l = await db.get(Lead, uuid.UUID(lead_id))
     if not l or l.organization_id != current_user.organization_id or l.deleted_at:
         raise HTTPException(404, "Lead not found")

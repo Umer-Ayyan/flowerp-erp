@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Enum as SAEnum, Date, DateTime
+from sqlalchemy import String, Text, Numeric, Integer, ForeignKey, Enum as SAEnum, Date
 from sqlalchemy.dialects.postgresql import UUID
-from datetime import datetime, date
+from datetime import date
 import uuid
 import enum
 
@@ -46,8 +46,8 @@ class AssetCategory(TenantModel):
         SAEnum(DepreciationMethod, native_enum=False), default=DepreciationMethod.STRAIGHT_LINE
     )
     useful_life_years: Mapped[int] = mapped_column(Integer, default=5)
-    salvage_percent: Mapped[float] = mapped_column(Numeric(5, 2), default=10.0)   # % of purchase price
-    depreciation_rate: Mapped[float] = mapped_column(Numeric(5, 2), default=20.0) # annual % for reducing balance
+    salvage_percent: Mapped[float] = mapped_column(Numeric(5, 2), default=10.0)  # % of purchase price
+    depreciation_rate: Mapped[float] = mapped_column(Numeric(5, 2), default=20.0)  # annual % for reducing balance
 
     assets: Mapped[list["Asset"]] = relationship("Asset", back_populates="category")
 
@@ -59,7 +59,9 @@ class Asset(TenantModel):
     asset_code: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
-    category_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("asset_categories.id"), nullable=True)
+    category_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("asset_categories.id"), nullable=True
+    )
     status: Mapped[AssetStatus] = mapped_column(SAEnum(AssetStatus, native_enum=False), default=AssetStatus.ACTIVE)
 
     # Purchase info
@@ -120,11 +122,15 @@ class AssetMaintenance(TenantModel):
     __tablename__ = "asset_maintenance"
 
     asset_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("assets.id"), nullable=False)
-    maintenance_type: Mapped[MaintenanceType] = mapped_column(SAEnum(MaintenanceType, native_enum=False), default=MaintenanceType.SCHEDULED)
-    status: Mapped[MaintenanceStatus] = mapped_column(SAEnum(MaintenanceStatus, native_enum=False), default=MaintenanceStatus.PENDING)
+    maintenance_type: Mapped[MaintenanceType] = mapped_column(
+        SAEnum(MaintenanceType, native_enum=False), default=MaintenanceType.SCHEDULED
+    )
+    status: Mapped[MaintenanceStatus] = mapped_column(
+        SAEnum(MaintenanceStatus, native_enum=False), default=MaintenanceStatus.PENDING
+    )
 
     description: Mapped[str] = mapped_column(Text, nullable=False)
-    done_by: Mapped[str | None] = mapped_column(String(200))        # vendor/technician
+    done_by: Mapped[str | None] = mapped_column(String(200))  # vendor/technician
     cost: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
 
     scheduled_date: Mapped[date] = mapped_column(Date, nullable=False)

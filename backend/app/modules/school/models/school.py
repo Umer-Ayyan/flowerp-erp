@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Date
+from sqlalchemy import String, Text, Float, Numeric, Integer, ForeignKey, Date
 from sqlalchemy.dialects.postgresql import UUID
-from datetime import datetime, date
+from datetime import date
 import uuid
 
 from app.core.database import TenantModel
@@ -26,7 +26,9 @@ class SchoolClass(TenantModel):
 
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     section: Mapped[str | None] = mapped_column(String(20))
-    class_teacher_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("school_teachers.id"), nullable=True)
+    class_teacher_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("school_teachers.id"), nullable=True
+    )
     capacity: Mapped[int] = mapped_column(Integer, default=40)
 
 
@@ -44,7 +46,9 @@ class Student(TenantModel):
     address: Mapped[str | None] = mapped_column(Text)
     admission_date: Mapped[date | None] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(20), default="active")
-    class_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("school_classes.id"), nullable=True)
+    class_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("school_classes.id"), nullable=True
+    )
     roll_number: Mapped[str | None] = mapped_column(String(20))
     photo_url: Mapped[str | None] = mapped_column(String(500))
 
@@ -103,8 +107,12 @@ class Subject(TenantModel):
 
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     code: Mapped[str | None] = mapped_column(String(20))
-    class_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("school_classes.id"), nullable=True)
-    teacher_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("school_teachers.id"), nullable=True)
+    class_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("school_classes.id"), nullable=True
+    )
+    teacher_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("school_teachers.id"), nullable=True
+    )
     marks_total: Mapped[int] = mapped_column(Integer, default=100)
     passing_marks: Mapped[int] = mapped_column(Integer, default=40)
 
@@ -117,15 +125,21 @@ class TimetablePeriod(TenantModel):
     period_number: Mapped[int] = mapped_column(Integer, nullable=False)
     start_time: Mapped[str | None] = mapped_column(String(10))
     end_time: Mapped[str | None] = mapped_column(String(10))
-    subject_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("school_subjects.id"), nullable=True)
-    teacher_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("school_teachers.id"), nullable=True)
+    subject_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("school_subjects.id"), nullable=True
+    )
+    teacher_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("school_teachers.id"), nullable=True
+    )
 
 
 class Exam(TenantModel):
     __tablename__ = "school_exams"
 
     name: Mapped[str] = mapped_column(String(200), nullable=False)
-    class_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("school_classes.id"), nullable=True)
+    class_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("school_classes.id"), nullable=True
+    )
     start_date: Mapped[date | None] = mapped_column(Date)
     end_date: Mapped[date | None] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(20), default="upcoming")

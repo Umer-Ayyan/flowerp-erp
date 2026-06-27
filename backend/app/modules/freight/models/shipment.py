@@ -2,10 +2,11 @@
 Shipment model — core of Freight Forwarding module.
 Covers air, sea, and land freight bookings.
 """
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import String, Text, Enum as SAEnum, Numeric, DateTime, ForeignKey, Integer
 from sqlalchemy.dialects.postgresql import UUID
-from datetime import datetime, timezone
+from datetime import datetime
 import uuid
 import enum
 
@@ -13,25 +14,25 @@ from app.core.database import BaseModel
 
 
 class ShipmentMode(str, enum.Enum):
-    AIR   = "air"
-    SEA   = "sea"
-    LAND  = "land"
-    RAIL  = "rail"
+    AIR = "air"
+    SEA = "sea"
+    LAND = "land"
+    RAIL = "rail"
 
 
 class ShipmentStatus(str, enum.Enum):
-    DRAFT       = "draft"
-    BOOKED      = "booked"
-    IN_TRANSIT  = "in_transit"
-    AT_CUSTOMS  = "at_customs"
-    DELIVERED   = "delivered"
-    CANCELLED   = "cancelled"
+    DRAFT = "draft"
+    BOOKED = "booked"
+    IN_TRANSIT = "in_transit"
+    AT_CUSTOMS = "at_customs"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
 
 
 class FreightType(str, enum.Enum):
-    FCL   = "fcl"    # Full Container Load
-    LCL   = "lcl"    # Less than Container Load
-    BULK  = "bulk"
+    FCL = "fcl"  # Full Container Load
+    LCL = "lcl"  # Less than Container Load
+    BULK = "bulk"
     BREAK = "break_bulk"
     AIR_CARGO = "air_cargo"
 
@@ -39,18 +40,22 @@ class FreightType(str, enum.Enum):
 class Shipment(BaseModel):
     __tablename__ = "shipments"
 
-    organization_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True)
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organizations.id"), nullable=False, index=True
+    )
 
     # Reference numbers
     reference_no: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
-    bl_number: Mapped[str | None] = mapped_column(String(50))        # Bill of Lading
-    awb_number: Mapped[str | None] = mapped_column(String(50))       # Air Waybill
+    bl_number: Mapped[str | None] = mapped_column(String(50))  # Bill of Lading
+    awb_number: Mapped[str | None] = mapped_column(String(50))  # Air Waybill
     booking_ref: Mapped[str | None] = mapped_column(String(50))
 
     # Mode & Type
     mode: Mapped[ShipmentMode] = mapped_column(SAEnum(ShipmentMode, native_enum=False), nullable=False)
     freight_type: Mapped[FreightType | None] = mapped_column(SAEnum(FreightType, native_enum=False))
-    status: Mapped[ShipmentStatus] = mapped_column(SAEnum(ShipmentStatus, native_enum=False), default=ShipmentStatus.DRAFT)
+    status: Mapped[ShipmentStatus] = mapped_column(
+        SAEnum(ShipmentStatus, native_enum=False), default=ShipmentStatus.DRAFT
+    )
 
     # Parties
     shipper_name: Mapped[str | None] = mapped_column(String(200))

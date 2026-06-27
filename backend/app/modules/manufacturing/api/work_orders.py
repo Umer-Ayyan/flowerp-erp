@@ -18,6 +18,8 @@ def _parse_datetime(value: str | None) -> datetime | None:
     except ValueError:
         # date-only string (Python ≤ 3.10 doesn't accept "YYYY-MM-DD" in datetime.fromisoformat)
         return datetime.combine(date_type.fromisoformat(value), datetime.min.time())
+
+
 from app.modules.inventory.models.stock import MovementType
 from app.modules.inventory.models.warehouse import Warehouse
 from app.modules.inventory.services.stock_service import StockService
@@ -79,7 +81,7 @@ async def list_work_orders(
 ):
     q = select(WorkOrder).where(
         WorkOrder.organization_id == current_user.organization_id,
-        WorkOrder.is_deleted == False,
+        not WorkOrder.is_deleted,
     )
     if status:
         q = q.where(WorkOrder.status == status)
@@ -97,9 +99,7 @@ async def create_work_order(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    count = await db.execute(
-        select(func.count()).where(WorkOrder.organization_id == current_user.organization_id)
-    )
+    count = await db.execute(select(func.count()).where(WorkOrder.organization_id == current_user.organization_id))
     n = (count.scalar() or 0) + 1
     wo_no = payload.get("wo_no") or f"WO-{n:04d}"
 
@@ -109,13 +109,14 @@ async def create_work_order(
     # If BOM provided, load it to auto-fill product and materials
     if payload.get("bom_id"):
         from app.modules.manufacturing.models.manufacturing import BillOfMaterials
+
         try:
             bom_uuid = uuid.UUID(str(payload["bom_id"]))
         except (ValueError, AttributeError):
-            raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "bom_id must be a valid UUID"})
-        bom_result = await db.execute(
-            select(BillOfMaterials).where(BillOfMaterials.id == bom_uuid)
-        )
+            raise HTTPException(
+                status_code=422, detail={"error": "VALIDATION_ERROR", "message": "bom_id must be a valid UUID"}
+            )
+        bom_result = await db.execute(select(BillOfMaterials).where(BillOfMaterials.id == bom_uuid))
         bom_obj = bom_result.scalar_one_or_none()
         if bom_obj and not materials_data:
             await db.refresh(bom_obj, ["items"])
@@ -135,11 +136,16 @@ async def create_work_order(
     product_id_str = payload.get("product_id") or (str(bom_obj.product_id) if bom_obj else None)
     product_name_str = payload.get("product_name") or payload.get("name") or (bom_obj.product_name if bom_obj else None)
     if not product_id_str:
-        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "product_id is required (or provide bom_id to auto-fill)"})
+        raise HTTPException(
+            status_code=422,
+            detail={"error": "VALIDATION_ERROR", "message": "product_id is required (or provide bom_id to auto-fill)"},
+        )
     try:
         product_uuid = uuid.UUID(str(product_id_str))
     except (ValueError, AttributeError):
-        raise HTTPException(status_code=422, detail={"error": "VALIDATION_ERROR", "message": "product_id must be a valid UUID"})
+        raise HTTPException(
+            status_code=422, detail={"error": "VALIDATION_ERROR", "message": "product_id must be a valid UUID"}
+        )
 
     # Accept planned_date as alias for planned_start
     planned_start_raw = payload.get("planned_start") or payload.get("planned_date")
@@ -161,15 +167,17 @@ async def create_work_order(
     await db.flush()
 
     for m in materials_data:
-        db.add(WorkOrderMaterial(
-            organization_id=current_user.organization_id,
-            work_order_id=wo.id,
-            product_id=uuid.UUID(m["product_id"]),
-            product_name=m["product_name"],
-            required_qty=float(m["required_qty"]),
-            unit=m.get("unit", "pcs"),
-            unit_cost=float(m.get("unit_cost", 0)),
-        ))
+        db.add(
+            WorkOrderMaterial(
+                organization_id=current_user.organization_id,
+                work_order_id=wo.id,
+                product_id=uuid.UUID(m["product_id"]),
+                product_name=m["product_name"],
+                required_qty=float(m["required_qty"]),
+                unit=m.get("unit", "pcs"),
+                unit_cost=float(m.get("unit_cost", 0)),
+            )
+        )
 
     await db.commit()
     await db.refresh(wo, ["material_lines"])
@@ -212,8 +220,18 @@ async def update_work_order(
     if not wo:
         raise HTTPException(404, "Work order not found")
 
-    for field in ["status", "produced_qty", "rejected_qty", "notes", "actual_start", "actual_end",
-                  "machine_id", "machine_cost", "labour_cost", "overhead_cost"]:
+    for field in [
+        "status",
+        "produced_qty",
+        "rejected_qty",
+        "notes",
+        "actual_start",
+        "actual_end",
+        "machine_id",
+        "machine_cost",
+        "labour_cost",
+        "overhead_cost",
+    ]:
         if field in payload:
             val = payload[field]
             if field in ["actual_start", "actual_end"] and val:
@@ -224,10 +242,7 @@ async def update_work_order(
     if payload.get("status") == WorkOrderStatus.IN_PROGRESS and not wo.actual_start:
         wo.actual_start = datetime.now(timezone.utc)
 
-    completing = (
-        payload.get("status") == WorkOrderStatus.COMPLETED
-        and wo.status != WorkOrderStatus.COMPLETED
-    )
+    completing = payload.get("status") == WorkOrderStatus.COMPLETED and wo.status != WorkOrderStatus.COMPLETED
     if completing and not wo.actual_end:
         wo.actual_end = datetime.now(timezone.utc)
 
@@ -242,10 +257,12 @@ async def update_work_order(
 
         # Get default warehouse (first one for the org)
         wh_result = await db.execute(
-            select(Warehouse).where(
+            select(Warehouse)
+            .where(
                 Warehouse.organization_id == current_user.organization_id,
-                Warehouse.is_deleted == False,
-            ).limit(1)
+                not Warehouse.is_deleted,
+            )
+            .limit(1)
         )
         warehouse = wh_result.scalar_one_or_none()
 
@@ -253,7 +270,7 @@ async def update_work_order(
             svc = StockService(db, current_user.organization_id)
 
             # 1. Deduct raw materials
-            for mat in (wo.material_lines or []):
+            for mat in wo.material_lines or []:
                 consumed = float(mat.consumed_qty or mat.required_qty)
                 if consumed > 0:
                     try:

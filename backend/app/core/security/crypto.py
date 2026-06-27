@@ -11,6 +11,7 @@ Setup:
 Encrypted values are stored as: "enc:<fernet_token>"
 Unencrypted old values are returned as-is (backward compatible).
 """
+
 import os
 import logging
 from typing import Optional

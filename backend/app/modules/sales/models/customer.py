@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Boolean, Text, Numeric, Enum as SAEnum, ForeignKey, JSON, Integer
+from sqlalchemy import String, Boolean, Text, Numeric, Enum as SAEnum, ForeignKey, JSON
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 import enum
@@ -39,7 +39,9 @@ class Customer(TenantModel):
     code: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(300), nullable=False)
     type: Mapped[CustomerType] = mapped_column(SAEnum(CustomerType, native_enum=False), default=CustomerType.RETAIL)
-    status: Mapped[CustomerStatus] = mapped_column(SAEnum(CustomerStatus, native_enum=False), default=CustomerStatus.ACTIVE)
+    status: Mapped[CustomerStatus] = mapped_column(
+        SAEnum(CustomerStatus, native_enum=False), default=CustomerStatus.ACTIVE
+    )
     group_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("customer_groups.id"))
     pricelist_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
 
@@ -52,7 +54,7 @@ class Customer(TenantModel):
     # Business
     tax_number: Mapped[str | None] = mapped_column(String(50))
     strn: Mapped[str | None] = mapped_column(String(50))  # Sales Tax Registration Number (Pakistan)
-    ntn: Mapped[str | None] = mapped_column(String(50))   # National Tax Number (Pakistan)
+    ntn: Mapped[str | None] = mapped_column(String(50))  # National Tax Number (Pakistan)
 
     # Credit & Payment
     credit_limit: Mapped[float] = mapped_column(Numeric(14, 2), default=0)

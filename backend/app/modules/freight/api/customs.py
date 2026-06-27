@@ -1,4 +1,5 @@
 """Customs Management API — Declarations, HS Codes, Documents."""
+
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
@@ -11,8 +12,12 @@ from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.freight.models.customs import (
-    CustomsDeclaration, DeclarationType, DeclarationStatus,
-    HSCode, CustomsDocument, DocumentType,
+    CustomsDeclaration,
+    DeclarationType,
+    DeclarationStatus,
+    HSCode,
+    CustomsDocument,
+    DocumentType,
 )
 
 router = APIRouter(tags=["Customs"])
@@ -25,6 +30,7 @@ def _org(user: User):
 
 
 # ── Declarations ─────────────────────────────────────────────────────────────
+
 
 class DeclarationCreate(BaseModel):
     declaration_no: Optional[str] = None
@@ -81,14 +87,17 @@ def _decl_dict(d: CustomsDeclaration) -> dict:
 
 
 def _auto_decl_no() -> str:
-    import random, string
-    s = ''.join(random.choices(string.digits, k=8))
+    import random
+    import string
+
+    s = "".join(random.choices(string.digits, k=8))
     return f"CD-{s}"
 
 
 @router.get("/customs/declarations")
 async def list_declarations(
-    page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
     search: Optional[str] = None,
     status: Optional[DeclarationStatus] = None,
     declaration_type: Optional[DeclarationType] = None,
@@ -97,26 +106,33 @@ async def list_declarations(
 ):
     org_id = _org(current_user)
     q = select(CustomsDeclaration).where(
-        CustomsDeclaration.organization_id == org_id,
-        CustomsDeclaration.is_deleted == False
+        CustomsDeclaration.organization_id == org_id, not CustomsDeclaration.is_deleted
     )
     if search:
         like = f"%{search}%"
-        q = q.where(or_(
-            CustomsDeclaration.declaration_no.ilike(like),
-            CustomsDeclaration.shipment_ref.ilike(like),
-            CustomsDeclaration.importer_name.ilike(like),
-            CustomsDeclaration.goods_description.ilike(like),
-        ))
+        q = q.where(
+            or_(
+                CustomsDeclaration.declaration_no.ilike(like),
+                CustomsDeclaration.shipment_ref.ilike(like),
+                CustomsDeclaration.importer_name.ilike(like),
+                CustomsDeclaration.goods_description.ilike(like),
+            )
+        )
     if status:
         q = q.where(CustomsDeclaration.status == status)
     if declaration_type:
         q = q.where(CustomsDeclaration.declaration_type == declaration_type)
 
     total = (await db.execute(select(func.count()).select_from(q.subquery()))).scalar()
-    items = (await db.execute(
-        q.order_by(CustomsDeclaration.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
-    )).scalars().all()
+    items = (
+        (
+            await db.execute(
+                q.order_by(CustomsDeclaration.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
+            )
+        )
+        .scalars()
+        .all()
+    )
 
     return {"total": total, "page": page, "items": [_decl_dict(d) for d in items]}
 
@@ -132,7 +148,7 @@ async def create_declaration(
     d = CustomsDeclaration(
         organization_id=org_id,
         declaration_no=decl_no,
-        **{k: v for k, v in data.model_dump().items() if k != "declaration_no"}
+        **{k: v for k, v in data.model_dump().items() if k != "declaration_no"},
     )
     db.add(d)
     await db.commit()
@@ -168,7 +184,9 @@ async def delete_declaration(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    result = await db.execute(select(CustomsDeclaration).where(CustomsDeclaration.id == decl_id, CustomsDeclaration.organization_id == org_id))
+    result = await db.execute(
+        select(CustomsDeclaration).where(CustomsDeclaration.id == decl_id, CustomsDeclaration.organization_id == org_id)
+    )
     d = result.scalar_one_or_none()
     if not d:
         raise HTTPException(404, "Not found")
@@ -177,6 +195,7 @@ async def delete_declaration(
 
 
 # ── HS Codes ─────────────────────────────────────────────────────────────────
+
 
 @router.get("/customs/hs-codes")
 async def search_hs_codes(
@@ -189,27 +208,32 @@ async def search_hs_codes(
     org_id = _org(current_user)
     # Search global codes + org-specific
     stmt = select(HSCode).where(
-        HSCode.is_deleted == False,
-        or_(HSCode.organization_id == None, HSCode.organization_id == org_id)  # noqa
+        not HSCode.is_deleted,
+        or_(HSCode.organization_id == None, HSCode.organization_id == org_id),  # noqa
     )
     if q:
         like = f"%{q}%"
         stmt = stmt.where(or_(HSCode.code.ilike(like), HSCode.description.ilike(like)))
 
     total = (await db.execute(select(func.count()).select_from(stmt.subquery()))).scalar()
-    items = (await db.execute(stmt.order_by(HSCode.code).offset((page - 1) * page_size).limit(page_size))).scalars().all()
+    items = (
+        (await db.execute(stmt.order_by(HSCode.code).offset((page - 1) * page_size).limit(page_size))).scalars().all()
+    )
 
     return {
         "total": total,
         "items": [
             {
-                "id": str(h.id), "code": h.code, "description": h.description,
-                "unit": h.unit, "duty_rate": float(h.duty_rate) if h.duty_rate else None,
+                "id": str(h.id),
+                "code": h.code,
+                "description": h.description,
+                "unit": h.unit,
+                "duty_rate": float(h.duty_rate) if h.duty_rate else None,
                 "notes": h.notes,
                 "is_custom": h.organization_id is not None,
             }
             for h in items
-        ]
+        ],
     }
 
 
@@ -232,12 +256,19 @@ async def create_hs_code(
     db.add(h)
     await db.commit()
     await db.refresh(h)
-    return {"id": str(h.id), "code": h.code, "description": h.description,
-            "unit": h.unit, "duty_rate": float(h.duty_rate) if h.duty_rate else None,
-            "notes": h.notes, "is_custom": True}
+    return {
+        "id": str(h.id),
+        "code": h.code,
+        "description": h.description,
+        "unit": h.unit,
+        "duty_rate": float(h.duty_rate) if h.duty_rate else None,
+        "notes": h.notes,
+        "is_custom": True,
+    }
 
 
 # ── Documents ─────────────────────────────────────────────────────────────────
+
 
 class DocumentCreate(BaseModel):
     name: str
@@ -265,21 +296,30 @@ def _doc_dict(d: CustomsDocument) -> dict:
 
 @router.get("/customs/documents")
 async def list_documents(
-    page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
     shipment_ref: Optional[str] = None,
     document_type: Optional[DocumentType] = None,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(CustomsDocument).where(CustomsDocument.organization_id == org_id, CustomsDocument.is_deleted == False)
+    q = select(CustomsDocument).where(CustomsDocument.organization_id == org_id, not CustomsDocument.is_deleted)
     if shipment_ref:
         q = q.where(CustomsDocument.shipment_ref == shipment_ref)
     if document_type:
         q = q.where(CustomsDocument.document_type == document_type)
 
     total = (await db.execute(select(func.count()).select_from(q.subquery()))).scalar()
-    items = (await db.execute(q.order_by(CustomsDocument.created_at.desc()).offset((page - 1) * page_size).limit(page_size))).scalars().all()
+    items = (
+        (
+            await db.execute(
+                q.order_by(CustomsDocument.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
+            )
+        )
+        .scalars()
+        .all()
+    )
     return {"total": total, "items": [_doc_dict(d) for d in items]}
 
 
@@ -310,6 +350,7 @@ async def upload_document(
 ):
     """Upload a file to Supabase Storage and save document record."""
     from app.core.storage import upload_file
+
     org_id = _org(current_user)
 
     if file.size and file.size > 20 * 1024 * 1024:
@@ -340,12 +381,15 @@ async def delete_document(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    result = await db.execute(select(CustomsDocument).where(CustomsDocument.id == doc_id, CustomsDocument.organization_id == org_id))
+    result = await db.execute(
+        select(CustomsDocument).where(CustomsDocument.id == doc_id, CustomsDocument.organization_id == org_id)
+    )
     d = result.scalar_one_or_none()
     if not d:
         raise HTTPException(404, "Not found")
     if d.file_url:
         from app.core.storage import delete_file
+
         await delete_file(d.file_url)
     d.is_deleted = True
     await db.commit()

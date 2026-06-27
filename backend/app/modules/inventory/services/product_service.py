@@ -15,10 +15,12 @@ class ProductService:
 
     async def _get_or_create_default_uom(self) -> uuid.UUID:
         result = await self.db.execute(
-            select(UnitOfMeasure).where(
+            select(UnitOfMeasure)
+            .where(
                 UnitOfMeasure.organization_id == self.org_id,
-                UnitOfMeasure.is_deleted == False,
-            ).limit(1)
+                not UnitOfMeasure.is_deleted,
+            )
+            .limit(1)
         )
         uom = result.scalar_one_or_none()
         if not uom:
@@ -32,7 +34,7 @@ class ProductService:
             select(Product).where(
                 Product.sku == data.sku,
                 Product.organization_id == self.org_id,
-                Product.is_deleted == False,
+                not Product.is_deleted,
             )
         )
         if existing.scalar_one_or_none():
@@ -55,7 +57,7 @@ class ProductService:
             select(Product).where(
                 Product.id == product_id,
                 Product.organization_id == self.org_id,
-                Product.is_deleted == False,
+                not Product.is_deleted,
             )
         )
         product = result.scalar_one_or_none()
@@ -68,7 +70,7 @@ class ProductService:
             select(Product).where(
                 Product.barcode == barcode,
                 Product.organization_id == self.org_id,
-                Product.is_deleted == False,
+                not Product.is_deleted,
             )
         )
         product = result.scalar_one_or_none()
@@ -79,13 +81,13 @@ class ProductService:
     async def list_products(self, params: PaginationParams, category_id: uuid.UUID = None) -> PaginatedResponse:
         query = select(Product).where(
             Product.organization_id == self.org_id,
-            Product.is_deleted == False,
+            not Product.is_deleted,
         )
         if params.search:
             query = query.where(
-                (Product.name.ilike(f"%{params.search}%")) |
-                (Product.sku.ilike(f"%{params.search}%")) |
-                (Product.barcode.ilike(f"%{params.search}%"))
+                (Product.name.ilike(f"%{params.search}%"))
+                | (Product.sku.ilike(f"%{params.search}%"))
+                | (Product.barcode.ilike(f"%{params.search}%"))
             )
         if category_id:
             query = query.where(Product.category_id == category_id)
@@ -116,7 +118,7 @@ class ProductService:
         result = await self.db.execute(
             select(ProductCategory).where(
                 ProductCategory.organization_id == self.org_id,
-                ProductCategory.is_deleted == False,
+                not ProductCategory.is_deleted,
             )
         )
         return result.scalars().all()
@@ -137,7 +139,7 @@ class ProductService:
         result = await self.db.execute(
             select(UnitOfMeasure).where(
                 UnitOfMeasure.organization_id == self.org_id,
-                UnitOfMeasure.is_deleted == False,
+                not UnitOfMeasure.is_deleted,
             )
         )
         return result.scalars().all()

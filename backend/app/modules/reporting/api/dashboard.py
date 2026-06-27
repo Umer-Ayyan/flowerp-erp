@@ -1,9 +1,8 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
-from datetime import date, datetime, timedelta, timezone
+from sqlalchemy import select, func
+from datetime import date, timedelta
 from typing import Optional
-import uuid
 
 from app.core.database import get_db
 from app.core.security.permissions import Permission
@@ -13,7 +12,6 @@ from app.modules.sales.models.order import SalesOrder, SalesOrderStatus
 from app.modules.sales.models.invoice import Invoice, InvoiceStatus
 from app.modules.inventory.models.stock import StockLevel
 from app.modules.inventory.models.product import Product
-from app.modules.purchasing.models.purchase_order import PurchaseOrder, POStatus
 from app.modules.hr.models.employee import Employee, EmployeeStatus
 
 router = APIRouter()
@@ -33,7 +31,7 @@ async def get_dashboard_stats(
             SalesOrder.organization_id == org_id,
             SalesOrder.order_date == today,
             SalesOrder.status != SalesOrderStatus.CANCELLED,
-            SalesOrder.is_deleted == False,
+            not SalesOrder.is_deleted,
         )
     )
     ot_row = orders_today.first()
@@ -43,14 +41,14 @@ async def get_dashboard_stats(
             Invoice.organization_id == org_id,
             Invoice.invoice_date >= month_start,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID]),
-            Invoice.is_deleted == False,
+            not Invoice.is_deleted,
         )
     )
 
     total_products = await db.execute(
         select(func.count(Product.id)).where(
             Product.organization_id == org_id,
-            Product.is_deleted == False,
+            not Product.is_deleted,
         )
     )
 
@@ -65,11 +63,15 @@ async def get_dashboard_stats(
     pending_deliveries = await db.execute(
         select(func.count(SalesOrder.id)).where(
             SalesOrder.organization_id == org_id,
-            SalesOrder.status.in_([
-                SalesOrderStatus.APPROVED, SalesOrderStatus.PICKING,
-                SalesOrderStatus.PICKED, SalesOrderStatus.DISPATCHED,
-            ]),
-            SalesOrder.is_deleted == False,
+            SalesOrder.status.in_(
+                [
+                    SalesOrderStatus.APPROVED,
+                    SalesOrderStatus.PICKING,
+                    SalesOrderStatus.PICKED,
+                    SalesOrderStatus.DISPATCHED,
+                ]
+            ),
+            not SalesOrder.is_deleted,
         )
     )
 
@@ -78,7 +80,7 @@ async def get_dashboard_stats(
             Invoice.organization_id == org_id,
             Invoice.due_date < today,
             Invoice.status.in_([InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID]),
-            Invoice.is_deleted == False,
+            not Invoice.is_deleted,
         )
     )
     oi_row = overdue_invoices.first()
@@ -87,7 +89,7 @@ async def get_dashboard_stats(
         select(func.count(Employee.id)).where(
             Employee.organization_id == org_id,
             Employee.status == EmployeeStatus.ACTIVE,
-            Employee.is_deleted == False,
+            not Employee.is_deleted,
         )
     )
 
@@ -118,12 +120,15 @@ async def get_sales_trend(
             func.date_trunc("day", SalesOrder.order_date).label("day"),
             func.count(SalesOrder.id).label("orders"),
             func.sum(SalesOrder.total_amount).label("revenue"),
-        ).where(
+        )
+        .where(
             SalesOrder.organization_id == org_id,
             SalesOrder.order_date >= from_date,
             SalesOrder.status != SalesOrderStatus.CANCELLED,
-            SalesOrder.is_deleted == False,
-        ).group_by("day").order_by("day")
+            not SalesOrder.is_deleted,
+        )
+        .group_by("day")
+        .order_by("day")
     )
 
     return [
@@ -156,16 +161,18 @@ async def get_top_products(
             Product.sku,
             func.sum(SalesOrderItem.quantity_ordered).label("qty_sold"),
             func.sum(SalesOrderItem.line_total).label("revenue"),
-        ).join(SalesOrderItem, SalesOrderItem.product_id == Product.id
-        ).join(SalesOrder, SalesOrder.id == SalesOrderItem.order_id
-        ).where(
+        )
+        .join(SalesOrderItem, SalesOrderItem.product_id == Product.id)
+        .join(SalesOrder, SalesOrder.id == SalesOrderItem.order_id)
+        .where(
             SalesOrder.organization_id == org_id,
             SalesOrder.order_date >= from_date,
             SalesOrder.status != SalesOrderStatus.CANCELLED,
-            SalesOrder.is_deleted == False,
-        ).group_by(Product.id, Product.name, Product.sku
-        ).order_by(func.sum(SalesOrderItem.line_total).desc()
-        ).limit(limit)
+            not SalesOrder.is_deleted,
+        )
+        .group_by(Product.id, Product.name, Product.sku)
+        .order_by(func.sum(SalesOrderItem.line_total).desc())
+        .limit(limit)
     )
 
     return [
@@ -194,12 +201,14 @@ async def get_stock_valuation(
             StockLevel.quantity_on_hand,
             StockLevel.average_cost,
             (StockLevel.quantity_on_hand * StockLevel.average_cost).label("value"),
-        ).join(StockLevel, StockLevel.product_id == Product.id
-        ).where(
+        )
+        .join(StockLevel, StockLevel.product_id == Product.id)
+        .where(
             StockLevel.organization_id == org_id,
             StockLevel.quantity_on_hand > 0,
-            Product.is_deleted == False,
-        ).order_by(func.desc("value"))
+            not Product.is_deleted,
+        )
+        .order_by(func.desc("value"))
     )
 
     rows = result.all()

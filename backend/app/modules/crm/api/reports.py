@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, func
 from datetime import datetime, timezone, timedelta
 
 from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
-from app.modules.crm.models.crm import Lead, CRMActivity, LeadStatus
+from app.modules.crm.models.crm import Lead, CRMActivity
 
 router = APIRouter()
 
@@ -63,27 +63,34 @@ async def crm_summary(
     win_rate = round((won_count or 0) / total_closed * 100, 1) if total_closed > 0 else 0
 
     # Leads by stage
-    stage_rows = (await db.execute(
-        select(Lead.pipeline_stage, Lead.status, func.count(), func.coalesce(func.sum(Lead.value), 0))
-        .where(Lead.organization_id == org_id, Lead.deleted_at.is_(None), Lead.status.notin_(["won", "lost"]))
-        .group_by(Lead.pipeline_stage, Lead.status)
-        .order_by(Lead.pipeline_stage)
-    )).all()
+    stage_rows = (
+        await db.execute(
+            select(Lead.pipeline_stage, Lead.status, func.count(), func.coalesce(func.sum(Lead.value), 0))
+            .where(Lead.organization_id == org_id, Lead.deleted_at.is_(None), Lead.status.notin_(["won", "lost"]))
+            .group_by(Lead.pipeline_stage, Lead.status)
+            .order_by(Lead.pipeline_stage)
+        )
+    ).all()
     stage_names = ["New", "Contacted", "Qualified", "Proposal", "Negotiation", "Won"]
-    by_stage = [{
-        "stage": r[0],
-        "stage_name": stage_names[r[0]] if r[0] < len(stage_names) else str(r[0]),
-        "count": r[2],
-        "value": float(r[3]),
-    } for r in stage_rows]
+    by_stage = [
+        {
+            "stage": r[0],
+            "stage_name": stage_names[r[0]] if r[0] < len(stage_names) else str(r[0]),
+            "count": r[2],
+            "value": float(r[3]),
+        }
+        for r in stage_rows
+    ]
 
     # Leads by source
-    source_rows = (await db.execute(
-        select(Lead.source, func.count(), func.coalesce(func.sum(Lead.value), 0))
-        .where(Lead.organization_id == org_id, Lead.deleted_at.is_(None))
-        .group_by(Lead.source)
-        .order_by(func.count().desc())
-    )).all()
+    source_rows = (
+        await db.execute(
+            select(Lead.source, func.count(), func.coalesce(func.sum(Lead.value), 0))
+            .where(Lead.organization_id == org_id, Lead.deleted_at.is_(None))
+            .group_by(Lead.source)
+            .order_by(func.count().desc())
+        )
+    ).all()
     by_source = [{"source": r[0], "count": r[1], "value": float(r[2])} for r in source_rows]
 
     # Overdue activities
@@ -112,16 +119,27 @@ async def crm_summary(
     # Monthly trend (last 6 months)
     monthly = []
     for i in range(5, -1, -1):
-        m_start = (datetime.now(timezone.utc).replace(day=1) - timedelta(days=i*30)).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        m_start = (datetime.now(timezone.utc).replace(day=1) - timedelta(days=i * 30)).replace(
+            day=1, hour=0, minute=0, second=0, microsecond=0
+        )
         m_end = (m_start + timedelta(days=32)).replace(day=1)
-        cnt = await db.scalar(select(func.count()).where(
-            Lead.organization_id == org_id, Lead.deleted_at.is_(None),
-            Lead.created_at >= m_start, Lead.created_at < m_end,
-        ))
-        won_m = await db.scalar(select(func.coalesce(func.sum(Lead.value), 0)).where(
-            Lead.organization_id == org_id, Lead.deleted_at.is_(None),
-            Lead.status == "won", Lead.actual_close_date >= m_start.date(), Lead.actual_close_date < m_end.date(),
-        ))
+        cnt = await db.scalar(
+            select(func.count()).where(
+                Lead.organization_id == org_id,
+                Lead.deleted_at.is_(None),
+                Lead.created_at >= m_start,
+                Lead.created_at < m_end,
+            )
+        )
+        won_m = await db.scalar(
+            select(func.coalesce(func.sum(Lead.value), 0)).where(
+                Lead.organization_id == org_id,
+                Lead.deleted_at.is_(None),
+                Lead.status == "won",
+                Lead.actual_close_date >= m_start.date(),
+                Lead.actual_close_date < m_end.date(),
+            )
+        )
         monthly.append({"month": m_start.strftime("%b %Y"), "leads": cnt or 0, "won_value": float(won_m or 0)})
 
     return {

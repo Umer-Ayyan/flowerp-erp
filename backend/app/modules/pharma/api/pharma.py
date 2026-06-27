@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_, or_
+from sqlalchemy import select, func, or_
 from datetime import datetime, timezone, date, timedelta
 import uuid
 
@@ -8,13 +8,18 @@ from app.core.database import get_db
 from app.modules.auth.api.deps import get_current_user
 from app.modules.auth.models.user import User
 from app.modules.pharma.models.pharma import (
-    BatchLot, ExpiryAlert, DrugFormula, QualityCheck, RecallRecord, ColdChainLog,
+    BatchLot,
+    DrugFormula,
+    QualityCheck,
+    RecallRecord,
+    ColdChainLog,
 )
 
 router = APIRouter()
 
 
 # ── Serializers ───────────────────────────────────────────────────────────────
+
 
 def _batch_dict(b: BatchLot) -> dict:
     today = date.today()
@@ -109,6 +114,7 @@ def _cold_dict(c: ColdChainLog) -> dict:
 
 # ── Dashboard ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/dashboard")
 async def get_dashboard(
     db: AsyncSession = Depends(get_db),
@@ -117,7 +123,7 @@ async def get_dashboard(
     org_id = current_user.organization_id
     today = date.today()
     d30 = today + timedelta(days=30)
-    d60 = today + timedelta(days=60)
+    today + timedelta(days=60)
     d90 = today + timedelta(days=90)
 
     total_batches = await db.scalar(
@@ -161,22 +167,27 @@ async def get_dashboard(
 
     # Expiry timeline
     expiring_result = await db.execute(
-        select(BatchLot).where(
+        select(BatchLot)
+        .where(
             BatchLot.organization_id == org_id,
             BatchLot.deleted_at.is_(None),
             BatchLot.expiry_date <= d90,
             BatchLot.expiry_date >= today,
             BatchLot.status == "active",
-        ).order_by(BatchLot.expiry_date)
+        )
+        .order_by(BatchLot.expiry_date)
     )
     expiring_items = [_batch_dict(b) for b in expiring_result.scalars().all()]
 
     # Recent QC
     qc_result = await db.execute(
-        select(QualityCheck).where(
+        select(QualityCheck)
+        .where(
             QualityCheck.organization_id == org_id,
             QualityCheck.deleted_at.is_(None),
-        ).order_by(QualityCheck.created_at.desc()).limit(10)
+        )
+        .order_by(QualityCheck.created_at.desc())
+        .limit(10)
     )
     recent_qc = [_qc_dict(q) for q in qc_result.scalars().all()]
 
@@ -192,6 +203,7 @@ async def get_dashboard(
 
 
 # ── Batch Lots ────────────────────────────────────────────────────────────────
+
 
 @router.get("/batches")
 async def list_batches(
@@ -220,13 +232,15 @@ async def expiring_soon(
     today = date.today()
     d90 = today + timedelta(days=90)
     result = await db.execute(
-        select(BatchLot).where(
+        select(BatchLot)
+        .where(
             BatchLot.organization_id == org_id,
             BatchLot.deleted_at.is_(None),
             BatchLot.expiry_date <= d90,
             BatchLot.expiry_date >= today,
             BatchLot.status == "active",
-        ).order_by(BatchLot.expiry_date.asc())
+        )
+        .order_by(BatchLot.expiry_date.asc())
     )
     batches = [_batch_dict(b) for b in result.scalars().all()]
     return {
@@ -277,7 +291,9 @@ async def get_batch(
 ):
     org_id = current_user.organization_id
     result = await db.execute(
-        select(BatchLot).where(BatchLot.id == batch_id, BatchLot.organization_id == org_id, BatchLot.deleted_at.is_(None))
+        select(BatchLot).where(
+            BatchLot.id == batch_id, BatchLot.organization_id == org_id, BatchLot.deleted_at.is_(None)
+        )
     )
     b = result.scalar_one_or_none()
     if not b:
@@ -294,7 +310,9 @@ async def update_batch(
 ):
     org_id = current_user.organization_id
     result = await db.execute(
-        select(BatchLot).where(BatchLot.id == batch_id, BatchLot.organization_id == org_id, BatchLot.deleted_at.is_(None))
+        select(BatchLot).where(
+            BatchLot.id == batch_id, BatchLot.organization_id == org_id, BatchLot.deleted_at.is_(None)
+        )
     )
     b = result.scalar_one_or_none()
     if not b:
@@ -323,7 +341,9 @@ async def initiate_recall(
 ):
     org_id = current_user.organization_id
     result = await db.execute(
-        select(BatchLot).where(BatchLot.id == batch_id, BatchLot.organization_id == org_id, BatchLot.deleted_at.is_(None))
+        select(BatchLot).where(
+            BatchLot.id == batch_id, BatchLot.organization_id == org_id, BatchLot.deleted_at.is_(None)
+        )
     )
     b = result.scalar_one_or_none()
     if not b:
@@ -350,6 +370,7 @@ async def initiate_recall(
 
 # ── Drug Formulas ─────────────────────────────────────────────────────────────
 
+
 @router.get("/formulas")
 async def list_formulas(
     search: str | None = None,
@@ -362,11 +383,13 @@ async def list_formulas(
         DrugFormula.deleted_at.is_(None),
     )
     if search:
-        q = q.where(or_(
-            DrugFormula.generic_name.ilike(f"%{search}%"),
-            DrugFormula.drap_registration.ilike(f"%{search}%"),
-            DrugFormula.product_name.ilike(f"%{search}%"),
-        ))
+        q = q.where(
+            or_(
+                DrugFormula.generic_name.ilike(f"%{search}%"),
+                DrugFormula.drap_registration.ilike(f"%{search}%"),
+                DrugFormula.product_name.ilike(f"%{search}%"),
+            )
+        )
     q = q.order_by(DrugFormula.product_name)
     result = await db.execute(q)
     return [_formula_dict(f) for f in result.scalars().all()]
@@ -406,7 +429,9 @@ async def get_formula(
 ):
     org_id = current_user.organization_id
     result = await db.execute(
-        select(DrugFormula).where(DrugFormula.id == formula_id, DrugFormula.organization_id == org_id, DrugFormula.deleted_at.is_(None))
+        select(DrugFormula).where(
+            DrugFormula.id == formula_id, DrugFormula.organization_id == org_id, DrugFormula.deleted_at.is_(None)
+        )
     )
     f = result.scalar_one_or_none()
     if not f:
@@ -423,13 +448,24 @@ async def update_formula(
 ):
     org_id = current_user.organization_id
     result = await db.execute(
-        select(DrugFormula).where(DrugFormula.id == formula_id, DrugFormula.organization_id == org_id, DrugFormula.deleted_at.is_(None))
+        select(DrugFormula).where(
+            DrugFormula.id == formula_id, DrugFormula.organization_id == org_id, DrugFormula.deleted_at.is_(None)
+        )
     )
     f = result.scalar_one_or_none()
     if not f:
         raise HTTPException(status_code=404, detail="Formula not found")
-    for field in ["product_name", "generic_name", "drap_registration", "strength", "form",
-                  "composition", "storage_conditions", "manufacturer", "notes"]:
+    for field in [
+        "product_name",
+        "generic_name",
+        "drap_registration",
+        "strength",
+        "form",
+        "composition",
+        "storage_conditions",
+        "manufacturer",
+        "notes",
+    ]:
         if field in data:
             setattr(f, field, data[field])
     if "is_controlled" in data:
@@ -441,6 +477,7 @@ async def update_formula(
 
 # ── Quality Checks ────────────────────────────────────────────────────────────
 
+
 @router.get("/quality-checks")
 async def list_qc(
     db: AsyncSession = Depends(get_db),
@@ -448,10 +485,12 @@ async def list_qc(
 ):
     org_id = current_user.organization_id
     result = await db.execute(
-        select(QualityCheck).where(
+        select(QualityCheck)
+        .where(
             QualityCheck.organization_id == org_id,
             QualityCheck.deleted_at.is_(None),
-        ).order_by(QualityCheck.check_date.desc())
+        )
+        .order_by(QualityCheck.check_date.desc())
     )
     return [_qc_dict(q) for q in result.scalars().all()]
 
@@ -483,6 +522,7 @@ async def create_qc(
 
 # ── Recalls ───────────────────────────────────────────────────────────────────
 
+
 @router.get("/recalls")
 async def list_recalls(
     db: AsyncSession = Depends(get_db),
@@ -490,10 +530,12 @@ async def list_recalls(
 ):
     org_id = current_user.organization_id
     result = await db.execute(
-        select(RecallRecord).where(
+        select(RecallRecord)
+        .where(
             RecallRecord.organization_id == org_id,
             RecallRecord.deleted_at.is_(None),
-        ).order_by(RecallRecord.recall_date.desc())
+        )
+        .order_by(RecallRecord.recall_date.desc())
     )
     return [_recall_dict(r) for r in result.scalars().all()]
 
@@ -507,7 +549,9 @@ async def update_recall(
 ):
     org_id = current_user.organization_id
     result = await db.execute(
-        select(RecallRecord).where(RecallRecord.id == recall_id, RecallRecord.organization_id == org_id, RecallRecord.deleted_at.is_(None))
+        select(RecallRecord).where(
+            RecallRecord.id == recall_id, RecallRecord.organization_id == org_id, RecallRecord.deleted_at.is_(None)
+        )
     )
     r = result.scalar_one_or_none()
     if not r:
@@ -524,6 +568,7 @@ async def update_recall(
 
 # ── Cold Chain ────────────────────────────────────────────────────────────────
 
+
 @router.get("/cold-chain")
 async def list_cold_chain(
     db: AsyncSession = Depends(get_db),
@@ -531,10 +576,13 @@ async def list_cold_chain(
 ):
     org_id = current_user.organization_id
     result = await db.execute(
-        select(ColdChainLog).where(
+        select(ColdChainLog)
+        .where(
             ColdChainLog.organization_id == org_id,
             ColdChainLog.deleted_at.is_(None),
-        ).order_by(ColdChainLog.recorded_at.desc()).limit(100)
+        )
+        .order_by(ColdChainLog.recorded_at.desc())
+        .limit(100)
     )
     return [_cold_dict(c) for c in result.scalars().all()]
 
@@ -567,19 +615,22 @@ async def create_cold_chain(
 
 # ── Reports ───────────────────────────────────────────────────────────────────
 
+
 @router.get("/reports/expiry")
 async def expiry_report(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     org_id = current_user.organization_id
-    today = date.today()
+    date.today()
     result = await db.execute(
-        select(BatchLot).where(
+        select(BatchLot)
+        .where(
             BatchLot.organization_id == org_id,
             BatchLot.deleted_at.is_(None),
             BatchLot.status == "active",
-        ).order_by(BatchLot.expiry_date.asc())
+        )
+        .order_by(BatchLot.expiry_date.asc())
     )
     batches = result.scalars().all()
     by_month: dict[str, list] = {}

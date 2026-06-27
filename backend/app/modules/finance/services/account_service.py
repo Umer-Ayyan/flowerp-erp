@@ -19,7 +19,7 @@ class AccountService:
             select(Account).where(
                 Account.code == data.code,
                 Account.organization_id == self.org_id,
-                Account.is_deleted == False,
+                not Account.is_deleted,
             )
         )
         if existing.scalar_one_or_none():
@@ -36,7 +36,7 @@ class AccountService:
             select(Account).where(
                 Account.id == account_id,
                 Account.organization_id == self.org_id,
-                Account.is_deleted == False,
+                not Account.is_deleted,
             )
         )
         account = result.scalar_one_or_none()
@@ -45,11 +45,15 @@ class AccountService:
         return account
 
     async def list_accounts(self, account_type=None) -> list:
-        query = select(Account).where(
-            Account.organization_id == self.org_id,
-            Account.is_deleted == False,
-            Account.is_active == True,
-        ).order_by(Account.code)
+        query = (
+            select(Account)
+            .where(
+                Account.organization_id == self.org_id,
+                not Account.is_deleted,
+                Account.is_active,
+            )
+            .order_by(Account.code)
+        )
         if account_type:
             query = query.where(Account.type == account_type)
         result = await self.db.execute(query)
@@ -105,10 +109,14 @@ class AccountService:
         return entry
 
     async def list_journal_entries(self, params: PaginationParams):
-        query = select(JournalEntry).where(
-            JournalEntry.organization_id == self.org_id,
-            JournalEntry.is_deleted == False,
-        ).order_by(JournalEntry.entry_date.desc())
+        query = (
+            select(JournalEntry)
+            .where(
+                JournalEntry.organization_id == self.org_id,
+                not JournalEntry.is_deleted,
+            )
+            .order_by(JournalEntry.entry_date.desc())
+        )
         if params.search:
             query = query.where(JournalEntry.number.ilike(f"%{params.search}%"))
         return await paginate(self.db, query, params)
@@ -116,6 +124,7 @@ class AccountService:
     async def get_trial_balance(self) -> list:
         accounts = await self.list_accounts()
         from sqlalchemy import func
+
         result = []
         for account in accounts:
             lines_result = await self.db.execute(
@@ -130,12 +139,14 @@ class AccountService:
             row = lines_result.first()
             debit = float(row[0] or 0) + float(account.opening_balance if account.opening_balance > 0 else 0)
             credit = float(row[1] or 0) + float(abs(account.opening_balance) if account.opening_balance < 0 else 0)
-            result.append({
-                "account_code": account.code,
-                "account_name": account.name,
-                "account_type": account.type,
-                "debit": debit,
-                "credit": credit,
-                "balance": debit - credit,
-            })
+            result.append(
+                {
+                    "account_code": account.code,
+                    "account_name": account.name,
+                    "account_type": account.type,
+                    "debit": debit,
+                    "credit": credit,
+                    "balance": debit - credit,
+                }
+            )
         return result

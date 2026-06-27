@@ -4,7 +4,6 @@ from sqlalchemy import select, delete as sql_delete
 from sqlalchemy.orm import selectinload
 from pydantic import BaseModel
 from typing import Optional, List
-from datetime import date
 import uuid
 
 from app.core.database import get_db
@@ -13,8 +12,7 @@ from app.modules.auth.api.deps import require_permissions
 from app.modules.auth.models.user import User
 from app.modules.finance.services.account_service import AccountService
 from app.modules.finance.schemas.account import JournalEntryCreate, JournalLineCreate
-from app.modules.finance.models.account import JournalEntry, JournalEntryLine, JournalEntryStatus
-from app.shared.utils import PaginationParams
+from app.modules.finance.models.account import JournalEntry, JournalEntryLine
 
 router = APIRouter()
 
@@ -52,15 +50,17 @@ async def list_journal_entries(
         lines = e.lines
         total_debit = sum(l.debit_amount for l in lines)
         total_credit = sum(l.credit_amount for l in lines)
-        items.append({
-            "id": str(e.id),
-            "reference": e.reference_number or e.number,
-            "date": str(e.entry_date),
-            "description": e.description,
-            "total_debit": total_debit,
-            "total_credit": total_credit,
-            "status": e.status,
-        })
+        items.append(
+            {
+                "id": str(e.id),
+                "reference": e.reference_number or e.number,
+                "date": str(e.entry_date),
+                "description": e.description,
+                "total_debit": total_debit,
+                "total_credit": total_credit,
+                "status": e.status,
+            }
+        )
     return {"items": items, "total": len(items)}
 
 
@@ -71,6 +71,7 @@ async def create_journal_entry(
     db: AsyncSession = Depends(get_db),
 ):
     from datetime import date as date_type
+
     entry_date = date_type.fromisoformat(data.date) if data.date else date_type.today()
     internal_data = JournalEntryCreate(
         entry_date=entry_date,
@@ -83,8 +84,9 @@ async def create_journal_entry(
                 debit_amount=l.debit,
                 credit_amount=l.credit,
             )
-            for l in data.lines if l.account_id
-        ]
+            for l in data.lines
+            if l.account_id
+        ],
     )
     service = AccountService(db, current_user.organization_id)
     entry = await service.create_journal_entry(internal_data, current_user.id)

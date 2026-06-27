@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import String, Text, Float, Boolean, ForeignKey, Date, DateTime
+from sqlalchemy import String, Text, Float, Boolean, Date, DateTime
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime, date
 import uuid

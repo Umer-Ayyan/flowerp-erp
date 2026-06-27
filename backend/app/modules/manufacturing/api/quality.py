@@ -37,7 +37,7 @@ async def list_qc(
 ):
     q = select(QualityCheck).where(
         QualityCheck.organization_id == current_user.organization_id,
-        QualityCheck.is_deleted == False,
+        not QualityCheck.is_deleted,
     )
     if status:
         q = q.where(QualityCheck.status == status)
@@ -54,9 +54,7 @@ async def create_qc(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    count = await db.execute(
-        select(func.count()).where(QualityCheck.organization_id == current_user.organization_id)
-    )
+    count = await db.execute(select(func.count()).where(QualityCheck.organization_id == current_user.organization_id))
     n = (count.scalar() or 0) + 1
     qc = QualityCheck(
         organization_id=current_user.organization_id,

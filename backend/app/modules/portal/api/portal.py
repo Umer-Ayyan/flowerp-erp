@@ -3,6 +3,7 @@ Customer Portal API
 Public-facing endpoints for business clients to view their invoices, orders & payments.
 Portal tokens are completely separate from dashboard access_tokens.
 """
+
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 import uuid
@@ -19,7 +20,7 @@ from app.core.security.auth import verify_password, get_password_hash
 from app.modules.auth.models.organization import Organization
 from app.modules.auth.models.portal_customer import PortalCustomer
 from app.modules.sales.models.customer import Customer
-from app.modules.sales.models.invoice import Invoice, InvoiceItem, InvoiceStatus
+from app.modules.sales.models.invoice import Invoice, InvoiceItem
 from app.modules.sales.models.order import SalesOrder
 
 router = APIRouter(prefix="/portal", tags=["Customer Portal"])
@@ -28,6 +29,7 @@ PORTAL_TOKEN_EXPIRE_HOURS = 24 * 7  # 7 days
 
 
 # ─── JWT Helpers ──────────────────────────────────────────────────────────────
+
 
 def _create_portal_token(org_id: str, customer_id: str) -> str:
     expire = datetime.now(timezone.utc) + timedelta(hours=PORTAL_TOKEN_EXPIRE_HOURS)
@@ -68,8 +70,8 @@ async def get_portal_customer(
     result = await db.execute(
         select(PortalCustomer).where(
             PortalCustomer.id == uuid.UUID(customer_id),
-            PortalCustomer.is_deleted == False,
-            PortalCustomer.is_active == True,
+            not PortalCustomer.is_deleted,
+            PortalCustomer.is_active,
         )
     )
     customer = result.scalar_one_or_none()
@@ -80,6 +82,7 @@ async def get_portal_customer(
 
 
 # ─── Schemas ──────────────────────────────────────────────────────────────────
+
 
 class RegisterRequest(PydanticModel):
     org_slug: str
@@ -109,11 +112,12 @@ class CustomerProfile(PydanticModel):
 
 # ─── Auth Endpoints ───────────────────────────────────────────────────────────
 
+
 @router.post("/register", status_code=201)
 async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)):
     # Look up org by slug
     org_res = await db.execute(
-        select(Organization).where(Organization.slug == body.org_slug, Organization.is_deleted == False)
+        select(Organization).where(Organization.slug == body.org_slug, not Organization.is_deleted)
     )
     org = org_res.scalar_one_or_none()
     if not org:
@@ -124,7 +128,7 @@ async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)):
         select(PortalCustomer).where(
             PortalCustomer.organization_id == org.id,
             PortalCustomer.email == body.email.lower(),
-            PortalCustomer.is_deleted == False,
+            not PortalCustomer.is_deleted,
         )
     )
     if existing.scalar_one_or_none():
@@ -148,7 +152,7 @@ async def register(body: RegisterRequest, db: AsyncSession = Depends(get_db)):
 async def login(body: LoginRequest, response: Response, db: AsyncSession = Depends(get_db)):
     # Look up org
     org_res = await db.execute(
-        select(Organization).where(Organization.slug == body.org_slug, Organization.is_deleted == False)
+        select(Organization).where(Organization.slug == body.org_slug, not Organization.is_deleted)
     )
     org = org_res.scalar_one_or_none()
     if not org:
@@ -159,7 +163,7 @@ async def login(body: LoginRequest, response: Response, db: AsyncSession = Depen
         select(PortalCustomer).where(
             PortalCustomer.organization_id == org.id,
             PortalCustomer.email == body.email.lower(),
-            PortalCustomer.is_deleted == False,
+            not PortalCustomer.is_deleted,
         )
     )
     customer = cust_res.scalar_one_or_none()
@@ -200,6 +204,7 @@ async def logout(response: Response):
 
 # ─── Profile ──────────────────────────────────────────────────────────────────
 
+
 @router.get("/me")
 async def get_me(current: PortalCustomer = Depends(get_portal_customer)):
     return {
@@ -214,19 +219,21 @@ async def get_me(current: PortalCustomer = Depends(get_portal_customer)):
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
+
 async def _get_customer_record(org_id: uuid.UUID, email: str, db: AsyncSession) -> Optional[Customer]:
     """Find the sales Customer record matching this portal customer's email."""
     res = await db.execute(
         select(Customer).where(
             Customer.organization_id == org_id,
             Customer.email == email,
-            Customer.is_deleted == False,
+            not Customer.is_deleted,
         )
     )
     return res.scalar_one_or_none()
 
 
 # ─── Invoices ─────────────────────────────────────────────────────────────────
+
 
 @router.get("/invoices")
 async def list_invoices(
@@ -243,7 +250,7 @@ async def list_invoices(
     q = select(Invoice).where(
         Invoice.organization_id == current.organization_id,
         Invoice.customer_id == cust.id,
-        Invoice.is_deleted == False,
+        not Invoice.is_deleted,
     )
     if status_filter:
         q = q.where(Invoice.status == status_filter)
@@ -291,7 +298,7 @@ async def get_invoice(
             Invoice.id == invoice_id,
             Invoice.organization_id == current.organization_id,
             Invoice.customer_id == cust.id,
-            Invoice.is_deleted == False,
+            not Invoice.is_deleted,
         )
     )
     inv = res.scalar_one_or_none()
@@ -302,7 +309,7 @@ async def get_invoice(
     items_res = await db.execute(
         select(InvoiceItem).where(
             InvoiceItem.invoice_id == inv.id,
-            InvoiceItem.is_deleted == False,
+            not InvoiceItem.is_deleted,
         )
     )
     items = items_res.scalars().all()
@@ -340,6 +347,7 @@ async def get_invoice(
 
 # ─── Orders ───────────────────────────────────────────────────────────────────
 
+
 @router.get("/orders")
 async def list_orders(
     skip: int = 0,
@@ -354,7 +362,7 @@ async def list_orders(
     q = select(SalesOrder).where(
         SalesOrder.organization_id == current.organization_id,
         SalesOrder.customer_id == cust.id,
-        SalesOrder.is_deleted == False,
+        not SalesOrder.is_deleted,
     )
 
     total_res = await db.execute(select(func.count()).select_from(q.subquery()))
@@ -397,7 +405,7 @@ async def get_order(
             SalesOrder.id == order_id,
             SalesOrder.organization_id == current.organization_id,
             SalesOrder.customer_id == cust.id,
-            SalesOrder.is_deleted == False,
+            not SalesOrder.is_deleted,
         )
     )
     order = res.scalar_one_or_none()
@@ -422,6 +430,7 @@ async def get_order(
 
 # ─── Payments ─────────────────────────────────────────────────────────────────
 
+
 @router.get("/payments")
 async def list_payments(
     skip: int = 0,
@@ -442,7 +451,7 @@ async def list_payments(
         .where(
             Invoice.customer_id == cust.id,
             Invoice.organization_id == current.organization_id,
-            Payment.is_deleted == False,
+            not Payment.is_deleted,
         )
     )
 
@@ -471,6 +480,7 @@ async def list_payments(
 
 # ─── Dashboard Summary ────────────────────────────────────────────────────────
 
+
 @router.get("/dashboard")
 async def get_dashboard(
     current: PortalCustomer = Depends(get_portal_customer),
@@ -497,28 +507,34 @@ async def get_dashboard(
         ).where(
             Invoice.customer_id == cust.id,
             Invoice.organization_id == current.organization_id,
-            Invoice.is_deleted == False,
+            not Invoice.is_deleted,
         )
     )
     row = agg_res.one()
 
     # Recent invoices (last 5)
     inv_res = await db.execute(
-        select(Invoice).where(
+        select(Invoice)
+        .where(
             Invoice.customer_id == cust.id,
             Invoice.organization_id == current.organization_id,
-            Invoice.is_deleted == False,
-        ).order_by(Invoice.invoice_date.desc()).limit(5)
+            not Invoice.is_deleted,
+        )
+        .order_by(Invoice.invoice_date.desc())
+        .limit(5)
     )
     recent_invs = inv_res.scalars().all()
 
     # Recent orders (last 5)
     ord_res = await db.execute(
-        select(SalesOrder).where(
+        select(SalesOrder)
+        .where(
             SalesOrder.customer_id == cust.id,
             SalesOrder.organization_id == current.organization_id,
-            SalesOrder.is_deleted == False,
-        ).order_by(SalesOrder.order_date.desc()).limit(5)
+            not SalesOrder.is_deleted,
+        )
+        .order_by(SalesOrder.order_date.desc())
+        .limit(5)
     )
     recent_ords = ord_res.scalars().all()
 

@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import String, Text, Float, Integer, Boolean, ForeignKey, Date
+from sqlalchemy import String, Text, Float, Date
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import date
 import uuid
@@ -71,7 +71,9 @@ class FinishingRecord(TenantModel):
     __tablename__ = "textile_finishing_records"
 
     fabric_order_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
-    process_type: Mapped[str] = mapped_column(String(50), nullable=False)  # bleaching, softening, calendering, sanforizing
+    process_type: Mapped[str] = mapped_column(
+        String(50), nullable=False
+    )  # bleaching, softening, calendering, sanforizing
     input_meters: Mapped[float] = mapped_column(Float, default=0)
     output_meters: Mapped[float] = mapped_column(Float, default=0)
     shrinkage_percent: Mapped[float] = mapped_column(Float, default=0)

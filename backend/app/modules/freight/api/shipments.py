@@ -1,4 +1,5 @@
 """Shipments CRUD API."""
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
@@ -91,8 +92,10 @@ class ShipmentUpdate(BaseModel):
 
 
 def _auto_ref(org_id: uuid.UUID) -> str:
-    import random, string
-    suffix = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+    import random
+    import string
+
+    suffix = "".join(random.choices(string.ascii_uppercase + string.digits, k=6))
     return f"SHP-{suffix}"
 
 
@@ -148,24 +151,30 @@ async def list_shipments(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org_check(current_user)
-    q = select(Shipment).where(Shipment.organization_id == org_id, Shipment.is_deleted == False)
+    q = select(Shipment).where(Shipment.organization_id == org_id, not Shipment.is_deleted)
 
     if search:
         like = f"%{search}%"
-        q = q.where(or_(
-            Shipment.reference_no.ilike(like),
-            Shipment.bl_number.ilike(like),
-            Shipment.awb_number.ilike(like),
-            Shipment.shipper_name.ilike(like),
-            Shipment.consignee_name.ilike(like),
-        ))
+        q = q.where(
+            or_(
+                Shipment.reference_no.ilike(like),
+                Shipment.bl_number.ilike(like),
+                Shipment.awb_number.ilike(like),
+                Shipment.shipper_name.ilike(like),
+                Shipment.consignee_name.ilike(like),
+            )
+        )
     if status:
         q = q.where(Shipment.status == status)
     if mode:
         q = q.where(Shipment.mode == mode)
 
     total = (await db.execute(select(func.count()).select_from(q.subquery()))).scalar()
-    items = (await db.execute(q.order_by(Shipment.created_at.desc()).offset((page - 1) * page_size).limit(page_size))).scalars().all()
+    items = (
+        (await db.execute(q.order_by(Shipment.created_at.desc()).offset((page - 1) * page_size).limit(page_size)))
+        .scalars()
+        .all()
+    )
 
     return {
         "total": total,
@@ -191,7 +200,9 @@ async def create_shipment(
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail=f"Reference '{ref}' already exists")
 
-    shipment = Shipment(organization_id=org_id, **{k: v for k, v in data.model_dump().items() if k != "reference_no"}, reference_no=ref)
+    shipment = Shipment(
+        organization_id=org_id, **{k: v for k, v in data.model_dump().items() if k != "reference_no"}, reference_no=ref
+    )
     db.add(shipment)
     await db.commit()
     await db.refresh(shipment)
@@ -206,7 +217,7 @@ async def get_shipment(
 ):
     org_id = _org_check(current_user)
     result = await db.execute(
-        select(Shipment).where(Shipment.id == shipment_id, Shipment.organization_id == org_id, Shipment.is_deleted == False)
+        select(Shipment).where(Shipment.id == shipment_id, Shipment.organization_id == org_id, not Shipment.is_deleted)
     )
     s = result.scalar_one_or_none()
     if not s:
@@ -223,7 +234,7 @@ async def update_shipment(
 ):
     org_id = _org_check(current_user)
     result = await db.execute(
-        select(Shipment).where(Shipment.id == shipment_id, Shipment.organization_id == org_id, Shipment.is_deleted == False)
+        select(Shipment).where(Shipment.id == shipment_id, Shipment.organization_id == org_id, not Shipment.is_deleted)
     )
     s = result.scalar_one_or_none()
     if not s:
@@ -244,9 +255,7 @@ async def delete_shipment(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org_check(current_user)
-    result = await db.execute(
-        select(Shipment).where(Shipment.id == shipment_id, Shipment.organization_id == org_id)
-    )
+    result = await db.execute(select(Shipment).where(Shipment.id == shipment_id, Shipment.organization_id == org_id))
     s = result.scalar_one_or_none()
     if not s:
         raise HTTPException(status_code=404, detail="Shipment not found")
