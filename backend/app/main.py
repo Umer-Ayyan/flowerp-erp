@@ -20,7 +20,13 @@ logging.basicConfig(
 )
 
 if settings.SENTRY_DSN:
-    sentry_sdk.init(dsn=settings.SENTRY_DSN, traces_sample_rate=0.1)
+    sentry_sdk.init(
+        dsn=settings.SENTRY_DSN,
+        traces_sample_rate=0.1,
+        environment="production" if not settings.DEBUG else "development",
+        release=f"flowerp@{settings.APP_VERSION}",
+        send_default_pii=False,
+    )
 
 
 @asynccontextmanager
@@ -1386,8 +1392,10 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_HOSTS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Tenant-Slug", "X-Request-ID"],
+    expose_headers=["X-Request-ID", "X-Process-Time"],
+    max_age=600,
 )
 app.add_middleware(TenantMiddleware)
 app.add_middleware(RequestLoggingMiddleware)
@@ -1492,11 +1500,43 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 
 @app.get("/health")
 async def health_check():
-    return {
-        "status": "healthy",
-        "app": settings.APP_NAME,
-        "version": settings.APP_VERSION,
-    }
+    """Deep health check — probes database and Redis."""
+    import time
+    checks: dict = {}
+    overall = "healthy"
+
+    # Database probe
+    try:
+        from app.core.database.base import engine
+        from sqlalchemy import text
+        t0 = time.monotonic()
+        async with engine.connect() as conn:
+            await conn.execute(text("SELECT 1"))
+        checks["database"] = {"status": "ok", "latency_ms": round((time.monotonic() - t0) * 1000, 1)}
+    except Exception as exc:
+        checks["database"] = {"status": "error", "detail": str(exc)[:120]}
+        overall = "degraded"
+
+    # Redis probe
+    try:
+        t0 = time.monotonic()
+        await cache.client.ping()
+        checks["redis"] = {"status": "ok", "latency_ms": round((time.monotonic() - t0) * 1000, 1)}
+    except Exception as exc:
+        checks["redis"] = {"status": "error", "detail": str(exc)[:120]}
+        overall = "degraded"
+
+    status_code = 200 if overall == "healthy" else 503
+    from fastapi.responses import JSONResponse
+    return JSONResponse(
+        status_code=status_code,
+        content={
+            "status": overall,
+            "app": settings.APP_NAME,
+            "version": settings.APP_VERSION,
+            "checks": checks,
+        },
+    )
 
 
 @app.get("/")
