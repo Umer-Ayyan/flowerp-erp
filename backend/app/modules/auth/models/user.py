@@ -54,7 +54,7 @@ class User(TenantModel):
     email_verified: Mapped[bool] = mapped_column(Boolean, default=True)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     failed_login_attempts: Mapped[int] = mapped_column(default=0)
-    password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=False), nullable=True)
     preferences: Mapped[dict] = mapped_column(JSON, default=dict)
 
     organization: Mapped["Organization"] = relationship(
@@ -101,7 +101,7 @@ class UserSession(BaseModel):
     refresh_token_hash: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     ip_address: Mapped[str | None] = mapped_column(String(50))
     user_agent: Mapped[str | None] = mapped_column(Text)
-    expires_at: Mapped[datetime] = mapped_column(nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     is_revoked: Mapped[bool] = mapped_column(Boolean, default=False)
 
     user: Mapped["User"] = relationship("User", back_populates="sessions")
