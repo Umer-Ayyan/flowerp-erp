@@ -214,43 +214,134 @@ jobs:
           cache-to: type=gha,mode=max
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Job 4 — Playwright E2E (against production API, headless)
+# Job 4 — Playwright E2E (local full-stack: FastAPI + Next.js + Postgres + Redis)
 # ─────────────────────────────────────────────────────────────────────────────
   playwright:
     name: Playwright — E2E
     runs-on: ubuntu-latest
     needs: [backend-tests, frontend-build]
-    defaults:
-      run:
-        working-directory: frontend
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: flowerp
+          POSTGRES_PASSWORD: flowerp_test
+          POSTGRES_DB: flowerp_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
 
     env:
-      PLAYWRIGHT_BASE_URL: ${{ secrets.PLAYWRIGHT_BASE_URL }}
-      PLAYWRIGHT_API_URL: ${{ secrets.PLAYWRIGHT_API_URL }}
-      TEST_ORG_A_EMAIL: ${{ secrets.TEST_ORG_A_EMAIL }}
-      TEST_ORG_A_PASSWORD: ${{ secrets.TEST_ORG_A_PASSWORD }}
-      TEST_ORG_A_SLUG: ${{ secrets.TEST_ORG_A_SLUG }}
-      TEST_ORG_B_EMAIL: ${{ secrets.TEST_ORG_B_EMAIL }}
-      TEST_ORG_B_PASSWORD: ${{ secrets.TEST_ORG_B_PASSWORD }}
-      TEST_ORG_B_SLUG: ${{ secrets.TEST_ORG_B_SLUG }}
+      # ── Backend ──────────────────────────────────────────────────────────────
+      DATABASE_URL: postgresql://flowerp:flowerp_test@localhost:5432/flowerp_test
+      DATABASE_URL_ASYNC: postgresql+asyncpg://flowerp:flowerp_test@localhost:5432/flowerp_test
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_BROKER_URL: redis://localhost:6379/1
+      CELERY_RESULT_BACKEND: redis://localhost:6379/2
+      SECRET_KEY: ci-test-secret-key-not-for-production-use
+      DEBUG: "true"
+      SENTRY_DSN: ""
+      ELASTICSEARCH_URL: ""
+      # ── Frontend ─────────────────────────────────────────────────────────────
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_TELEMETRY_DISABLED: 1
+      NODE_OPTIONS: --max-old-space-size=4096
+      # ── Playwright ───────────────────────────────────────────────────────────
+      PLAYWRIGHT_BASE_URL: http://localhost:3000
+      PLAYWRIGHT_API_URL: http://localhost:8000/api/v1
+      TEST_ORG_A_EMAIL: qa-alpha@flowerp-test.dev
+      TEST_ORG_A_PASSWORD: QaAlpha20260101!
+      TEST_ORG_A_SLUG: qa-alpha-corp
+      TEST_ORG_B_EMAIL: qa-beta@flowerp-test.dev
+      TEST_ORG_B_PASSWORD: QaBeta20260101!
+      TEST_ORG_B_SLUG: qa-beta-corp
       CI: "true"
 
     steps:
       - uses: actions/checkout@v4
 
+      # ── Python / Backend ─────────────────────────────────────────────────────
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+
+      - name: Run migrations
+        working-directory: backend
+        run: alembic upgrade head
+
+      - name: Start backend server
+        working-directory: backend
+        run: uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+
+      - name: Wait for backend to be healthy
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/health | grep -q 'status'; then
+              echo "Backend is ready"
+              break
+            fi
+            echo "Waiting for backend ($i/30)…"
+            sleep 3
+          done
+
+      # ── Node.js / Frontend ───────────────────────────────────────────────────
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install dependencies
+      - name: Install frontend dependencies
+        working-directory: frontend
         run: npm ci
 
+      - name: Build frontend (local API URL)
+        working-directory: frontend
+        run: npm run build
+
+      - name: Start frontend server
+        working-directory: frontend
+        run: npx next start --port 3000 &
+
+      - name: Wait for frontend to be ready
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000 > /dev/null 2>&1; then
+              echo "Frontend is ready"
+              break
+            fi
+            echo "Waiting for frontend ($i/30)…"
+            sleep 3
+          done
+
+      # ── Playwright ───────────────────────────────────────────────────────────
       - name: Install Playwright browsers
+        working-directory: frontend
         run: npx playwright install chromium --with-deps
 
       - name: Run Playwright tests
+        working-directory: frontend
         run: npx playwright test --reporter=html,junit
         env:
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/playwright-junit.xml
