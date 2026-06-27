@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Enum as SAEnum, JSON
+from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Enum as SAEnum, JSON, DateTime
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime
 import uuid
@@ -47,8 +47,8 @@ class Machine(TenantModel):
     status: Mapped[MachineStatus] = mapped_column(SAEnum(MachineStatus, native_enum=False), default=MachineStatus.ACTIVE)
     capacity_per_hour: Mapped[float | None] = mapped_column(Float)
     capacity_unit: Mapped[str | None] = mapped_column(String(50))
-    last_maintenance: Mapped[datetime | None] = mapped_column(nullable=True)
-    next_maintenance: Mapped[datetime | None] = mapped_column(nullable=True)
+    last_maintenance: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    next_maintenance: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     hourly_cost: Mapped[float] = mapped_column(Numeric(14, 4), default=0.0)
     notes: Mapped[str | None] = mapped_column(Text)
 
@@ -103,10 +103,10 @@ class WorkOrder(TenantModel):
     rejected_qty: Mapped[float] = mapped_column(Numeric(14, 4), default=0.0)
     unit: Mapped[str] = mapped_column(String(50), default="pcs")
     status: Mapped[WorkOrderStatus] = mapped_column(SAEnum(WorkOrderStatus, native_enum=False), default=WorkOrderStatus.DRAFT)
-    planned_start: Mapped[datetime | None] = mapped_column(nullable=True)
-    planned_end: Mapped[datetime | None] = mapped_column(nullable=True)
-    actual_start: Mapped[datetime | None] = mapped_column(nullable=True)
-    actual_end: Mapped[datetime | None] = mapped_column(nullable=True)
+    planned_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    planned_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    actual_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    actual_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     warehouse_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text)
     sales_order_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)

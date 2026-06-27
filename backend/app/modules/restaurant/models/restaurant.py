@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Enum as SAEnum, JSON
+from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Enum as SAEnum, JSON, DateTime
 from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime
 import uuid
@@ -117,7 +117,7 @@ class RestaurantOrder(TenantModel):
     total: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
     paid_amount: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
     payment_method: Mapped[PaymentMethod | None] = mapped_column(SAEnum(PaymentMethod, native_enum=False), nullable=True)
-    paid_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     table: Mapped["RestaurantTable | None"] = relationship("RestaurantTable", back_populates="orders", foreign_keys=[table_id])
     items: Mapped[list["OrderItem"]] = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
