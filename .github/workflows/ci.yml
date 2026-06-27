@@ -104,7 +104,7 @@ jobs:
 
       - name: Run unit tests
         run: |
-          pytest tests/ \
+          pytest \
             --cov=app \
             --cov-report=xml:coverage.xml \
             --cov-report=term-missing \
