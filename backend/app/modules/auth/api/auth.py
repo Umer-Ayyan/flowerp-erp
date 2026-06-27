@@ -288,7 +288,11 @@ async def register(db: AsyncSession = Depends(get_db), request: Request = None):
         from app.shared.exceptions import BusinessRuleError
 
         if isinstance(e, BusinessRuleError):
-            raise HTTPException(status_code=400, detail=str(e.detail))
+            msg = str(e.detail)
+            # Slug/email uniqueness violations are 409 Conflict
+            if "already taken" in msg or "already exists" in msg:
+                raise HTTPException(status_code=409, detail=msg)
+            raise HTTPException(status_code=400, detail=msg)
         raise
 
 

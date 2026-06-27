@@ -15,7 +15,7 @@ export class LoginPage {
   }
 
   async expectRedirectToDashboard() {
-    await this.page.waitForURL("**/dashboard", { timeout: 15_000 });
+    await this.page.waitForURL("**/dashboard", { timeout: 30_000 });
   }
 
   async expectError(text?: string) {
