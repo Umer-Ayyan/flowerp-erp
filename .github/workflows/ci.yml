@@ -398,6 +398,7 @@ jobs:
 
     steps:
       - name: Trigger Render backend deploy
+        if: secrets.RENDER_API_KEY != '' && secrets.RENDER_SERVICE_ID_BACKEND != ''
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           RENDER_SERVICE_ID_BACKEND: ${{ secrets.RENDER_SERVICE_ID_BACKEND }}
@@ -409,6 +410,7 @@ jobs:
             -d '{}'
 
       - name: Trigger Render Celery worker deploy
+        if: secrets.RENDER_API_KEY != '' && secrets.RENDER_SERVICE_ID_CELERY != ''
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           RENDER_SERVICE_ID_CELERY: ${{ secrets.RENDER_SERVICE_ID_CELERY }}
