@@ -1,0 +1,7 @@
+# Playwright auth state — contains live JWT tokens, never commit
+.auth/
+.pw-tokens.json
+
+# Playwright output
+playwright-report/
+test-results/

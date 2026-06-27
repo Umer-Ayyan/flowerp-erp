@@ -48,11 +48,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 key = f"rl:{prefix}:{ip}"
 
                 try:
-                    pipe = redis.pipeline()
-                    pipe.incr(key)
-                    pipe.expire(key, window)
-                    results = await pipe.execute()
-                    count = results[0]
+                    count = await redis.incr(key)
+                    if count == 1:
+                        # Set TTL only on the first request so the window is fixed,
+                        # not refreshed on every hit (which would lock out indefinitely).
+                        await redis.expire(key, window)
 
                     if count > max_req:
                         return JSONResponse(
