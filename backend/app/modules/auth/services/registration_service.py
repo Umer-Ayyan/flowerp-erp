@@ -233,7 +233,9 @@ async def register_organization(db: AsyncSession, data: RegisterRequest) -> dict
             logger.warning("nic_hash column not ready yet, skipping NIC uniqueness check")
 
     # Check slug uniqueness (exclude soft-deleted orgs)
-    existing = await db.execute(select(Organization).where(Organization.slug == data.slug, Organization.is_deleted == False))
+    existing = await db.execute(
+        select(Organization).where(Organization.slug == data.slug, Organization.is_deleted == False)
+    )
     if existing.scalar_one_or_none():
         raise BusinessRuleError(f"Organization slug '{data.slug}' is already taken. Please choose another.")
 

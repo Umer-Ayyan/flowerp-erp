@@ -285,7 +285,11 @@ async def update_pick_item(
 
     # Auto-complete if all items done
     all_items = (
-        (await db.execute(select(PickItem).where(PickItem.pick_list_id == uuid.UUID(pick_id), PickItem.is_deleted == False)))
+        (
+            await db.execute(
+                select(PickItem).where(PickItem.pick_list_id == uuid.UUID(pick_id), PickItem.is_deleted == False)
+            )
+        )
         .scalars()
         .all()
     )

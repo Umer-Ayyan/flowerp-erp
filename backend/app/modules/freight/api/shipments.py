@@ -217,7 +217,9 @@ async def get_shipment(
 ):
     org_id = _org_check(current_user)
     result = await db.execute(
-        select(Shipment).where(Shipment.id == shipment_id, Shipment.organization_id == org_id, Shipment.is_deleted == False)
+        select(Shipment).where(
+            Shipment.id == shipment_id, Shipment.organization_id == org_id, Shipment.is_deleted == False
+        )
     )
     s = result.scalar_one_or_none()
     if not s:
@@ -234,7 +236,9 @@ async def update_shipment(
 ):
     org_id = _org_check(current_user)
     result = await db.execute(
-        select(Shipment).where(Shipment.id == shipment_id, Shipment.organization_id == org_id, Shipment.is_deleted == False)
+        select(Shipment).where(
+            Shipment.id == shipment_id, Shipment.organization_id == org_id, Shipment.is_deleted == False
+        )
     )
     s = result.scalar_one_or_none()
     if not s:
