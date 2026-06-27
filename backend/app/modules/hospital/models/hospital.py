@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Text, Float, Numeric, Integer, Boolean, ForeignKey, Date, DateTime
 from sqlalchemy.dialects.postgresql import UUID
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 import uuid
 import enum
 
@@ -58,7 +58,7 @@ class OPDVisit(TenantModel):
     patient_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"), nullable=False)
     referring_doctor: Mapped[str | None] = mapped_column(String(255))
     doctor_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_doctors.id"), nullable=True)
-    visit_date: Mapped[datetime | None] = mapped_column()
+    visit_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     chief_complaint: Mapped[str | None] = mapped_column(Text)
     diagnosis: Mapped[str | None] = mapped_column(Text)
     prescription: Mapped[str | None] = mapped_column(Text)
@@ -82,8 +82,8 @@ class IPDAdmission(TenantModel):
     ward_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_wards.id"), nullable=True)
     bed_number: Mapped[str | None] = mapped_column(String(20))
     bed_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_beds.id"), nullable=True)
-    admission_date: Mapped[datetime | None] = mapped_column()
-    discharge_date: Mapped[datetime | None] = mapped_column()
+    admission_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    discharge_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     diagnosis: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
     daily_rate: Mapped[float] = mapped_column(Numeric(14, 2), default=0.0)
@@ -101,7 +101,7 @@ class LabTest(TenantModel):
     patient_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"), nullable=False)
     visit_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_opd_visits.id"))
     test_name: Mapped[str] = mapped_column(String(255), nullable=False)
-    test_date: Mapped[datetime | None] = mapped_column()
+    test_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     result: Mapped[str | None] = mapped_column(Text)
     normal_range: Mapped[str | None] = mapped_column(String(100))
     status: Mapped[str] = mapped_column(String(20), default="pending")
@@ -251,7 +251,7 @@ class Vitals(TenantModel):
 
     patient_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_patients.id"))
     admission_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("hospital_ipd_admissions.id"), nullable=True)
-    recorded_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     blood_pressure: Mapped[str | None] = mapped_column(String(20))
     pulse: Mapped[int | None] = mapped_column(Integer)
     temperature: Mapped[float | None] = mapped_column(Float)
