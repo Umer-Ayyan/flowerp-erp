@@ -63,7 +63,9 @@ async def get_platform_stats(
     active_orgs = (
         await db.execute(
             select(func.count(Organization.id)).where(
-                Organization.is_deleted == False, not Organization.is_demo, Organization.status == OrganizationStatus.ACTIVE
+                Organization.is_deleted == False,
+                not Organization.is_demo,
+                Organization.status == OrganizationStatus.ACTIVE,
             )
         )
     ).scalar()
@@ -98,7 +100,9 @@ async def get_platform_stats(
     ).scalar()
 
     demo_orgs = (
-        await db.execute(select(func.count(Organization.id)).where(Organization.is_demo, Organization.is_deleted == False))
+        await db.execute(
+            select(func.count(Organization.id)).where(Organization.is_demo, Organization.is_deleted == False)
+        )
     ).scalar()
 
     total_users = (await db.execute(select(func.count(User.id)).where(User.is_deleted == False))).scalar()
@@ -254,7 +258,9 @@ async def get_organization(
 
         wh_count = (
             await db.execute(
-                select(func.count(Warehouse.id)).where(Warehouse.organization_id == org_id, Warehouse.is_deleted == False)
+                select(func.count(Warehouse.id)).where(
+                    Warehouse.organization_id == org_id, Warehouse.is_deleted == False
+                )
             )
         ).scalar()
     except Exception:

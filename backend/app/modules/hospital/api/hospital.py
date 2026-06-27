@@ -1695,7 +1695,9 @@ async def get_summary(
 
     total_patients = (
         await db.execute(
-            select(func.count()).select_from(Patient).where(Patient.organization_id == org_id, Patient.is_deleted == False)
+            select(func.count())
+            .select_from(Patient)
+            .where(Patient.organization_id == org_id, Patient.is_deleted == False)
         )
     ).scalar() or 0
 
@@ -1744,7 +1746,9 @@ async def get_summary(
     ).scalar() or 0
 
     beds_total = (
-        await db.execute(select(func.count()).select_from(Bed).where(Bed.organization_id == org_id, Bed.is_deleted == False))
+        await db.execute(
+            select(func.count()).select_from(Bed).where(Bed.organization_id == org_id, Bed.is_deleted == False)
+        )
     ).scalar() or 0
 
     revenue_today = (

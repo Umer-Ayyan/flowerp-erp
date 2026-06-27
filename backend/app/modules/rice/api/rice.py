@@ -274,7 +274,9 @@ async def rice_dashboard(
         select(func.count())
         .select_from(RiceOrder)
         .where(
-            RiceOrder.organization_id == org_id, RiceOrder.is_deleted == False, RiceOrder.status == RiceOrderStatus.PENDING
+            RiceOrder.organization_id == org_id,
+            RiceOrder.is_deleted == False,
+            RiceOrder.status == RiceOrderStatus.PENDING,
         )
     )
     pending_count = int(pending_orders.scalar() or 0)
