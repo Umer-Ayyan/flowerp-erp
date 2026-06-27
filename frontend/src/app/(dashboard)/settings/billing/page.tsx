@@ -75,7 +75,7 @@ const PAYMENT_METHODS = {
     label: 'Easypaisa',
     icon: '📱',
     fields: [
-      { label: 'Account Number', value: '03021234790' },
+      { label: 'Account Number', value: '03140258385' },
       { label: 'Account Name', value: 'Muhammad Umer' },
     ],
   },
