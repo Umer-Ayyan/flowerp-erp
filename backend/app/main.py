@@ -43,7 +43,7 @@ async def lifespan(app: FastAPI):
             await conn.execute(text("ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ"))
             # Fix default max_warehouses from 1 → 2 for trial orgs
             await conn.execute(
-                text("UPDATE organizations SET max_warehouses = 2 WHERE plan = 'trial' AND max_warehouses = 1")
+                text("UPDATE organizations SET max_warehouses = 2 WHERE plan::text = 'trial' AND max_warehouses = 1")
             )
             # Create audit_logs table if not exists
             await conn.execute(
