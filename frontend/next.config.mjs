@@ -9,6 +9,11 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts"],
   },
+  // Type-checking and linting run as dedicated CI steps (frontend-lint job).
+  // Repeating them inside `next build` OOMs the GitHub Actions runner and
+  // doubles wall-clock time. Errors are still caught — just upstream.
+  typescript: { ignoreBuildErrors: true },
+  eslint: { ignoreDuringBuilds: true },
 };
 
 export default withSentryConfig(nextConfig, {
