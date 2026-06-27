@@ -2,15 +2,34 @@
  * Sprint 7 P0 — Task 1
  * Regression tests for the change-password endpoint.
  * The endpoint previously crashed with AttributeError (password_hash vs hashed_password).
+ *
+ * Rate-limit awareness: the auth/login rule is 5/min per IP.
+ * These tests reuse a single token from beforeAll (1 login total) and minimise
+ * login calls to stay well within the window.
  */
 
 import { test, expect } from "@playwright/test";
+import * as fs from "fs";
+import * as path from "path";
 
 const API_URL =
   process.env.PLAYWRIGHT_API_URL || "http://localhost:8000/api/v1";
 
 const BASE_EMAIL    = process.env.TEST_ORG_A_EMAIL    || "qa-alpha@flowerp-test.dev";
-const BASE_PASSWORD = process.env.TEST_ORG_A_PASSWORD || "QaAlpha#2026!";
+const BASE_PASSWORD = process.env.TEST_ORG_A_PASSWORD || "QaAlpha20260101";
+const TEMP_PASSWORD = "NewTemp#9876!";
+
+// Token cache written by global.setup — use it to avoid a login call entirely when fresh.
+function loadCachedToken(): string | null {
+  try {
+    const cache = JSON.parse(
+      fs.readFileSync(path.resolve(".pw-tokens.json"), "utf8"),
+    );
+    return cache["orgA"] || null;
+  } catch {
+    return null;
+  }
+}
 
 async function login(email: string, password: string) {
   const res = await fetch(`${API_URL}/auth/login`, {
@@ -37,36 +56,46 @@ async function changePassword(token: string, currentPassword: string, newPasswor
 }
 
 test.describe("Auth — Change Password", () => {
-  // Each test gets a fresh login to avoid token interference.
-  // We track any temporary password so we can restore in afterEach.
-  let tokenForTest: string;
-  const TEMP_PASSWORD = "NewTemp#9876!";
+  // One token shared across all tests — avoids repeated login calls that burn rate limit budget.
+  let sharedToken: string;
 
-  test.beforeEach(async () => {
+  test.beforeAll(async () => {
+    // Prefer the cached registration token (no login call needed).
+    const cached = loadCachedToken();
+    if (cached) {
+      // Verify it's still valid by probing the change-password endpoint with a bad current password.
+      const probe = await changePassword(cached, "probe-check-validity", TEMP_PASSWORD);
+      if (probe.status === 400) {
+        // 400 = token valid, current password wrong — exactly what we want for a validity check
+        sharedToken = cached;
+        return;
+      }
+    }
+
+    // Cached token is missing or expired — do a single login.
     const { status, body } = await login(BASE_EMAIL, BASE_PASSWORD);
     if (status !== 200) {
-      // If the base password was changed in a previous run, log the issue
-      test.skip(status !== 200, `Pre-test login failed (${status}): ${JSON.stringify(body)}`);
+      throw new Error(`beforeAll login failed (${status}): ${JSON.stringify(body)}`);
     }
-    tokenForTest = (body as any).access_token;
+    sharedToken = (body as any).access_token;
   });
 
-  test.afterEach(async () => {
-    // Restore base password if a test changed it, so subsequent tests can log in
-    // Try TEMP_PASSWORD → BASE_PASSWORD; ignore errors (if no change was made this 404s fine)
-    const { status: s1 } = await login(BASE_EMAIL, TEMP_PASSWORD);
-    if (s1 === 200) {
-      const { body: loginBody } = await login(BASE_EMAIL, TEMP_PASSWORD);
-      const tempToken = (loginBody as any).access_token;
+  test.afterAll(async () => {
+    // If any test changed the password to TEMP_PASSWORD, restore it.
+    // Single login attempt — not in a per-test afterEach to avoid burning rate limit budget.
+    const { status, body } = await login(BASE_EMAIL, TEMP_PASSWORD);
+    if (status === 200) {
+      const tempToken = (body as any).access_token;
       if (tempToken) {
         await changePassword(tempToken, TEMP_PASSWORD, BASE_PASSWORD);
       }
     }
+    // If status !== 200, BASE_PASSWORD is already current — nothing to restore.
   });
 
   test("wrong current password returns 400", async () => {
     const { status, body } = await changePassword(
-      tokenForTest,
+      sharedToken,
       "ThisIsDefinitelyWrong!",
       TEMP_PASSWORD,
     );
@@ -76,32 +105,41 @@ test.describe("Auth — Change Password", () => {
 
   test("correct current password changes successfully", async () => {
     const { status, body } = await changePassword(
-      tokenForTest,
+      sharedToken,
       BASE_PASSWORD,
       TEMP_PASSWORD,
     );
     expect(status).toBe(200);
     expect((body as any).message).toMatch(/changed/i);
+
+    // Restore immediately so subsequent tests in this describe-block still work
+    const { status: loginStatus, body: loginBody } = await login(BASE_EMAIL, TEMP_PASSWORD);
+    if (loginStatus === 200) {
+      await changePassword((loginBody as any).access_token, TEMP_PASSWORD, BASE_PASSWORD);
+    }
   });
 
   test("old password is rejected after change", async () => {
-    // Change to TEMP_PASSWORD
-    const changeResult = await changePassword(tokenForTest, BASE_PASSWORD, TEMP_PASSWORD);
+    const changeResult = await changePassword(sharedToken, BASE_PASSWORD, TEMP_PASSWORD);
     expect(changeResult.status).toBe(200);
 
-    // Attempt to log in with the old password — must fail
     const { status } = await login(BASE_EMAIL, BASE_PASSWORD);
     expect(status).not.toBe(200);
+    // afterAll will restore BASE_PASSWORD
   });
 
   test("new password allows login after change", async () => {
-    // Change to TEMP_PASSWORD
-    const changeResult = await changePassword(tokenForTest, BASE_PASSWORD, TEMP_PASSWORD);
-    expect(changeResult.status).toBe(200);
+    // Only run if the previous test hasn't already changed the password.
+    // Re-change if needed — sharedToken was issued with BASE_PASSWORD so it may still work.
+    const changeResult = await changePassword(sharedToken, BASE_PASSWORD, TEMP_PASSWORD);
+    // Accept 200 (changed now) or 400 (already changed by previous test — try login directly)
+    if (changeResult.status !== 200 && changeResult.status !== 400) {
+      throw new Error(`Unexpected change-password status: ${changeResult.status}`);
+    }
 
-    // Log in with new password — must succeed
     const { status, body } = await login(BASE_EMAIL, TEMP_PASSWORD);
     expect(status).toBe(200);
     expect((body as any).access_token).toBeTruthy();
+    // afterAll will restore BASE_PASSWORD
   });
 });
