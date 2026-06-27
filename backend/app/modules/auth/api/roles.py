@@ -20,7 +20,7 @@ async def list_roles(
     result = await db.execute(
         select(Role).where(
             Role.organization_id == current_user.organization_id,
-            not Role.is_deleted,
+            Role.is_deleted == False,
         )
     )
     roles = result.scalars().all()

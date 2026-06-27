@@ -18,7 +18,7 @@ class VendorService:
             select(Vendor).where(
                 Vendor.code == data.code,
                 Vendor.organization_id == self.org_id,
-                not Vendor.is_deleted,
+                Vendor.is_deleted == False,
             )
         )
         if existing.scalar_one_or_none():
@@ -35,7 +35,7 @@ class VendorService:
             select(Vendor).where(
                 Vendor.id == vendor_id,
                 Vendor.organization_id == self.org_id,
-                not Vendor.is_deleted,
+                Vendor.is_deleted == False,
             )
         )
         vendor = result.scalar_one_or_none()
@@ -46,7 +46,7 @@ class VendorService:
     async def list(self, params: PaginationParams):
         query = select(Vendor).where(
             Vendor.organization_id == self.org_id,
-            not Vendor.is_deleted,
+            Vendor.is_deleted == False,
         )
         if params.search:
             query = query.where(

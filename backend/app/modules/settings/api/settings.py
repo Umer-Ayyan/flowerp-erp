@@ -235,7 +235,7 @@ async def get_audit_log(
 
         q = select(AuditLog).where(
             AuditLog.org_id == org_id,
-            not AuditLog.is_deleted,
+            AuditLog.is_deleted == False,
         )
         if module:
             q = q.where(AuditLog.module == module)

@@ -148,7 +148,7 @@ class InvoiceService:
             .where(
                 Invoice.id == invoice_id,
                 Invoice.organization_id == self.org_id,
-                not Invoice.is_deleted,
+                Invoice.is_deleted == False,
             )
         )
         invoice = result.scalar_one_or_none()
@@ -164,7 +164,7 @@ class InvoiceService:
             .options(selectinload(Invoice.customer))
             .where(
                 Invoice.organization_id == self.org_id,
-                not Invoice.is_deleted,
+                Invoice.is_deleted == False,
             )
             .order_by(Invoice.created_at.desc())
         )

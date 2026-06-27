@@ -64,7 +64,7 @@ async def list_vehicles(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(Vehicle).where(Vehicle.organization_id == org_id, not Vehicle.is_deleted)
+    q = select(Vehicle).where(Vehicle.organization_id == org_id, Vehicle.is_deleted == False)
     if status:
         q = q.where(Vehicle.status == status)
     total = (await db.execute(select(func.count()).select_from(q.subquery()))).scalar()
@@ -142,7 +142,7 @@ async def list_drivers(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(Driver).where(Driver.organization_id == org_id, not Driver.is_deleted)
+    q = select(Driver).where(Driver.organization_id == org_id, Driver.is_deleted == False)
     total = (await db.execute(select(func.count()).select_from(q.subquery()))).scalar()
     items = (
         (await db.execute(q.order_by(Driver.created_at.desc()).offset((page - 1) * page_size).limit(page_size)))

@@ -19,7 +19,7 @@ class UserService:
             select(User).where(
                 User.email == data.email,
                 User.organization_id == self.org_id,
-                not User.is_deleted,
+                User.is_deleted == False,
             )
         )
         if existing.scalar_one_or_none():
@@ -54,7 +54,7 @@ class UserService:
             select(User).where(
                 User.id == user_id,
                 User.organization_id == self.org_id,
-                not User.is_deleted,
+                User.is_deleted == False,
             )
         )
         user = result.scalar_one_or_none()
@@ -66,7 +66,7 @@ class UserService:
     async def list_users(self, params: PaginationParams) -> PaginatedResponse:
         query = select(User).where(
             User.organization_id == self.org_id,
-            not User.is_deleted,
+            User.is_deleted == False,
         )
         if params.search:
             query = query.where(

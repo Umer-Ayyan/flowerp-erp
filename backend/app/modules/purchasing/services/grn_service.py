@@ -143,7 +143,7 @@ class GRNService:
             select(GoodsReceipt)
             .where(
                 GoodsReceipt.organization_id == self.org_id,
-                not GoodsReceipt.is_deleted,
+                GoodsReceipt.is_deleted == False,
             )
             .order_by(GoodsReceipt.created_at.desc())
         )

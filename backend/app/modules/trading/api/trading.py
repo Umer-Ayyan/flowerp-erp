@@ -73,7 +73,7 @@ async def list_deals(
 ):
     result = await db.execute(
         select(TradingDeal)
-        .where(TradingDeal.organization_id == current_user.organization_id, not TradingDeal.is_deleted)
+        .where(TradingDeal.organization_id == current_user.organization_id, TradingDeal.is_deleted == False)
         .order_by(TradingDeal.created_at.desc())
     )
     deals = result.scalars().all()
@@ -125,7 +125,7 @@ async def list_deal_payments(
 ):
     result = await db.execute(
         select(DealPayment)
-        .where(DealPayment.organization_id == current_user.organization_id, not DealPayment.is_deleted)
+        .where(DealPayment.organization_id == current_user.organization_id, DealPayment.is_deleted == False)
         .order_by(DealPayment.created_at.desc())
     )
     payments = result.scalars().all()
@@ -166,7 +166,7 @@ async def list_commodity_prices(
 ):
     result = await db.execute(
         select(CommodityPrice)
-        .where(CommodityPrice.organization_id == current_user.organization_id, not CommodityPrice.is_deleted)
+        .where(CommodityPrice.organization_id == current_user.organization_id, CommodityPrice.is_deleted == False)
         .order_by(CommodityPrice.date.desc())
     )
     prices = result.scalars().all()
@@ -212,7 +212,7 @@ async def trading_dashboard(
         r = await db.execute(
             select(func.count())
             .select_from(TradingDeal)
-            .where(TradingDeal.organization_id == org_id, not TradingDeal.is_deleted, TradingDeal.status == status)
+            .where(TradingDeal.organization_id == org_id, TradingDeal.is_deleted == False, TradingDeal.status == status)
         )
         return int(r.scalar() or 0)
 
@@ -221,7 +221,7 @@ async def trading_dashboard(
             func.coalesce(func.sum(TradingDeal.buying_price * TradingDeal.quantity), 0),
             func.coalesce(func.sum(TradingDeal.selling_price * TradingDeal.quantity), 0),
             func.coalesce(func.sum(TradingDeal.margin * TradingDeal.quantity), 0),
-        ).where(TradingDeal.organization_id == org_id, not TradingDeal.is_deleted)
+        ).where(TradingDeal.organization_id == org_id, TradingDeal.is_deleted == False)
     )
     row = totals.one()
 

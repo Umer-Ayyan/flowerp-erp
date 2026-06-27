@@ -71,7 +71,7 @@ class PurchaseOrderService:
             select(PurchaseOrder).where(
                 PurchaseOrder.id == po_id,
                 PurchaseOrder.organization_id == self.org_id,
-                not PurchaseOrder.is_deleted,
+                PurchaseOrder.is_deleted == False,
             )
         )
         po = result.scalar_one_or_none()
@@ -85,7 +85,7 @@ class PurchaseOrderService:
             select(PurchaseOrder)
             .where(
                 PurchaseOrder.organization_id == self.org_id,
-                not PurchaseOrder.is_deleted,
+                PurchaseOrder.is_deleted == False,
             )
             .order_by(PurchaseOrder.created_at.desc())
         )

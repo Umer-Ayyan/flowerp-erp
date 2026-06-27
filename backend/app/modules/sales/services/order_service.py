@@ -86,7 +86,7 @@ class SalesOrderService:
             select(SalesOrder).where(
                 SalesOrder.id == order_id,
                 SalesOrder.organization_id == self.org_id,
-                not SalesOrder.is_deleted,
+                SalesOrder.is_deleted == False,
             )
         )
         order = result.scalar_one_or_none()
@@ -100,7 +100,7 @@ class SalesOrderService:
             select(SalesOrder)
             .where(
                 SalesOrder.organization_id == self.org_id,
-                not SalesOrder.is_deleted,
+                SalesOrder.is_deleted == False,
             )
             .order_by(SalesOrder.created_at.desc())
         )

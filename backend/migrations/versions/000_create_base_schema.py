@@ -72,6 +72,12 @@ def _import_all_models() -> None:
         POSSession, POSSale, POSSaleItem, POSTable, POSHold,
         POSCustomer, POSCategory, POSDiscount, POSExpense, POSSplitPayment,
     )
+    # Sales invoices (must be explicit — not pulled in by SalesOrder import)
+    from app.modules.sales.models.invoice import Invoice, InvoiceItem  # noqa: F401
+    # Restaurant
+    from app.modules.restaurant.models.restaurant import (  # noqa: F401
+        MenuCategory, MenuItem, RestaurantTable, RestaurantOrder, OrderItem,
+    )
 
 
 def upgrade() -> None:

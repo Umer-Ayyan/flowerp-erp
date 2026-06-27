@@ -86,7 +86,7 @@ async def list_trips(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(FleetTrip).where(FleetTrip.organization_id == org_id, not FleetTrip.is_deleted)
+    q = select(FleetTrip).where(FleetTrip.organization_id == org_id, FleetTrip.is_deleted == False)
     if status:
         q = q.where(FleetTrip.status == status)
     total = (await db.execute(select(func.count()).select_from(q.subquery()))).scalar()
@@ -192,7 +192,7 @@ async def list_maintenance(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(FleetMaintenance).where(FleetMaintenance.organization_id == org_id, not FleetMaintenance.is_deleted)
+    q = select(FleetMaintenance).where(FleetMaintenance.organization_id == org_id, FleetMaintenance.is_deleted == False)
     if vehicle_id:
         q = q.where(FleetMaintenance.vehicle_id == vehicle_id)
     if status:

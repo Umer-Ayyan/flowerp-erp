@@ -106,7 +106,7 @@ async def list_declarations(
 ):
     org_id = _org(current_user)
     q = select(CustomsDeclaration).where(
-        CustomsDeclaration.organization_id == org_id, not CustomsDeclaration.is_deleted
+        CustomsDeclaration.organization_id == org_id, CustomsDeclaration.is_deleted == False
     )
     if search:
         like = f"%{search}%"
@@ -208,7 +208,7 @@ async def search_hs_codes(
     org_id = _org(current_user)
     # Search global codes + org-specific
     stmt = select(HSCode).where(
-        not HSCode.is_deleted,
+        HSCode.is_deleted == False,
         or_(HSCode.organization_id == None, HSCode.organization_id == org_id),  # noqa
     )
     if q:
@@ -304,7 +304,7 @@ async def list_documents(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(CustomsDocument).where(CustomsDocument.organization_id == org_id, not CustomsDocument.is_deleted)
+    q = select(CustomsDocument).where(CustomsDocument.organization_id == org_id, CustomsDocument.is_deleted == False)
     if shipment_ref:
         q = q.where(CustomsDocument.shipment_ref == shipment_ref)
     if document_type:

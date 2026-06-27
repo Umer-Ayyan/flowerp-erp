@@ -34,7 +34,7 @@ async def list_principals(
 ):
     q = select(Principal).where(
         Principal.organization_id == current_user.organization_id,
-        not Principal.is_deleted,
+        Principal.is_deleted == False,
     )
     if search:
         q = q.where(Principal.name.ilike(f"%{search}%"))
@@ -96,7 +96,7 @@ async def delete_principal(
 
 async def _get(db, pid, org_id):
     r = await db.execute(
-        select(Principal).where(Principal.id == pid, Principal.organization_id == org_id, not Principal.is_deleted)
+        select(Principal).where(Principal.id == pid, Principal.organization_id == org_id, Principal.is_deleted == False)
     )
     p = r.scalar_one_or_none()
     if not p:

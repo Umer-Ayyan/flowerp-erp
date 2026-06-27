@@ -41,7 +41,7 @@ async def list_routes(
     result = await db.execute(
         select(Route).where(
             Route.organization_id == current_user.organization_id,
-            not Route.is_deleted,
+            Route.is_deleted == False,
         )
     )
     return result.scalars().all()

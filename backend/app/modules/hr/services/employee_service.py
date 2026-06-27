@@ -35,7 +35,7 @@ class EmployeeService:
             select(Employee).where(
                 Employee.id == employee_id,
                 Employee.organization_id == self.org_id,
-                not Employee.is_deleted,
+                Employee.is_deleted == False,
             )
         )
         employee = result.scalar_one_or_none()
@@ -46,7 +46,7 @@ class EmployeeService:
     async def list(self, params: PaginationParams, status: EmployeeStatus = None):
         query = select(Employee).where(
             Employee.organization_id == self.org_id,
-            not Employee.is_deleted,
+            Employee.is_deleted == False,
         )
         if status:
             query = query.where(Employee.status == status)
@@ -83,7 +83,7 @@ class EmployeeService:
         result = await self.db.execute(
             select(Department).where(
                 Department.organization_id == self.org_id,
-                not Department.is_deleted,
+                Department.is_deleted == False,
             )
         )
         return result.scalars().all()
@@ -103,7 +103,7 @@ class EmployeeService:
         result = await self.db.execute(
             select(Designation).where(
                 Designation.organization_id == self.org_id,
-                not Designation.is_deleted,
+                Designation.is_deleted == False,
             )
         )
         return result.scalars().all()

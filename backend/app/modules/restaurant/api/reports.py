@@ -28,7 +28,7 @@ async def restaurant_summary(
             func.avg(RestaurantOrder.total).label("avg_order"),
         ).where(
             RestaurantOrder.organization_id == org_id,
-            not RestaurantOrder.is_deleted,
+            RestaurantOrder.is_deleted == False,
             RestaurantOrder.status == OrderStatus.PAID,
             RestaurantOrder.created_at >= since,
         )
@@ -40,7 +40,7 @@ async def restaurant_summary(
         select(RestaurantOrder.order_type, func.count().label("cnt"), func.sum(RestaurantOrder.total).label("revenue"))
         .where(
             RestaurantOrder.organization_id == org_id,
-            not RestaurantOrder.is_deleted,
+            RestaurantOrder.is_deleted == False,
             RestaurantOrder.status == OrderStatus.PAID,
             RestaurantOrder.created_at >= since,
         )
@@ -58,7 +58,7 @@ async def restaurant_summary(
         .join(RestaurantOrder, RestaurantOrder.id == OrderItem.order_id)
         .where(
             OrderItem.organization_id == org_id,
-            not OrderItem.is_deleted,
+            OrderItem.is_deleted == False,
             RestaurantOrder.status == OrderStatus.PAID,
             RestaurantOrder.created_at >= since,
         )
@@ -80,7 +80,7 @@ async def restaurant_summary(
         )
         .where(
             RestaurantOrder.organization_id == org_id,
-            not RestaurantOrder.is_deleted,
+            RestaurantOrder.is_deleted == False,
             RestaurantOrder.status == OrderStatus.PAID,
             RestaurantOrder.created_at >= since,
         )

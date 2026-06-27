@@ -125,7 +125,7 @@ async def _next_order_number(db: AsyncSession, org_id: uuid.UUID) -> str:
     result = await db.execute(
         select(func.count(FabricOrder.id)).where(
             FabricOrder.organization_id == org_id,
-            not FabricOrder.is_deleted,
+            FabricOrder.is_deleted == False,
         )
     )
     count = result.scalar() or 0
@@ -136,7 +136,7 @@ async def _next_batch_number(db: AsyncSession, org_id: uuid.UUID) -> str:
     result = await db.execute(
         select(func.count(DyeingRecord.id)).where(
             DyeingRecord.organization_id == org_id,
-            not DyeingRecord.is_deleted,
+            DyeingRecord.is_deleted == False,
         )
     )
     count = result.scalar() or 0
@@ -154,7 +154,7 @@ async def list_yarn_lots(
 ):
     q = select(YarnLot).where(
         YarnLot.organization_id == current_user.organization_id,
-        not YarnLot.is_deleted,
+        YarnLot.is_deleted == False,
     )
     if status:
         q = q.where(YarnLot.status == status)
@@ -257,7 +257,7 @@ async def list_fabric_orders(
 ):
     q = select(FabricOrder).where(
         FabricOrder.organization_id == current_user.organization_id,
-        not FabricOrder.is_deleted,
+        FabricOrder.is_deleted == False,
     )
     if status:
         q = q.where(FabricOrder.status == status)
@@ -380,7 +380,7 @@ async def list_dyeing(
 ):
     q = select(DyeingRecord).where(
         DyeingRecord.organization_id == current_user.organization_id,
-        not DyeingRecord.is_deleted,
+        DyeingRecord.is_deleted == False,
     )
     if status:
         q = q.where(DyeingRecord.status == status)
@@ -457,7 +457,7 @@ async def list_finishing(
         select(FinishingRecord)
         .where(
             FinishingRecord.organization_id == current_user.organization_id,
-            not FinishingRecord.is_deleted,
+            FinishingRecord.is_deleted == False,
         )
         .order_by(FinishingRecord.created_at.desc())
     )
@@ -499,7 +499,7 @@ async def list_machines(
         select(TextileMachine)
         .where(
             TextileMachine.organization_id == current_user.organization_id,
-            not TextileMachine.is_deleted,
+            TextileMachine.is_deleted == False,
         )
         .order_by(TextileMachine.name)
     )
@@ -563,7 +563,7 @@ async def list_fabric_stock(
         select(FabricStock)
         .where(
             FabricStock.organization_id == current_user.organization_id,
-            not FabricStock.is_deleted,
+            FabricStock.is_deleted == False,
         )
         .order_by(FabricStock.created_at.desc())
     )
@@ -608,7 +608,7 @@ async def textile_dashboard(
     active_orders_res = await db.execute(
         select(func.count(FabricOrder.id)).where(
             FabricOrder.organization_id == org,
-            not FabricOrder.is_deleted,
+            FabricOrder.is_deleted == False,
             FabricOrder.status == "in_progress",
         )
     )
@@ -618,7 +618,7 @@ async def textile_dashboard(
     fabric_this_month_res = await db.execute(
         select(func.coalesce(func.sum(FabricOrder.produced_meters), 0)).where(
             FabricOrder.organization_id == org,
-            not FabricOrder.is_deleted,
+            FabricOrder.is_deleted == False,
             extract("month", FabricOrder.created_at) == now.month,
             extract("year", FabricOrder.created_at) == now.year,
         )
@@ -629,7 +629,7 @@ async def textile_dashboard(
     yarn_stock_res = await db.execute(
         select(func.coalesce(func.sum(YarnLot.remaining_kg), 0)).where(
             YarnLot.organization_id == org,
-            not YarnLot.is_deleted,
+            YarnLot.is_deleted == False,
             YarnLot.status.in_(["available", "in_use"]),
         )
     )
@@ -639,7 +639,7 @@ async def textile_dashboard(
     machines_running_res = await db.execute(
         select(func.count(TextileMachine.id)).where(
             TextileMachine.organization_id == org,
-            not TextileMachine.is_deleted,
+            TextileMachine.is_deleted == False,
             TextileMachine.status == "running",
         )
     )
@@ -650,7 +650,7 @@ async def textile_dashboard(
         select(FabricOrder)
         .where(
             FabricOrder.organization_id == org,
-            not FabricOrder.is_deleted,
+            FabricOrder.is_deleted == False,
         )
         .order_by(FabricOrder.created_at.desc())
         .limit(8)
@@ -663,7 +663,7 @@ async def textile_dashboard(
         res = await db.execute(
             select(func.count(FabricOrder.id)).where(
                 FabricOrder.organization_id == org,
-                not FabricOrder.is_deleted,
+                FabricOrder.is_deleted == False,
                 FabricOrder.status == st,
             )
         )
@@ -695,7 +695,7 @@ async def production_report(
         res = await db.execute(
             select(func.coalesce(func.sum(FabricOrder.produced_meters), 0)).where(
                 FabricOrder.organization_id == org,
-                not FabricOrder.is_deleted,
+                FabricOrder.is_deleted == False,
                 extract("month", FabricOrder.created_at) == m,
                 extract("year", FabricOrder.created_at) == now.year,
             )

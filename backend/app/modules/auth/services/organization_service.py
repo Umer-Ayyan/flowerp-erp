@@ -89,7 +89,7 @@ class OrganizationService:
 
     async def get_organization(self, org_id) -> Organization:
         result = await self.db.execute(
-            select(Organization).where(Organization.id == org_id, not Organization.is_deleted)
+            select(Organization).where(Organization.id == org_id, Organization.is_deleted == False)
         )
         org = result.scalar_one_or_none()
         if not org:

@@ -310,7 +310,7 @@ async def _next_number(db: AsyncSession, org_id: uuid.UUID, model, col_name: str
         .select_from(model)
         .where(
             getattr(model, "organization_id") == org_id,
-            not model.is_deleted,
+            model.is_deleted == False,
         )
     )
     count = result.scalar() or 0
@@ -328,7 +328,7 @@ async def list_patients(
 ):
     q = select(Patient).where(
         Patient.organization_id == current_user.organization_id,
-        not Patient.is_deleted,
+        Patient.is_deleted == False,
     )
     if search:
         q = q.where(Patient.name.ilike(f"%{search}%"))
@@ -429,7 +429,7 @@ async def list_opd(
         select(OPDVisit, Patient.name, Doctor.name)
         .join(Patient, OPDVisit.patient_id == Patient.id)
         .outerjoin(Doctor, OPDVisit.doctor_id == Doctor.id)
-        .where(OPDVisit.organization_id == current_user.organization_id, not OPDVisit.is_deleted)
+        .where(OPDVisit.organization_id == current_user.organization_id, OPDVisit.is_deleted == False)
         .order_by(OPDVisit.created_at.desc())
     )
     result = await db.execute(q)
@@ -507,7 +507,7 @@ async def list_ipd(
         select(IPDAdmission, Patient.name, Doctor.name)
         .join(Patient, IPDAdmission.patient_id == Patient.id)
         .outerjoin(Doctor, IPDAdmission.attending_doctor_id == Doctor.id)
-        .where(IPDAdmission.organization_id == current_user.organization_id, not IPDAdmission.is_deleted)
+        .where(IPDAdmission.organization_id == current_user.organization_id, IPDAdmission.is_deleted == False)
         .order_by(IPDAdmission.created_at.desc())
     )
     result = await db.execute(q)
@@ -613,7 +613,7 @@ async def list_lab(
         .join(Patient, LabTest.patient_id == Patient.id)
         .where(
             LabTest.organization_id == current_user.organization_id,
-            not LabTest.is_deleted,
+            LabTest.is_deleted == False,
         )
         .order_by(LabTest.created_at.desc())
     )
@@ -682,7 +682,7 @@ async def list_doctors(
 ):
     q = (
         select(Doctor)
-        .where(Doctor.organization_id == current_user.organization_id, not Doctor.is_deleted)
+        .where(Doctor.organization_id == current_user.organization_id, Doctor.is_deleted == False)
         .order_by(Doctor.name)
     )
     result = await db.execute(q)
@@ -771,7 +771,7 @@ async def doctor_appointments(
         .where(
             Appointment.organization_id == current_user.organization_id,
             Appointment.doctor_id == uuid.UUID(doctor_id),
-            not Appointment.is_deleted,
+            Appointment.is_deleted == False,
         )
         .order_by(Appointment.appointment_date.desc())
     )
@@ -798,7 +798,7 @@ async def list_appointments(
         select(Appointment, Patient.name, Doctor.name)
         .join(Patient, Appointment.patient_id == Patient.id)
         .join(Doctor, Appointment.doctor_id == Doctor.id)
-        .where(Appointment.organization_id == current_user.organization_id, not Appointment.is_deleted)
+        .where(Appointment.organization_id == current_user.organization_id, Appointment.is_deleted == False)
     )
     if appt_date:
         q = q.where(Appointment.appointment_date == appt_date)
@@ -824,7 +824,7 @@ async def appointments_today(
         .join(Doctor, Appointment.doctor_id == Doctor.id)
         .where(
             Appointment.organization_id == current_user.organization_id,
-            not Appointment.is_deleted,
+            Appointment.is_deleted == False,
             Appointment.appointment_date == today,
         )
         .order_by(Doctor.name, Appointment.appointment_time)
@@ -900,7 +900,7 @@ async def list_wards(
 ):
     q = (
         select(Ward)
-        .where(Ward.organization_id == current_user.organization_id, not Ward.is_deleted)
+        .where(Ward.organization_id == current_user.organization_id, Ward.is_deleted == False)
         .order_by(Ward.name)
     )
     result = await db.execute(q)
@@ -911,14 +911,14 @@ async def list_wards(
             await db.execute(
                 select(func.count())
                 .select_from(Bed)
-                .where(Bed.ward_id == w.id, Bed.status == "available", not Bed.is_deleted)
+                .where(Bed.ward_id == w.id, Bed.status == "available", Bed.is_deleted == False)
             )
         ).scalar() or 0
         occ = (
             await db.execute(
                 select(func.count())
                 .select_from(Bed)
-                .where(Bed.ward_id == w.id, Bed.status == "occupied", not Bed.is_deleted)
+                .where(Bed.ward_id == w.id, Bed.status == "occupied", Bed.is_deleted == False)
             )
         ).scalar() or 0
         out.append(_ward_dict(w, avail, occ))
@@ -975,7 +975,7 @@ async def list_beds(
         select(Bed, Ward.name, Patient.name)
         .join(Ward, Bed.ward_id == Ward.id)
         .outerjoin(Patient, Bed.patient_id == Patient.id)
-        .where(Bed.organization_id == current_user.organization_id, not Bed.is_deleted)
+        .where(Bed.organization_id == current_user.organization_id, Bed.is_deleted == False)
     )
     if ward_id:
         q = q.where(Bed.ward_id == uuid.UUID(ward_id))
@@ -1071,7 +1071,7 @@ async def list_pharmacy(
 ):
     q = (
         select(Pharmacy)
-        .where(Pharmacy.organization_id == current_user.organization_id, not Pharmacy.is_deleted)
+        .where(Pharmacy.organization_id == current_user.organization_id, Pharmacy.is_deleted == False)
         .order_by(Pharmacy.medicine_name)
     )
     result = await db.execute(q)
@@ -1145,7 +1145,7 @@ async def low_stock(
     result = await db.execute(
         select(Pharmacy).where(
             Pharmacy.organization_id == current_user.organization_id,
-            not Pharmacy.is_deleted,
+            Pharmacy.is_deleted == False,
             Pharmacy.stock_qty <= Pharmacy.reorder_level,
         )
     )
@@ -1161,7 +1161,7 @@ async def expiring_medicines(
     result = await db.execute(
         select(Pharmacy).where(
             Pharmacy.organization_id == current_user.organization_id,
-            not Pharmacy.is_deleted,
+            Pharmacy.is_deleted == False,
             Pharmacy.expiry_date <= threshold,
             Pharmacy.expiry_date >= date.today(),
         )
@@ -1183,7 +1183,7 @@ async def list_prescriptions(
     q = (
         select(Prescription)
         .options(selectinload(Prescription.items).selectinload(PrescriptionItem.medicine))
-        .where(Prescription.organization_id == current_user.organization_id, not Prescription.is_deleted)
+        .where(Prescription.organization_id == current_user.organization_id, Prescription.is_deleted == False)
     )
     if patient_id:
         q = q.where(Prescription.patient_id == uuid.UUID(patient_id))
@@ -1279,7 +1279,7 @@ async def list_bills(
     q = (
         select(Bill)
         .options(selectinload(Bill.items))
-        .where(Bill.organization_id == current_user.organization_id, not Bill.is_deleted)
+        .where(Bill.organization_id == current_user.organization_id, Bill.is_deleted == False)
     )
     if patient_id:
         q = q.where(Bill.patient_id == uuid.UUID(patient_id))
@@ -1419,7 +1419,7 @@ async def generate_ipd_bill(
         {"description": f"Room charges ({days} days)", "category": "room", "qty": days, "unit_price": adm.daily_rate}
     ]
     # Lab tests
-    lab_res = await db.execute(select(LabTest).where(LabTest.patient_id == adm.patient_id, not LabTest.is_deleted))
+    lab_res = await db.execute(select(LabTest).where(LabTest.patient_id == adm.patient_id, LabTest.is_deleted == False))
     for t in lab_res.scalars().all():
         items.append({"description": f"Lab: {t.test_name}", "category": "lab", "qty": 1, "unit_price": t.fee})
     number = await _next_number(db, current_user.organization_id, Bill, "bill_number", "BILL")
@@ -1470,7 +1470,7 @@ async def patient_vitals(
         .where(
             Vitals.organization_id == current_user.organization_id,
             Vitals.patient_id == uuid.UUID(patient_id),
-            not Vitals.is_deleted,
+            Vitals.is_deleted == False,
         )
         .order_by(Vitals.recorded_at.desc())
     )
@@ -1518,7 +1518,7 @@ async def list_payroll(
     q = (
         select(DoctorPayroll, Doctor.name, Doctor.specialization)
         .join(Doctor, DoctorPayroll.doctor_id == Doctor.id)
-        .where(DoctorPayroll.organization_id == current_user.organization_id, not DoctorPayroll.is_deleted)
+        .where(DoctorPayroll.organization_id == current_user.organization_id, DoctorPayroll.is_deleted == False)
     )
     if month:
         q = q.where(DoctorPayroll.month == month)
@@ -1539,7 +1539,7 @@ async def generate_payroll(
     docs = (
         (
             await db.execute(
-                select(Doctor).where(Doctor.organization_id == current_user.organization_id, not Doctor.is_deleted)
+                select(Doctor).where(Doctor.organization_id == current_user.organization_id, Doctor.is_deleted == False)
             )
         )
         .scalars()
@@ -1556,7 +1556,7 @@ async def generate_payroll(
                     Appointment.organization_id == current_user.organization_id,
                     Appointment.doctor_id == doc.id,
                     Appointment.status == "completed",
-                    not Appointment.is_deleted,
+                    Appointment.is_deleted == False,
                 )
             )
         ).scalar() or 0
@@ -1612,7 +1612,7 @@ async def list_ot(
         select(OTSchedule, Patient.name, Doctor.name)
         .join(Patient, OTSchedule.patient_id == Patient.id)
         .join(Doctor, OTSchedule.doctor_id == Doctor.id)
-        .where(OTSchedule.organization_id == current_user.organization_id, not OTSchedule.is_deleted)
+        .where(OTSchedule.organization_id == current_user.organization_id, OTSchedule.is_deleted == False)
     )
     if ot_date:
         q = q.where(OTSchedule.scheduled_date == ot_date)
@@ -1695,7 +1695,7 @@ async def get_summary(
 
     total_patients = (
         await db.execute(
-            select(func.count()).select_from(Patient).where(Patient.organization_id == org_id, not Patient.is_deleted)
+            select(func.count()).select_from(Patient).where(Patient.organization_id == org_id, Patient.is_deleted == False)
         )
     ).scalar() or 0
 
@@ -1705,7 +1705,7 @@ async def get_summary(
             .select_from(OPDVisit)
             .where(
                 OPDVisit.organization_id == org_id,
-                not OPDVisit.is_deleted,
+                OPDVisit.is_deleted == False,
                 OPDVisit.visit_date >= today_start,
             )
         )
@@ -1717,7 +1717,7 @@ async def get_summary(
             .select_from(IPDAdmission)
             .where(
                 IPDAdmission.organization_id == org_id,
-                not IPDAdmission.is_deleted,
+                IPDAdmission.is_deleted == False,
                 IPDAdmission.status == "admitted",
             )
         )
@@ -1729,7 +1729,7 @@ async def get_summary(
             .select_from(LabTest)
             .where(
                 LabTest.organization_id == org_id,
-                not LabTest.is_deleted,
+                LabTest.is_deleted == False,
                 LabTest.status == "pending",
             )
         )
@@ -1739,19 +1739,19 @@ async def get_summary(
         await db.execute(
             select(func.count())
             .select_from(Bed)
-            .where(Bed.organization_id == org_id, not Bed.is_deleted, Bed.status == "available")
+            .where(Bed.organization_id == org_id, Bed.is_deleted == False, Bed.status == "available")
         )
     ).scalar() or 0
 
     beds_total = (
-        await db.execute(select(func.count()).select_from(Bed).where(Bed.organization_id == org_id, not Bed.is_deleted))
+        await db.execute(select(func.count()).select_from(Bed).where(Bed.organization_id == org_id, Bed.is_deleted == False))
     ).scalar() or 0
 
     revenue_today = (
         await db.execute(
             select(func.coalesce(func.sum(Bill.paid_amount), 0)).where(
                 Bill.organization_id == org_id,
-                not Bill.is_deleted,
+                Bill.is_deleted == False,
                 Bill.bill_date == today,
             )
         )
@@ -1763,7 +1763,7 @@ async def get_summary(
             .select_from(Appointment)
             .where(
                 Appointment.organization_id == org_id,
-                not Appointment.is_deleted,
+                Appointment.is_deleted == False,
                 Appointment.appointment_date == today,
             )
         )
@@ -1775,7 +1775,7 @@ async def get_summary(
             .select_from(OTSchedule)
             .where(
                 OTSchedule.organization_id == org_id,
-                not OTSchedule.is_deleted,
+                OTSchedule.is_deleted == False,
                 OTSchedule.status == "scheduled",
             )
         )
@@ -1787,7 +1787,7 @@ async def get_summary(
             .select_from(Pharmacy)
             .where(
                 Pharmacy.organization_id == org_id,
-                not Pharmacy.is_deleted,
+                Pharmacy.is_deleted == False,
                 Pharmacy.stock_qty <= Pharmacy.reorder_level,
             )
         )

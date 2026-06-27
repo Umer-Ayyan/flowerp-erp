@@ -9,7 +9,7 @@ from app.modules.auth.models.organization import Organization
 from app.modules.auth.services.auth_service import AuthService
 from app.shared.exceptions import UnauthorizedError
 
-bearer = HTTPBearer()
+bearer = HTTPBearer(auto_error=False)
 
 # Endpoints exempt from trial/paywall check
 _TRIAL_EXEMPT_PATHS = {
@@ -25,9 +25,11 @@ _TRIAL_EXEMPT_PATHS = {
 
 
 async def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(bearer),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     db: AsyncSession = Depends(get_db),
 ) -> User:
+    if credentials is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
     service = AuthService(db)
     try:
         return await service.get_current_user(credentials.credentials)
@@ -37,10 +39,12 @@ async def get_current_user(
 
 async def get_current_user_with_trial_check(
     request: Request,
-    credentials: HTTPAuthorizationCredentials = Depends(bearer),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     db: AsyncSession = Depends(get_db),
 ) -> User:
     """get_current_user + blocks access if trial expired (402)."""
+    if credentials is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
     service = AuthService(db)
     try:
         user = await service.get_current_user(credentials.credentials)

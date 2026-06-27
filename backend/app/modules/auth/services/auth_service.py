@@ -28,7 +28,7 @@ class AuthService:
             org = await self.db.execute(
                 select(Organization).where(
                     Organization.slug == data.organization_slug,
-                    not Organization.is_deleted,
+                    Organization.is_deleted == False,
                 )
             )
             organization = org.scalar_one_or_none()
@@ -38,7 +38,7 @@ class AuthService:
                 select(User).where(
                     User.email == data.email,
                     User.organization_id == organization.id,
-                    not User.is_deleted,
+                    User.is_deleted == False,
                 )
             )
             user = result.scalar_one_or_none()
@@ -246,7 +246,7 @@ class AuthService:
         if not session:
             raise UnauthorizedError("Session expired or revoked")
 
-        user_result = await self.db.execute(select(User).where(User.id == session.user_id, not User.is_deleted))
+        user_result = await self.db.execute(select(User).where(User.id == session.user_id, User.is_deleted == False))
         user = user_result.scalar_one_or_none()
         if not user or user.status not in [UserStatus.ACTIVE]:
             raise UnauthorizedError("User not found or inactive")

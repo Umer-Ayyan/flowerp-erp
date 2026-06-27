@@ -107,7 +107,7 @@ async def list_quotes(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(Quotation).where(Quotation.organization_id == org_id, not Quotation.is_deleted)
+    q = select(Quotation).where(Quotation.organization_id == org_id, Quotation.is_deleted == False)
     if search:
         like = f"%{search}%"
         q = q.where(
@@ -230,7 +230,7 @@ async def list_rate_cards(
     db: AsyncSession = Depends(get_db),
 ):
     org_id = _org(current_user)
-    q = select(RateCard).where(RateCard.organization_id == org_id, not RateCard.is_deleted)
+    q = select(RateCard).where(RateCard.organization_id == org_id, RateCard.is_deleted == False)
     items = (await db.execute(q.order_by(RateCard.created_at.desc()))).scalars().all()
     return {"total": len(items), "items": [_rcdict(r) for r in items]}
 

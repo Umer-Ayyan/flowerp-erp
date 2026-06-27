@@ -47,7 +47,7 @@ async def list_boms(
 ):
     q = select(BillOfMaterials).where(
         BillOfMaterials.organization_id == current_user.organization_id,
-        not BillOfMaterials.is_deleted,
+        BillOfMaterials.is_deleted == False,
     )
     if status:
         q = q.where(BillOfMaterials.status == status)

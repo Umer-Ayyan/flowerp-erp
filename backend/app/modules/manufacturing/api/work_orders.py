@@ -81,7 +81,7 @@ async def list_work_orders(
 ):
     q = select(WorkOrder).where(
         WorkOrder.organization_id == current_user.organization_id,
-        not WorkOrder.is_deleted,
+        WorkOrder.is_deleted == False,
     )
     if status:
         q = q.where(WorkOrder.status == status)
@@ -260,7 +260,7 @@ async def update_work_order(
             select(Warehouse)
             .where(
                 Warehouse.organization_id == current_user.organization_id,
-                not Warehouse.is_deleted,
+                Warehouse.is_deleted == False,
             )
             .limit(1)
         )

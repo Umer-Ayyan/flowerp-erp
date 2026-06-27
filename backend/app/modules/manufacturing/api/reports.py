@@ -27,7 +27,7 @@ async def manufacturing_summary(
     # Work order counts by status
     wo_q = await db.execute(
         select(WorkOrder.status, func.count().label("cnt"))
-        .where(WorkOrder.organization_id == org_id, not WorkOrder.is_deleted)
+        .where(WorkOrder.organization_id == org_id, WorkOrder.is_deleted == False)
         .group_by(WorkOrder.status)
     )
     wo_by_status = {row.status: row.cnt for row in wo_q}
@@ -44,7 +44,7 @@ async def manufacturing_summary(
             ).label("total_cost"),
         ).where(
             WorkOrder.organization_id == org_id,
-            not WorkOrder.is_deleted,
+            WorkOrder.is_deleted == False,
             WorkOrder.created_at >= since,
         )
     )
@@ -59,7 +59,7 @@ async def manufacturing_summary(
             func.sum(QualityCheck.passed_qty).label("passed"),
             func.sum(QualityCheck.failed_qty).label("failed"),
         )
-        .where(QualityCheck.organization_id == org_id, not QualityCheck.is_deleted)
+        .where(QualityCheck.organization_id == org_id, QualityCheck.is_deleted == False)
         .group_by(QualityCheck.status)
     )
     qc_by_status = {}
@@ -84,7 +84,7 @@ async def manufacturing_summary(
         )
         .where(
             WorkOrder.organization_id == org_id,
-            not WorkOrder.is_deleted,
+            WorkOrder.is_deleted == False,
             WorkOrder.status == WorkOrderStatus.COMPLETED,
         )
         .group_by(WorkOrder.product_name)
@@ -114,7 +114,7 @@ async def manufacturing_summary(
         )
         .where(
             WorkOrder.organization_id == org_id,
-            not WorkOrder.is_deleted,
+            WorkOrder.is_deleted == False,
             WorkOrder.created_at >= datetime.now(timezone.utc) - timedelta(days=180),
         )
         .group_by(func.date_trunc("month", WorkOrder.created_at))
@@ -164,7 +164,7 @@ async def cost_analysis(
         select(WorkOrder)
         .where(
             WorkOrder.organization_id == org_id,
-            not WorkOrder.is_deleted,
+            WorkOrder.is_deleted == False,
             WorkOrder.status == WorkOrderStatus.COMPLETED,
         )
         .order_by(WorkOrder.actual_end.desc())

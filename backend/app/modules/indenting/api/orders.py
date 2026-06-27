@@ -52,7 +52,7 @@ async def list_orders(
 ):
     q = select(IndentOrder).where(
         IndentOrder.organization_id == current_user.organization_id,
-        not IndentOrder.is_deleted,
+        IndentOrder.is_deleted == False,
     )
     if search:
         q = q.where((IndentOrder.indent_number.ilike(f"%{search}%")) | (IndentOrder.buyer_name.ilike(f"%{search}%")))
@@ -192,7 +192,7 @@ async def delete_order(
 async def _get(db, oid, org_id):
     r = await db.execute(
         select(IndentOrder).where(
-            IndentOrder.id == oid, IndentOrder.organization_id == org_id, not IndentOrder.is_deleted
+            IndentOrder.id == oid, IndentOrder.organization_id == org_id, IndentOrder.is_deleted == False
         )
     )
     o = r.scalar_one_or_none()

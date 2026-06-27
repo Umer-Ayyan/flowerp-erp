@@ -38,7 +38,7 @@ async def create_warehouse(
             await db.execute(
                 select(func.count(Warehouse.id)).where(
                     Warehouse.organization_id == current_user.organization_id,
-                    not Warehouse.is_deleted,
+                    Warehouse.is_deleted == False,
                 )
             )
         ).scalar()
