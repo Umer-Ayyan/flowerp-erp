@@ -29,6 +29,11 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     # so the middleware can be registered at app definition time (before Redis connects).
 
     async def dispatch(self, request: Request, call_next):
+        from app.core.config import settings
+
+        if settings.DEBUG:
+            return await call_next(request)
+
         path = request.url.path
 
         # Find matching rule

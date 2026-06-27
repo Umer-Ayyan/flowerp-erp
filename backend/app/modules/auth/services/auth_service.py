@@ -313,7 +313,7 @@ class AuthService:
             result = await self.db.execute(
                 select(User).where(
                     User.id == uuid.UUID(user_id),
-                    not User.is_deleted,
+                    User.is_deleted == False,
                 )
             )
             user = result.scalar_one_or_none()
