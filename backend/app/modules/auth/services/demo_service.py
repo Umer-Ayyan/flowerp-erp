@@ -387,13 +387,13 @@ async def create_demo_session(db: AsyncSession) -> dict:
         )
 
     # ── Journal entries (3 summary entries) ───────────────────────────────────
-    for i, (desc, dr_code, cr_code, amount) in enumerate(
-        [
-            ("Monthly Sales Revenue", "1100", "4000", 18500),
-            ("Cost of Goods Sold", "5000", "1200", 12800),
-            ("Salary Payment", "5100", "1010", 3200),
-        ]
-    ):
+    je_specs = [
+        ("Monthly Sales Revenue", "1100", "4000", 18500),
+        ("Cost of Goods Sold", "5000", "1200", 12800),
+        ("Salary Payment", "5100", "1010", 3200),
+    ]
+    journal_entries = []
+    for i, (desc, dr_code, cr_code, amount) in enumerate(je_specs):
         je = JournalEntry(
             organization_id=org.id,
             number=f"JV-{i + 1:03d}",
@@ -404,6 +404,12 @@ async def create_demo_session(db: AsyncSession) -> dict:
             posted_by=user.id,
         )
         db.add(je)
+        journal_entries.append((je, dr_code, cr_code, amount, desc))
+
+    # Flush so je.id is populated before creating lines
+    await db.flush()
+
+    for je, dr_code, cr_code, amount, desc in journal_entries:
         db.add(
             JournalEntryLine(
                 organization_id=org.id,
