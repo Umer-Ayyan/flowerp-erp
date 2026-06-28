@@ -8,7 +8,8 @@ import { DataTable } from '@/components/ui/DataTable';
 import { Pagination } from '@/components/ui/Pagination';
 import { Modal } from '@/components/ui/Modal';
 import { FormField, Input, Select, Textarea } from '@/components/ui/FormField';
-import { Plus, Search, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, BookOpen } from 'lucide-react';
+import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 
@@ -58,6 +59,7 @@ export default function CustomersPage() {
     { key: 'credit_limit', header: 'Credit Limit', render: (r: any) => `PKR ${Number(r.credit_limit || 0).toLocaleString()}` },
     { key: 'actions', header: '', render: (r: any) => (
       <div className="flex gap-2 justify-end" onClick={(e: any) => e.stopPropagation()}>
+        <Link href={`/sales/customers/${r.id}/ledger`} className="p-1.5 hover:bg-blue-50 text-blue-600 rounded-lg" title="Ledger"><BookOpen className="h-4 w-4" /></Link>
         <button onClick={() => openEdit(r)} className="p-1.5 hover:bg-violet-50 text-violet-600 rounded-lg"><Pencil className="h-4 w-4" /></button>
         <button onClick={() => setDeleteId(r.id)} className="p-1.5 hover:bg-red-50 text-red-500 rounded-lg"><Trash2 className="h-4 w-4" /></button>
       </div>

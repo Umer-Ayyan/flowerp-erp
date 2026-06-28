@@ -44,10 +44,10 @@ async def bi_summary(
                 COUNT(*) as order_count,
                 COALESCE(SUM(total_amount), 0) as revenue,
                 COALESCE(AVG(total_amount), 0) as avg_order
-            FROM sales_orders
+            FROM invoices
             WHERE organization_id = :org
               AND deleted_at IS NULL
-              AND order_date >= :since
+              AND invoice_date >= :since
         """),
             {"org": org_id, "since": since_date},
         )
@@ -62,40 +62,55 @@ async def bi_summary(
 
     # ── Finance KPIs ─────────────────────────────────────────────────────────
     try:
-        fin_row = await db.execute(
+        income_row = await db.execute(
             text("""
-            SELECT
-                COALESCE(SUM(CASE WHEN type='income' THEN amount ELSE 0 END), 0) as income,
-                COALESCE(SUM(CASE WHEN type='expense' THEN amount ELSE 0 END), 0) as expenses
-            FROM transactions
+            SELECT COALESCE(SUM(amount), 0)
+            FROM payments
             WHERE organization_id = :org
               AND deleted_at IS NULL
-              AND transaction_date >= :since
+              AND payment_date >= :since
+              AND payment_type = 'CUSTOMER_RECEIPT'
         """),
             {"org": org_id, "since": since_date},
         )
-        r = fin_row.fetchone()
-        income = float(r[0] or 0)
-        expenses = float(r[1] or 0)
-        result["finance"] = {
-            "income": income,
-            "expenses": expenses,
-            "profit": round(income - expenses, 2),
-            "profit_margin": round((income - expenses) / max(income, 1) * 100, 1),
-        }
+        income = float(income_row.scalar() or 0)
     except Exception:
-        result["finance"] = {"income": 0.0, "expenses": 0.0, "profit": 0.0, "profit_margin": 0.0}
+        income = 0.0
+
+    try:
+        expenses_row = await db.execute(
+            text("""
+            SELECT COALESCE(SUM(total_amount), 0)
+            FROM expenses
+            WHERE organization_id = :org
+              AND deleted_at IS NULL
+              AND expense_date >= :since
+        """),
+            {"org": org_id, "since": since_date},
+        )
+        expenses = float(expenses_row.scalar() or 0)
+    except Exception:
+        expenses = 0.0
+
+    result["finance"] = {
+        "income": income,
+        "expenses": expenses,
+        "profit": round(income - expenses, 2),
+        "profit_margin": round((income - expenses) / max(income, 1) * 100, 1),
+    }
 
     # ── Inventory KPIs ───────────────────────────────────────────────────────
     try:
         inv_row = await db.execute(
             text("""
             SELECT
-                COUNT(*) as total_products,
-                COALESCE(SUM(quantity * unit_cost), 0) as stock_value,
-                SUM(CASE WHEN quantity <= reorder_level AND reorder_level > 0 THEN 1 ELSE 0 END) as low_stock
-            FROM products
-            WHERE organization_id = :org AND deleted_at IS NULL
+                COUNT(DISTINCT p.id) as total_products,
+                COALESCE(SUM(sl.quantity_on_hand * p.cost_price), 0) as stock_value,
+                SUM(CASE WHEN sl.quantity_on_hand <= p.reorder_point AND p.reorder_point > 0 THEN 1 ELSE 0 END) as low_stock
+            FROM stock_levels sl
+            JOIN products p ON p.id = sl.product_id
+            WHERE sl.organization_id = :org AND sl.deleted_at IS NULL
+              AND p.deleted_at IS NULL
         """),
             {"org": org_id},
         )
@@ -173,18 +188,18 @@ async def bi_summary(
             rev = await db.scalar(
                 text("""
                 SELECT COALESCE(SUM(total_amount), 0)
-                FROM sales_orders
+                FROM invoices
                 WHERE organization_id = :org AND deleted_at IS NULL
-                  AND order_date >= :s AND order_date < :e
+                  AND invoice_date >= :s AND invoice_date < :e
             """),
                 {"org": org_id, "s": m_start.date(), "e": m_end.date()},
             )
             exp = await db.scalar(
                 text("""
-                SELECT COALESCE(SUM(amount), 0)
-                FROM transactions
-                WHERE organization_id = :org AND deleted_at IS NULL AND type='expense'
-                  AND transaction_date >= :s AND transaction_date < :e
+                SELECT COALESCE(SUM(total_amount), 0)
+                FROM expenses
+                WHERE organization_id = :org AND deleted_at IS NULL
+                  AND expense_date >= :s AND expense_date < :e
             """),
                 {"org": org_id, "s": m_start.date(), "e": m_end.date()},
             )
@@ -204,12 +219,12 @@ async def bi_summary(
     try:
         top_rows = await db.execute(
             text("""
-            SELECT p.name, COALESCE(SUM(soi.qty), 0) as qty, COALESCE(SUM(soi.line_total), 0) as revenue
-            FROM sales_order_items soi
-            JOIN products p ON p.id = soi.product_id
-            JOIN sales_orders so ON so.id = soi.order_id
-            WHERE so.organization_id = :org AND so.deleted_at IS NULL
-              AND so.order_date >= :since
+            SELECT p.name, COALESCE(SUM(ii.quantity), 0) as qty, COALESCE(SUM(ii.line_total), 0) as revenue
+            FROM invoice_items ii
+            JOIN products p ON p.id = ii.product_id
+            JOIN invoices inv ON inv.id = ii.invoice_id
+            WHERE inv.organization_id = :org AND inv.deleted_at IS NULL
+              AND inv.invoice_date >= :since
             GROUP BY p.id, p.name
             ORDER BY revenue DESC
             LIMIT 8
@@ -226,11 +241,13 @@ async def bi_summary(
     try:
         cust_rows = await db.execute(
             text("""
-            SELECT customer_name, COALESCE(SUM(total_amount), 0) as revenue, COUNT(*) as orders
-            FROM sales_orders
-            WHERE organization_id = :org AND deleted_at IS NULL
-              AND order_date >= :since AND customer_name IS NOT NULL
-            GROUP BY customer_name
+            SELECT c.name, COALESCE(SUM(inv.total_amount), 0) as revenue, COUNT(*) as orders
+            FROM invoices inv
+            JOIN customers c ON c.id = inv.customer_id
+            WHERE inv.organization_id = :org AND inv.deleted_at IS NULL
+              AND inv.invoice_date >= :since
+              AND c.deleted_at IS NULL
+            GROUP BY c.id, c.name
             ORDER BY revenue DESC
             LIMIT 5
         """),
@@ -249,19 +266,27 @@ async def bi_summary(
         m_start = d.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         m_end = (m_start + timedelta(days=32)).replace(day=1)
         try:
-            fin_m = await db.execute(
+            inc_row = await db.execute(
                 text("""
-                SELECT
-                    COALESCE(SUM(CASE WHEN type='income' THEN amount ELSE 0 END), 0),
-                    COALESCE(SUM(CASE WHEN type='expense' THEN amount ELSE 0 END), 0)
-                FROM transactions
+                SELECT COALESCE(SUM(amount), 0)
+                FROM payments
                 WHERE organization_id = :org AND deleted_at IS NULL
-                  AND transaction_date >= :s AND transaction_date < :e
+                  AND payment_type = 'CUSTOMER_RECEIPT'
+                  AND payment_date >= :s AND payment_date < :e
             """),
                 {"org": org_id, "s": m_start.date(), "e": m_end.date()},
             )
-            row = fin_m.fetchone()
-            inc, exp = float(row[0] or 0), float(row[1] or 0)
+            inc = float(inc_row.scalar() or 0)
+            exp_row = await db.execute(
+                text("""
+                SELECT COALESCE(SUM(total_amount), 0)
+                FROM expenses
+                WHERE organization_id = :org AND deleted_at IS NULL
+                  AND expense_date >= :s AND expense_date < :e
+            """),
+                {"org": org_id, "s": m_start.date(), "e": m_end.date()},
+            )
+            exp = float(exp_row.scalar() or 0)
         except Exception:
             inc, exp = 0, 0
         cash_flow.append(
@@ -278,10 +303,13 @@ async def bi_summary(
     try:
         cat_rows = await db.execute(
             text("""
-            SELECT c.name, COUNT(p.id) as count, COALESCE(SUM(p.quantity * p.unit_cost), 0) as value
-            FROM products p
+            SELECT c.name, COUNT(DISTINCT p.id) as count,
+                   COALESCE(SUM(sl.quantity_on_hand * p.cost_price), 0) as value
+            FROM stock_levels sl
+            JOIN products p ON p.id = sl.product_id
             LEFT JOIN product_categories c ON c.id = p.category_id
             WHERE p.organization_id = :org AND p.deleted_at IS NULL
+              AND sl.deleted_at IS NULL
             GROUP BY c.name
             ORDER BY value DESC
             LIMIT 6
@@ -301,7 +329,7 @@ async def bi_summary(
             SELECT COUNT(*), COALESCE(SUM(total_amount), 0)
             FROM purchase_orders
             WHERE organization_id = :org AND deleted_at IS NULL
-              AND status NOT IN ('received', 'cancelled')
+              AND status NOT IN ('received', 'cancelled', 'invoiced')
         """),
             {"org": org_id},
         )
