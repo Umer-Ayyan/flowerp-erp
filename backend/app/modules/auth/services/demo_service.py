@@ -243,6 +243,9 @@ async def create_demo_session(db: AsyncSession) -> dict:
         InvoiceStatus.OVERDUE,
         InvoiceStatus.ISSUED,
     ]
+    # Short unique prefix derived from org slug (last 6 chars of random suffix)
+    pfx = slug[-6:].upper()
+
     # Stage 1: create invoices and collect metadata
     inv_meta = []
     for i in range(20):
@@ -263,7 +266,7 @@ async def create_demo_session(db: AsyncSession) -> dict:
 
         inv = Invoice(
             organization_id=org.id,
-            number=f"INV-{i + 1:03d}",
+            number=f"INV-{pfx}-{i + 1:03d}",
             customer_id=cust.id,
             status=status,
             invoice_date=inv_date,
@@ -304,7 +307,7 @@ async def create_demo_session(db: AsyncSession) -> dict:
             db.add(
                 Payment(
                     organization_id=org.id,
-                    number=f"RCP-{i + 1:03d}",
+                    number=f"RCP-{pfx}-{i + 1:03d}",
                     payment_type=PaymentType.CUSTOMER_RECEIPT,
                     payment_method=rng.choice([PaymentMethod.CASH, PaymentMethod.BANK_TRANSFER, PaymentMethod.CHEQUE]),
                     status=PaymentStatus.CONFIRMED,
@@ -333,7 +336,7 @@ async def create_demo_session(db: AsyncSession) -> dict:
 
         po = PurchaseOrder(
             organization_id=org.id,
-            number=f"PO-{i + 1:03d}",
+            number=f"PO-{pfx}-{i + 1:03d}",
             vendor_id=vendor.id,
             warehouse_id=warehouse.id,
             status=status,
@@ -389,7 +392,7 @@ async def create_demo_session(db: AsyncSession) -> dict:
         db.add(
             Expense(
                 organization_id=org.id,
-                number=f"EXP-{i + 1:03d}",
+                number=f"EXP-{pfx}-{i + 1:03d}",
                 category_id=exp_cat.id,
                 expense_date=_days_ago(rng.randint(1, 90)),
                 amount=Decimal(str(amt)),
@@ -412,7 +415,7 @@ async def create_demo_session(db: AsyncSession) -> dict:
     for i, (desc, dr_code, cr_code, amount) in enumerate(je_specs):
         je = JournalEntry(
             organization_id=org.id,
-            number=f"JV-{i + 1:03d}",
+            number=f"JV-{pfx}-{i + 1:03d}",
             entry_date=_days_ago(rng.randint(1, 30)),
             status=JournalEntryStatus.POSTED,
             description=desc,
