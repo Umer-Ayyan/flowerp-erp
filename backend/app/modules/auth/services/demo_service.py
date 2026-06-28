@@ -243,6 +243,8 @@ async def create_demo_session(db: AsyncSession) -> dict:
         InvoiceStatus.OVERDUE,
         InvoiceStatus.ISSUED,
     ]
+    # Stage 1: create invoices and collect metadata
+    inv_meta = []
     for i in range(20):
         cust = rng.choice(customers)
         prods = rng.sample(products, rng.randint(2, 4))
@@ -275,7 +277,13 @@ async def create_demo_session(db: AsyncSession) -> dict:
             created_by=user.id,
         )
         db.add(inv)
+        inv_meta.append((inv, cust, prods, inv_date, paid, i))
 
+    # Flush so inv.id is populated before creating child rows
+    await db.flush()
+
+    # Stage 2: create invoice items and payments using real inv.id
+    for inv, cust, prods, inv_date, paid, i in inv_meta:
         for p, _ in prods:
             qty = rng.randint(1, 20)
             db.add(
@@ -292,7 +300,6 @@ async def create_demo_session(db: AsyncSession) -> dict:
                 )
             )
 
-        # Payment record for paid invoices
         if paid > 0:
             db.add(
                 Payment(
@@ -308,11 +315,14 @@ async def create_demo_session(db: AsyncSession) -> dict:
                     partner_type="customer",
                     invoice_id=inv.id,
                     account_id=accts["1010"].id,
+                    created_by=user.id,
                 )
             )
 
     # ── Purchase orders (8) ───────────────────────────────────────────────────
     po_statuses = [POStatus.RECEIVED, POStatus.RECEIVED, POStatus.APPROVED, POStatus.SENT, POStatus.DRAFT]
+    # Stage 1: create POs
+    po_meta = []
     for i in range(8):
         prods = rng.sample(products, rng.randint(2, 3))
         po_date = _days_ago(rng.randint(5, 120))
@@ -337,7 +347,13 @@ async def create_demo_session(db: AsyncSession) -> dict:
             created_by=user.id,
         )
         db.add(po)
+        po_meta.append((po, prods, status))
 
+    # Flush so po.id is populated before creating PO items
+    await db.flush()
+
+    # Stage 2: create PO items using real po.id
+    for po, prods, status in po_meta:
         for p, cost in prods:
             qty = rng.randint(20, 100)
             db.add(
