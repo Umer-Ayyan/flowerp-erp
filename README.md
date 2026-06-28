@@ -95,7 +95,7 @@ uvicorn app.main:app --reload --port 8000
 ```bash
 cd frontend
 npm install
-cp .env.test .env.local       # adjust API URL if needed
+cp .env.example .env.local    # then fill in FLOWERP_API_KEY and other secrets
 npm run dev                   # starts at http://localhost:3000
 ```
 

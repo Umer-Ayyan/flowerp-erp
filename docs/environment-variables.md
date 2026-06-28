@@ -38,9 +38,34 @@ All variables are set in the Render dashboard (never committed to git).
 | `SMTP_HOST` | — | Legacy SMTP fallback (use Resend instead) |
 | `EMAILS_FROM` | `noreply@flowerp.com` | Sender address |
 
+## Frontend environment variables
+
+These are set on the **flowerp-frontend** Render service (not the backend).
+
+| Variable | Where set | Description |
+|----------|-----------|-------------|
+| `NEXT_PUBLIC_API_URL` | Render frontend env | Backend API base URL — bundled into browser JS |
+| `NEXT_PUBLIC_SENTRY_DSN` | Render frontend env | Sentry DSN for frontend error tracking |
+| `FLOWERP_API_KEY` | Render frontend env | Suvora CRM integration key — **server-side only, never NEXT_PUBLIC_** |
+
+### `FLOWERP_API_KEY` details
+
+| Property | Value |
+|----------|-------|
+| Used by | `frontend/src/app/api/business-audit/route.ts` |
+| Calls | `POST https://crm.suvora.tech/api/v1/integrations/flowerp/lead` |
+| Header sent | `Authorization: Bearer <FLOWERP_API_KEY>` |
+| Exposure | Server-side Next.js API route only — never reaches the browser |
+| Local dev | Add to `frontend/.env.local` (gitignored) |
+| Production | Render → flowerp-frontend → Environment |
+| Rotation | Generate new key with `openssl rand -hex 40`, update Render, redeploy |
+
+---
+
 ## Security notes
 
 - `SECRET_KEY` rotation invalidates all active JWT sessions. Coordinate with a maintenance window.
 - `SUPABASE_SERVICE_KEY` must only live in Render env vars. It has full DB access.
+- `FLOWERP_API_KEY` must NOT be prefixed with `NEXT_PUBLIC_` — doing so would expose it in browser JS bundles.
 - Never set `DEBUG=true` in production. It exposes stack traces in API responses.
 - `ALLOWED_HOSTS` must list exact frontend origins. Wildcard `*` is rejected by browsers for credentialed requests.
