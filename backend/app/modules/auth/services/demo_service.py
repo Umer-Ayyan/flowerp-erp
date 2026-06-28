@@ -248,7 +248,7 @@ async def create_demo_session(db: AsyncSession) -> dict:
     for i in range(20):
         cust = rng.choice(customers)
         prods = rng.sample(products, rng.randint(2, 4))
-        inv_date = _days_ago(rng.randint(3, 180))
+        inv_date = _days_ago(rng.randint(3, 90))
         due_date = inv_date + timedelta(days=30)
         status = rng.choice(inv_statuses)
 
@@ -325,7 +325,7 @@ async def create_demo_session(db: AsyncSession) -> dict:
     po_meta = []
     for i in range(8):
         prods = rng.sample(products, rng.randint(2, 3))
-        po_date = _days_ago(rng.randint(5, 120))
+        po_date = _days_ago(rng.randint(5, 60))
         sub = sum(float(p.cost_price) * rng.randint(20, 100) for p, _ in prods)
         tax = round(sub * 0.10, 2)
         total = round(sub + tax, 2)
