@@ -341,10 +341,10 @@ async def bi_summary(
     try:
         inv_ar_row = await db.execute(
             text("""
-            SELECT COUNT(*), COALESCE(SUM(total_amount - paid_amount), 0)
+            SELECT COUNT(*), COALESCE(SUM(balance_due), 0)
             FROM invoices
-            WHERE organization_id = :org AND deleted_at IS NULL
-              AND status NOT IN ('paid', 'cancelled')
+            WHERE organization_id = :org AND is_deleted = false
+              AND status::text NOT IN ('paid', 'cancelled')
         """),
             {"org": org_id},
         )
