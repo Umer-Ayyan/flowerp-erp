@@ -15,75 +15,97 @@ const STEPS = [
   'Preparing your dashboard…',
 ];
 
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+// Health endpoint is one level up: /api/v1 → /health
+const HEALTH_URL = BASE_URL.replace(/\/api\/v1\/?$/, '/health');
+
+/** Poll /health until it responds OK, up to maxMs milliseconds. */
+async function waitForServer(maxMs = 90_000): Promise<boolean> {
+  const deadline = Date.now() + maxMs;
+  while (Date.now() < deadline) {
+    try {
+      await axios.get(HEALTH_URL, { timeout: 5_000 });
+      return true;
+    } catch {
+      await new Promise((r) => setTimeout(r, 4_000));
+    }
+  }
+  return false;
+}
+
 export default function DemoPage() {
   const router = useRouter();
   const { setAuth } = useAuthStore();
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
-  const [retrying, setRetrying] = useState(false);
+  const [warmingUp, setWarmingUp] = useState(false);
 
   useEffect(() => {
     let i = 0;
     // Ticker advances steps visually. It does NOT stop at the last step —
-    // only the API response (or error) clears it. This prevents the
-    // "stuck on Preparing your dashboard…" freeze when the server is slow.
+    // only the API response (or error) clears it.
     const ticker = setInterval(() => {
       i++;
       if (i < STEPS.length) setStep(i);
-      // intentionally no clearInterval here — API response clears it
     }, 700);
 
-    const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
-    const tryOnce = () => axios.post(`${baseURL}/auth/demo`, {}, { timeout: 60_000 });
-
     const run = async () => {
-      let res;
       try {
-        res = await tryOnce();
-      } catch (firstErr: any) {
-        // No response = network/cold-start error → retry once after 5s
-        if (!firstErr?.response) {
-          setRetrying(true);
-          await new Promise((r) => setTimeout(r, 5_000));
-          setRetrying(false);
-          try {
-            res = await tryOnce();
-          } catch (retryErr: any) {
-            clearInterval(ticker);
-            const msg =
-              retryErr?.response?.data?.detail ||
-              'Server is starting up — please wait 30 seconds and try again.';
-            setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
-            return;
-          }
-        } else {
-          clearInterval(ticker);
-          const msg =
-            firstErr?.response?.data?.detail ||
-            firstErr?.message ||
-            'Failed to start demo. Please try again.';
-          setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
-          return;
-        }
-      }
-
-      try {
+        const res = await axios.post(`${BASE_URL}/auth/demo`, {}, { timeout: 60_000 });
         const { access_token, org_slug } = res.data;
 
-        const me = await axios.get(`${baseURL}/auth/me`, {
+        const me = await axios.get(`${BASE_URL}/auth/me`, {
           headers: { Authorization: `Bearer ${access_token}` },
         });
 
         setAuth(me.data, access_token, org_slug);
         clearInterval(ticker);
         setStep(STEPS.length);
-
         setTimeout(() => router.replace('/dashboard'), 800);
-      } catch (e: any) {
-        clearInterval(ticker);
-        const msg =
-          e?.response?.data?.detail || e?.message || 'Failed to start demo. Please try again.';
-        setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
+      } catch (firstErr: any) {
+        if (firstErr?.response) {
+          // Server responded with an error (4xx/5xx) — no point retrying
+          clearInterval(ticker);
+          const msg =
+            firstErr.response.data?.detail ||
+            firstErr.message ||
+            'Failed to start demo. Please try again.';
+          setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
+          return;
+        }
+
+        // No response = server cold-starting. Poll health until it's up.
+        setWarmingUp(true);
+        const alive = await waitForServer(90_000);
+        setWarmingUp(false);
+
+        if (!alive) {
+          clearInterval(ticker);
+          setError('Server took too long to start. Please try again in a minute.');
+          return;
+        }
+
+        // Server is up — retry the demo request once
+        try {
+          const res = await axios.post(`${BASE_URL}/auth/demo`, {}, { timeout: 60_000 });
+          const { access_token, org_slug } = res.data;
+
+          const me = await axios.get(`${BASE_URL}/auth/me`, {
+            headers: { Authorization: `Bearer ${access_token}` },
+          });
+
+          setAuth(me.data, access_token, org_slug);
+          clearInterval(ticker);
+          setStep(STEPS.length);
+          setTimeout(() => router.replace('/dashboard'), 800);
+        } catch (retryErr: any) {
+          clearInterval(ticker);
+          const msg =
+            retryErr?.response?.data?.detail ||
+            retryErr?.message ||
+            'Failed to start demo. Please try again.';
+          setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
+        }
       }
     };
 
@@ -150,12 +172,12 @@ export default function DemoPage() {
               ))}
             </div>
 
-            {retrying && (
+            {warmingUp && (
               <motion.p
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 className="text-yellow-400/80 text-xs mb-4"
               >
-                Server is waking up, retrying…
+                Server is waking up, please wait…
               </motion.p>
             )}
 
