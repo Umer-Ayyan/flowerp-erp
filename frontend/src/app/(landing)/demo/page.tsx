@@ -16,22 +16,7 @@ const STEPS = [
 ];
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
-// Health endpoint is one level up: /api/v1 → /health
-const HEALTH_URL = BASE_URL.replace(/\/api\/v1\/?$/, '/health');
-
-/** Poll /health until it responds OK, up to maxMs milliseconds. */
-async function waitForServer(maxMs = 150_000): Promise<boolean> {
-  const deadline = Date.now() + maxMs;
-  while (Date.now() < deadline) {
-    try {
-      await axios.get(HEALTH_URL, { timeout: 5_000 });
-      return true;
-    } catch {
-      await new Promise((r) => setTimeout(r, 4_000));
-    }
-  }
-  return false;
-}
+const RETRY_DELAYS = [8_000, 15_000, 20_000]; // 3 retries: 8s, 15s, 20s apart
 
 export default function DemoPage() {
   const router = useRouter();
@@ -42,50 +27,15 @@ export default function DemoPage() {
 
   useEffect(() => {
     let i = 0;
-    // Ticker advances steps visually. It does NOT stop at the last step —
-    // only the API response (or error) clears it.
     const ticker = setInterval(() => {
       i++;
       if (i < STEPS.length) setStep(i);
     }, 700);
 
     const run = async () => {
-      try {
-        const res = await axios.post(`${BASE_URL}/auth/demo`, {}, { timeout: 60_000 });
-        const { access_token, org_slug } = res.data;
+      let lastErr: any = null;
 
-        const me = await axios.get(`${BASE_URL}/auth/me`, {
-          headers: { Authorization: `Bearer ${access_token}` },
-        });
-
-        setAuth(me.data, access_token, org_slug);
-        clearInterval(ticker);
-        setStep(STEPS.length);
-        setTimeout(() => router.replace('/dashboard'), 800);
-      } catch (firstErr: any) {
-        if (firstErr?.response) {
-          // Server responded with an error (4xx/5xx) — no point retrying
-          clearInterval(ticker);
-          const msg =
-            firstErr.response.data?.detail ||
-            firstErr.message ||
-            'Failed to start demo. Please try again.';
-          setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
-          return;
-        }
-
-        // No response = server cold-starting. Poll health until it's up.
-        setWarmingUp(true);
-        const alive = await waitForServer(90_000);
-        setWarmingUp(false);
-
-        if (!alive) {
-          clearInterval(ticker);
-          setError('Server took too long to start. Please try again in a minute.');
-          return;
-        }
-
-        // Server is up — retry the demo request once
+      for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt++) {
         try {
           const res = await axios.post(`${BASE_URL}/auth/demo`, {}, { timeout: 60_000 });
           const { access_token, org_slug } = res.data;
@@ -98,15 +48,31 @@ export default function DemoPage() {
           clearInterval(ticker);
           setStep(STEPS.length);
           setTimeout(() => router.replace('/dashboard'), 800);
-        } catch (retryErr: any) {
-          clearInterval(ticker);
-          const msg =
-            retryErr?.response?.data?.detail ||
-            retryErr?.message ||
-            'Failed to start demo. Please try again.';
-          setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
+          return;
+        } catch (err: any) {
+          lastErr = err;
+
+          // Server returned a real HTTP error (4xx/5xx) — no point retrying
+          if (err?.response) break;
+
+          // Network error (cold start) — retry after delay if attempts remain
+          if (attempt < RETRY_DELAYS.length) {
+            setWarmingUp(true);
+            await new Promise((r) => setTimeout(r, RETRY_DELAYS[attempt]));
+            setWarmingUp(false);
+          }
         }
       }
+
+      // All attempts exhausted
+      clearInterval(ticker);
+      const msg =
+        lastErr?.response?.data?.detail ||
+        lastErr?.response?.data?.message ||
+        (lastErr?.response
+          ? `Error ${lastErr.response.status}. Please try again.`
+          : 'Server is taking too long to respond. Please try again in a minute.');
+      setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
     };
 
     run();
@@ -115,7 +81,6 @@ export default function DemoPage() {
 
   return (
     <div className="min-h-screen bg-[#060612] flex items-center justify-center px-4">
-      {/* Background */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(124,58,237,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
       <motion.div
         className="absolute w-[500px] h-[500px] bg-violet-600 rounded-full blur-3xl opacity-10 pointer-events-none"
@@ -123,7 +88,6 @@ export default function DemoPage() {
       />
 
       <div className="relative text-center max-w-md mx-auto">
-        {/* Logo */}
         <motion.div
           initial={{ scale: 0 }} animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
@@ -152,22 +116,22 @@ export default function DemoPage() {
         ) : (
           <>
             <div className="space-y-3 text-left mb-8">
-              {STEPS.map((s, i) => (
+              {STEPS.map((s, idx) => (
                 <motion.div
                   key={s}
                   initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: i <= step ? 1 : 0.25, x: 0 }}
-                  transition={{ delay: i * 0.1 }}
+                  animate={{ opacity: idx <= step ? 1 : 0.25, x: 0 }}
+                  transition={{ delay: idx * 0.1 }}
                   className="flex items-center gap-3"
                 >
-                  {i < step || step === STEPS.length ? (
+                  {idx < step || step === STEPS.length ? (
                     <CheckCircle className="w-5 h-5 text-violet-400 shrink-0" />
-                  ) : i === step ? (
+                  ) : idx === step ? (
                     <Loader2 className="w-5 h-5 text-violet-400 shrink-0 animate-spin" />
                   ) : (
                     <div className="w-5 h-5 rounded-full border border-white/15 shrink-0" />
                   )}
-                  <span className={`text-sm ${i <= step ? 'text-gray-200' : 'text-gray-600'}`}>{s}</span>
+                  <span className={`text-sm ${idx <= step ? 'text-gray-200' : 'text-gray-600'}`}>{s}</span>
                 </motion.div>
               ))}
             </div>
@@ -181,7 +145,6 @@ export default function DemoPage() {
               </motion.p>
             )}
 
-            {/* Progress bar */}
             <div className="w-full bg-white/5 rounded-full h-1.5 overflow-hidden">
               <motion.div
                 className="h-full bg-gradient-to-r from-violet-600 to-purple-500 rounded-full"
