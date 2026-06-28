@@ -9,7 +9,8 @@ import Link from 'next/link';
 import {
   ArrowRight, BarChart3, Box, Users, ShoppingCart, Truck,
   FileText, Layers, Zap, Shield, Globe, ChevronDown,
-  Check, Star, Menu, X, Play, TrendingUp, Package, CreditCard
+  Check, Star, Menu, X, Play, TrendingUp, Package, CreditCard,
+  ClipboardCheck,
 } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger, TextPlugin);
@@ -366,17 +367,17 @@ export default function LandingPage() {
 
         {/* CTAs */}
         <div ref={ctaRef} className="flex flex-col sm:flex-row items-center gap-4 mb-20" style={{ opacity: 0 }}>
-          <Link href="/register"
-            className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-semibold text-base shadow-2xl shadow-violet-500/30 transition-all duration-300 hover:shadow-violet-500/50 hover:scale-105">
-            <Play className="w-4 h-4" />
-            Start Free Trial
+          <Link href="/audit"
+            className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 font-semibold text-base shadow-2xl shadow-orange-500/30 transition-all duration-300 hover:shadow-orange-500/50 hover:scale-105">
+            <ClipboardCheck className="w-4 h-4" />
+            Get FREE Business Operations Audit
             <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
-          <a href="#features"
+          <Link href="/demo"
             className="flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/10 hover:border-white/20 text-gray-300 hover:text-white font-medium text-base transition-all duration-200 hover:bg-white/5">
-            See Features
-            <ChevronDown className="w-4 h-4" />
-          </a>
+            <Play className="w-4 h-4" />
+            Watch Demo
+          </Link>
         </div>
 
         {/* Dashboard mockup */}
@@ -464,6 +465,107 @@ export default function LandingPage() {
           {/* Glow under mockup */}
           <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-2/3 h-20 bg-violet-600/20 blur-2xl rounded-full" />
         </motion.div>
+      </section>
+
+      {/* ── FREE Business Operations Audit ── */}
+      <section className="py-28 px-6 relative overflow-hidden"
+        style={{ background: 'linear-gradient(180deg, #060612 0%, #0c0820 55%, #060612 100%)' }}>
+
+        {/* Subtle background glow */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] rounded-full bg-orange-600/6 blur-3xl" />
+          <div className="absolute top-1/4 right-0 w-[300px] h-[300px] rounded-full bg-violet-700/8 blur-3xl" />
+        </div>
+
+        <div className="relative max-w-6xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+
+            {/* Left — Copy */}
+            <div className="gsap-fade-up">
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 bg-orange-500/10 border border-orange-500/25 text-orange-300 text-xs font-bold px-4 py-2 rounded-full mb-6 uppercase tracking-wider">
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                100% Free · Limited Slots Available
+              </div>
+
+              <h2 className="text-4xl sm:text-5xl font-extrabold leading-tight mb-5">
+                Discover{' '}
+                <span className="bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
+                  Hidden Inefficiencies
+                </span>{' '}
+                in Your Business
+              </h2>
+
+              <p className="text-gray-400 text-lg leading-relaxed mb-8 max-w-lg">
+                Our experts will review your sales, inventory, finance and operations
+                and prepare a personalized improvement report.
+              </p>
+
+              {/* Trust badges */}
+              <div className="flex flex-wrap gap-3 mb-10">
+                {[
+                  'Free Consultation',
+                  'No Obligation',
+                  'Personalized Report',
+                ].map(badge => (
+                  <div key={badge}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.04] border border-white/10 text-gray-300 text-sm">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    {badge}
+                  </div>
+                ))}
+              </div>
+
+              <Link href="/audit"
+                className="group inline-flex items-center gap-3 px-9 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 font-bold text-base shadow-2xl shadow-orange-500/25 transition-all duration-300 hover:shadow-orange-500/40 hover:scale-105">
+                <ClipboardCheck className="w-5 h-5" />
+                Get My FREE Audit
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+            </div>
+
+            {/* Right — Benefits card */}
+            <motion.div
+              className="gsap-fade-up relative"
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+            >
+              <div className="relative rounded-3xl border border-white/8 bg-white/[0.03] backdrop-blur-sm p-8 overflow-hidden">
+                {/* Card accent line */}
+                <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-orange-500/50 to-transparent" />
+
+                <p className="text-xs font-bold text-orange-400 uppercase tracking-widest mb-6">
+                  What We Review
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 gsap-stagger">
+                  {[
+                    { icon: ShoppingCart, label: 'Sales Review',                    color: 'text-violet-400',  bg: 'bg-violet-500/10' },
+                    { icon: Box,          label: 'Inventory Analysis',              color: 'text-blue-400',    bg: 'bg-blue-500/10'   },
+                    { icon: FileText,     label: 'Finance Review',                  color: 'text-emerald-400', bg: 'bg-emerald-500/10'},
+                    { icon: Users,        label: 'HR Review',                       color: 'text-pink-400',    bg: 'bg-pink-500/10'   },
+                    { icon: TrendingUp,   label: 'Business Automation Opportunities',color: 'text-orange-400', bg: 'bg-orange-500/10' },
+                    { icon: BarChart3,    label: 'Personalized Recommendations',   color: 'text-cyan-400',    bg: 'bg-cyan-500/10'   },
+                  ].map(({ icon: Icon, label, color, bg }) => (
+                    <div key={label} className="gsap-item flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-white/10 transition-colors">
+                      <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center shrink-0`}>
+                        <Icon className={`w-4 h-4 ${color}`} />
+                      </div>
+                      <span className="text-sm text-gray-300 font-medium leading-tight">{label}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Bottom note */}
+                <div className="mt-6 pt-5 border-t border-white/5 flex items-center gap-2 text-sm text-gray-500">
+                  <Shield className="w-4 h-4 text-gray-600 shrink-0" />
+                  Your information is confidential and used only for the audit.
+                </div>
+              </div>
+            </motion.div>
+
+          </div>
+        </div>
       </section>
 
       {/* ── Stats ── */}
