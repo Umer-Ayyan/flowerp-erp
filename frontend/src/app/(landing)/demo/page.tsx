@@ -23,16 +23,19 @@ export default function DemoPage() {
 
   useEffect(() => {
     let i = 0;
+    // Ticker advances steps visually. It does NOT stop at the last step —
+    // only the API response (or error) clears it. This prevents the
+    // "stuck on Preparing your dashboard…" freeze when the server is slow.
     const ticker = setInterval(() => {
       i++;
       if (i < STEPS.length) setStep(i);
-      else clearInterval(ticker);
+      // intentionally no clearInterval here — API response clears it
     }, 700);
 
     const run = async () => {
       try {
         const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
-        const res = await axios.post(`${baseURL}/auth/demo`);
+        const res = await axios.post(`${baseURL}/auth/demo`, {}, { timeout: 40_000 });
         const { access_token, org_slug } = res.data;
 
         // Fetch user profile with demo token
