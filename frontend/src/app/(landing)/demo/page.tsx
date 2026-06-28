@@ -20,7 +20,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v
 const HEALTH_URL = BASE_URL.replace(/\/api\/v1\/?$/, '/health');
 
 /** Poll /health until it responds OK, up to maxMs milliseconds. */
-async function waitForServer(maxMs = 90_000): Promise<boolean> {
+async function waitForServer(maxMs = 150_000): Promise<boolean> {
   const deadline = Date.now() + maxMs;
   while (Date.now() < deadline) {
     try {
