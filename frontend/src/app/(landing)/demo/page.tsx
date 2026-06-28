@@ -20,6 +20,7 @@ export default function DemoPage() {
   const { setAuth } = useAuthStore();
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
+  const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
     let i = 0;
@@ -32,13 +33,43 @@ export default function DemoPage() {
       // intentionally no clearInterval here — API response clears it
     }, 700);
 
+    const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+    const tryOnce = () => axios.post(`${baseURL}/auth/demo`, {}, { timeout: 60_000 });
+
     const run = async () => {
+      let res;
       try {
-        const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
-        const res = await axios.post(`${baseURL}/auth/demo`, {}, { timeout: 40_000 });
+        res = await tryOnce();
+      } catch (firstErr: any) {
+        // No response = network/cold-start error → retry once after 5s
+        if (!firstErr?.response) {
+          setRetrying(true);
+          await new Promise((r) => setTimeout(r, 5_000));
+          setRetrying(false);
+          try {
+            res = await tryOnce();
+          } catch (retryErr: any) {
+            clearInterval(ticker);
+            const msg =
+              retryErr?.response?.data?.detail ||
+              'Server is starting up — please wait 30 seconds and try again.';
+            setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
+            return;
+          }
+        } else {
+          clearInterval(ticker);
+          const msg =
+            firstErr?.response?.data?.detail ||
+            firstErr?.message ||
+            'Failed to start demo. Please try again.';
+          setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
+          return;
+        }
+      }
+
+      try {
         const { access_token, org_slug } = res.data;
 
-        // Fetch user profile with demo token
         const me = await axios.get(`${baseURL}/auth/me`, {
           headers: { Authorization: `Bearer ${access_token}` },
         });
@@ -50,7 +81,8 @@ export default function DemoPage() {
         setTimeout(() => router.replace('/dashboard'), 800);
       } catch (e: any) {
         clearInterval(ticker);
-        const msg = e?.response?.data?.detail || e?.message || 'Failed to start demo. Please try again.';
+        const msg =
+          e?.response?.data?.detail || e?.message || 'Failed to start demo. Please try again.';
         setError(typeof msg === 'string' ? msg : JSON.stringify(msg));
       }
     };
@@ -117,6 +149,15 @@ export default function DemoPage() {
                 </motion.div>
               ))}
             </div>
+
+            {retrying && (
+              <motion.p
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                className="text-yellow-400/80 text-xs mb-4"
+              >
+                Server is waking up, retrying…
+              </motion.p>
+            )}
 
             {/* Progress bar */}
             <div className="w-full bg-white/5 rounded-full h-1.5 overflow-hidden">
