@@ -11,7 +11,7 @@ import {
   UserSquare2, Landmark, HeadphonesIcon, TrendingUp,
   Monitor, Stethoscope, GraduationCap, Bell, Globe, Barcode, Shield, Upload, Tag,
   CreditCard, Pill, FlaskConical, Thermometer, ShieldAlert, CheckCircle2,
-  Car, Home, Grid2X2, Scale,
+  Car, Home, Grid2X2, Scale, BookOpen,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -242,6 +242,7 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Quotations",      href: "/sales/quotations",       icon: FileCheck },
       { label: "Invoices",        href: "/sales/invoices",         icon: Receipt },
       { label: "Customers",       href: "/sales/customers",        icon: Users },
+      { label: "Customer Ledger", href: "/sales/customers",        icon: BookOpen },
       { label: "Price Lists",     href: "/sales/pricelists",       icon: Wallet },
     ],
   },
