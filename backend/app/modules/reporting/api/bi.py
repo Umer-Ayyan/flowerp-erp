@@ -179,7 +179,6 @@ async def bi_summary(
         result["assets"] = {"count": 0, "value": 0.0}
 
     # ── Monthly Revenue Trend (last 12 months) ────────────────────────────────
-    now_utc = datetime.now(timezone.utc)
     try:
         trend_rows = await db.execute(
             text("""
