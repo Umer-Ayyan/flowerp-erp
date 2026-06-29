@@ -58,6 +58,7 @@ async def bi_summary(
             "avg_order": float(r[2] or 0),
         }
     except Exception:
+        await db.rollback()
         result["sales"] = {"order_count": 0, "revenue": 0.0, "avg_order": 0.0}
 
     # ── Finance KPIs ─────────────────────────────────────────────────────────
@@ -75,6 +76,7 @@ async def bi_summary(
         )
         income = float(income_row.scalar() or 0)
     except Exception:
+        await db.rollback()
         income = 0.0
 
     try:
@@ -90,6 +92,7 @@ async def bi_summary(
         )
         expenses = float(expenses_row.scalar() or 0)
     except Exception:
+        await db.rollback()
         expenses = 0.0
 
     result["finance"] = {
@@ -121,6 +124,7 @@ async def bi_summary(
             "low_stock_count": int(r[2] or 0),
         }
     except Exception:
+        await db.rollback()
         result["inventory"] = {"total_products": 0, "stock_value": 0.0, "low_stock_count": 0}
 
     # ── CRM KPIs ─────────────────────────────────────────────────────────────
@@ -145,6 +149,7 @@ async def bi_summary(
             "active_leads": int(r[3] or 0),
         }
     except Exception:
+        await db.rollback()
         result["crm"] = {"total_leads": 0, "pipeline_value": 0.0, "won_this_period": 0, "active_leads": 0}
 
     # ── HR KPIs ──────────────────────────────────────────────────────────────
@@ -161,6 +166,7 @@ async def bi_summary(
         r = hr_row.fetchone()
         result["hr"] = {"headcount": int(r[0] or 0)}
     except Exception:
+        await db.rollback()
         result["hr"] = {"headcount": 0}
 
     # ── Assets ───────────────────────────────────────────────────────────────
@@ -176,6 +182,7 @@ async def bi_summary(
         r = ast_row.fetchone()
         result["assets"] = {"count": int(r[0] or 0), "value": float(r[1] or 0)}
     except Exception:
+        await db.rollback()
         result["assets"] = {"count": 0, "value": 0.0}
 
     # ── Monthly Revenue Trend (last 12 months) ────────────────────────────────
@@ -200,6 +207,7 @@ async def bi_summary(
         for row in rows:
             _trend_rev[row[0]] = float(row[1])
     except Exception as e:
+        await db.rollback()
         _log.error("BI_TREND_ERROR: %s", e)
     try:
         _er = await db.execute(
@@ -216,7 +224,7 @@ async def bi_summary(
         for row in _er.fetchall():
             _trend_exp[row[0]] = float(row[1])
     except Exception:
-        pass
+        await db.rollback()
     from datetime import date as _date
 
     _today = _date.today()
@@ -251,6 +259,7 @@ async def bi_summary(
             {"name": r[0], "qty": float(r[1]), "revenue": float(r[2])} for r in top_rows.fetchall()
         ]
     except Exception:
+        await db.rollback()
         result["top_products"] = []
 
     # ── Revenue by Customer (top 5) ───────────────────────────────────────────
@@ -273,6 +282,7 @@ async def bi_summary(
             {"name": r[0], "revenue": float(r[1]), "orders": int(r[2])} for r in cust_rows.fetchall()
         ]
     except Exception:
+        await db.rollback()
         result["top_customers"] = []
 
     # ── Cash Flow (last 6 months) ─────────────────────────────────────────────
@@ -294,7 +304,7 @@ async def bi_summary(
         for row in _ci.fetchall():
             _cf_inc[row[0]] = float(row[1])
     except Exception:
-        pass
+        await db.rollback()
     try:
         _ce = await db.execute(
             text("""
@@ -310,7 +320,7 @@ async def bi_summary(
         for row in _ce.fetchall():
             _cf_exp[row[0]] = float(row[1])
     except Exception:
-        pass
+        await db.rollback()
     cash_flow = []
     for i in range(5, -1, -1):
         year = _today.year + (_today.month - i - 1) // 12
@@ -344,6 +354,7 @@ async def bi_summary(
             {"category": r[0] or "Uncategorized", "count": int(r[1]), "value": float(r[2])} for r in cat_rows.fetchall()
         ]
     except Exception:
+        await db.rollback()
         result["inventory_by_category"] = []
 
     # ── Open Payables / Receivables ───────────────────────────────────────────
@@ -360,6 +371,7 @@ async def bi_summary(
         r = po_row.fetchone()
         result["open_payables"] = {"count": int(r[0] or 0), "value": float(r[1] or 0)}
     except Exception:
+        await db.rollback()
         result["open_payables"] = {"count": 0, "value": 0.0}
 
     try:
@@ -375,6 +387,7 @@ async def bi_summary(
         r = inv_ar_row.fetchone()
         result["open_receivables"] = {"count": int(r[0] or 0), "value": float(r[1] or 0)}
     except Exception:
+        await db.rollback()
         result["open_receivables"] = {"count": 0, "value": 0.0}
 
     return result
