@@ -191,7 +191,7 @@ async def bi_summary(
                    COALESCE(SUM(total_amount), 0) AS revenue
             FROM invoices
             WHERE organization_id = :org AND deleted_at IS NULL
-            GROUP BY ym ORDER BY ym
+            GROUP BY 1 ORDER BY 1
         """),
             {"org": org_id},
         )
@@ -209,7 +209,7 @@ async def bi_summary(
             FROM expenses
             WHERE organization_id = :org AND deleted_at IS NULL
               AND expense_date >= CURRENT_DATE - INTERVAL '365 days'
-            GROUP BY ym ORDER BY ym
+            GROUP BY 1 ORDER BY 1
         """),
             {"org": org_id},
         )
@@ -287,7 +287,7 @@ async def bi_summary(
             WHERE organization_id = :org AND deleted_at IS NULL
               AND payment_type = 'CUSTOMER_RECEIPT'
               AND payment_date >= CURRENT_DATE - INTERVAL '180 days'
-            GROUP BY ym ORDER BY ym
+            GROUP BY 1 ORDER BY 1
         """),
             {"org": org_id},
         )
@@ -303,7 +303,7 @@ async def bi_summary(
             FROM expenses
             WHERE organization_id = :org AND deleted_at IS NULL
               AND expense_date >= CURRENT_DATE - INTERVAL '180 days'
-            GROUP BY ym ORDER BY ym
+            GROUP BY 1 ORDER BY 1
         """),
             {"org": org_id},
         )
