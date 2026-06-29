@@ -179,55 +179,51 @@ async def bi_summary(
         result["assets"] = {"count": 0, "value": 0.0}
 
     # ── Monthly Revenue Trend (last 12 months) ────────────────────────────────
-    # Two simple GROUP BY queries then merge in Python
     _trend_rev: dict = {}
     _trend_exp: dict = {}
     try:
         _rr = await db.execute(
             text("""
-            SELECT DATE_TRUNC('month', invoice_date) AS m,
+            SELECT TO_CHAR(invoice_date, 'YYYY-MM') AS ym,
                    COALESCE(SUM(total_amount), 0) AS revenue
             FROM invoices
             WHERE organization_id = :org AND deleted_at IS NULL
               AND invoice_date >= CURRENT_DATE - INTERVAL '365 days'
-            GROUP BY m ORDER BY m
+            GROUP BY ym ORDER BY ym
         """),
             {"org": org_id},
         )
         for row in _rr.fetchall():
-            _trend_rev[row[0].date().replace(day=1)] = float(row[1])
+            _trend_rev[row[0]] = float(row[1])
     except Exception:
         pass
     try:
         _er = await db.execute(
             text("""
-            SELECT DATE_TRUNC('month', expense_date) AS m,
+            SELECT TO_CHAR(expense_date, 'YYYY-MM') AS ym,
                    COALESCE(SUM(total_amount), 0) AS expenses
             FROM expenses
             WHERE organization_id = :org AND deleted_at IS NULL
               AND expense_date >= CURRENT_DATE - INTERVAL '365 days'
-            GROUP BY m ORDER BY m
+            GROUP BY ym ORDER BY ym
         """),
             {"org": org_id},
         )
         for row in _er.fetchall():
-            _trend_exp[row[0].date().replace(day=1)] = float(row[1])
+            _trend_exp[row[0]] = float(row[1])
     except Exception:
         pass
-    # Build 12-month list in Python using dateutil-free calendar arithmetic
     from datetime import date as _date
 
     _today = _date.today()
     _monthly_trend = []
     for i in range(11, -1, -1):
-        # calendar month i months ago
-        year = _today.year - ((_today.month - 1 - i) // 12 + 1 if i >= _today.month else 0)
-        month = (_today.month - i - 1) % 12 + 1
         year = _today.year + (_today.month - i - 1) // 12
-        key = _date(year, month, 1)
-        label = key.strftime("%b %Y")
-        rev = _trend_rev.get(key, 0)
-        exp = _trend_exp.get(key, 0)
+        month = (_today.month - i - 1) % 12 + 1
+        ym = f"{year}-{month:02d}"
+        label = _date(year, month, 1).strftime("%b %Y")
+        rev = _trend_rev.get(ym, 0)
+        exp = _trend_exp.get(ym, 0)
         _monthly_trend.append({"month": label, "revenue": rev, "expenses": exp, "profit": round(rev - exp, 2)})
     result["monthly_trend"] = _monthly_trend
 
@@ -281,44 +277,46 @@ async def bi_summary(
     try:
         _ci = await db.execute(
             text("""
-            SELECT DATE_TRUNC('month', payment_date) AS m,
+            SELECT TO_CHAR(payment_date, 'YYYY-MM') AS ym,
                    COALESCE(SUM(amount), 0) AS income
             FROM payments
             WHERE organization_id = :org AND deleted_at IS NULL
               AND payment_type = 'CUSTOMER_RECEIPT'
               AND payment_date >= CURRENT_DATE - INTERVAL '180 days'
-            GROUP BY m ORDER BY m
+            GROUP BY ym ORDER BY ym
         """),
             {"org": org_id},
         )
         for row in _ci.fetchall():
-            _cf_inc[row[0].date().replace(day=1)] = float(row[1])
+            _cf_inc[row[0]] = float(row[1])
     except Exception:
         pass
     try:
         _ce = await db.execute(
             text("""
-            SELECT DATE_TRUNC('month', expense_date) AS m,
+            SELECT TO_CHAR(expense_date, 'YYYY-MM') AS ym,
                    COALESCE(SUM(total_amount), 0) AS expenses
             FROM expenses
             WHERE organization_id = :org AND deleted_at IS NULL
               AND expense_date >= CURRENT_DATE - INTERVAL '180 days'
-            GROUP BY m ORDER BY m
+            GROUP BY ym ORDER BY ym
         """),
             {"org": org_id},
         )
         for row in _ce.fetchall():
-            _cf_exp[row[0].date().replace(day=1)] = float(row[1])
+            _cf_exp[row[0]] = float(row[1])
     except Exception:
         pass
     cash_flow = []
     for i in range(5, -1, -1):
         year = _today.year + (_today.month - i - 1) // 12
         month = (_today.month - i - 1) % 12 + 1
-        key = _date(year, month, 1)
-        inc = _cf_inc.get(key, 0)
-        exp = _cf_exp.get(key, 0)
-        cash_flow.append({"month": key.strftime("%b"), "income": inc, "expenses": exp, "net": round(inc - exp, 2)})
+        ym = f"{year}-{month:02d}"
+        inc = _cf_inc.get(ym, 0)
+        exp = _cf_exp.get(ym, 0)
+        cash_flow.append(
+            {"month": _date(year, month, 1).strftime("%b"), "income": inc, "expenses": exp, "net": round(inc - exp, 2)}
+        )
     result["cash_flow"] = cash_flow
 
     # ── Inventory Category Distribution ──────────────────────────────────────
