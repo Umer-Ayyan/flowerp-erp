@@ -179,41 +179,63 @@ async def bi_summary(
         result["assets"] = {"count": 0, "value": 0.0}
 
     # ── Monthly Revenue Trend (last 12 months) ────────────────────────────────
-    monthly_revenue = []
-    for i in range(11, -1, -1):
-        d = datetime.now(timezone.utc) - timedelta(days=i * 30)
-        m_start = d.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        m_end = (m_start + timedelta(days=32)).replace(day=1)
-        try:
-            rev = await db.scalar(
-                text("""
-                SELECT COALESCE(SUM(total_amount), 0)
-                FROM invoices
-                WHERE organization_id = :org AND deleted_at IS NULL
-                  AND invoice_date >= :s AND invoice_date < :e
-            """),
-                {"org": org_id, "s": m_start.date(), "e": m_end.date()},
-            )
-            exp = await db.scalar(
-                text("""
-                SELECT COALESCE(SUM(total_amount), 0)
-                FROM expenses
-                WHERE organization_id = :org AND deleted_at IS NULL
-                  AND expense_date >= :s AND expense_date < :e
-            """),
-                {"org": org_id, "s": m_start.date(), "e": m_end.date()},
-            )
-        except Exception:
-            rev, exp = 0, 0
-        monthly_revenue.append(
-            {
-                "month": m_start.strftime("%b %Y"),
-                "revenue": float(rev or 0),
-                "expenses": float(exp or 0),
-                "profit": float((rev or 0) - (exp or 0)),
-            }
+    trend_since = (datetime.now(timezone.utc) - timedelta(days=365)).date()
+    monthly_revenue_map: dict = {}
+    monthly_expense_map: dict = {}
+    try:
+        rev_rows = await db.execute(
+            text("""
+            SELECT TO_CHAR(DATE_TRUNC('month', invoice_date), 'Mon YYYY') AS month,
+                   DATE_TRUNC('month', invoice_date) AS month_dt,
+                   COALESCE(SUM(total_amount), 0) AS revenue
+            FROM invoices
+            WHERE organization_id = :org AND deleted_at IS NULL
+              AND invoice_date >= :since
+            GROUP BY DATE_TRUNC('month', invoice_date)
+            ORDER BY month_dt
+        """),
+            {"org": org_id, "since": trend_since},
         )
-    result["monthly_trend"] = monthly_revenue
+        for row in rev_rows.fetchall():
+            monthly_revenue_map[row[0]] = float(row[2])
+    except Exception:
+        pass
+    try:
+        exp_rows = await db.execute(
+            text("""
+            SELECT TO_CHAR(DATE_TRUNC('month', expense_date), 'Mon YYYY') AS month,
+                   DATE_TRUNC('month', expense_date) AS month_dt,
+                   COALESCE(SUM(total_amount), 0) AS expenses
+            FROM expenses
+            WHERE organization_id = :org AND deleted_at IS NULL
+              AND expense_date >= :since
+            GROUP BY DATE_TRUNC('month', expense_date)
+            ORDER BY month_dt
+        """),
+            {"org": org_id, "since": trend_since},
+        )
+        for row in exp_rows.fetchall():
+            monthly_expense_map[row[0]] = float(row[2])
+    except Exception:
+        pass
+    # Build 12-month list with calendar months
+    monthly_revenue = []
+    now_utc = datetime.now(timezone.utc)
+    for i in range(11, -1, -1):
+        # Step back by calendar month, not 30 days
+        month_dt = (now_utc.replace(day=1) - timedelta(days=i * 28)).replace(day=1)
+        label = month_dt.strftime("%b %Y")
+        rev = monthly_revenue_map.get(label, 0)
+        exp = monthly_expense_map.get(label, 0)
+        monthly_revenue.append({
+            "month": label,
+            "revenue": rev,
+            "expenses": exp,
+            "profit": round(rev - exp, 2),
+        })
+    # Deduplicate labels (keep last occurrence)
+    seen: set = set()
+    result["monthly_trend"] = [m for m in reversed(monthly_revenue) if not (m["month"] in seen or seen.add(m["month"]))][::-1]  # type: ignore
 
     # ── Top Products by Sales ─────────────────────────────────────────────────
     try:
@@ -260,43 +282,58 @@ async def bi_summary(
         result["top_customers"] = []
 
     # ── Cash Flow (last 6 months) ─────────────────────────────────────────────
+    cf_since = (datetime.now(timezone.utc) - timedelta(days=180)).date()
+    cf_income_map: dict = {}
+    cf_expense_map: dict = {}
+    try:
+        cf_inc_rows = await db.execute(
+            text("""
+            SELECT TO_CHAR(DATE_TRUNC('month', payment_date), 'Mon') AS month,
+                   DATE_TRUNC('month', payment_date) AS month_dt,
+                   COALESCE(SUM(amount), 0) AS income
+            FROM payments
+            WHERE organization_id = :org AND deleted_at IS NULL
+              AND payment_type = 'CUSTOMER_RECEIPT'
+              AND payment_date >= :since
+            GROUP BY DATE_TRUNC('month', payment_date)
+            ORDER BY month_dt
+        """),
+            {"org": org_id, "since": cf_since},
+        )
+        for row in cf_inc_rows.fetchall():
+            cf_income_map[row[0]] = float(row[2])
+    except Exception:
+        pass
+    try:
+        cf_exp_rows = await db.execute(
+            text("""
+            SELECT TO_CHAR(DATE_TRUNC('month', expense_date), 'Mon') AS month,
+                   DATE_TRUNC('month', expense_date) AS month_dt,
+                   COALESCE(SUM(total_amount), 0) AS expenses
+            FROM expenses
+            WHERE organization_id = :org AND deleted_at IS NULL
+              AND expense_date >= :since
+            GROUP BY DATE_TRUNC('month', expense_date)
+            ORDER BY month_dt
+        """),
+            {"org": org_id, "since": cf_since},
+        )
+        for row in cf_exp_rows.fetchall():
+            cf_expense_map[row[0]] = float(row[2])
+    except Exception:
+        pass
     cash_flow = []
     for i in range(5, -1, -1):
-        d = datetime.now(timezone.utc) - timedelta(days=i * 30)
-        m_start = d.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        m_end = (m_start + timedelta(days=32)).replace(day=1)
-        try:
-            inc_row = await db.execute(
-                text("""
-                SELECT COALESCE(SUM(amount), 0)
-                FROM payments
-                WHERE organization_id = :org AND deleted_at IS NULL
-                  AND payment_type = 'CUSTOMER_RECEIPT'
-                  AND payment_date >= :s AND payment_date < :e
-            """),
-                {"org": org_id, "s": m_start.date(), "e": m_end.date()},
-            )
-            inc = float(inc_row.scalar() or 0)
-            exp_row = await db.execute(
-                text("""
-                SELECT COALESCE(SUM(total_amount), 0)
-                FROM expenses
-                WHERE organization_id = :org AND deleted_at IS NULL
-                  AND expense_date >= :s AND expense_date < :e
-            """),
-                {"org": org_id, "s": m_start.date(), "e": m_end.date()},
-            )
-            exp = float(exp_row.scalar() or 0)
-        except Exception:
-            inc, exp = 0, 0
-        cash_flow.append(
-            {
-                "month": m_start.strftime("%b"),
-                "income": inc,
-                "expenses": exp,
-                "net": round(inc - exp, 2),
-            }
-        )
+        month_dt = (now_utc.replace(day=1) - timedelta(days=i * 28)).replace(day=1)
+        label = month_dt.strftime("%b")
+        inc = cf_income_map.get(label, 0)
+        exp = cf_expense_map.get(label, 0)
+        cash_flow.append({
+            "month": label,
+            "income": inc,
+            "expenses": exp,
+            "net": round(inc - exp, 2),
+        })
     result["cash_flow"] = cash_flow
 
     # ── Inventory Category Distribution ──────────────────────────────────────
