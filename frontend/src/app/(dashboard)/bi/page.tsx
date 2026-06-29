@@ -77,9 +77,13 @@ export default function BIDashboard() {
     setLoading(true);
     try {
       const { data: d } = await api.get(`/reporting/bi/summary?days=${days}`);
+      console.log("[BI] monthly_trend:", d?.monthly_trend);
+      console.log("[BI] sales:", d?.sales);
       setData(d);
       setLastUpdated(new Date());
-    } catch { }
+    } catch (e) {
+      console.error("[BI] fetch error:", e);
+    }
     setLoading(false);
   };
 
