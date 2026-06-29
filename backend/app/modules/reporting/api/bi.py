@@ -179,6 +179,9 @@ async def bi_summary(
         result["assets"] = {"count": 0, "value": 0.0}
 
     # ── Monthly Revenue Trend (last 12 months) ────────────────────────────────
+    import logging as _logging
+
+    _log = _logging.getLogger(__name__)
     _trend_rev: dict = {}
     _trend_exp: dict = {}
     try:
@@ -188,15 +191,16 @@ async def bi_summary(
                    COALESCE(SUM(total_amount), 0) AS revenue
             FROM invoices
             WHERE organization_id = :org AND deleted_at IS NULL
-              AND invoice_date >= CURRENT_DATE - INTERVAL '365 days'
             GROUP BY ym ORDER BY ym
         """),
             {"org": org_id},
         )
-        for row in _rr.fetchall():
+        rows = _rr.fetchall()
+        _log.error("BI_TREND_DEBUG rows=%d sample=%s", len(rows), rows[:3])
+        for row in rows:
             _trend_rev[row[0]] = float(row[1])
-    except Exception:
-        pass
+    except Exception as e:
+        _log.error("BI_TREND_ERROR: %s", e)
     try:
         _er = await db.execute(
             text("""
