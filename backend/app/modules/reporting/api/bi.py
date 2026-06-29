@@ -227,15 +227,19 @@ async def bi_summary(
         label = month_dt.strftime("%b %Y")
         rev = monthly_revenue_map.get(label, 0)
         exp = monthly_expense_map.get(label, 0)
-        monthly_revenue.append({
-            "month": label,
-            "revenue": rev,
-            "expenses": exp,
-            "profit": round(rev - exp, 2),
-        })
+        monthly_revenue.append(
+            {
+                "month": label,
+                "revenue": rev,
+                "expenses": exp,
+                "profit": round(rev - exp, 2),
+            }
+        )
     # Deduplicate labels (keep last occurrence)
     seen: set = set()
-    result["monthly_trend"] = [m for m in reversed(monthly_revenue) if not (m["month"] in seen or seen.add(m["month"]))][::-1]  # type: ignore
+    result["monthly_trend"] = [
+        m for m in reversed(monthly_revenue) if not (m["month"] in seen or seen.add(m["month"]))
+    ][::-1]  # type: ignore
 
     # ── Top Products by Sales ─────────────────────────────────────────────────
     try:
@@ -328,12 +332,14 @@ async def bi_summary(
         label = month_dt.strftime("%b")
         inc = cf_income_map.get(label, 0)
         exp = cf_expense_map.get(label, 0)
-        cash_flow.append({
-            "month": label,
-            "income": inc,
-            "expenses": exp,
-            "net": round(inc - exp, 2),
-        })
+        cash_flow.append(
+            {
+                "month": label,
+                "income": inc,
+                "expenses": exp,
+                "net": round(inc - exp, 2),
+            }
+        )
     result["cash_flow"] = cash_flow
 
     # ── Inventory Category Distribution ──────────────────────────────────────
