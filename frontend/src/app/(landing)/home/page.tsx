@@ -11,6 +11,8 @@ import {
   FileText, Layers, Zap, Shield, Globe, ChevronDown,
   Check, Star, Menu, X, Play, TrendingUp, Package, CreditCard,
   ClipboardCheck,
+  UtensilsCrossed, HeartPulse, Ship, Monitor, GraduationCap,
+  Shirt, Pill, Factory, Boxes, Building2, Wheat, Store,
 } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger, TextPlugin);
@@ -199,6 +201,7 @@ export default function LandingPage() {
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const ctaRef     = useRef<HTMLDivElement>(null);
   const dashRef    = useRef<HTMLDivElement>(null);
+  const cursorRef  = useRef<HTMLDivElement>(null);
 
   const { scrollY } = useScroll();
   const dashY = useTransform(scrollY, [0, 600], [0, -80]);
@@ -209,6 +212,20 @@ export default function LandingPage() {
     const unsub = scrollY.on('change', v => setScrolled(v > 40));
     return unsub;
   }, [scrollY]);
+
+  // Cursor glow tracking (skipped for reduced-motion / touch)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(hover: none)').matches) return;
+    const el = cursorRef.current;
+    if (!el) return;
+    const onMove = (e: MouseEvent) => {
+      el.style.left = e.clientX + 'px';
+      el.style.top  = e.clientY + 'px';
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => window.removeEventListener('mousemove', onMove);
+  }, []);
 
   // GSAP hero entrance
   useEffect(() => {
@@ -253,6 +270,36 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#060612] text-white overflow-x-hidden">
+
+      {/* ── Global atmosphere (fixed, behind all content) ── */}
+      <div aria-hidden className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+        {/* Soft mesh base */}
+        <div className="absolute inset-0" style={{
+          background: `
+            radial-gradient(ellipse 80% 50% at 15% 12%, rgba(124,58,237,.10) 0%, transparent 55%),
+            radial-gradient(ellipse 70% 45% at 85% 30%, rgba(37,99,235,.07) 0%, transparent 52%),
+            radial-gradient(ellipse 60% 45% at 50% 100%, rgba(249,115,22,.045) 0%, transparent 60%)
+          `
+        }} />
+        {/* Aurora orbs */}
+        <div className="lp-orb" style={{
+          width: 900, height: 720, top: -240, left: -220,
+          background: 'radial-gradient(ellipse, rgba(124,58,237,.9) 0%, transparent 66%)',
+          filter: 'blur(100px)', animation: 'lp-aurora-1 34s ease-in-out infinite', opacity: .16,
+        }} />
+        <div className="lp-orb" style={{
+          width: 760, height: 760, top: '22%', right: -260,
+          background: 'radial-gradient(ellipse, rgba(37,99,235,.85) 0%, transparent 66%)',
+          filter: 'blur(110px)', animation: 'lp-aurora-2 29s ease-in-out infinite', opacity: .12,
+        }} />
+        <div className="lp-orb" style={{
+          width: 640, height: 620, bottom: '4%', left: '20%',
+          background: 'radial-gradient(ellipse, rgba(147,51,234,.8) 0%, transparent 66%)',
+          filter: 'blur(92px)', animation: 'lp-aurora-3 41s ease-in-out infinite', opacity: .10,
+        }} />
+      </div>
+      <div className="lp-grain" aria-hidden />
+      <div ref={cursorRef} className="lp-cursor-glow" aria-hidden />
 
       {/* ── Navbar ── */}
       <motion.nav
@@ -320,6 +367,9 @@ export default function LandingPage() {
           )}
         </AnimatePresence>
       </motion.nav>
+
+      {/* ── Content (above atmosphere) ── */}
+      <div className="relative z-10">
 
       {/* ── Hero ── */}
       <section ref={heroRef} className="relative min-h-screen flex flex-col items-center justify-center px-6 pt-24 pb-16 overflow-hidden">
@@ -530,7 +580,7 @@ export default function LandingPage() {
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
             >
-              <div className="relative rounded-3xl border border-white/8 bg-white/[0.03] backdrop-blur-sm p-8 overflow-hidden">
+              <div className="relative rounded-3xl lp-glass backdrop-blur-sm p-8 overflow-hidden">
                 {/* Card accent line */}
                 <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-orange-500/50 to-transparent" />
 
@@ -595,7 +645,7 @@ export default function LandingPage() {
             {FEATURES.map(({ icon: Icon, color, title, desc }) => (
               <motion.div
                 key={title}
-                className="gsap-item group relative bg-white/[0.03] border border-white/8 rounded-2xl p-6 hover:border-white/15 hover:bg-white/[0.05] transition-all duration-300 cursor-default overflow-hidden"
+                className="gsap-item group relative lp-glass rounded-2xl p-6 cursor-default overflow-hidden"
                 whileHover={{ y: -4 }}
               >
                 <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center mb-4 shadow-lg`}>
@@ -645,7 +695,7 @@ export default function LandingPage() {
             {MODULES.map(({ icon: Icon, name, color }) => (
               <motion.div
                 key={name}
-                className="gsap-item flex flex-col items-center gap-3 bg-white/[0.03] border border-white/8 rounded-2xl p-6 hover:border-white/15 transition-all duration-300"
+                className="gsap-item flex flex-col items-center gap-3 lp-glass rounded-2xl p-6"
                 whileHover={{ scale: 1.05, y: -4 }}
               >
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center"
@@ -673,8 +723,8 @@ export default function LandingPage() {
                 key={name}
                 className={`gsap-item relative rounded-2xl p-7 flex flex-col ${
                   highlight
-                    ? 'bg-gradient-to-b from-violet-600/20 to-purple-900/20 border-2 border-violet-500/50'
-                    : 'bg-white/[0.03] border border-white/8'
+                    ? 'bg-gradient-to-b from-violet-600/20 to-purple-900/20 border-2 border-violet-500/50 shadow-2xl shadow-violet-500/10'
+                    : 'lp-glass'
                 }`}
                 whileHover={{ y: -6 }}
               >
@@ -732,7 +782,7 @@ export default function LandingPage() {
           <div className="flex flex-wrap justify-center gap-3">
             {INDUSTRY_LOGOS.map((ind) => (
               <div key={ind}
-                className="px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-sm text-gray-300 hover:border-violet-500/40 hover:text-white hover:bg-violet-500/5 transition-all duration-200 cursor-default">
+                className="px-4 py-2.5 rounded-xl lp-glass text-sm text-gray-300 hover:text-white cursor-default">
                 {ind}
               </div>
             ))}
@@ -750,7 +800,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {TESTIMONIALS.map(({ quote, name, title, industry }) => (
               <div key={name}
-                className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 hover:border-violet-500/20 transition-colors">
+                className="lp-glass rounded-2xl p-6">
                 <div className="flex gap-1 mb-4">
                   {[...Array(5)].map((_, i) => <Star key={i} className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />)}
                 </div>
@@ -813,26 +863,29 @@ export default function LandingPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 mb-12">
             {[
-              { icon: "🍽️", title: "Restaurant Management System", desc: "Table management, KOT, kitchen display, waiter app, daily sales, recipe costing and delivery management for Pakistani restaurants.", href: "/industries/restaurant" },
-              { icon: "🏥", title: "Hospital Management System", desc: "OPD, IPD, patient records, pharmacy, lab, billing and doctor scheduling — complete healthcare software for clinics and hospitals in Pakistan.", href: "/industries/hospital" },
-              { icon: "🚢", title: "Freight Forwarding Software", desc: "Shipment tracking, job costing, BL management, customs documentation, agent commissions and multi-currency invoicing for freight forwarders.", href: "/industries/freight-forwarding" },
-              { icon: "🖥️", title: "POS / Point of Sale Software", desc: "Fast point of sale software for retail shops, pharmacies and restaurants in Pakistan. Barcode scanning, cash drawer, receipt printing.", href: "/industries/pos" },
-              { icon: "🎓", title: "School Management System", desc: "Student records, fee collection, attendance, timetable, exam results and parent portal for schools and colleges in Pakistan.", href: "/industries/school" },
-              { icon: "🧵", title: "Textile ERP Software", desc: "Fabric inventory, weaving orders, production tracking, quality control and payroll for textile mills and garment factories.", href: "/industries/textile" },
-              { icon: "💊", title: "Pharmaceutical Software", desc: "Batch tracking, expiry management, DRAP compliance, sales rep tracking for pharmaceutical manufacturers and distributors.", href: "/industries/pharmaceutical" },
-              { icon: "🏭", title: "Manufacturing ERP", desc: "Bill of materials, production orders, raw material planning, quality control and cost tracking for manufacturers.", href: "/industries/manufacturing" },
-              { icon: "📦", title: "Inventory Management System", desc: "Real-time stock tracking, multi-warehouse, barcode scanning, low stock alerts for all types of businesses in Pakistan.", href: "/industries/trading" },
-              { icon: "🏢", title: "Real Estate Software", desc: "Project tracking, unit inventory, payment plans, contractor management and commission tracking for real estate developers.", href: "/industries/real-estate" },
-              { icon: "🌾", title: "Rice Mill ERP", desc: "Paddy procurement, grade-wise stock, milling orders, commodity sales and export documentation for rice mills.", href: "/industries/rice" },
-              { icon: "🛒", title: "Retail & Wholesale Software", desc: "Multi-branch POS, customer loyalty, supplier management and stock control for retail and wholesale businesses.", href: "/industries/retail" },
-            ].map(s => (
-              <Link key={s.title} href={s.href}
-                className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 hover:border-violet-500/30 transition-all group">
+              { icon: UtensilsCrossed, color: '#f97316', title: "Restaurant Management System", desc: "Table management, KOT, kitchen display, waiter app, daily sales, recipe costing and delivery management for Pakistani restaurants.", href: "/industries/restaurant" },
+              { icon: HeartPulse, color: '#ec4899', title: "Hospital Management System", desc: "OPD, IPD, patient records, pharmacy, lab, billing and doctor scheduling — complete healthcare software for clinics and hospitals in Pakistan.", href: "/industries/hospital" },
+              { icon: Ship, color: '#0891b2', title: "Freight Forwarding Software", desc: "Shipment tracking, job costing, BL management, customs documentation, agent commissions and multi-currency invoicing for freight forwarders.", href: "/industries/freight-forwarding" },
+              { icon: Monitor, color: '#2563eb', title: "POS / Point of Sale Software", desc: "Fast point of sale software for retail shops, pharmacies and restaurants in Pakistan. Barcode scanning, cash drawer, receipt printing.", href: "/industries/pos" },
+              { icon: GraduationCap, color: '#7c3aed', title: "School Management System", desc: "Student records, fee collection, attendance, timetable, exam results and parent portal for schools and colleges in Pakistan.", href: "/industries/school" },
+              { icon: Shirt, color: '#db2777', title: "Textile ERP Software", desc: "Fabric inventory, weaving orders, production tracking, quality control and payroll for textile mills and garment factories.", href: "/industries/textile" },
+              { icon: Pill, color: '#059669', title: "Pharmaceutical Software", desc: "Batch tracking, expiry management, DRAP compliance, sales rep tracking for pharmaceutical manufacturers and distributors.", href: "/industries/pharmaceutical" },
+              { icon: Factory, color: '#d97706', title: "Manufacturing ERP", desc: "Bill of materials, production orders, raw material planning, quality control and cost tracking for manufacturers.", href: "/industries/manufacturing" },
+              { icon: Boxes, color: '#2563eb', title: "Inventory Management System", desc: "Real-time stock tracking, multi-warehouse, barcode scanning, low stock alerts for all types of businesses in Pakistan.", href: "/industries/trading" },
+              { icon: Building2, color: '#7c3aed', title: "Real Estate Software", desc: "Project tracking, unit inventory, payment plans, contractor management and commission tracking for real estate developers.", href: "/industries/real-estate" },
+              { icon: Wheat, color: '#ca8a04', title: "Rice Mill ERP", desc: "Paddy procurement, grade-wise stock, milling orders, commodity sales and export documentation for rice mills.", href: "/industries/rice" },
+              { icon: Store, color: '#0891b2', title: "Retail & Wholesale Software", desc: "Multi-branch POS, customer loyalty, supplier management and stock control for retail and wholesale businesses.", href: "/industries/retail" },
+            ].map(({ icon: Icon, color, title, desc, href }) => (
+              <Link key={title} href={href}
+                className="lp-glass rounded-2xl p-5 group block">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="text-2xl">{s.icon}</span>
-                  <h3 className="font-semibold text-white text-sm group-hover:text-violet-300 transition-colors">{s.title}</h3>
+                  <span className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                    style={{ background: `${color}1f`, border: `1px solid ${color}3d` }}>
+                    <Icon className="w-4 h-4" style={{ color }} />
+                  </span>
+                  <h3 className="font-semibold text-white text-sm group-hover:text-violet-300 transition-colors">{title}</h3>
                 </div>
-                <p className="text-gray-500 text-xs leading-relaxed">{s.desc}</p>
+                <p className="text-gray-500 text-xs leading-relaxed">{desc}</p>
               </Link>
             ))}
           </div>
@@ -930,6 +983,8 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+
+      </div>{/* /content */}
     </div>
   );
 }
