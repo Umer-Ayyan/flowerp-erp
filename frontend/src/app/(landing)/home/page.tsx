@@ -232,13 +232,11 @@ export default function LandingPage() {
     if (!titleRef.current) return;
     const ctx = gsap.context(() => {
       gsap.set([titleRef.current, subtitleRef.current, ctaRef.current], { opacity: 0, y: 40 });
-      gsap.set(dashRef.current, { y: 80 });
 
       const tl = gsap.timeline({ delay: 0.2 });
       tl.to(titleRef.current, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' })
         .to(subtitleRef.current, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, '-=0.5')
-        .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.4')
-        .to(dashRef.current, { y: 0, duration: 1, ease: 'power3.out' }, '-=0.3');
+        .to(ctaRef.current, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, '-=0.4');
     });
     return () => ctx.revert();
   }, []);
@@ -297,6 +295,15 @@ export default function LandingPage() {
           background: 'radial-gradient(ellipse, rgba(147,51,234,.8) 0%, transparent 66%)',
           filter: 'blur(92px)', animation: 'lp-aurora-3 41s ease-in-out infinite', opacity: .10,
         }} />
+        {/* Light rays from top */}
+        <div className="lp-rays" />
+        {/* Very subtle grid */}
+        <div className="absolute inset-0" style={{
+          backgroundImage: 'linear-gradient(rgba(124,58,237,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(124,58,237,.025) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+          maskImage: 'radial-gradient(ellipse 100% 60% at 50% 0%, #000 0%, transparent 75%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 100% 60% at 50% 0%, #000 0%, transparent 75%)',
+        }} />
       </div>
       <div className="lp-grain" aria-hidden />
       <div ref={cursorRef} className="lp-cursor-glow" aria-hidden />
@@ -330,11 +337,11 @@ export default function LandingPage() {
 
           <div className="hidden md:flex items-center gap-3">
             <Link href="/login"
-              className="text-sm text-gray-300 hover:text-white font-medium transition-colors px-4 py-2 rounded-xl hover:bg-white/5">
+              className="lp-focus text-sm text-gray-300 hover:text-white font-medium transition-colors px-4 py-2 rounded-xl hover:bg-white/5">
               Sign In
             </Link>
             <Link href="/register"
-              className="flex items-center gap-2 text-sm font-semibold px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 shadow-lg shadow-violet-500/25 transition-all duration-200 hover:shadow-violet-500/40 hover:scale-105">
+              className="lp-focus lp-btn-glow flex items-center gap-2 text-sm font-semibold px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 shadow-lg shadow-violet-500/25 transition-all duration-200 hover:shadow-violet-500/40 hover:scale-105">
               <Play className="w-3.5 h-3.5" /> Try Demo
             </Link>
           </div>
@@ -418,21 +425,27 @@ export default function LandingPage() {
         {/* CTAs */}
         <div ref={ctaRef} className="flex flex-col sm:flex-row items-center gap-4 mb-20" style={{ opacity: 0 }}>
           <Link href="/audit"
-            className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 font-semibold text-base shadow-2xl shadow-orange-500/30 transition-all duration-300 hover:shadow-orange-500/50 hover:scale-105">
+            className="lp-focus lp-btn-glow group flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 font-semibold text-base shadow-2xl shadow-orange-500/30 transition-all duration-300 hover:shadow-orange-500/50 hover:scale-105">
             <ClipboardCheck className="w-4 h-4" />
             Get FREE Business Operations Audit
             <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
           <Link href="/demo"
-            className="flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/10 hover:border-white/20 text-gray-300 hover:text-white font-medium text-base transition-all duration-200 hover:bg-white/5">
+            className="lp-focus flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/10 hover:border-white/20 text-gray-300 hover:text-white font-medium text-base transition-all duration-200 hover:bg-white/5 lp-glass">
             <Play className="w-4 h-4" />
             Watch Demo
           </Link>
         </div>
 
         {/* Dashboard mockup */}
-        <motion.div ref={dashRef} style={{ y: dashY, scale: dashScale, opacity: 0 }} className="relative w-full max-w-5xl mx-auto">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-violet-500/10">
+        <motion.div ref={dashRef} style={{ y: dashY, scale: dashScale }} className="relative w-full max-w-5xl mx-auto">
+         <motion.div
+           initial={{ opacity: 0, y: 60 }}
+           animate={{ opacity: 1, y: 0 }}
+           transition={{ delay: 0.55, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+         >
+          <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-violet-500/10"
+            style={{ boxShadow: '0 40px 90px -20px rgba(0,0,0,.6), 0 0 60px rgba(124,58,237,.14), inset 0 1px 0 rgba(255,255,255,.08)' }}>
             {/* Fake browser bar */}
             <div className="bg-[#111128] border-b border-white/5 px-4 py-3 flex items-center gap-3">
               <div className="flex gap-1.5">
@@ -512,6 +525,7 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
+         </motion.div>
           {/* Glow under mockup */}
           <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-2/3 h-20 bg-violet-600/20 blur-2xl rounded-full" />
         </motion.div>
@@ -840,12 +854,12 @@ export default function LandingPage() {
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/register"
-                  className="group flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-bold text-base shadow-2xl shadow-violet-500/30 hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105">
+                  className="lp-focus lp-btn-glow group flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-bold text-base shadow-2xl shadow-violet-500/30 hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105">
                   <Play className="w-4 h-4" /> Start Free Trial
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link href="/login"
-                  className="flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/15 hover:border-white/25 text-gray-300 hover:text-white font-medium transition-all duration-200 hover:bg-white/5">
+                  className="lp-focus flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/15 hover:border-white/25 text-gray-300 hover:text-white font-medium transition-all duration-200 hover:bg-white/5">
                   Sign In to Existing Account
                 </Link>
               </div>
