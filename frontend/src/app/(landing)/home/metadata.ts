@@ -9,6 +9,7 @@ export const metadata: Metadata = {
     "cloud ERP Pakistan free trial", "textile ERP Pakistan", "freight ERP Pakistan",
     "indenting software Pakistan", "manufacturing ERP Pakistan",
   ],
+  alternates: { canonical: "https://flowerp.suvora.tech" },
   openGraph: {
     title: "FlowERP — Best ERP Software in Pakistan",
     description: "18 industry presets. Sales, Inventory, Finance, HR, CRM & more. Free 14-day trial.",

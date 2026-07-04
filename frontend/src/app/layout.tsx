@@ -41,9 +41,6 @@ export const metadata: Metadata = {
   publisher: "FlowERP",
   applicationName: "FlowERP",
   metadataBase: new URL("https://flowerp.suvora.tech"),
-  alternates: {
-    canonical: "https://flowerp.suvora.tech",
-  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
