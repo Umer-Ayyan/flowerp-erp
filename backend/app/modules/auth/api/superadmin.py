@@ -56,7 +56,7 @@ async def get_platform_stats(
 
     total_orgs = (
         await db.execute(
-            select(func.count(Organization.id)).where(Organization.is_deleted == False, not Organization.is_demo)
+            select(func.count(Organization.id)).where(Organization.is_deleted == False, Organization.is_demo == False)
         )
     ).scalar()
 
@@ -64,7 +64,7 @@ async def get_platform_stats(
         await db.execute(
             select(func.count(Organization.id)).where(
                 Organization.is_deleted == False,
-                not Organization.is_demo,
+                Organization.is_demo == False,
                 Organization.status == OrganizationStatus.ACTIVE,
             )
         )
@@ -73,7 +73,9 @@ async def get_platform_stats(
     trial_orgs = (
         await db.execute(
             select(func.count(Organization.id)).where(
-                Organization.is_deleted == False, not Organization.is_demo, Organization.plan == SubscriptionPlan.TRIAL
+                Organization.is_deleted == False,
+                Organization.is_demo == False,
+                Organization.plan == SubscriptionPlan.TRIAL,
             )
         )
     ).scalar()
@@ -82,7 +84,7 @@ async def get_platform_stats(
         await db.execute(
             select(func.count(Organization.id)).where(
                 Organization.is_deleted == False,
-                not Organization.is_demo,
+                Organization.is_demo == False,
                 Organization.plan == SubscriptionPlan.TRIAL,
                 Organization.trial_ends_at < now,
             )
@@ -93,7 +95,7 @@ async def get_platform_stats(
         await db.execute(
             select(func.count(Organization.id)).where(
                 Organization.is_deleted == False,
-                not Organization.is_demo,
+                Organization.is_demo == False,
                 Organization.status == OrganizationStatus.SUSPENDED,
             )
         )
@@ -110,7 +112,9 @@ async def get_platform_stats(
     new_orgs_30d = (
         await db.execute(
             select(func.count(Organization.id)).where(
-                Organization.is_deleted == False, not Organization.is_demo, Organization.created_at >= thirty_days_ago
+                Organization.is_deleted == False,
+                Organization.is_demo == False,
+                Organization.created_at >= thirty_days_ago,
             )
         )
     ).scalar()
@@ -118,7 +122,9 @@ async def get_platform_stats(
     new_orgs_7d = (
         await db.execute(
             select(func.count(Organization.id)).where(
-                Organization.is_deleted == False, not Organization.is_demo, Organization.created_at >= seven_days_ago
+                Organization.is_deleted == False,
+                Organization.is_demo == False,
+                Organization.created_at >= seven_days_ago,
             )
         )
     ).scalar()
@@ -135,7 +141,7 @@ async def get_platform_stats(
             await db.execute(
                 select(func.count(Organization.id)).where(
                     Organization.is_deleted == False,
-                    not Organization.is_demo,
+                    Organization.is_demo == False,
                     Organization.created_at >= day_start,
                     Organization.created_at < day_end,
                 )
@@ -180,7 +186,7 @@ async def list_organizations(
 ):
     query = select(Organization).where(Organization.is_deleted == False)
     if not include_demo:
-        query = query.where(not Organization.is_demo)
+        query = query.where(Organization.is_demo == False)
     if search:
         query = query.where(
             or_(
@@ -716,7 +722,7 @@ async def recent_activity(
     """Recent registrations and logins."""
     recent_orgs_result = await db.execute(
         select(Organization)
-        .where(Organization.is_deleted == False, not Organization.is_demo)
+        .where(Organization.is_deleted == False, Organization.is_demo == False)
         .order_by(desc(Organization.created_at))
         .limit(limit)
     )

@@ -467,16 +467,22 @@ async def create_demo_session(db: AsyncSession) -> dict:
 
 
 async def cleanup_old_demo_orgs(db: AsyncSession) -> int:
-    """Delete demo orgs older than 4 hours."""
+    """Soft-delete demo orgs older than 4 hours.
+
+    Hard-deleting fails on FK constraints (users, products, invoices, etc.
+    reference the org), which made the cleanup endpoint 500. Soft-delete
+    hides them from all listings without touching related rows.
+    """
     cutoff = datetime.now(timezone.utc) - timedelta(hours=4)
     result = await db.execute(
         select(Organization).where(
-            Organization.is_demo,
+            Organization.is_demo == True,
+            Organization.is_deleted == False,
             Organization.created_at < cutoff,
         )
     )
     orgs = result.scalars().all()
     for org in orgs:
-        await db.delete(org)
+        org.is_deleted = True
     await db.commit()
     return len(orgs)
