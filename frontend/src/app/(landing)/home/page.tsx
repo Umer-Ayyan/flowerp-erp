@@ -374,7 +374,13 @@ export default function LandingPage() {
                     transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                     className="absolute top-full left-1/2 -translate-x-1/2 pt-4 w-[640px]"
                   >
-                    <div className="lp-glass rounded-2xl p-5 grid grid-cols-2 gap-5 backdrop-blur-2xl">
+                    <div
+                      className="rounded-2xl p-5 grid grid-cols-2 gap-5 border border-white/10"
+                      style={{
+                        background: 'linear-gradient(180deg, #14101f 0%, #0c0a16 100%)',
+                        boxShadow: '0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04), inset 0 1px 0 rgba(255,255,255,.06)',
+                      }}
+                    >
                       {/* Modules */}
                       <div>
                         <p className="text-[11px] font-bold text-violet-400 uppercase tracking-widest mb-3 px-2">Core Modules</p>
