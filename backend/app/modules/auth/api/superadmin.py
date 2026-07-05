@@ -687,6 +687,13 @@ async def cleanup_test_orgs(
                 Organization.id.in_(test_user_orgs),
                 Organization.email.ilike("%@flowerp-test.dev"),
                 Organization.slug.ilike("qa-reg-%"),
+                Organization.slug.ilike("qa-%"),
+                Organization.slug.ilike("probe-%"),
+                Organization.slug.ilike("%-test"),
+                Organization.slug.ilike("test-%"),
+                Organization.name.ilike("QA %"),
+                Organization.name.ilike("%Reg Test%"),
+                Organization.name.ilike("Probe %"),
             ),
         )
     )
@@ -696,7 +703,30 @@ async def cleanup_test_orgs(
         org.is_deleted = True
         removed.append(org.slug)
     await db.commit()
-    return {"deleted": len(orgs), "slugs": removed, "message": f"Removed {len(orgs)} test organizations"}
+
+    # Diagnostic: what real (non-test) orgs remain live, with their owner email
+    remaining_rows = await db.execute(
+        select(Organization).where(Organization.is_deleted == False).order_by(desc(Organization.created_at))
+    )
+    remaining = []
+    for o in remaining_rows.scalars().all():
+        owner = (
+            await db.execute(
+                select(User.email)
+                .where(User.organization_id == o.id, User.is_deleted == False)
+                .order_by(User.created_at)
+                .limit(1)
+            )
+        ).scalar()
+        remaining.append({"slug": o.slug, "org_email": o.email, "owner_email": owner, "is_demo": o.is_demo})
+
+    return {
+        "deleted": len(orgs),
+        "slugs": removed,
+        "remaining_count": len(remaining),
+        "remaining": remaining,
+        "message": f"Removed {len(orgs)} test organizations · {len(remaining)} live orgs remain",
+    }
 
 
 @router.get("/audit-logs")

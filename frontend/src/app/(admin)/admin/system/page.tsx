@@ -10,7 +10,11 @@ export default function SystemPage() {
   const [cleaning, setCleaning] = useState(false);
   const [cleanResult, setCleanResult] = useState<{ deleted: number } | null>(null);
   const [cleaningTest, setCleaningTest] = useState(false);
-  const [testResult, setTestResult] = useState<{ deleted: number } | null>(null);
+  const [testResult, setTestResult] = useState<{
+    deleted: number;
+    remaining_count?: number;
+    remaining?: { slug: string; org_email: string | null; owner_email: string | null; is_demo: boolean }[];
+  } | null>(null);
 
   const cleanupDemo = async () => {
     setCleaning(true);
@@ -67,8 +71,20 @@ export default function SystemPage() {
           <h3 className="font-bold text-white mb-1">Test Org Cleanup</h3>
           <p className="text-sm text-gray-500 mb-5">Remove QA/test organizations (@flowerp-test.dev users, qa-reg-* slugs) left by automated test runs.</p>
           {testResult && (
-            <div className="mb-4 flex items-center gap-2 text-sm text-emerald-400">
-              <CheckCircle className="w-4 h-4" /> Removed {testResult.deleted} test organizations
+            <div className="mb-4 space-y-2">
+              <div className="flex items-center gap-2 text-sm text-emerald-400">
+                <CheckCircle className="w-4 h-4" /> Removed {testResult.deleted} · {testResult.remaining_count ?? 0} live orgs remain
+              </div>
+              {testResult.remaining && testResult.remaining.length > 0 && (
+                <div className="max-h-56 overflow-auto rounded-lg border border-white/8 bg-black/20 p-2 text-[11px] font-mono">
+                  {testResult.remaining.map((o) => (
+                    <div key={o.slug} className="flex justify-between gap-2 py-0.5 border-b border-white/5 last:border-0">
+                      <span className="text-violet-300">{o.slug}{o.is_demo ? " (demo)" : ""}</span>
+                      <span className="text-gray-500 truncate">{o.owner_email || o.org_email || "—"}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
           <button onClick={cleanupTestOrgs} disabled={cleaningTest}
