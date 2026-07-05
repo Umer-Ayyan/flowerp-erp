@@ -2,9 +2,36 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INDUSTRY_SEO } from "@/lib/seo-content";
-import { Check, ArrowRight, Star } from "lucide-react";
+import {
+  Check, ArrowRight, Star, AlertTriangle, Zap,
+  Shirt, Ship, Pill, Factory, UtensilsCrossed, Handshake, Wheat,
+  Store, Building2, FlaskConical, Car, ShoppingBag, HeartPulse,
+  Monitor, GraduationCap, Layers,
+} from "lucide-react";
 
 interface Props { params: { slug: string } }
+
+// Per-industry Lucide icon (replaces emoji icons for a professional look)
+const INDUSTRY_ICON: Record<string, typeof Layers> = {
+  textile: Shirt,
+  "freight-forwarding": Ship,
+  pharmaceutical: Pill,
+  manufacturing: Factory,
+  restaurant: UtensilsCrossed,
+  indenting: Handshake,
+  steel: Layers,
+  trading: Store,
+  rice: Wheat,
+  paint: FlaskConical,
+  "real-estate": Building2,
+  chemical: FlaskConical,
+  automotive: Car,
+  ecommerce: ShoppingBag,
+  retail: Store,
+  hospital: HeartPulse,
+  pos: Monitor,
+  school: GraduationCap,
+};
 
 export async function generateStaticParams() {
   return Object.keys(INDUSTRY_SEO).map((slug) => ({ slug }));
@@ -29,6 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default function IndustryPage({ params }: Props) {
   const ind = INDUSTRY_SEO[params.slug];
   if (!ind) notFound();
+
+  const IndIcon = INDUSTRY_ICON[params.slug] ?? Layers;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -58,15 +87,29 @@ export default function IndustryPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <div className="min-h-screen bg-[#0a0a0f] text-white">
+      <div className="relative min-h-screen bg-[#060612] text-white overflow-x-hidden">
+        {/* Atmosphere */}
+        <div aria-hidden className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+          <div className="absolute inset-0" style={{
+            background: `radial-gradient(ellipse 80% 50% at 15% 8%, rgba(124,58,237,.10) 0%, transparent 55%),
+                         radial-gradient(ellipse 70% 45% at 85% 20%, rgba(37,99,235,.06) 0%, transparent 52%)`
+          }} />
+          <div className="lp-orb" style={{
+            width: 760, height: 620, top: -200, left: -180,
+            background: "radial-gradient(ellipse, rgba(124,58,237,.9) 0%, transparent 66%)",
+            filter: "blur(100px)", animation: "lp-aurora-1 34s ease-in-out infinite", opacity: .14,
+          }} />
+        </div>
+
+        <div className="relative z-10">
         {/* Nav */}
-        <nav className="fixed top-0 inset-x-0 z-50 border-b border-white/5 bg-[#0a0a0f]/90 backdrop-blur-xl">
+        <nav className="fixed top-0 inset-x-0 z-50 border-b border-white/5 bg-[#060612]/85 backdrop-blur-xl">
           <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-xl flex items-center justify-center" style={{ background: "linear-gradient(135deg,#7c3aed,#f97316)" }}>
-                <span className="text-white text-xs font-bold">F</span>
+              <div className="w-7 h-7 rounded-xl flex items-center justify-center shadow-lg shadow-violet-500/30" style={{ background: "linear-gradient(135deg,#7c3aed,#f97316)" }}>
+                <Zap className="w-3.5 h-3.5 text-white" />
               </div>
-              <span className="font-bold text-white">FlowERP</span>
+              <span className="font-bold text-white">Flow<span className="text-violet-400">ERP</span></span>
             </Link>
             <div className="flex items-center gap-4">
               <Link href="/#pricing" className="text-sm text-gray-400 hover:text-white transition-colors">Pricing</Link>
@@ -81,7 +124,7 @@ export default function IndustryPage({ params }: Props) {
         <section className="pt-32 pb-20 px-6">
           <div className="max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/25 text-violet-300 text-xs font-semibold px-4 py-2 rounded-full mb-6">
-              <span className="text-2xl">{ind.icon}</span>
+              <IndIcon className="w-4 h-4" />
               {ind.name} ERP Software
             </div>
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight mb-6">
@@ -115,7 +158,12 @@ export default function IndustryPage({ params }: Props) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {ind.problems.map((p) => (
                 <div key={p.title} className="bg-red-500/5 border border-red-500/15 rounded-2xl p-6">
-                  <h3 className="font-semibold text-white mb-2">❌ {p.title}</h3>
+                  <h3 className="font-semibold text-white mb-2 flex items-center gap-2">
+                    <span className="w-6 h-6 rounded-lg bg-red-500/15 flex items-center justify-center shrink-0">
+                      <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
+                    </span>
+                    {p.title}
+                  </h3>
                   <p className="text-gray-400 text-sm leading-relaxed">{p.desc}</p>
                 </div>
               ))}
@@ -132,7 +180,7 @@ export default function IndustryPage({ params }: Props) {
             <p className="text-gray-400 text-center mb-12">Purpose-built features for {ind.name.toLowerCase()} businesses</p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {ind.features.map((f) => (
-                <div key={f.title} className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 hover:border-violet-500/30 transition-colors">
+                <div key={f.title} className="lp-glass rounded-2xl p-6">
                   <div className="w-8 h-8 rounded-lg bg-green-500/15 flex items-center justify-center mb-3">
                     <Check className="w-4 h-4 text-green-400" />
                   </div>
@@ -151,8 +199,8 @@ export default function IndustryPage({ params }: Props) {
             <p className="text-gray-400 mb-8">All pre-configured when you select {ind.name} at signup</p>
             <div className="flex flex-wrap justify-center gap-3">
               {ind.modules.map((m) => (
-                <span key={m} className="px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-300 text-sm font-medium">
-                  ✓ {m}
+                <span key={m} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-300 text-sm font-medium">
+                  <Check className="w-3.5 h-3.5" /> {m}
                 </span>
               ))}
             </div>
@@ -167,7 +215,7 @@ export default function IndustryPage({ params }: Props) {
             </h2>
             <div className="space-y-4">
               {ind.faqs.map((faq) => (
-                <div key={faq.q} className="bg-white/[0.03] border border-white/10 rounded-2xl p-6">
+                <div key={faq.q} className="lp-glass rounded-2xl p-6">
                   <h3 className="font-semibold text-white mb-3">{faq.q}</h3>
                   <p className="text-gray-400 text-sm leading-relaxed">{faq.a}</p>
                 </div>
@@ -205,12 +253,13 @@ export default function IndustryPage({ params }: Props) {
               {Object.values(INDUSTRY_SEO).filter(i => i.slug !== params.slug).map(i => (
                 <Link key={i.slug} href={`/industries/${i.slug}`}
                   className="text-xs px-3 py-1.5 rounded-full border border-white/10 text-gray-400 hover:text-white hover:border-violet-500/30 transition-colors">
-                  {i.icon} {i.name}
+                  {i.name}
                 </Link>
               ))}
             </div>
           </div>
         </section>
+        </div>{/* /content */}
       </div>
     </>
   );
