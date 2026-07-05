@@ -105,6 +105,28 @@ const MODULES = [
   { icon: Shield, name: 'Roles & Access', color: '#dc2626' },
 ];
 
+// ─── Products mega-menu: core modules + top industries ───────────────────────
+
+const MENU_MODULES = [
+  { icon: ShoppingCart, name: 'Sales & Orders', desc: 'Quote to invoice, approvals', color: '#7c3aed', href: '/#features' },
+  { icon: Package, name: 'Inventory', desc: 'Multi-warehouse stock control', color: '#2563eb', href: '/#features' },
+  { icon: Truck, name: 'Distribution', desc: 'Routes, delivery, field sales', color: '#059669', href: '/#features' },
+  { icon: CreditCard, name: 'Finance', desc: 'Double-entry GL & payments', color: '#db2777', href: '/#features' },
+  { icon: Users, name: 'HR & Payroll', desc: 'Attendance, leave, payroll', color: '#f97316', href: '/#features' },
+  { icon: BarChart3, name: 'Reports & BI', desc: 'Live dashboards & KPIs', color: '#0891b2', href: '/#features' },
+];
+
+const MENU_INDUSTRIES = [
+  { name: 'Textile & Garments', slug: 'textile' },
+  { name: 'Freight Forwarding', slug: 'freight-forwarding' },
+  { name: 'Pharmaceutical', slug: 'pharmaceutical' },
+  { name: 'Manufacturing', slug: 'manufacturing' },
+  { name: 'Restaurant / POS', slug: 'restaurant' },
+  { name: 'Indenting', slug: 'indenting' },
+  { name: 'Rice / Commodity', slug: 'rice' },
+  { name: 'Retail & Wholesale', slug: 'retail' },
+];
+
 const STEPS = [
   {
     num: '01',
@@ -195,6 +217,7 @@ function AnimatedCounter({ target }: { target: string }) {
 
 export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [productsOpen, setProductsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const heroRef    = useRef<HTMLDivElement>(null);
   const titleRef   = useRef<HTMLHeadingElement>(null);
@@ -327,6 +350,74 @@ export default function LandingPage() {
           </div>
 
           <div className="hidden md:flex items-center gap-8">
+            {/* Products mega-menu */}
+            <div
+              className="relative"
+              onMouseEnter={() => setProductsOpen(true)}
+              onMouseLeave={() => setProductsOpen(false)}
+            >
+              <button
+                className="lp-focus flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors duration-200 font-medium"
+                onClick={() => setProductsOpen(o => !o)}
+                aria-expanded={productsOpen}
+              >
+                Products
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${productsOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              <AnimatePresence>
+                {productsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute top-full left-1/2 -translate-x-1/2 pt-4 w-[640px]"
+                  >
+                    <div className="lp-glass rounded-2xl p-5 grid grid-cols-2 gap-5 backdrop-blur-2xl">
+                      {/* Modules */}
+                      <div>
+                        <p className="text-[11px] font-bold text-violet-400 uppercase tracking-widest mb-3 px-2">Core Modules</p>
+                        <div className="space-y-0.5">
+                          {MENU_MODULES.map(({ icon: Icon, name, desc, color, href }) => (
+                            <Link key={name} href={href} onClick={() => setProductsOpen(false)}
+                              className="flex items-start gap-3 p-2 rounded-xl hover:bg-white/5 transition-colors group">
+                              <span className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                                style={{ background: `${color}1f`, border: `1px solid ${color}3d` }}>
+                                <Icon className="w-4 h-4" style={{ color }} />
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block text-sm font-semibold text-white group-hover:text-violet-300 transition-colors">{name}</span>
+                                <span className="block text-xs text-gray-500 leading-tight">{desc}</span>
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Industries */}
+                      <div className="border-l border-white/8 pl-5">
+                        <p className="text-[11px] font-bold text-violet-400 uppercase tracking-widest mb-3 px-2">By Industry</p>
+                        <div className="space-y-0.5">
+                          {MENU_INDUSTRIES.map(({ name, slug }) => (
+                            <Link key={slug} href={`/industries/${slug}`} onClick={() => setProductsOpen(false)}
+                              className="flex items-center justify-between px-2 py-1.5 rounded-lg text-sm text-gray-300 hover:text-white hover:bg-white/5 transition-colors group">
+                              {name}
+                              <ArrowRight className="w-3.5 h-3.5 text-gray-600 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+                            </Link>
+                          ))}
+                        </div>
+                        <Link href="/#modules" onClick={() => setProductsOpen(false)}
+                          className="mt-3 flex items-center gap-1.5 px-2 text-xs font-semibold text-violet-400 hover:text-violet-300 transition-colors">
+                          See all 18 industries <ArrowRight className="w-3 h-3" />
+                        </Link>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             {NAV_LINKS.map(l => (
               <a key={l.label} href={l.href}
                 className="text-sm text-gray-400 hover:text-white transition-colors duration-200 font-medium">
@@ -364,6 +455,20 @@ export default function LandingPage() {
                   {l.label}
                 </a>
               ))}
+
+              {/* Industries */}
+              <div className="pt-3 border-t border-white/5">
+                <p className="text-[11px] font-bold text-violet-400 uppercase tracking-widest mb-2">By Industry</p>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+                  {MENU_INDUSTRIES.map(({ name, slug }) => (
+                    <Link key={slug} href={`/industries/${slug}`} onClick={() => setMenuOpen(false)}
+                      className="block text-sm text-gray-400 hover:text-white py-1">
+                      {name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
               <div className="pt-3 border-t border-white/5 flex flex-col gap-2">
                 <Link href="/login" className="text-sm text-gray-300 text-center py-2">Sign In</Link>
                 <Link href="/register" className="text-sm font-semibold text-center py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600">
