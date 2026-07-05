@@ -9,6 +9,8 @@ import { Trash2, RefreshCw, Shield, Database, AlertTriangle, CheckCircle, Zap } 
 export default function SystemPage() {
   const [cleaning, setCleaning] = useState(false);
   const [cleanResult, setCleanResult] = useState<{ deleted: number } | null>(null);
+  const [cleaningTest, setCleaningTest] = useState(false);
+  const [testResult, setTestResult] = useState<{ deleted: number } | null>(null);
 
   const cleanupDemo = async () => {
     setCleaning(true);
@@ -18,6 +20,16 @@ export default function SystemPage() {
       toast.success(data.message);
     } catch { toast.error("Cleanup failed"); }
     setCleaning(false);
+  };
+
+  const cleanupTestOrgs = async () => {
+    setCleaningTest(true);
+    try {
+      const { data } = await api.post("/auth/superadmin/cleanup-test-orgs");
+      setTestResult(data);
+      toast.success(data.message);
+    } catch { toast.error("Test cleanup failed"); }
+    setCleaningTest(false);
   };
 
   return (
@@ -44,6 +56,25 @@ export default function SystemPage() {
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500/10 border border-orange-500/20 text-orange-400 text-sm font-semibold hover:bg-orange-500/20 transition-all disabled:opacity-60">
             <RefreshCw className={`w-4 h-4 ${cleaning ? "animate-spin" : ""}`} />
             {cleaning ? "Cleaning..." : "Run Cleanup"}
+          </button>
+        </div>
+
+        {/* Test Org Cleanup */}
+        <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-6">
+          <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-4">
+            <Trash2 className="w-5 h-5 text-rose-400" />
+          </div>
+          <h3 className="font-bold text-white mb-1">Test Org Cleanup</h3>
+          <p className="text-sm text-gray-500 mb-5">Remove QA/test organizations (@flowerp-test.dev users, qa-reg-* slugs) left by automated test runs.</p>
+          {testResult && (
+            <div className="mb-4 flex items-center gap-2 text-sm text-emerald-400">
+              <CheckCircle className="w-4 h-4" /> Removed {testResult.deleted} test organizations
+            </div>
+          )}
+          <button onClick={cleanupTestOrgs} disabled={cleaningTest}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm font-semibold hover:bg-rose-500/20 transition-all disabled:opacity-60">
+            <RefreshCw className={`w-4 h-4 ${cleaningTest ? "animate-spin" : ""}`} />
+            {cleaningTest ? "Cleaning..." : "Run Test Cleanup"}
           </button>
         </div>
 

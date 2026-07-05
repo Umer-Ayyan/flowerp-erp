@@ -667,6 +667,38 @@ async def cleanup_demo_orgs(
     return {"deleted": count, "message": f"Removed {count} expired demo organizations"}
 
 
+@router.post("/cleanup-test-orgs")
+async def cleanup_test_orgs(
+    current_user: User = Depends(require_superadmin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Soft-delete QA/test organizations left behind by automated test runs.
+
+    Strictly limited to orgs with unambiguous test markers so real customers
+    can never match: a user email on the reserved test domain
+    @flowerp-test.dev, an org email on that domain, or a qa-reg-* slug.
+    """
+    test_user_orgs = select(User.organization_id).where(User.email.ilike("%@flowerp-test.dev"))
+
+    result = await db.execute(
+        select(Organization).where(
+            Organization.is_deleted == False,
+            or_(
+                Organization.id.in_(test_user_orgs),
+                Organization.email.ilike("%@flowerp-test.dev"),
+                Organization.slug.ilike("qa-reg-%"),
+            ),
+        )
+    )
+    orgs = result.scalars().all()
+    removed = []
+    for org in orgs:
+        org.is_deleted = True
+        removed.append(org.slug)
+    await db.commit()
+    return {"deleted": len(orgs), "slugs": removed, "message": f"Removed {len(orgs)} test organizations"}
+
+
 @router.get("/audit-logs")
 async def get_audit_logs(
     current_user: User = Depends(require_superadmin),
