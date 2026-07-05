@@ -702,6 +702,19 @@ async def cleanup_test_orgs(
     for org in orgs:
         org.is_deleted = True
         removed.append(org.slug)
+
+    # Cascade: soft-delete every user whose org is deleted — covers both the
+    # orgs removed just now and any test orgs soft-deleted by earlier runs
+    # (whose users were left active and kept inflating the user count).
+    deleted_org_ids = select(Organization.id).where(Organization.is_deleted == True)
+    orphan_users = (
+        (await db.execute(select(User).where(User.organization_id.in_(deleted_org_ids), User.is_deleted == False)))
+        .scalars()
+        .all()
+    )
+    for u in orphan_users:
+        u.is_deleted = True
+    users_removed = len(orphan_users)
     await db.commit()
 
     # Diagnostic: what real (non-test) orgs remain live, with their owner email
@@ -722,10 +735,11 @@ async def cleanup_test_orgs(
 
     return {
         "deleted": len(orgs),
+        "users_deleted": users_removed,
         "slugs": removed,
         "remaining_count": len(remaining),
         "remaining": remaining,
-        "message": f"Removed {len(orgs)} test organizations · {len(remaining)} live orgs remain",
+        "message": f"Removed {len(orgs)} test orgs + {users_removed} users · {len(remaining)} live orgs remain",
     }
 
 

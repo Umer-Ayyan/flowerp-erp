@@ -482,7 +482,17 @@ async def cleanup_old_demo_orgs(db: AsyncSession) -> int:
         )
     )
     orgs = result.scalars().all()
+    org_ids = [org.id for org in orgs]
     for org in orgs:
         org.is_deleted = True
+    # Cascade soft-delete to the orgs' users so they drop out of counts/lists
+    if org_ids:
+        users = (
+            (await db.execute(select(User).where(User.organization_id.in_(org_ids), User.is_deleted == False)))
+            .scalars()
+            .all()
+        )
+        for u in users:
+            u.is_deleted = True
     await db.commit()
     return len(orgs)
