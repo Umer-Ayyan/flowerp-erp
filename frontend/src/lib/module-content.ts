@@ -258,6 +258,102 @@ export const MODULE_SEO: Record<string, ModuleContent> = {
       { name: "Steel & Metal", slug: "steel" },
     ],
   },
+  pos: {
+    slug: "pos",
+    name: "Point of Sale",
+    tagline: "Ring up a sale in seconds",
+    heroTitle: "POS Software for Retail Shops & Pharmacies in Pakistan",
+    heroDesc:
+      "A fast, touch-friendly point of sale for retail shops, pharmacies and wholesale counters — barcode checkout, cash sessions, split payments and loyalty, all synced with your inventory.",
+    metaTitle: "POS Software Pakistan | Retail Point of Sale System | FlowERP",
+    metaDesc:
+      "Fast retail POS software for shops and pharmacies in Pakistan. Barcode checkout, cash register sessions, split payments, refunds, discounts and customer loyalty. Free trial.",
+    keywords: [
+      "POS software Pakistan",
+      "point of sale software Pakistan",
+      "retail POS Pakistan",
+      "pharmacy POS software Pakistan",
+      "barcode billing software Pakistan",
+    ],
+    capabilities: [
+      { title: "Fast Checkout", desc: "Barcode-ready cart — search, scan and ring up sales in seconds." },
+      { title: "Cash Sessions", desc: "Open and close the register with opening cash, cashier tracking and end-of-day reconciliation." },
+      { title: "Split Payments", desc: "Take part cash, part card in a single sale; handle refunds cleanly." },
+      { title: "Hold / Park Sale", desc: "Park a customer's cart and serve the next — resume any time." },
+      { title: "Loyalty & Customers", desc: "Attach customers to sales and award loyalty points automatically." },
+      { title: "Live Inventory", desc: "Every sale updates stock in real time — no separate stock entry." },
+    ],
+    workflow: [
+      { step: "01", title: "Open Session", desc: "Start the register with opening cash for the shift." },
+      { step: "02", title: "Ring Up Sales", desc: "Scan or search products, apply discounts, take payment." },
+      { step: "03", title: "Handle Edge Cases", desc: "Park sales, split payments, process refunds — all built in." },
+      { step: "04", title: "Close & Reconcile", desc: "Close the session and reconcile cash against sales." },
+    ],
+    benefits: [
+      "Ring up a sale in seconds",
+      "Cash reconciled at end of every shift",
+      "Stock updates automatically on each sale",
+      "Loyalty and discounts built in",
+    ],
+    faqs: [
+      { q: "Does the POS work with a barcode scanner?", a: "Yes. The cart is barcode-ready — scan to add items and check out fast. It also works with product search for items without barcodes." },
+      { q: "Can I reconcile cash at day end?", a: "Yes. Each cashier opens a session with opening cash and closes it with a reconciliation against total sales." },
+      { q: "Does it update inventory automatically?", a: "Yes. Every POS sale reduces stock in real time, so your inventory always matches the counter." },
+    ],
+    relatedIndustries: [
+      { name: "Retail & Wholesale", slug: "retail" },
+      { name: "Pharmaceutical", slug: "pharmaceutical" },
+      { name: "Trading", slug: "trading" },
+    ],
+  },
+  "restaurant-pos": {
+    slug: "restaurant-pos",
+    name: "Restaurant POS",
+    tagline: "Front of house to kitchen, in sync",
+    heroTitle: "Restaurant POS & Management Software in Pakistan",
+    heroDesc:
+      "Run your restaurant end to end — table management, order taking, kitchen display, and daily sales — all connected to inventory and accounts.",
+    metaTitle: "Restaurant POS Software Pakistan | Table & Kitchen Management | FlowERP",
+    metaDesc:
+      "Restaurant POS software for Pakistan — table management, KOT/kitchen display, order taking, menu, daily sales and inventory. Free 14-day trial.",
+    keywords: [
+      "restaurant POS software Pakistan",
+      "restaurant management software Pakistan",
+      "cafe POS software Pakistan",
+      "kitchen display system Pakistan",
+      "restaurant billing software Pakistan",
+    ],
+    capabilities: [
+      { title: "Table Management", desc: "See table status at a glance — assign, hold and release tables live." },
+      { title: "Order Taking", desc: "Take dine-in, takeaway and delivery orders on a fast touch interface." },
+      { title: "Kitchen Display (KOT)", desc: "Orders fire straight to the kitchen display — no lost paper tickets." },
+      { title: "Menu Management", desc: "Manage menu items, categories, modifiers and pricing in one place." },
+      { title: "Daily Sales", desc: "End-of-day sales, cashier sessions and reports for the whole outlet." },
+      { title: "Inventory Linked", desc: "Recipes deduct ingredients from stock as dishes are sold." },
+    ],
+    workflow: [
+      { step: "01", title: "Seat & Order", desc: "Assign a table and take the order on a fast touch screen." },
+      { step: "02", title: "Fire to Kitchen", desc: "The order hits the kitchen display instantly as a KOT." },
+      { step: "03", title: "Serve & Bill", desc: "Serve, add items on the fly, then generate the bill." },
+      { step: "04", title: "Close Day", desc: "Reconcile cashier sessions and pull daily sales reports." },
+    ],
+    benefits: [
+      "No lost kitchen tickets",
+      "Tables, orders and kitchen all in sync",
+      "Recipes deduct stock automatically",
+      "Daily sales and cash reconciled",
+    ],
+    faqs: [
+      { q: "Does it have a kitchen display system?", a: "Yes. Orders fire from the POS straight to a kitchen display (KOT), so the kitchen never relies on paper tickets." },
+      { q: "Can it manage tables?", a: "Yes. See live table status, assign and release tables, and take dine-in, takeaway or delivery orders." },
+      { q: "Does it track ingredient stock?", a: "Yes. Link recipes to menu items and FlowERP deducts ingredients from inventory as dishes are sold." },
+    ],
+    relatedIndustries: [
+      { name: "Restaurant / POS", slug: "restaurant" },
+      { name: "Retail & Wholesale", slug: "retail" },
+      { name: "Trading", slug: "trading" },
+    ],
+  },
   reports: {
     slug: "reports",
     name: "Reports & BI",

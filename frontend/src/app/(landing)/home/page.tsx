@@ -114,6 +114,8 @@ const MENU_MODULES = [
   { icon: CreditCard, name: 'Finance', desc: 'Double-entry GL & payments', color: '#db2777', href: '/modules/finance' },
   { icon: Users, name: 'HR & Payroll', desc: 'Attendance, leave, payroll', color: '#f97316', href: '/modules/hr' },
   { icon: BarChart3, name: 'Reports & BI', desc: 'Live dashboards & KPIs', color: '#0891b2', href: '/modules/reports' },
+  { icon: Monitor, name: 'Point of Sale', desc: 'Retail & pharmacy checkout', color: '#0d9488', href: '/modules/pos' },
+  { icon: UtensilsCrossed, name: 'Restaurant POS', desc: 'Tables, kitchen, orders', color: '#e11d48', href: '/modules/restaurant-pos' },
 ];
 
 const MENU_INDUSTRIES = [

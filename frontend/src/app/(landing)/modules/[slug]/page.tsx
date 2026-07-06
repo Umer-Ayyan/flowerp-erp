@@ -5,6 +5,7 @@ import { MODULE_SEO } from "@/lib/module-content";
 import {
   Check, ArrowRight, Star, Zap, Layers,
   ShoppingCart, Package, Truck, CreditCard, Users, BarChart3,
+  Monitor, UtensilsCrossed,
 } from "lucide-react";
 
 interface Props { params: { slug: string } }
@@ -16,6 +17,8 @@ const MODULE_ICON: Record<string, typeof Layers> = {
   finance: CreditCard,
   hr: Users,
   reports: BarChart3,
+  pos: Monitor,
+  "restaurant-pos": UtensilsCrossed,
 };
 
 export async function generateStaticParams() {
