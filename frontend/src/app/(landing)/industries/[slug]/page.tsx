@@ -146,6 +146,73 @@ export default function IndustryPage({ params }: Props) {
               Used by businesses in: {ind.cities.join(" · ")}
             </p>
           </div>
+
+          {/* Product mockup — illustrative UI tailored to this industry */}
+          <div className="relative w-full max-w-5xl mx-auto mt-16">
+            <div
+              className="relative rounded-2xl overflow-hidden border border-white/10"
+              style={{ boxShadow: "0 40px 90px -20px rgba(0,0,0,.6), 0 0 60px rgba(124,58,237,.14), inset 0 1px 0 rgba(255,255,255,.08)" }}
+            >
+              {/* Browser chrome */}
+              <div className="bg-[#111128] border-b border-white/5 px-4 py-3 flex items-center gap-3">
+                <div className="flex gap-1.5">
+                  <div className="w-3 h-3 rounded-full bg-red-500/70" />
+                  <div className="w-3 h-3 rounded-full bg-yellow-500/70" />
+                  <div className="w-3 h-3 rounded-full bg-green-500/70" />
+                </div>
+                <div className="flex-1 bg-white/5 rounded-lg h-6 flex items-center px-3">
+                  <span className="text-[11px] text-gray-500 font-mono">flowerp.suvora.tech/{ind.slug}</span>
+                </div>
+              </div>
+              <div className="bg-[#0d0d24] p-4 min-h-[340px]">
+                <div className="flex gap-3">
+                  {/* Sidebar — this industry's modules */}
+                  <div className="hidden sm:flex flex-col gap-1 w-40 shrink-0">
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-600/30 text-violet-300 text-xs font-medium">
+                      <IndIcon className="w-3.5 h-3.5" /> {ind.name.split(" ")[0]}
+                    </div>
+                    {ind.modules.slice(0, 6).map((m) => (
+                      <div key={m} className="px-3 py-2 rounded-lg text-xs font-medium text-gray-600">{m}</div>
+                    ))}
+                  </div>
+                  {/* Main area */}
+                  <div className="flex-1 space-y-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {[
+                        { label: "Revenue", val: "₨ 2.4M", color: "text-violet-400" },
+                        { label: "Orders", val: "184", color: "text-blue-400" },
+                        { label: "Stock Value", val: "₨ 8.1M", color: "text-emerald-400" },
+                        { label: "Pending", val: "23", color: "text-orange-400" },
+                      ].map((s) => (
+                        <div key={s.label} className="bg-white/[0.03] border border-white/5 rounded-xl p-3">
+                          <p className="text-[10px] text-gray-600 mb-1">{s.label}</p>
+                          <p className={`text-sm font-bold ${s.color}`}>{s.val}</p>
+                        </div>
+                      ))}
+                    </div>
+                    {/* Feature rows for this industry */}
+                    <div className="bg-white/[0.03] border border-white/5 rounded-xl overflow-hidden">
+                      <div className="px-3 py-2 border-b border-white/5">
+                        <p className="text-[10px] text-gray-500 font-semibold uppercase tracking-wide">
+                          {ind.name} Workflow
+                        </p>
+                      </div>
+                      {ind.features.slice(0, 4).map((f) => (
+                        <div key={f.title} className="flex items-center gap-3 px-3 py-2.5 border-b border-white/[0.04] last:border-0">
+                          <span className="w-5 h-5 rounded-md bg-green-500/15 flex items-center justify-center shrink-0">
+                            <Check className="w-3 h-3 text-green-400" />
+                          </span>
+                          <span className="text-[11px] text-gray-300 font-medium flex-1">{f.title}</span>
+                          <span className="text-[9px] text-violet-400 bg-violet-500/10 px-1.5 py-0.5 rounded-full">active</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-2/3 h-20 bg-violet-600/20 blur-2xl rounded-full" />
+          </div>
         </section>
 
         {/* Problems */}
