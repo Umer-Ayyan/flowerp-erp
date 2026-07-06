@@ -36,9 +36,23 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   options?: { value: string; label: string }[];
   placeholder?: string;
 }
+const CHEVRON_BG =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E\")";
+
 export function Select({ error, options, placeholder, className = '', children, ...props }: SelectProps) {
+  // appearance-none drops the native OS select chrome; the inline background
+  // renders a custom chevron so it stays consistent with the text inputs.
   return (
-    <select className={`${inputCls(error)} ${className} cursor-pointer`} {...props}>
+    <select
+      className={`${inputCls(error)} ${className} appearance-none pr-9 cursor-pointer text-gray-900`}
+      style={{
+        backgroundImage: CHEVRON_BG,
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'right 0.75rem center',
+        backgroundSize: '1rem',
+      }}
+      {...props}
+    >
       {placeholder && <option value="">{placeholder}</option>}
       {options ? options.map(o => <option key={o.value} value={o.value}>{o.label}</option>) : children}
     </select>
