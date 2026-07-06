@@ -108,12 +108,12 @@ const MODULES = [
 // ─── Products mega-menu: core modules + top industries ───────────────────────
 
 const MENU_MODULES = [
-  { icon: ShoppingCart, name: 'Sales & Orders', desc: 'Quote to invoice, approvals', color: '#7c3aed', href: '/#features' },
-  { icon: Package, name: 'Inventory', desc: 'Multi-warehouse stock control', color: '#2563eb', href: '/#features' },
-  { icon: Truck, name: 'Distribution', desc: 'Routes, delivery, field sales', color: '#059669', href: '/#features' },
-  { icon: CreditCard, name: 'Finance', desc: 'Double-entry GL & payments', color: '#db2777', href: '/#features' },
-  { icon: Users, name: 'HR & Payroll', desc: 'Attendance, leave, payroll', color: '#f97316', href: '/#features' },
-  { icon: BarChart3, name: 'Reports & BI', desc: 'Live dashboards & KPIs', color: '#0891b2', href: '/#features' },
+  { icon: ShoppingCart, name: 'Sales & Orders', desc: 'Quote to invoice, approvals', color: '#7c3aed', href: '/modules/sales' },
+  { icon: Package, name: 'Inventory', desc: 'Multi-warehouse stock control', color: '#2563eb', href: '/modules/inventory' },
+  { icon: Truck, name: 'Distribution', desc: 'Routes, delivery, field sales', color: '#059669', href: '/modules/distribution' },
+  { icon: CreditCard, name: 'Finance', desc: 'Double-entry GL & payments', color: '#db2777', href: '/modules/finance' },
+  { icon: Users, name: 'HR & Payroll', desc: 'Attendance, leave, payroll', color: '#f97316', href: '/modules/hr' },
+  { icon: BarChart3, name: 'Reports & BI', desc: 'Live dashboards & KPIs', color: '#0891b2', href: '/modules/reports' },
 ];
 
 const MENU_INDUSTRIES = [

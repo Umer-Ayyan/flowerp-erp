@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { INDUSTRY_SEO, BLOG_POSTS, CITY_SEO } from "@/lib/seo-content";
+import { MODULE_SEO } from "@/lib/module-content";
 
 const BASE = "https://flowerp.suvora.tech";
 
@@ -24,6 +25,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
+  const modulePages = Object.keys(MODULE_SEO).map(slug => ({
+    url: `${BASE}/modules/${slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+  }));
+
   const blogPages = BLOG_POSTS.map(post => ({
     url: `${BASE}/blog/${post.slug}`,
     lastModified: new Date(post.date),
@@ -41,6 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...staticPages.map(p => ({ ...p, lastModified: now })),
     ...industryPages,
+    ...modulePages,
     ...blogPages,
     ...cityPages,
   ];
