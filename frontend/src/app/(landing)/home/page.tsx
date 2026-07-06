@@ -415,7 +415,7 @@ export default function LandingPage() {
                             </Link>
                           ))}
                         </div>
-                        <Link href="/#modules" onClick={() => setProductsOpen(false)}
+                        <Link href="/industries" onClick={() => setProductsOpen(false)}
                           className="mt-3 flex items-center gap-1.5 px-2 text-xs font-semibold text-violet-400 hover:text-violet-300 transition-colors">
                           See all 18 industries <ArrowRight className="w-3 h-3" />
                         </Link>
@@ -475,6 +475,10 @@ export default function LandingPage() {
                     </Link>
                   ))}
                 </div>
+                <Link href="/industries" onClick={() => setMenuOpen(false)}
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-violet-400">
+                  See all 18 industries →
+                </Link>
               </div>
 
               <div className="pt-3 border-t border-white/5 flex flex-col gap-2">
