@@ -6,7 +6,7 @@ The platform super-admin bypasses all tenant restrictions and can access `/api/v
 
 Super-admin credentials are set via three environment variables that must all match:
 ```
-SUPER_ADMIN_EMAIL=admin@flowerp.com
+SUPER_ADMIN_EMAIL=admin@example.com
 SUPER_ADMIN_PASSWORD=<strong-password>
 SUPER_ADMIN_KEY=<secret-key>
 ```
@@ -20,7 +20,7 @@ The super-admin account is not stored in the database — it is verified at runt
 ### Create a new organization (via API)
 
 ```bash
-curl -X POST https://flowerp-erp.onrender.com/api/v1/auth/register \
+curl -X POST https://api.yourdomain.com/api/v1/auth/register \
   -H "Content-Type: application/json" \
   -d '{
     "email": "admin@company.com",

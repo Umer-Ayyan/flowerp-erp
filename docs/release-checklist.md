@@ -15,7 +15,7 @@
 - [ ] Create git tag: `git tag v1.0.0-rc1 && git push origin v1.0.0-rc1`
 - [ ] Verify CI pipeline triggers on tag
 - [ ] Monitor Render deploy logs for errors
-- [ ] Wait for health check: `curl https://flowerp-erp.onrender.com/health`
+- [ ] Wait for health check: `curl https://api.yourdomain.com/health`
 - [ ] Verify response: `{"status": "healthy", "checks": {"database": {"status": "ok"}, "redis": {"status": "ok"}}}`
 
 ### Post-deploy smoke tests
@@ -55,7 +55,7 @@ If a critical issue is discovered post-deploy:
 ```bash
 #!/bin/bash
 set -e
-API=https://flowerp-erp.onrender.com/api/v1
+API=https://api.yourdomain.com/api/v1
 
 echo "=== Health ==="
 curl -sf "$API/../health" | python3 -m json.tool

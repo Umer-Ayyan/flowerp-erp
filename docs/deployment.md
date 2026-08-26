@@ -54,7 +54,7 @@ Alternatively, use `render.yaml` in the repo root:
 2. Set framework: Next.js
 3. Root directory: `frontend`
 4. Environment variables:
-   - `NEXT_PUBLIC_API_URL=https://flowerp-erp.onrender.com/api/v1`
+   - `NEXT_PUBLIC_API_URL=https://api.yourdomain.com/api/v1`
 5. Deploy
 
 ---
@@ -81,7 +81,7 @@ RENDER_API_KEY                  Render → Account Settings → API Keys
 RENDER_SERVICE_ID_BACKEND       Render → Service → Settings → Service ID
 RENDER_SERVICE_ID_CELERY        Render → Celery service ID
 PLAYWRIGHT_BASE_URL             https://your-frontend.vercel.app
-PLAYWRIGHT_API_URL              https://flowerp-erp.onrender.com/api/v1
+PLAYWRIGHT_API_URL              https://api.yourdomain.com/api/v1
 TEST_ORG_A_EMAIL                qa test user email
 TEST_ORG_A_PASSWORD             qa test user password
 TEST_ORG_A_SLUG                 qa test org slug
@@ -94,22 +94,32 @@ TEST_ORG_B_SLUG                 qa test org B slug
 
 ## Rollback procedure
 
-### Option A — Revert via git
-
 ```bash
+# Via Render CLI / API
+# Find the previous successful deploy ID
+# Roll back:
+curl -X POST "https://api.render.com/v1/services/$SERVICE_ID/deploys/$PREVIOUS_DEPLOY_ID/rollback" \
+  -H "Authorization: Bearer $RENDER_API_KEY"
+
+# Or trigger a manual redeploy of the previous commit via git
 git revert HEAD --no-edit
 git push origin main
-# CI runs, then deploys the reverted commit
 ```
 
-### Option B — Render manual rollback
+### Emergency database rollback
 
-1. Render dashboard → flowerp-backend → Deploys
-2. Find the last successful deploy
-3. Click "Rollback to this deploy"
-4. Repeat for flowerp-celery
+```bash
+# Roll back 1 migration
+alembic downgrade -1
 
-### Option C — Emergency (skip CI)
+# Roll back to specific migration
+alembic downgrade <migration_id>
+
+# WARNING: Only run if the migration did NOT drop columns/tables
+# If data was dropped, restore from Supabase PITR backup instead
+```
+
+### Manual trigger (skip CI)
 
 ```bash
 # Only for critical production incidents
@@ -124,17 +134,17 @@ curl -X POST "https://api.render.com/v1/services/$SERVICE_ID/deploys" \
 
 ```bash
 # 1. Health check
-curl https://flowerp-erp.onrender.com/health
+curl https://api.yourdomain.com/health
 
 # 2. Auth smoke test
-curl -X POST https://flowerp-erp.onrender.com/api/v1/auth/forgot-password \
+curl -X POST https://api.yourdomain.com/api/v1/auth/forgot-password \
   -H "Content-Type: application/json" \
   -d '{"email":"smoke@test.com"}'
 # Expected: {"message": "If this email is registered..."}
 
 # 3. Core modules reachable (needs auth token)
 curl -H "Authorization: Bearer $TOKEN" \
-  https://flowerp-erp.onrender.com/api/v1/inventory/products
+  https://api.yourdomain.com/api/v1/inventory/products
 
 # 4. No 500s in last 15 min
 # Check Sentry dashboard or Render logs

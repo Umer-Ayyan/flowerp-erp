@@ -11,10 +11,10 @@ Multi-tenant ERP SaaS platform for FMCG, manufacturing, retail, restaurant, hosp
 
 | Resource | URL |
 |----------|-----|
-| Production API | https://flowerp-erp.onrender.com/api/v1 |
-| API docs (Swagger) | https://flowerp-erp.onrender.com/api/docs |
-| Health check | https://flowerp-erp.onrender.com/health |
-| Sentry | https://sentry.io (project: flowerp) |
+| Production API | `https://api.yourdomain.com/api/v1` |
+| API docs (Swagger) | `https://api.yourdomain.com/api/docs` |
+| Health check | `https://api.yourdomain.com/health` |
+| Sentry | `https://sentry.io` (optional error tracking) |
 
 ---
 

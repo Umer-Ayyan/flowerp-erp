@@ -134,7 +134,7 @@ If a new Render service is created, re-enter these from your secure vault (1Pass
 - [ ] If service deleted: create new Render service from render.yaml in repo
 - [ ] Re-enter all env vars from secure vault
 - [ ] Run: `alembic upgrade head` (via Render shell or one-off job)
-- [ ] Verify health: `curl https://flowerp-erp.onrender.com/health`
+- [ ] Verify health: `curl https://api.yourdomain.com/health`
 - [ ] Run smoke tests: `npm run test:auth` against production
 
 ### Scenario D — Secret compromise
