@@ -10,11 +10,11 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
-    default: "FlowERP — Best ERP Software in Pakistan",
+    default: "FlowERP: Cloud ERP Software in Pakistan",
     template: "%s | FlowERP",
   },
   description:
-    "FlowERP — Pakistan's cloud ERP. Sales, Inventory, Finance, HR, CRM, Manufacturing, Freight & more. 18 industry presets. 14-day free trial.",
+    "FlowERP: Pakistan's cloud ERP. Sales, Inventory, Finance, HR, CRM, Manufacturing, Freight, and more. 18 industry presets. 14-day free trial.",
   keywords: [
     // Core ERP
     "ERP software Pakistan", "ERP system Pakistan", "cloud ERP Pakistan",
@@ -51,8 +51,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "FlowERP",
-    title: "FlowERP — Best ERP Software in Pakistan",
-    description: "Cloud ERP for Pakistani businesses. 18 industry presets, PKR pricing, free trial. Textile, Pharma, Freight, Indenting & more.",
+    title: "FlowERP: Cloud ERP Software in Pakistan",
+    description: "Cloud ERP for Pakistani businesses. 18 industry presets, PKR pricing, free trial. Textile, Pharma, Freight, Indenting, and more.",
     url: "https://flowerp.suvora.tech",
     locale: "en_PK",
     images: [
@@ -60,14 +60,14 @@ export const metadata: Metadata = {
         url: "https://flowerp.suvora.tech/og-image.png",
         width: 1200,
         height: 630,
-        alt: "FlowERP — Best ERP Software in Pakistan",
+        alt: "FlowERP: Cloud ERP Software in Pakistan",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "FlowERP — Best ERP Software in Pakistan",
-    description: "Modern cloud ERP for Pakistani SMEs — 18 industries, free trial",
+    title: "FlowERP: Cloud ERP Software in Pakistan",
+    description: "Modern cloud ERP for Pakistani SMEs with 18 industry presets and free trial.",
     images: ["https://flowerp.suvora.tech/og-image.png"],
   },
   robots: {

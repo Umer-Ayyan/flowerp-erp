@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Support & Help Center — FlowERP',
-  description: 'Get help with FlowERP — FAQs, contact options and support for Pakistan\'s cloud ERP.',
+  title: 'Support & Help Center | FlowERP',
+  description: 'Get help with FlowERP: FAQs, contact options, and support for Pakistan\'s cloud ERP.',
   alternates: { canonical: '/support' },
 };
 

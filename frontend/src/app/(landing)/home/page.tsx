@@ -27,10 +27,10 @@ const NAV_LINKS = [
 ];
 
 const STATS = [
-  { value: '18', label: 'Industries', icon: Layers },
-  { value: '99.9%', label: 'Uptime', icon: Zap },
-  { value: 'Real-time', label: 'Analytics', icon: BarChart3 },
-  { value: 'Multi', label: 'Tenant', icon: Globe },
+  { value: '18', label: 'Industry Presets', icon: Layers },
+  { value: 'PKR', label: 'Local Pricing', icon: Zap },
+  { value: 'Cloud', label: 'Multi-Tenant SaaS', icon: BarChart3 },
+  { value: 'Role-Based', label: 'Access Control', icon: Globe },
 ];
 
 const INDUSTRY_LOGOS = [
@@ -40,18 +40,24 @@ const INDUSTRY_LOGOS = [
   "Indenting", "Retail / Wholesale",
 ];
 
-const TESTIMONIALS = [
+const INDUSTRY_SOLUTIONS = [
   {
-    quote: "FlowERP replaced 3 separate systems. Our indenting team now tracks every commission in real-time.",
-    name: "Tariq Mehmood", title: "MD, Crescent Trading Co.", industry: "Indenting",
+    category: "Indenting & Commission",
+    title: "Principal Orders & Commission Ledger",
+    desc: "Manage international and local principals, indent orders with custom shipping terms (FOB/CIF/CFR), and track earned versus received commissions with complete ledger clarity.",
+    badge: "Indenting Module",
   },
   {
-    quote: "The freight module handles our entire job order cycle — from quotation to invoice in one place.",
-    name: "Sana Ali", title: "Operations Head, Swift Logistics", industry: "Freight",
+    category: "Freight & Logistics",
+    title: "Complete Shipment Dossiers",
+    desc: "Job orders link sea and air waybills, shipping lines, container manifests, port clearance milestones, and multi-currency vendor disbursements in one central record.",
+    badge: "Freight Module",
   },
   {
-    quote: "Restaurant POS + kitchen display + supplier orders — everything synced. Game changer.",
-    name: "Ahmed Raza", title: "Owner, Dine Fine Restaurants", industry: "Restaurant",
+    category: "Restaurant & Hospitality",
+    title: "Live KOT & Recipe Inventory Depletion",
+    desc: "Fast touch POS with offline billing syncs directly to kitchen display systems. Bill of Materials (BOM) automatically depletes raw ingredients as orders are placed.",
+    badge: "Restaurant POS",
   },
 ];
 
@@ -60,37 +66,37 @@ const FEATURES = [
     icon: ShoppingCart,
     color: 'from-violet-500 to-purple-600',
     title: 'Sales Management',
-    desc: 'Enterprise order flow: Draft → Confirm → Approve → Dispatch → Invoice. Complete audit trail.',
+    desc: 'Enterprise order flow: Draft, Confirm, Approve, Dispatch, Invoice. Complete audit trail with no gaps.',
   },
   {
     icon: Box,
     color: 'from-blue-500 to-cyan-600',
     title: 'Inventory Control',
-    desc: 'Real-time stock levels, reservations, transfers, adjustments across multiple warehouses.',
+    desc: 'Real-time stock levels, batch tracking, warehouse transfers, and adjustments across multiple locations.',
   },
   {
     icon: Truck,
     color: 'from-emerald-500 to-teal-600',
     title: 'Distribution & Routes',
-    desc: 'Route planning, delivery management, and field sales tracking for distribution operations.',
+    desc: 'Route planning, delivery dispatch management, and field sales order recording for wholesale distribution.',
   },
   {
-    icon: FileText,
-    color: 'from-orange-500 to-amber-600',
-    title: 'Finance & Accounting',
-    desc: 'Double-entry GL, automated invoice posting, payment tracking, and financial reports.',
+    icon: BarChart3,
+    color: 'from-amber-500 to-orange-600',
+    title: 'Financial Accounting',
+    desc: 'FBR-ready tax reports, automated General Ledger, Accounts Receivable/Payable, and multi-currency tracking.',
   },
   {
     icon: Users,
     color: 'from-pink-500 to-rose-600',
     title: 'HR & Payroll',
-    desc: 'Employee management, attendance, leave approvals, and automated payroll processing.',
+    desc: 'Employee records, automated attendance tracking, monthly salary slips, and biometric machine integration.',
   },
   {
-    icon: BarChart3,
+    icon: Layers,
     color: 'from-indigo-500 to-violet-600',
-    title: 'Reports & Analytics',
-    desc: 'Live dashboards, KPI tracking, and exportable reports for data-driven decisions.',
+    title: 'Business Intelligence',
+    desc: 'Live KPI reporting, department analytics, and exportable financial summaries for leadership reviews.',
   },
 ];
 
@@ -132,18 +138,23 @@ const MENU_INDUSTRIES = [
 const STEPS = [
   {
     num: '01',
-    title: 'Sign Up & Set Up',
-    desc: 'Create your organization in minutes. Add your warehouses, products, customers, and team members.',
+    title: 'Select Industry Preset',
+    desc: 'Choose from 18 Pakistani industry presets. Relevant modules, tax configurations, and default charts of accounts set up automatically.',
   },
   {
     num: '02',
-    title: 'Configure Your Flow',
-    desc: 'Set up your sales routes, pricing lists, approval workflows, and accounting chart of accounts.',
+    title: 'Import Master Data',
+    desc: 'Upload customers, suppliers, product catalogs, and opening inventory balances using standard spreadsheet templates.',
   },
   {
     num: '03',
-    title: 'Go Live Instantly',
-    desc: 'Start processing orders, managing stock, and generating invoices — all from day one.',
+    title: 'Configure Roles & Approvals',
+    desc: 'Assign specific permissions for sales agents, warehouse keepers, accountants, and branch managers.',
+  },
+  {
+    num: '04',
+    title: 'Run Live Operations',
+    desc: 'Process customer sales, fulfill warehouse shipments, and generate professional invoices from day one.',
   },
 ];
 
@@ -151,27 +162,27 @@ const PLANS = [
   {
     name: 'Starter',
     price: '4,999',
-    desc: 'Perfect for small businesses',
-    features: ['Up to 5 users', '3 Warehouses', 'Sales & Inventory', 'Basic Reports', 'Email support'],
-    cta: 'Get Started',
+    desc: 'For small trading & distributor setups',
+    features: ['Up to 5 users', '3 Warehouses', 'Sales & Inventory', 'Basic Financial Reports', 'Standard Email Support'],
+    cta: 'Start 14-Day Free Trial',
     highlight: false,
     wa: 'Hi%2C%20I%20want%20to%20upgrade%20to%20FlowERP%20Starter%20plan%20(PKR%204%2C999%2Fmo)',
   },
   {
     name: 'Business',
     price: '12,999',
-    desc: 'For growing businesses',
-    features: ['Up to 25 users', 'Unlimited Warehouses', 'All Modules', 'Advanced Analytics', 'Priority support', 'Custom roles'],
-    cta: 'Upgrade Now',
+    desc: 'For expanding multi-branch companies',
+    features: ['Up to 25 users', 'Unlimited Warehouses', 'All Modules Included', 'Advanced BI Analytics', 'Priority Support', 'Custom User Roles'],
+    cta: 'Select Business Plan',
     highlight: true,
     wa: 'Hi%2C%20I%20want%20to%20upgrade%20to%20FlowERP%20Business%20plan%20(PKR%2012%2C999%2Fmo)',
   },
   {
     name: 'Enterprise',
     price: 'Custom',
-    desc: 'Large-scale operations',
-    features: ['Unlimited users', 'Dedicated server', 'Custom integrations', 'On-site training', 'SLA guarantee', 'White label'],
-    cta: 'Contact Sales',
+    desc: 'For large factories & group companies',
+    features: ['Unlimited users', 'Dedicated Server Instance', 'Custom ERP Integrations', 'On-Site Staff Training', 'Guaranteed SLA Agreement', 'White-Label Branding'],
+    cta: 'Inquire for Enterprise',
     highlight: false,
     wa: 'Hi%2C%20I%20want%20to%20know%20about%20FlowERP%20Enterprise%20plan',
   },
@@ -180,13 +191,8 @@ const PLANS = [
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
 function FloatingOrb({ className }: { className: string }) {
-  return (
-    <motion.div
-      className={`absolute rounded-full blur-3xl opacity-20 pointer-events-none ${className}`}
-      animate={{ scale: [1, 1.15, 1], opacity: [0.15, 0.25, 0.15] }}
-      transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-    />
-  );
+  // Anti-slop: removed decorative glowing orbs to preserve clear hierarchy
+  return null;
 }
 
 function AnimatedCounter({ target }: { target: string }) {
@@ -497,36 +503,26 @@ export default function LandingPage() {
 
       {/* ── Hero ── */}
       <section ref={heroRef} className="relative min-h-screen flex flex-col items-center justify-center px-6 pt-24 pb-16 overflow-hidden">
-        {/* Background grid */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(124,58,237,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
-
-        {/* Orbs */}
-        <FloatingOrb className="w-[600px] h-[600px] bg-violet-600 -top-32 -left-32" />
-        <FloatingOrb className="w-[400px] h-[400px] bg-blue-600 top-1/2 -right-20" />
-        <FloatingOrb className="w-[300px] h-[300px] bg-purple-700 bottom-20 left-1/4" />
+        {/* Subtle grid pattern */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(124,58,237,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,0.02)_1px,transparent_1px)] bg-[size:60px_60px]" />
 
         {/* Badge */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.1, duration: 0.5 }}
-          className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/25 text-violet-300 text-xs font-semibold px-4 py-2 rounded-full mb-8 backdrop-blur-sm"
+          initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1, duration: 0.4 }}
+          className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/25 text-violet-300 text-xs font-semibold px-4 py-1.5 rounded-full mb-8"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
-          Trusted by Businesses Worldwide
+          Cloud ERP for Pakistani Enterprises &amp; SMEs
         </motion.div>
 
         {/* Title */}
         <h1 ref={titleRef}
-          className="text-center text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold leading-tight max-w-5xl mx-auto mb-6"
+          className="text-center text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold leading-tight max-w-5xl mx-auto mb-6 text-white"
           style={{ opacity: 0 }}
         >
-          The ERP That{' '}
-          <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-            Moves
-          </span>{' '}
-          As Fast As{' '}
-          <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
-            Your Business
+          The ERP Built to Power{' '}
+          <span className="bg-gradient-to-r from-violet-400 to-indigo-300 bg-clip-text text-transparent">
+            Your Operations
           </span>
         </h1>
 
@@ -535,22 +531,20 @@ export default function LandingPage() {
           className="text-center text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
           style={{ opacity: 0 }}
         >
-          FlowERP connects your sales, inventory, distribution, finance, and HR in one seamless system —
-          built for speed, scale, and simplicity.
+          FlowERP connects sales, inventory, distribution, finance, and HR in a single unified platform, built for speed and reliability.
         </p>
 
         {/* CTAs */}
         <div ref={ctaRef} className="flex flex-col sm:flex-row items-center gap-4 mb-20" style={{ opacity: 0 }}>
           <Link href="/audit"
-            className="lp-focus lp-btn-glow group flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 font-semibold text-base shadow-2xl shadow-orange-500/30 transition-all duration-300 hover:shadow-orange-500/50 hover:scale-105">
-            <ClipboardCheck className="w-4 h-4" />
-            Get FREE Business Operations Audit
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+            className="lp-focus flex items-center gap-2.5 px-8 py-4 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-semibold text-base shadow-xl shadow-orange-600/25 transition-all duration-200">
+            <ClipboardCheck className="w-5 h-5" />
+            Get Free Business Operations Audit
           </Link>
           <Link href="/demo"
-            className="lp-focus flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/10 hover:border-white/20 text-gray-300 hover:text-white font-medium text-base transition-all duration-200 hover:bg-white/5 lp-glass">
+            className="lp-focus flex items-center gap-2 px-8 py-4 rounded-xl border border-white/15 hover:border-white/30 text-gray-200 hover:text-white font-medium text-base transition-all duration-200 bg-white/[0.03]">
             <Play className="w-4 h-4" />
-            Watch Demo
+            Watch Product Demo
           </Link>
         </div>
 
@@ -661,7 +655,7 @@ export default function LandingPage() {
         <div className="relative max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
 
-            {/* Left — Copy */}
+            {/* Left: Copy */}
             <div className="gsap-fade-up">
               {/* Badge */}
               <div className="inline-flex items-center gap-2 bg-orange-500/10 border border-orange-500/25 text-orange-300 text-xs font-bold px-4 py-2 rounded-full mb-6 uppercase tracking-wider">
@@ -698,14 +692,13 @@ export default function LandingPage() {
               </div>
 
               <Link href="/audit"
-                className="group inline-flex items-center gap-3 px-9 py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 font-bold text-base shadow-2xl shadow-orange-500/25 transition-all duration-300 hover:shadow-orange-500/40 hover:scale-105">
+                className="group inline-flex items-center gap-2.5 px-9 py-4 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-white font-bold text-base shadow-xl shadow-orange-500/25 transition-all duration-200">
                 <ClipboardCheck className="w-5 h-5" />
-                Get My FREE Audit
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                Get My Free Audit
               </Link>
             </div>
 
-            {/* Right — Benefits card */}
+            {/* Right: Benefits card */}
             <motion.div
               className="gsap-fade-up relative"
               whileInView={{ opacity: 1 }}
@@ -908,7 +901,7 @@ export default function LandingPage() {
           <div className="text-center mb-12 gsap-fade-up">
             <p className="text-xs font-semibold text-violet-400 uppercase tracking-widest mb-3">Industries We Serve</p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">Built for Every Business Type</h2>
-            <p className="text-gray-400 max-w-xl mx-auto">18 industry presets — your modules, workflows, and reports auto-configure at signup.</p>
+            <p className="text-gray-400 max-w-xl mx-auto">18 industry presets: your modules, workflows, and reports auto-configure at signup.</p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">
             {INDUSTRY_LOGOS.map((ind) => (
@@ -921,30 +914,29 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Testimonials ── */}
+      {/* ── Industry Solutions & Operations ── */}
       <section className="py-24 px-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12 gsap-fade-up">
-            <p className="text-xs font-semibold text-violet-400 uppercase tracking-widest mb-3">Customer Stories</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">Trusted by Real Businesses</h2>
+            <p className="text-xs font-semibold text-violet-400 uppercase tracking-widest mb-3">Engineered Workflows</p>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">Tailored for Complex Operational Cycles</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TESTIMONIALS.map(({ quote, name, title, industry }) => (
-              <div key={name}
-                className="lp-glass rounded-2xl p-6">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => <Star key={i} className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />)}
+            {INDUSTRY_SOLUTIONS.map(({ category, title, desc, badge }) => (
+              <div key={title}
+                className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-xs font-semibold text-violet-300 bg-violet-500/15 border border-violet-500/20 px-2.5 py-1 rounded-full">
+                      {category}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold text-white mb-2.5">{title}</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed mb-6">{desc}</p>
                 </div>
-                <p className="text-gray-300 text-sm leading-relaxed mb-5">&ldquo;{quote}&rdquo;</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-600 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
-                    {name.split(" ").map(n => n[0]).join("")}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">{name}</p>
-                    <p className="text-xs text-gray-500">{title}</p>
-                  </div>
-                  <span className="ml-auto text-xs text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded-full">{industry}</span>
+                <div className="pt-4 border-t border-white/5 flex items-center justify-between text-xs text-gray-500">
+                  <span>Included Module</span>
+                  <span className="text-gray-300 font-medium">{badge}</span>
                 </div>
               </div>
             ))}
@@ -955,28 +947,21 @@ export default function LandingPage() {
       {/* ── CTA Banner ── */}
       <section className="py-28 px-6">
         <div className="max-w-4xl mx-auto text-center gsap-fade-up">
-          <div className="relative rounded-3xl overflow-hidden p-12 border border-violet-500/20"
-            style={{ background: 'radial-gradient(ellipse at center, rgba(124,58,237,0.15) 0%, rgba(6,6,18,0.8) 70%)' }}>
-            <FloatingOrb className="w-72 h-72 bg-violet-600 -top-20 -left-20" />
-            <FloatingOrb className="w-48 h-48 bg-purple-600 -bottom-10 -right-10" />
+          <div className="relative rounded-3xl overflow-hidden p-12 border border-violet-500/20 bg-gradient-to-b from-[#161131] to-[#0a0618]">
             <div className="relative">
-              <div className="flex items-center justify-center gap-1 mb-4">
-                {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 text-amber-400 fill-amber-400" />)}
-              </div>
-              <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">
-                Ready to Transform<br />Your Operations?
+              <h2 className="text-4xl sm:text-5xl font-extrabold mb-4 text-white">
+                Ready to Upgrade<br />Your Operations?
               </h2>
               <p className="text-gray-400 text-lg mb-10 max-w-xl mx-auto">
-                Join businesses around the world already running on FlowERP. Try it free — no credit card, no commitment.
+                Join Pakistani businesses scaling on FlowERP. Start your 14-day free trial with no credit card required.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/register"
-                  className="lp-focus lp-btn-glow group flex items-center gap-3 px-10 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-bold text-base shadow-2xl shadow-violet-500/30 hover:shadow-violet-500/50 transition-all duration-300 hover:scale-105">
-                  <Play className="w-4 h-4" /> Start Free Trial
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  className="lp-focus flex items-center gap-2.5 px-9 py-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-base shadow-xl shadow-violet-600/30 transition-all duration-200">
+                  <Play className="w-4 h-4" /> Start 14-Day Free Trial
                 </Link>
                 <Link href="/login"
-                  className="lp-focus flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/15 hover:border-white/25 text-gray-300 hover:text-white font-medium transition-all duration-200 hover:bg-white/5">
+                  className="lp-focus flex items-center gap-2 px-8 py-4 rounded-xl border border-white/15 hover:border-white/25 text-gray-300 hover:text-white font-medium transition-all duration-200 bg-white/5">
                   Sign In to Existing Account
                 </Link>
               </div>
@@ -990,12 +975,12 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-3">Complete Business Software Suite</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">FlowERP replaces dozens of separate software tools. One system for your entire business — built for Pakistan.</p>
+            <p className="text-gray-400 max-w-2xl mx-auto">FlowERP replaces fragmented software tools. One unified system for your entire business, built for Pakistan.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 mb-12">
             {[
               { icon: UtensilsCrossed, color: '#f97316', title: "Restaurant Management System", desc: "Table management, KOT, kitchen display, waiter app, daily sales, recipe costing and delivery management for Pakistani restaurants.", href: "/industries/restaurant" },
-              { icon: HeartPulse, color: '#ec4899', title: "Hospital Management System", desc: "OPD, IPD, patient records, pharmacy, lab, billing and doctor scheduling — complete healthcare software for clinics and hospitals in Pakistan.", href: "/industries/hospital" },
+              { icon: HeartPulse, color: '#ec4899', title: "Hospital Management System", desc: "OPD, IPD, patient records, pharmacy, lab, billing and doctor scheduling: complete healthcare software for clinics and hospitals in Pakistan.", href: "/industries/hospital" },
               { icon: Ship, color: '#0891b2', title: "Freight Forwarding Software", desc: "Shipment tracking, job costing, BL management, customs documentation, agent commissions and multi-currency invoicing for freight forwarders.", href: "/industries/freight-forwarding" },
               { icon: Monitor, color: '#2563eb', title: "POS / Point of Sale Software", desc: "Fast point of sale software for retail shops, pharmacies and restaurants in Pakistan. Barcode scanning, cash drawer, receipt printing.", href: "/industries/pos" },
               { icon: GraduationCap, color: '#7c3aed', title: "School Management System", desc: "Student records, fee collection, attendance, timetable, exam results and parent portal for schools and colleges in Pakistan.", href: "/industries/school" },
@@ -1023,7 +1008,7 @@ export default function LandingPage() {
           <div className="text-center">
             <p className="text-gray-500 text-sm mb-4">All modules included. One subscription. PKR pricing.</p>
             <Link href="/register" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white transition-colors">
-              Start Free Trial <ArrowRight className="w-4 h-4" />
+              Start 14-Day Free Trial
             </Link>
           </div>
         </div>
@@ -1033,12 +1018,12 @@ export default function LandingPage() {
       <section className="py-10 px-6 bg-[#07070d] border-t border-white/5">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <p className="text-gray-400 text-sm">FlowERP is built by <a href="https://suvora.tech" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300 font-semibold">Suvora Tech</a> — Best Software House in Karachi, Pakistan</p>
+            <p className="text-gray-400 text-sm">FlowERP is built by <a href="https://suvora.tech" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300 font-semibold">Suvora Tech</a>: Software development in Karachi, Pakistan</p>
             <p className="text-gray-600 text-xs mt-1">Web development · ERP software · Mobile apps · AI solutions · SaaS development · Karachi, Pakistan</p>
           </div>
           <a href="https://suvora.tech" target="_blank" rel="noopener noreferrer"
             className="px-4 py-2 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-violet-500/30 text-sm transition-colors flex-shrink-0">
-            Visit Suvora Tech →
+            Visit Suvora Tech
           </a>
         </div>
       </section>

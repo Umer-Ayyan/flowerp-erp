@@ -11,7 +11,7 @@ const FAQS = [
   },
   {
     q: "What happens when my trial expires?",
-    a: "After 14 days, your account is locked and no data is deleted. Simply choose a plan to restore full access instantly — all your data is safe.",
+    a: "After 14 days, your account is locked and no data is deleted. Simply choose a plan to restore full access instantly, all your data remains safe.",
   },
   {
     q: "How do I add a warehouse?",

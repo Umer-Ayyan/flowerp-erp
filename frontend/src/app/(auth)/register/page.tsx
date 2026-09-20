@@ -256,7 +256,7 @@ export default function RegisterPage() {
             </span>
           </h1>
           <p className="text-gray-500 text-sm leading-relaxed mb-8">
-            FlowERP adapts to your business — freight forwarding, e-commerce, manufacturing and more.
+            FlowERP adapts to your business: freight forwarding, e-commerce, manufacturing and more.
           </p>
           <div className="space-y-3">
             {TRIAL_PERKS.map((perk, i) => (
@@ -368,7 +368,7 @@ export default function RegisterPage() {
                 className="space-y-5">
                 <div>
                   <h2 className="text-2xl font-extrabold text-white mb-1">Set up your company</h2>
-                  <p className="text-gray-500 text-sm">Choose your industry — we&apos;ll configure the right modules</p>
+                  <p className="text-gray-500 text-sm">Choose your industry to configure the right modules</p>
                 </div>
 
                 <Field label="Company Name" error={errors.company_name?.message}>
@@ -382,7 +382,7 @@ export default function RegisterPage() {
                 </Field>
 
                 <Field label="Organization Slug" error={errors.slug?.message}
-                  hint="Used to identify your workspace — e.g. acme-logistics">
+                  hint="Used to identify your workspace (e.g. acme-logistics)">
                   <div className="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-xl overflow-hidden focus-within:border-violet-500/60">
                     <span className="pl-4 text-gray-600 text-sm select-none shrink-0">flowerp /</span>
                     <input {...register("slug")}
@@ -500,7 +500,7 @@ export default function RegisterPage() {
 
                 {/* NIC Field */}
                 <Field label="CNIC (Optional)" error={errors.nic?.message}
-                  hint="Aik NIC se sirf aik free trial — 42101-1234567-8">
+                  hint="Aik NIC se sirf aik free trial: 42101-1234567-8">
                   <InputIcon icon={<CreditCard className="w-4 h-4 text-gray-600" />}>
                     <input {...register("nic")} placeholder="42101-1234567-8" className={INPUT_CLS} maxLength={15} />
                   </InputIcon>

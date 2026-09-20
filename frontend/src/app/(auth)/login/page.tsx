@@ -130,7 +130,7 @@ export default function LoginPage() {
             </span>
           </h1>
           <p className="text-gray-400 text-base leading-relaxed mb-10 max-w-md">
-            Connect sales, inventory, finance, HR, and distribution in a single unified system —
+            Connect sales, inventory, finance, HR, and distribution in a single unified system,
             designed for teams that move fast.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -219,11 +219,11 @@ export default function LoginPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs font-bold text-violet-300 mb-0.5">Want to explore first?</p>
-                      <p className="text-xs text-gray-600">Launch a sandboxed demo — no account needed</p>
+                      <p className="text-xs text-gray-600">Launch a sandboxed demo with no account needed</p>
                     </div>
                     <Link href="/demo"
                       className="flex items-center gap-1.5 text-xs font-semibold text-violet-400 hover:text-violet-300 border border-violet-500/30 hover:border-violet-400/50 px-3 py-2 rounded-xl transition-all whitespace-nowrap">
-                      Try Demo <ArrowRight className="w-3 h-3" />
+                      Try Demo
                     </Link>
                   </div>
                 </div>
@@ -245,7 +245,7 @@ export default function LoginPage() {
                 </button>
                 <div className="mb-8">
                   <h2 className="text-3xl font-extrabold text-white mb-1.5">Forgot password?</h2>
-                  <p className="text-gray-500 text-sm">Enter your email — we'll send a 6-digit reset code</p>
+                  <p className="text-gray-500 text-sm">Enter your email and we'll send a 6-digit reset code</p>
                 </div>
 
                 <form onSubmit={forgotForm.handleSubmit(onForgot)} className="space-y-5">
