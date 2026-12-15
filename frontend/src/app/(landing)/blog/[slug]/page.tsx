@@ -22,9 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: post.metaDesc,
       type: "article",
       publishedTime: post.date,
-      url: `https://flowerp.suvora.tech/blog/${post.slug}`,
+      url: `https://flowerp.codelabs.space/blog/${post.slug}`,
     },
-    alternates: { canonical: `https://flowerp.suvora.tech/blog/${post.slug}` },
+    alternates: { canonical: `https://flowerp.codelabs.space/blog/${post.slug}` },
   };
 }
 
@@ -39,9 +39,9 @@ export default function BlogPostPage({ params }: Props) {
     description: post.metaDesc,
     datePublished: post.date,
     author: { "@type": "Organization", name: "FlowERP" },
-    publisher: { "@type": "Organization", name: "FlowERP", logo: { "@type": "ImageObject", url: "https://flowerp.suvora.tech/icons/icon-192x192.png" } },
-    url: `https://flowerp.suvora.tech/blog/${post.slug}`,
-    mainEntityOfPage: { "@type": "WebPage", "@id": `https://flowerp.suvora.tech/blog/${post.slug}` },
+    publisher: { "@type": "Organization", name: "FlowERP", logo: { "@type": "ImageObject", url: "https://flowerp.codelabs.space/icons/icon-192x192.png" } },
+    url: `https://flowerp.codelabs.space/blog/${post.slug}`,
+    mainEntityOfPage: { "@type": "WebPage", "@id": `https://flowerp.codelabs.space/blog/${post.slug}` },
   };
 
   const lines = post.content.trim().split("\n");

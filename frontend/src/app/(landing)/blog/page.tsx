@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "ERP Software Blog Pakistan | FlowERP Guides & Industry News",
   description: "Expert guides on ERP software for Pakistani businesses. Textile, freight, manufacturing, indenting, restaurant industry ERP tips and comparisons.",
   keywords: ["ERP blog Pakistan", "ERP software guide Pakistan", "business software Pakistan"],
-  alternates: { canonical: "https://flowerp.suvora.tech/blog" },
+  alternates: { canonical: "https://flowerp.codelabs.space/blog" },
 };
 
 export default function BlogPage() {

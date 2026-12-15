@@ -67,11 +67,11 @@ export default function TermsPage() {
               },
               {
                 title: "9. Limitation of Liability",
-                body: "Suvora Tech shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the platform. Our total liability shall not exceed the amount paid by you in the 12 months preceding the claim.",
+                body: "CodeLabs shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the platform. Our total liability shall not exceed the amount paid by you in the 12 months preceding the claim.",
               },
               {
                 title: "10. Governing Law",
-                body: "These terms are governed by applicable laws. Any disputes shall be resolved through binding arbitration. Contact us at teams@suvora.tech for any legal inquiries.",
+                body: "These terms are governed by applicable laws. Any disputes shall be resolved through binding arbitration. Contact us at hello@codelabs.space for any legal inquiries.",
               },
             ].map(({ title, body }) => (
               <div key={title}>
@@ -84,7 +84,7 @@ export default function TermsPage() {
       </div>
 
       <div className="border-t border-white/5 py-6 text-center text-xs text-gray-700">
-        © 2026 Suvora Tech. All rights reserved.
+        © 2026 CodeLabs. All rights reserved.
       </div>
     </div>
   );

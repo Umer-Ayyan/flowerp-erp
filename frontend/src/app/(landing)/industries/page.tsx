@@ -41,11 +41,11 @@ export const metadata: Metadata = {
     "manufacturing ERP Pakistan",
     "restaurant POS Pakistan",
   ],
-  alternates: { canonical: "https://flowerp.suvora.tech/industries" },
+  alternates: { canonical: "https://flowerp.codelabs.space/industries" },
   openGraph: {
     title: "ERP Software by Industry — 18 Industry Presets",
     description: "Purpose-built ERP presets for 18 industries. Your modules and workflows auto-configure at signup.",
-    url: "https://flowerp.suvora.tech/industries",
+    url: "https://flowerp.codelabs.space/industries",
   },
 };
 
@@ -60,7 +60,7 @@ export default function IndustriesIndexPage() {
       "@type": "ListItem",
       position: i + 1,
       name: `${ind.name} ERP`,
-      url: `https://flowerp.suvora.tech/industries/${ind.slug}`,
+      url: `https://flowerp.codelabs.space/industries/${ind.slug}`,
     })),
   };
 

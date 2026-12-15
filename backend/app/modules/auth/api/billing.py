@@ -104,7 +104,7 @@ async def submit_payment_request(
         org_result = await db.execute(select(Organization).where(Organization.id == current_user.organization_id))
         org = org_result.scalar_one_or_none()
         org_name = org.name if org else str(current_user.organization_id)
-        review_url = "https://flowerp.suvora.tech/admin/billing"
+        review_url = "https://flowerp.codelabs.space/admin/billing"
         await send_email(
             _settings.PLATFORM_ADMIN_EMAIL,
             *payment_submitted_admin(

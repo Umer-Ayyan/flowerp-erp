@@ -565,7 +565,7 @@ export default function LandingPage() {
                 <div className="w-3 h-3 rounded-full bg-green-500/70" />
               </div>
               <div className="flex-1 bg-white/5 rounded-lg h-6 flex items-center px-3">
-                <span className="text-[11px] text-gray-500 font-mono">flowerp.suvora.tech/dashboard</span>
+                <span className="text-[11px] text-gray-500 font-mono">flowerp.codelabs.space/dashboard</span>
               </div>
             </div>
             {/* Dashboard preview */}
@@ -1014,16 +1014,16 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Suvora Tech Credit (SEO cross-link) ── */}
+      {/* ── CodeLabs Credit (SEO cross-link) ── */}
       <section className="py-10 px-6 bg-[#07070d] border-t border-white/5">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <p className="text-gray-400 text-sm">FlowERP is built by <a href="https://suvora.tech" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300 font-semibold">Suvora Tech</a>: Software development in Karachi, Pakistan</p>
+            <p className="text-gray-400 text-sm">FlowERP is built by <a href="https://codelabs.space" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300 font-semibold">CodeLabs</a>: Software development in Karachi, Pakistan</p>
             <p className="text-gray-600 text-xs mt-1">Web development · ERP software · Mobile apps · AI solutions · SaaS development · Karachi, Pakistan</p>
           </div>
-          <a href="https://suvora.tech" target="_blank" rel="noopener noreferrer"
+          <a href="https://codelabs.space" target="_blank" rel="noopener noreferrer"
             className="px-4 py-2 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-violet-500/30 text-sm transition-colors flex-shrink-0">
-            Visit Suvora Tech
+            Visit CodeLabs
           </a>
         </div>
       </section>
@@ -1092,10 +1092,10 @@ export default function LandingPage() {
                 <Zap className="w-3.5 h-3.5 text-white" />
               </div>
               <span className="font-bold text-white">Flow<span className="text-violet-400">ERP</span></span>
-              <span className="text-gray-600 text-sm ml-2">by Suvora Tech</span>
+              <span className="text-gray-600 text-sm ml-2">by CodeLabs</span>
             </div>
             <p className="text-gray-600 text-xs text-center">Best ERP Software in Pakistan · Lahore · Karachi · Faisalabad · Sialkot</p>
-            <p className="text-gray-700 text-xs">© 2026 Suvora Tech. All rights reserved.</p>
+            <p className="text-gray-700 text-xs">© 2026 CodeLabs. All rights reserved.</p>
           </div>
         </div>
       </footer>

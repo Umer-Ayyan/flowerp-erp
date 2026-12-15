@@ -47,9 +47,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: ind.metaTitle,
       description: ind.metaDesc,
-      url: `https://flowerp.suvora.tech/industries/${ind.slug}`,
+      url: `https://flowerp.codelabs.space/industries/${ind.slug}`,
     },
-    alternates: { canonical: `https://flowerp.suvora.tech/industries/${ind.slug}` },
+    alternates: { canonical: `https://flowerp.codelabs.space/industries/${ind.slug}` },
   };
 }
 
@@ -64,13 +64,13 @@ export default function IndustryPage({ params }: Props) {
     "@type": "WebPage",
     name: ind.metaTitle,
     description: ind.metaDesc,
-    url: `https://flowerp.suvora.tech/industries/${ind.slug}`,
+    url: `https://flowerp.codelabs.space/industries/${ind.slug}`,
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "https://flowerp.suvora.tech" },
-        { "@type": "ListItem", position: 2, name: "Industries", item: "https://flowerp.suvora.tech/#industries" },
-        { "@type": "ListItem", position: 3, name: ind.name, item: `https://flowerp.suvora.tech/industries/${ind.slug}` },
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://flowerp.codelabs.space" },
+        { "@type": "ListItem", position: 2, name: "Industries", item: "https://flowerp.codelabs.space/#industries" },
+        { "@type": "ListItem", position: 3, name: ind.name, item: `https://flowerp.codelabs.space/industries/${ind.slug}` },
       ],
     },
     mainEntity: {
@@ -161,7 +161,7 @@ export default function IndustryPage({ params }: Props) {
                   <div className="w-3 h-3 rounded-full bg-green-500/70" />
                 </div>
                 <div className="flex-1 bg-white/5 rounded-lg h-6 flex items-center px-3">
-                  <span className="text-[11px] text-gray-500 font-mono">flowerp.suvora.tech/{ind.slug}</span>
+                  <span className="text-[11px] text-gray-500 font-mono">flowerp.codelabs.space/{ind.slug}</span>
                 </div>
               </div>
               <div className="bg-[#0d0d24] p-4 min-h-[340px]">

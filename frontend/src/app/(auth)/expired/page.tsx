@@ -237,9 +237,9 @@ export default function TrialExpiredPage() {
             <MessageCircle className="w-4 h-4" /> WhatsApp: 0302-1234790
           </a>
           <span className="text-gray-700">•</span>
-          <a href="mailto:teams@suvora.tech"
+          <a href="mailto:hello@codelabs.space"
             className="flex items-center gap-2 hover:text-violet-400 transition-colors">
-            <Mail className="w-4 h-4" /> teams@suvora.tech
+            <Mail className="w-4 h-4" /> hello@codelabs.space
           </a>
         </motion.div>
 

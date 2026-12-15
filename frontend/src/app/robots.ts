@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/dashboard/", "/admin/", "/api/"],
       },
     ],
-    sitemap: "https://flowerp.suvora.tech/sitemap.xml",
+    sitemap: "https://flowerp.codelabs.space/sitemap.xml",
   };
 }

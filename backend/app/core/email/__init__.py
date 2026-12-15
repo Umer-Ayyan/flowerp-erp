@@ -58,7 +58,7 @@ def _base_layout(header_content: str, body_content: str, footer_content: str = "
     </div>
     <div style="padding:16px 32px;border-top:1px solid rgba(255,255,255,0.05);">
       {footer_content}
-      <p style="color:#475569;font-size:11px;margin:8px 0 0;text-align:center;">© 2026 FlowERP · <a href="https://flowerp.suvora.tech" style="color:#7c3aed;text-decoration:none;">flowerp.suvora.tech</a></p>
+      <p style="color:#475569;font-size:11px;margin:8px 0 0;text-align:center;">© 2026 FlowERP · <a href="https://flowerp.codelabs.space" style="color:#7c3aed;text-decoration:none;">flowerp.codelabs.space</a></p>
     </div>
   </div>
 </body>
@@ -110,7 +110,7 @@ def payment_approved_user(user_name: str, plan: str, days: int) -> tuple[str, st
         Hi {user_name}, your payment has been verified and your <strong style="color:#e2e8f0;">{plan.title()} plan</strong> is now live.
         All features are unlocked — start using FlowERP at full power.
       </p>
-      <p style="text-align:center;margin:0 0 8px;">{_cta_button("Open FlowERP →", "https://flowerp.suvora.tech")}</p>
+      <p style="text-align:center;margin:0 0 8px;">{_cta_button("Open FlowERP →", "https://flowerp.codelabs.space")}</p>
     """
     header = (
         '<p style="color:#e2e8f0;font-size:16px;font-weight:700;margin:0 0 16px;">Your subscription is now active!</p>'
@@ -133,7 +133,7 @@ def payment_rejected_user(user_name: str, plan: str, reason: str) -> tuple[str, 
         Hi {user_name}, unfortunately we could not verify your payment for the <strong style="color:#e2e8f0;">{plan.title()} plan</strong>.
         Please double-check your transaction details and resubmit, or contact us via WhatsApp for assistance.
       </p>
-      <p style="text-align:center;margin:0 0 8px;">{_cta_button("Resubmit Payment →", "https://flowerp.suvora.tech/billing")}</p>
+      <p style="text-align:center;margin:0 0 8px;">{_cta_button("Resubmit Payment →", "https://flowerp.codelabs.space/billing")}</p>
     """
     header = '<p style="color:#e2e8f0;font-size:16px;font-weight:700;margin:0 0 16px;">Action required: payment could not be verified</p>'
     footer = '<p style="color:#64748b;font-size:11px;text-align:center;margin:0;">Questions? WhatsApp: <a href="https://wa.me/923021234790" style="color:#7c3aed;">0302-1234790</a></p>'

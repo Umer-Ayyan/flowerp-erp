@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `ERP Software ${city.name} Pakistan | Best Business Software ${city.name} | FlowERP`,
     description: city.desc,
     keywords: [`ERP software ${city.name}`, `business software ${city.name} Pakistan`, `ERP ${city.name}`, `cloud ERP ${city.name}`],
-    alternates: { canonical: `https://flowerp.suvora.tech/cities/${params.city}` },
+    alternates: { canonical: `https://flowerp.codelabs.space/cities/${params.city}` },
   };
 }
 

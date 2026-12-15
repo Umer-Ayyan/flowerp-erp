@@ -11,12 +11,12 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     API_V1_STR: str = "/api/v1"
     # In production set ALLOWED_HOSTS as a comma-separated env var, e.g.:
-    # ALLOWED_HOSTS=https://flowerp.suvora.tech,https://app.flowerp.com
+    # ALLOWED_HOSTS=https://flowerp.codelabs.space,https://app.flowerp.com
     ALLOWED_HOSTS: List[str] = (
         ["*"]
         if os.getenv("DEBUG", "false").lower() == "true"
         else [
-            "https://flowerp.suvora.tech",
+            "https://flowerp.codelabs.space",
             "https://app.flowerp.com",
             "http://localhost:3000",
             "http://127.0.0.1:3000",

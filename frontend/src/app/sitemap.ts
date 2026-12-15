@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { INDUSTRY_SEO, BLOG_POSTS, CITY_SEO } from "@/lib/seo-content";
 import { MODULE_SEO } from "@/lib/module-content";
 
-const BASE = "https://flowerp.suvora.tech";
+const BASE = "https://flowerp.codelabs.space";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

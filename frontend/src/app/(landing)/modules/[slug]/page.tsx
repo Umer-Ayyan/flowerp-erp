@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: m.metaTitle,
     description: m.metaDesc,
     keywords: m.keywords,
-    openGraph: { title: m.metaTitle, description: m.metaDesc, url: `https://flowerp.suvora.tech/modules/${m.slug}` },
-    alternates: { canonical: `https://flowerp.suvora.tech/modules/${m.slug}` },
+    openGraph: { title: m.metaTitle, description: m.metaDesc, url: `https://flowerp.codelabs.space/modules/${m.slug}` },
+    alternates: { canonical: `https://flowerp.codelabs.space/modules/${m.slug}` },
   };
 }
 
@@ -48,13 +48,13 @@ export default function ModulePage({ params }: Props) {
     "@type": "WebPage",
     name: m.metaTitle,
     description: m.metaDesc,
-    url: `https://flowerp.suvora.tech/modules/${m.slug}`,
+    url: `https://flowerp.codelabs.space/modules/${m.slug}`,
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "https://flowerp.suvora.tech" },
-        { "@type": "ListItem", position: 2, name: "Modules", item: "https://flowerp.suvora.tech/#modules" },
-        { "@type": "ListItem", position: 3, name: m.name, item: `https://flowerp.suvora.tech/modules/${m.slug}` },
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://flowerp.codelabs.space" },
+        { "@type": "ListItem", position: 2, name: "Modules", item: "https://flowerp.codelabs.space/#modules" },
+        { "@type": "ListItem", position: 3, name: m.name, item: `https://flowerp.codelabs.space/modules/${m.slug}` },
       ],
     },
     mainEntity: {

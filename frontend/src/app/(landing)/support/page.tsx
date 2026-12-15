@@ -19,7 +19,7 @@ const FAQS = [
   },
   {
     q: "Can I export my data?",
-    a: "Yes. Most modules have an Export button that downloads data as CSV or Excel. For a full data export, contact teams@suvora.tech.",
+    a: "Yes. Most modules have an Export button that downloads data as CSV or Excel. For a full data export, contact hello@codelabs.space.",
   },
   {
     q: "How do I download an invoice as PDF?",
@@ -27,7 +27,7 @@ const FAQS = [
   },
   {
     q: "How do I upgrade my plan?",
-    a: "Contact us at teams@suvora.tech with your organization name and the plan you'd like. We'll get you upgraded within 24 hours.",
+    a: "Contact us at hello@codelabs.space with your organization name and the plan you'd like. We'll get you upgraded within 24 hours.",
   },
 ];
 
@@ -65,8 +65,8 @@ export default function SupportPage() {
                 icon: Mail,
                 title: "Email Support",
                 desc: "Get a response within 24 hours",
-                action: "teams@suvora.tech",
-                href: "mailto:teams@suvora.tech",
+                action: "hello@codelabs.space",
+                href: "mailto:hello@codelabs.space",
                 color: "text-violet-400 bg-violet-500/10 border-violet-500/20",
               },
               {
@@ -82,7 +82,7 @@ export default function SupportPage() {
                 title: "Enterprise",
                 desc: "Need priority support or custom setup?",
                 action: "Contact Sales",
-                href: "mailto:teams@suvora.tech?subject=Enterprise Inquiry",
+                href: "mailto:hello@codelabs.space?subject=Enterprise Inquiry",
                 color: "text-orange-400 bg-orange-500/10 border-orange-500/20",
               },
             ].map(({ icon: Icon, title, desc, action, href, color }) => (
@@ -128,7 +128,7 @@ export default function SupportPage() {
             <h3 className="text-xl font-bold mb-2">Still need help?</h3>
             <p className="text-gray-400 text-sm mb-6">Our team is ready to assist you with any questions or issues.</p>
             <a
-              href="mailto:teams@suvora.tech"
+              href="mailto:hello@codelabs.space"
               className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-semibold text-sm transition-all duration-200"
             >
               <Mail className="w-4 h-4" /> Email Us
@@ -138,7 +138,7 @@ export default function SupportPage() {
       </div>
 
       <div className="border-t border-white/5 py-6 text-center text-xs text-gray-700">
-        © 2026 Suvora Tech. All rights reserved.
+        © 2026 CodeLabs. All rights reserved.
       </div>
     </div>
   );

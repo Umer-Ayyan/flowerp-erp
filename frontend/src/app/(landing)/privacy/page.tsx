@@ -55,7 +55,7 @@ export default function PrivacyPage() {
               },
               {
                 title: "6. Your Rights",
-                body: "You have the right to access, correct, or delete your personal data at any time. You may also request a full export of your organization's data. To exercise any of these rights, contact us at teams@suvora.tech.",
+                body: "You have the right to access, correct, or delete your personal data at any time. You may also request a full export of your organization's data. To exercise any of these rights, contact us at hello@codelabs.space.",
               },
               {
                 title: "7. Cookies",
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
               },
               {
                 title: "9. Contact Us",
-                body: "If you have any questions about this Privacy Policy or our data practices, please contact us at teams@suvora.tech or write to: Suvora Tech, Privacy Team.",
+                body: "If you have any questions about this Privacy Policy or our data practices, please contact us at hello@codelabs.space or write to: CodeLabs, Privacy Team.",
               },
             ].map(({ title, body }) => (
               <div key={title}>
@@ -80,7 +80,7 @@ export default function PrivacyPage() {
       </div>
 
       <div className="border-t border-white/5 py-6 text-center text-xs text-gray-700">
-        © 2026 Suvora Tech. All rights reserved.
+        © 2026 CodeLabs. All rights reserved.
       </div>
     </div>
   );

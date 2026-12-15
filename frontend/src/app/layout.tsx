@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   creator: "FlowERP",
   publisher: "FlowERP",
   applicationName: "FlowERP",
-  metadataBase: new URL("https://flowerp.suvora.tech"),
+  metadataBase: new URL("https://flowerp.codelabs.space"),
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -53,11 +53,11 @@ export const metadata: Metadata = {
     siteName: "FlowERP",
     title: "FlowERP: Cloud ERP Software in Pakistan",
     description: "Cloud ERP for Pakistani businesses. 18 industry presets, PKR pricing, free trial. Textile, Pharma, Freight, Indenting, and more.",
-    url: "https://flowerp.suvora.tech",
+    url: "https://flowerp.codelabs.space",
     locale: "en_PK",
     images: [
       {
-        url: "https://flowerp.suvora.tech/og-image.png",
+        url: "https://flowerp.codelabs.space/og-image.png",
         width: 1200,
         height: 630,
         alt: "FlowERP: Cloud ERP Software in Pakistan",
@@ -68,7 +68,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "FlowERP: Cloud ERP Software in Pakistan",
     description: "Modern cloud ERP for Pakistani SMEs with 18 industry presets and free trial.",
-    images: ["https://flowerp.suvora.tech/og-image.png"],
+    images: ["https://flowerp.codelabs.space/og-image.png"],
   },
   robots: {
     index: true,

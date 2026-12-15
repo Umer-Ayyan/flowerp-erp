@@ -3,8 +3,8 @@ export function JsonLd() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "FlowERP",
-    url: "https://flowerp.suvora.tech",
-    logo: "https://flowerp.suvora.tech/icons/icon-192x192.png",
+    url: "https://flowerp.codelabs.space",
+    logo: "https://flowerp.codelabs.space/icons/icon-192x192.png",
     description: "Modern cloud ERP software for Pakistani businesses. 18 industry presets.",
     contactPoint: {
       "@type": "ContactPoint",
@@ -46,8 +46,8 @@ export function JsonLd() {
     },
     description:
       "All-in-one ERP software for Pakistani SMEs. Sales, Inventory, Finance, HR, CRM, Manufacturing, Freight, Restaurant, Indenting & more.",
-    url: "https://flowerp.suvora.tech",
-    screenshot: "https://flowerp.suvora.tech/og-image.png",
+    url: "https://flowerp.codelabs.space",
+    screenshot: "https://flowerp.codelabs.space/og-image.png",
     featureList: [
       "Sales & Invoicing", "Inventory Management", "Finance & Accounting",
       "HR & Payroll", "CRM", "Manufacturing & BOM", "Freight Forwarding",
@@ -59,9 +59,9 @@ export function JsonLd() {
   const localBusiness = {
     "@context": "https://schema.org",
     "@type": "SoftwareCompany",
-    name: "FlowERP by Suvora Tech",
-    url: "https://flowerp.suvora.tech",
-    logo: "https://flowerp.suvora.tech/icons/icon-192x192.png",
+    name: "FlowERP by CodeLabs",
+    url: "https://flowerp.codelabs.space",
+    logo: "https://flowerp.codelabs.space/icons/icon-192x192.png",
     description: "Cloud ERP software for Pakistani SMEs — 18 industry presets, PKR pricing, 14-day free trial.",
     contactPoint: {
       "@type": "ContactPoint",

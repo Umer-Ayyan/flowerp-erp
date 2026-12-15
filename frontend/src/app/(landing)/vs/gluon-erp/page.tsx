@@ -6,11 +6,11 @@ export const metadata: Metadata = {
   title: "FlowERP vs Gluon ERP Pakistan 2025 — Detailed Comparison",
   description: "FlowERP vs Gluon ERP comparison for Pakistani businesses. Features, pricing, industry support, ease of use. See why FlowERP is the better Gluon ERP alternative.",
   keywords: ["FlowERP vs Gluon ERP", "Gluon ERP alternative Pakistan", "best ERP Pakistan 2025", "Gluon ERP comparison"],
-  alternates: { canonical: "https://flowerp.suvora.tech/vs/gluon-erp" },
+  alternates: { canonical: "https://flowerp.codelabs.space/vs/gluon-erp" },
   openGraph: {
     title: "FlowERP vs Gluon ERP — Which ERP is Better for Pakistan?",
     description: "Complete comparison of FlowERP and Gluon ERP for Pakistani SMEs. Features, pricing, industries, support.",
-    url: "https://flowerp.suvora.tech/vs/gluon-erp",
+    url: "https://flowerp.codelabs.space/vs/gluon-erp",
   },
 };
 
@@ -19,12 +19,12 @@ const jsonLd = {
   "@type": "WebPage",
   name: "FlowERP vs Gluon ERP Comparison",
   description: "Detailed comparison of FlowERP and Gluon ERP for Pakistani businesses",
-  url: "https://flowerp.suvora.tech/vs/gluon-erp",
+  url: "https://flowerp.codelabs.space/vs/gluon-erp",
   breadcrumb: {
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://flowerp.suvora.tech" },
-      { "@type": "ListItem", position: 2, name: "FlowERP vs Gluon ERP", item: "https://flowerp.suvora.tech/vs/gluon-erp" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://flowerp.codelabs.space" },
+      { "@type": "ListItem", position: 2, name: "FlowERP vs Gluon ERP", item: "https://flowerp.codelabs.space/vs/gluon-erp" },
     ],
   },
 };
