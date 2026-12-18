@@ -48,7 +48,7 @@ export default function CityPage({ params }: Props) {
           {/* Hero */}
           <div className="text-center mb-16">
             <div className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/25 text-violet-300 text-xs font-semibold px-4 py-2 rounded-full mb-6">
-              📍 {city.name}, Pakistan
+               {city.name}, Pakistan
             </div>
             <h1 className="text-4xl sm:text-5xl font-extrabold text-white leading-tight mb-4">{city.headline}</h1>
             <p className="text-gray-400 text-lg max-w-2xl mx-auto mb-8">{city.desc}</p>
@@ -108,7 +108,7 @@ export default function CityPage({ params }: Props) {
             {Object.entries(CITY_SEO).filter(([k]) => k !== params.city).map(([k, c]) => (
               <Link key={k} href={`/cities/${k}`}
                 className="text-sm px-4 py-2 rounded-xl border border-white/10 text-gray-400 hover:text-white hover:border-violet-500/30 transition-colors">
-                📍 {c.name}
+                 {c.name}
               </Link>
             ))}
           </div>

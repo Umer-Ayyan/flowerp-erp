@@ -87,11 +87,11 @@ interface SplitPayment {
 }
 
 const PAYMENT_METHODS = [
-  { key: 'cash', label: 'Cash', emoji: '💵' },
-  { key: 'card', label: 'Card', emoji: '💳' },
-  { key: 'easypaisa', label: 'Easypaisa', emoji: '📱' },
-  { key: 'jazzcash', label: 'JazzCash', emoji: '📱' },
-  { key: 'bank', label: 'Bank', emoji: '🏦' },
+  { key: 'cash', label: 'Cash', emoji: '' },
+  { key: 'card', label: 'Card', emoji: '' },
+  { key: 'easypaisa', label: 'Easypaisa', emoji: '' },
+  { key: 'jazzcash', label: 'JazzCash', emoji: '' },
+  { key: 'bank', label: 'Bank', emoji: '' },
 ];
 
 const TIER_COLORS: Record<string, string> = {
@@ -496,7 +496,7 @@ export default function POSPage() {
               <div className="flex items-center justify-between bg-gray-800 rounded-lg px-3 py-2">
                 <div>
                   <div className="text-xs font-medium text-white">{selectedCustomer.name}</div>
-                  <div className="text-xs text-gray-400">🏆 {selectedCustomer.points_balance} pts</div>
+                  <div className="text-xs text-gray-400"> {selectedCustomer.points_balance} pts</div>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className={`text-xs px-2 py-0.5 rounded-full font-medium capitalize ${TIER_COLORS[selectedCustomer.tier] || TIER_COLORS.standard}`}>
@@ -844,7 +844,7 @@ export default function POSPage() {
                   key={t.id}
                   onClick={() => {
                     if (t.status === 'available') { setSelectedTable(t); setShowTablesModal(false); toast.success(`Table ${t.table_number} selected`); }
-                    else toast(`Table ${t.table_number} is ${t.status}`, { icon: 'ℹ️' });
+                    else toast(`Table ${t.table_number} is ${t.status}`, { icon: 'ℹ' });
                   }}
                   className={`border rounded-xl p-3 text-center transition-all ${TABLE_COLORS[t.status] || 'border-white/10 text-gray-400'}`}
                 >
@@ -894,7 +894,7 @@ export default function POSPage() {
             </div>
 
             <div className="flex gap-2 mb-3">
-              <button onClick={() => window.print()} className="flex-1 bg-gray-800 hover:bg-gray-700 border border-white/10 text-xs text-gray-300 py-2 rounded-xl transition-colors">🖨️ Print</button>
+              <button onClick={() => window.print()} className="flex-1 bg-gray-800 hover:bg-gray-700 border border-white/10 text-xs text-gray-300 py-2 rounded-xl transition-colors"> Print</button>
               <button
                 onClick={() => {
                   const text = encodeURIComponent(`Receipt: ${receipt.sale_number}\nTotal: PKR ${receipt.total}\nThank you!`);
@@ -902,7 +902,7 @@ export default function POSPage() {
                 }}
                 className="flex-1 bg-green-800/30 hover:bg-green-800/50 border border-green-700/30 text-xs text-green-400 py-2 rounded-xl transition-colors"
               >
-                📱 WhatsApp
+                 WhatsApp
               </button>
             </div>
             <button onClick={() => setReceipt(null)} className="w-full bg-violet-600 hover:bg-violet-700 text-white font-semibold py-2.5 rounded-xl transition-colors text-sm">

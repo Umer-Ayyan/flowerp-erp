@@ -84,14 +84,14 @@ export default function PickingDetailPage() {
       itemId: item.id,
       body: { quantity_picked: 0, status: "skipped" },
     });
-    toast("Item skipped", { icon: "⏭️" });
+    toast("Item skipped", { icon: "⏭" });
   };
 
   const handleComplete = async () => {
     setCompleting(true);
     await updateList.mutateAsync({ status: "completed" });
     setCompleting(false);
-    toast.success("🎉 Pick list completed!");
+    toast.success(" Pick list completed!");
     setTimeout(() => router.push("/inventory/picking"), 1200);
   };
 
@@ -133,7 +133,7 @@ export default function PickingDetailPage() {
       {/* Info bar */}
       <div className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-4 space-y-1.5">
         <div className="flex items-center gap-2 text-sm text-gray-300">
-          <span>👤</span><span>{pl.customer_name}</span>
+          <span></span><span>{pl.customer_name}</span>
         </div>
         {pl.warehouse_name && (
           <div className="flex items-center gap-2 text-sm text-gray-400">

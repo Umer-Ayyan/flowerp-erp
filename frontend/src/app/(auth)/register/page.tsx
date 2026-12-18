@@ -192,7 +192,7 @@ export default function RegisterPage() {
     if (refresh_token) Cookies.set("refresh_token", refresh_token, { expires: 30, sameSite: "lax" });
     Cookies.set("org_slug", org_slug, { expires: 30, sameSite: "lax" });
     setAuth({ ...user, enabled_modules: enabled_modules ?? [], industry: industry ?? "general" }, access_token, org_slug);
-    toast.success(`Welcome! Your ${trial_days}-day trial has started. 🎉`);
+    toast.success(`Welcome! Your ${trial_days}-day trial has started. `);
     router.push("/onboarding");
   };
 

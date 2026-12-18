@@ -25,7 +25,7 @@ export function Sidebar() {
 
   const industry = (user?.industry ?? "general") as keyof typeof INDUSTRY_LABELS;
   const industryLabel = INDUSTRY_LABELS[industry] ?? "General";
-  const industryIcon  = INDUSTRY_ICONS[industry]  ?? "🏢";
+  const industryIcon  = INDUSTRY_ICONS[industry]  ?? "";
 
   return (
     <aside
@@ -150,7 +150,6 @@ export function Sidebar() {
           </Link>
         )}
         <div className="flex items-center gap-2">
-          <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <p className="text-[10px] text-indigo-400/60 tracking-wide">
             FlowERP v1.0 · {industryLabel}
           </p>

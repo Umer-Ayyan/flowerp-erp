@@ -205,7 +205,7 @@ export default function QuotationsPage() {
                       <td className="px-4 py-3.5">
                         <p className={`text-xs ${expired ? "text-red-400" : "text-gray-400"}`}>
                           {q.valid_until ? new Date(q.valid_until).toLocaleDateString() : "—"}
-                          {expired && " ⚠️"}
+                          {expired && " ⚠"}
                         </p>
                       </td>
                       <td className="px-4 py-3.5">

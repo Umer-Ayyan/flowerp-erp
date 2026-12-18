@@ -19,7 +19,7 @@ export default function GlobalError({
       <body>
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
           <div className="text-center p-8 bg-white rounded-2xl shadow-lg max-w-md">
-            <div className="text-5xl mb-4">⚠️</div>
+            <div className="text-5xl mb-4">⚠</div>
             <h2 className="text-xl font-semibold text-gray-800 mb-2">Kuch galat ho gaya</h2>
             <p className="text-gray-500 text-sm mb-6">
               Error report kar diya gaya hai. Team ko pata chal jayega.

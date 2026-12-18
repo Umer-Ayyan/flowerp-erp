@@ -73,7 +73,7 @@ const PLANS = [
 const PAYMENT_METHODS = {
   easypaisa: {
     label: 'Easypaisa',
-    icon: '📱',
+    icon: '',
     fields: [
       { label: 'Account Number', value: '03140258385' },
       { label: 'Account Name', value: 'Muhammad Umer' },
@@ -81,7 +81,7 @@ const PAYMENT_METHODS = {
   },
   bank_transfer: {
     label: 'UBL Bank Transfer',
-    icon: '🏦',
+    icon: '',
     fields: [
       { label: 'Account Number', value: '1636333947229' },
       { label: 'Account Title', value: 'Muhammad Umer' },

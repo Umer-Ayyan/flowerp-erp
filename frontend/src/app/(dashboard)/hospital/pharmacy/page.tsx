@@ -65,7 +65,7 @@ export default function PharmacyPage() {
         {(['all', 'low_stock', 'expiring'] as TabType[]).map(t => (
           <button key={t} onClick={() => setTab(t)}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === t ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'}`}>
-            {t === 'all' ? 'All Medicines' : t === 'low_stock' ? '⚠ Low Stock' : '📅 Expiring Soon'}
+            {t === 'all' ? 'All Medicines' : t === 'low_stock' ? '⚠ Low Stock' : ' Expiring Soon'}
           </button>
         ))}
       </div>

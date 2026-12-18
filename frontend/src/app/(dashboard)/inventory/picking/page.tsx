@@ -134,9 +134,9 @@ export default function PickingPage() {
             </div>
 
             {/* Customer + Picker */}
-            <p className="text-sm text-gray-300 mb-1">👤 {pl.customer_name}</p>
+            <p className="text-sm text-gray-300 mb-1"> {pl.customer_name}</p>
             {pl.assigned_to && <p className="text-xs text-gray-500 mb-3">Picker: {pl.assigned_to}</p>}
-            {pl.warehouse_name && <p className="text-xs text-gray-500 mb-3">📦 {pl.warehouse_name}</p>}
+            {pl.warehouse_name && <p className="text-xs text-gray-500 mb-3"> {pl.warehouse_name}</p>}
 
             {/* Progress */}
             <div className="mt-3">

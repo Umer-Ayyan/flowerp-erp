@@ -38,7 +38,7 @@ const PLANS = [
 const PAYMENT_METHODS = [
   {
     id: "easypaisa",
-    icon: "💚",
+    icon: "",
     name: "Easypaisa",
     badge: "Instant",
     badgeColor: "bg-green-500/20 text-green-400 border-green-500/30",
@@ -49,7 +49,7 @@ const PAYMENT_METHODS = [
   },
   {
     id: "ubl",
-    icon: "🏦",
+    icon: "",
     name: "UBL Bank Transfer",
     badge: "1-2 days",
     badgeColor: "bg-blue-500/20 text-blue-400 border-blue-500/30",

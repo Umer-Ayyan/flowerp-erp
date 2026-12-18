@@ -93,7 +93,7 @@ export default function KitchenPage() {
                         <span className="font-semibold">{item.qty}×</span>
                         <span className="ml-1 font-medium">{item.item_name}</span>
                         {item.variant && <span className="text-xs ml-1 opacity-70">({item.variant})</span>}
-                        {item.notes && <p className="text-xs opacity-70 mt-0.5">📝 {item.notes}</p>}
+                        {item.notes && <p className="text-xs opacity-70 mt-0.5"> {item.notes}</p>}
                       </div>
                       <div className="flex gap-1 ml-2">
                         {item.status === 'pending' && (

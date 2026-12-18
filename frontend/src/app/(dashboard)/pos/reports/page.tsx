@@ -19,7 +19,7 @@ interface DailyReport {
 }
 
 const PAYMENT_LABELS: Record<string, string> = {
-  cash: 'Cash 💵', card: 'Card 💳', easypaisa: 'Easypaisa 📱', jazzcash: 'JazzCash 📱', bank: 'Bank 🏦',
+  cash: 'Cash ', card: 'Card ', easypaisa: 'Easypaisa ', jazzcash: 'JazzCash ', bank: 'Bank ',
 };
 
 function quickDate(type: 'today' | 'week' | 'month') {

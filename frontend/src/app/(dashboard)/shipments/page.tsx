@@ -159,10 +159,10 @@ export default function ShipmentsPage() {
         <select value={modeFilter} onChange={e => { setMode(e.target.value); setPage(1); }}
           className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
           <option value="">All Modes</option>
-          <option value="air">✈️ Air</option>
-          <option value="sea">🚢 Sea</option>
-          <option value="land">🚛 Land</option>
-          <option value="rail">🚂 Rail</option>
+          <option value="air">✈ Air</option>
+          <option value="sea"> Sea</option>
+          <option value="land"> Land</option>
+          <option value="rail"> Rail</option>
         </select>
         <button onClick={fetchShipments} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white transition-colors">
           <RefreshCw className="w-4 h-4" />
@@ -336,10 +336,10 @@ function NewShipmentModal({ onClose, onCreated }: { onClose: () => void; onCreat
             <div>
               <label className="block text-xs text-gray-500 uppercase tracking-wider mb-1.5">Mode *</label>
               <select value={form.mode} onChange={e => set("mode", e.target.value)} className={SEL}>
-                <option value="sea">🚢 Sea</option>
-                <option value="air">✈️ Air</option>
-                <option value="land">🚛 Land</option>
-                <option value="rail">🚂 Rail</option>
+                <option value="sea"> Sea</option>
+                <option value="air">✈ Air</option>
+                <option value="land"> Land</option>
+                <option value="rail"> Rail</option>
               </select>
             </div>
             <div>

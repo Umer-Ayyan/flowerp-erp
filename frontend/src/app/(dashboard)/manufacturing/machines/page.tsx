@@ -178,7 +178,7 @@ export default function MachinesPage() {
                     </td>
                     <td className={`px-4 py-3 text-xs ${isDue ? 'text-yellow-600 font-medium' : 'text-gray-500'}`}>
                       {maintenanceDate ? maintenanceDate.toLocaleDateString() : '—'}
-                      {isDue && ' ⚠️'}
+                      {isDue && ' ⚠'}
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${STATUS_COLORS[m.status] || 'bg-gray-100 text-gray-600'}`}>

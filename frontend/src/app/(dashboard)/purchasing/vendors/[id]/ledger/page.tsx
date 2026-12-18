@@ -229,7 +229,7 @@ export default function VendorLedgerPage() {
       {/* Balance note */}
       {(data?.closing_balance || 0) > 0 && (
         <div className="bg-red-50 border border-red-100 rounded-xl px-4 py-3 text-sm text-red-700 font-medium">
-          ⚠️ Outstanding payable to <strong>{vendor?.name}</strong>: <strong>{fmt(data?.closing_balance)}</strong>
+          ⚠ Outstanding payable to <strong>{vendor?.name}</strong>: <strong>{fmt(data?.closing_balance)}</strong>
         </div>
       )}
       {(data?.closing_balance || 0) <= 0 && entries.length > 0 && (

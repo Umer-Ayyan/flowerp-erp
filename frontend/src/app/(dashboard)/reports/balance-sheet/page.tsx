@@ -249,7 +249,7 @@ export default function BalanceSheetPage() {
 
           {/* Balanced indicator */}
           <div className={`text-center text-xs font-semibold py-2 rounded-xl print:hidden ${isBalanced ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>
-            {isBalanced ? '✅ Balance sheet is balanced (Assets = Liabilities + Equity)' : '⚠️ Balance sheet may have pending transactions'}
+            {isBalanced ? '✅ Balance sheet is balanced (Assets = Liabilities + Equity)' : '⚠ Balance sheet may have pending transactions'}
           </div>
         </>
       )}

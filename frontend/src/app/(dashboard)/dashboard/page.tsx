@@ -114,7 +114,7 @@ export default function DashboardPage() {
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
         <h1 className="text-2xl font-bold text-gray-900">
-          {greeting}, {user?.first_name} 👋
+          {greeting}, {user?.first_name} 
         </h1>
         <p className="text-gray-400 text-sm mt-1">
           {new Date().toLocaleDateString('en-PK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}

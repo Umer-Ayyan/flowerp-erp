@@ -30,7 +30,7 @@ export function TrialBanner() {
     return (
       <div className="bg-blue-500/10 border-b border-blue-500/20 px-6 py-1.5 flex items-center justify-between text-xs">
         <span className="text-blue-400 font-medium">
-          🎮 Demo session — data resets when you leave
+          Demo session — data resets when you leave
         </span>
         <Link href="/" className="text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1">
           Get full access <ArrowRight className="w-3 h-3" />
@@ -47,7 +47,7 @@ export function TrialBanner() {
     return (
       <div className="bg-red-500/10 border-b border-red-500/30 px-6 py-2 flex items-center justify-between text-xs">
         <span className="text-red-400 font-semibold">
-          ⚠️ Your 14-day trial has expired. Upgrade from PKR 4,999/mo to continue.
+          ⚠Your 14-day trial has expired. Upgrade from PKR 4,999/mo to continue.
         </span>
         <Link href="/expired"
           className="flex items-center gap-1 bg-red-500 hover:bg-red-600 text-white font-bold px-3 py-1.5 rounded-lg transition-colors">
