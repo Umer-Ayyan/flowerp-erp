@@ -2,7 +2,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from sqlalchemy.orm import DeclarativeBase, MappedColumn, mapped_column
 from sqlalchemy import DateTime, Boolean, text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.pool import NullPool
 from datetime import datetime, timezone
 import uuid
 
@@ -11,7 +10,12 @@ from app.core.config import settings
 
 engine = create_async_engine(
     settings.DATABASE_URL_ASYNC,
-    poolclass=NullPool,
+    # Small persistent pool: NullPool opened a fresh Supabase connection on
+    # every request (~2s latency). PgBouncer still multiplexes server-side.
+    pool_size=5,
+    max_overflow=5,
+    pool_pre_ping=True,
+    pool_recycle=300,
     echo=settings.DEBUG,
     # Supabase uses PgBouncer in transaction mode; disable prepared statement
     # cache so asyncpg doesn't try to reuse statements across transactions.
