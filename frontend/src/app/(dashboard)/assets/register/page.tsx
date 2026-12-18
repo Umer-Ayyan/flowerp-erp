@@ -113,7 +113,7 @@ export default function AssetRegisterPage() {
           </button>
           <button
             onClick={() => { setEditing(null); setShowModal(true); }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
             style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> Add Asset
@@ -328,8 +328,8 @@ function AssetModal({
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div
-        className="w-full max-w-2xl rounded-2xl border border-gray-200 p-6 overflow-y-auto"
-        style={{ background: "#13141f", maxHeight: "90vh" }}
+        className="w-full max-w-2xl rounded-2xl border border-gray-200 p-6 overflow-y-auto bg-white"
+        style={{ maxHeight: "90vh" }}
       >
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold text-[#101828]">{initial ? "Edit Asset" : "Add Asset"}</h2>
@@ -422,7 +422,7 @@ function AssetModal({
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
               style={{ background: "#101828" }}
             >
               {loading ? "Saving…" : initial ? "Update Asset" : "Create Asset"}

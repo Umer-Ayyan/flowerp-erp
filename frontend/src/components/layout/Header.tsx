@@ -149,10 +149,10 @@ export function Header() {
                     transition={{ type: 'spring' as const, stiffness: 400, damping: 30 }}
                     className="absolute right-0 top-full mt-2 w-56 bg-white border border-gray-100 rounded-2xl shadow-xl shadow-gray-200/60 z-20 overflow-hidden"
                   >
-                    <div className="px-4 py-3.5 border-b border-gray-100"
+                    <div className="px-4 py-3.5 border-b border-white/10"
                       style={{ background: '#101828' }}>
-                      <p className="text-sm font-bold text-gray-900">{user?.full_name}</p>
-                      <p className="text-xs text-gray-600 truncate mt-0.5">{user?.email}</p>
+                      <p className="text-sm font-bold text-white">{user?.full_name}</p>
+                      <p className="text-xs text-gray-300 truncate mt-0.5">{user?.email}</p>
                     </div>
                     <div className="py-1.5">
                       <button

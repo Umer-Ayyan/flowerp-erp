@@ -64,7 +64,7 @@ export default function PharmacyPage() {
       <div className="flex gap-2">
         {(['all', 'low_stock', 'expiring'] as TabType[]).map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === t ? 'bg-blue-600 text-white' : 'bg-white text-gray-400 hover:text-white'}`}>
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === t ? 'bg-blue-600 text-white' : 'bg-white text-gray-400 hover:text-[#101828]'}`}>
             {t === 'all' ? 'All Medicines' : t === 'low_stock' ? '⚠ Low Stock' : ' Expiring Soon'}
           </button>
         ))}

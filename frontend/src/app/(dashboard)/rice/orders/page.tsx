@@ -93,7 +93,7 @@ export default function RiceOrdersPage() {
       <div className="flex gap-2 flex-wrap">
         {TABS.map((t) => (
           <button key={t} onClick={() => setTab(t)}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${tab === t ? "bg-violet-600 text-white" : "bg-white text-slate-400 hover:text-white"}`}>
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors capitalize ${tab === t ? "bg-violet-600 text-white" : "bg-white text-slate-400 hover:text-[#101828]"}`}>
             {t}
           </button>
         ))}

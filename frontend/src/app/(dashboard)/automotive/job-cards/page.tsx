@@ -103,7 +103,7 @@ export default function JobCardsPage() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-1.5 rounded-full text-sm transition-colors ${activeTab === tab ? "bg-violet-600 text-white" : "bg-white text-slate-400 hover:text-white border border-slate-700"}`}
+            className={`px-4 py-1.5 rounded-full text-sm transition-colors ${activeTab === tab ? "bg-violet-600 text-white" : "bg-white text-slate-400 hover:text-[#101828] border border-slate-700"}`}
           >
             {tab === "all" ? "All" : tab.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())}
           </button>

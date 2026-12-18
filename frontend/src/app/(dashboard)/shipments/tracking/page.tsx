@@ -105,7 +105,7 @@ export default function TrackingPage() {
         </div>
         <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={handleSearch}
-          className="px-5 py-3 rounded-xl text-sm font-semibold text-[#101828]"
+          className="px-5 py-3 rounded-xl text-sm font-semibold text-white"
           style={{ background: "#101828" }}>
           Track
         </motion.button>

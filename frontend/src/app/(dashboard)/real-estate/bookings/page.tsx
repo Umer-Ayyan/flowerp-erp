@@ -31,7 +31,7 @@ export default function BookingsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div><h1 className="text-2xl font-bold text-[#101828]">Bookings</h1><p className="text-gray-400 text-sm mt-1">{bookings.length} bookings</p></div>
-        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> New Booking</button>
+        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> New Booking</button>
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-200 overflow-x-auto">
@@ -83,7 +83,7 @@ export default function BookingsPage() {
             </div>
             <div className="flex gap-3 mt-5">
               <button onClick={() => setShowModal(false)} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 text-sm">Cancel</button>
-              <button onClick={() => create.mutate(form)} disabled={create.isPending||!form.customer_name} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50" style={{background: "#101828"}}>{create.isPending?"Creating…":"Create Booking"}</button>
+              <button onClick={() => create.mutate(form)} disabled={create.isPending||!form.customer_name} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{ background: "#101828"}}>{create.isPending?"Creating…":"Create Booking"}</button>
             </div>
           </div>
         </div>

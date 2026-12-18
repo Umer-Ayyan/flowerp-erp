@@ -118,7 +118,7 @@ export default function ContainersPage() {
           <p className="text-gray-500 text-sm mt-0.5">Track containers, demurrage & port status</p>
         </div>
         <motion.button onClick={() => setShowNew(true)} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
           style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> Add Container
         </motion.button>
@@ -262,8 +262,7 @@ export default function ContainersPage() {
           <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowNew(false)} />
-            <motion.div className="relative w-full max-w-2xl rounded-2xl border border-gray-200 p-6 space-y-5 overflow-y-auto max-h-[90vh]"
-              style={{ background: "#0f0f1a" }}
+            <motion.div className="relative w-full max-w-2xl rounded-2xl border border-gray-200 p-6 space-y-5 overflow-y-auto max-h-[90vh] bg-white"
               initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}>
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold text-[#101828]">Add Container</h2>
@@ -307,7 +306,7 @@ export default function ContainersPage() {
 
               <div className="flex gap-3 pt-2">
                 <motion.button onClick={create} disabled={saving} whileHover={{ scale: 1.02 }}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
                   style={{ background: "#101828" }}>
                   {saving ? "Adding…" : "Add Container"}
                 </motion.button>

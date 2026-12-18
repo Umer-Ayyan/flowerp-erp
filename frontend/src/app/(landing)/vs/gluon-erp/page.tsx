@@ -63,7 +63,7 @@ export default function VsGluonPage() {
           <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-xl flex items-center justify-center" style={{ background: "#101828" }}>
-                <span className="text-[#101828] text-xs font-bold">F</span>
+                <span className="text-white text-xs font-bold">F</span>
               </div>
               <span className="font-bold text-[#101828]">FlowERP</span>
             </Link>

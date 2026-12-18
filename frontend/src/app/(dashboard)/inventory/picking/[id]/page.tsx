@@ -203,7 +203,7 @@ export default function PickingDetailPage() {
                 {/* Action buttons */}
                 <div className="flex gap-2 mt-4">
                   <button onClick={() => handlePick(item)}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[#101828] text-sm"
+                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-white text-sm"
                     style={{ background: "#101828" }}>
                     <CheckCircle2 className="w-4 h-4" /> Picked
                   </button>
@@ -285,7 +285,7 @@ export default function PickingDetailPage() {
       {!isCompleted && allDone && (
         <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/80 backdrop-blur-xl border-t border-gray-200">
           <button onClick={handleComplete} disabled={completing}
-            className="w-full max-w-lg mx-auto flex items-center justify-center gap-2 py-4 rounded-2xl text-[#101828] font-bold text-base disabled:opacity-70"
+            className="w-full max-w-lg mx-auto flex items-center justify-center gap-2 py-4 rounded-2xl text-white font-bold text-base disabled:opacity-70"
             style={{ background: "#101828", display: "flex" }}>
             {completing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Trophy className="w-5 h-5" />}
             Complete Pick List

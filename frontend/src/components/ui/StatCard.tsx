@@ -25,7 +25,7 @@ export function StatCard({
   const card = (
     <div className="bg-white rounded-xl border border-gray-200 shadow-card p-5 transition-colors hover:border-gray-300">
       <div className="flex items-center justify-between mb-4">
-        <div className={`p-2.5 rounded-lg ${color}`}>{icon}</div>
+        <div className={`p-2.5 rounded-lg text-white ${color}`}>{icon}</div>
         {trend !== undefined ? (
           <div className={`flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full ${
             trend >= 0 ? 'text-emerald-700 bg-emerald-50' : 'text-red-600 bg-red-50'

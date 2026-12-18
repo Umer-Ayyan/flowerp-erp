@@ -67,7 +67,7 @@ export default function VehiclesPage() {
           </button>
           <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             onClick={() => setShowNew(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
             style={{ background: "#101828" }}>
             <Plus className="w-4 h-4" /> Add Vehicle
           </motion.button>
@@ -178,8 +178,7 @@ function NewVehicleModal({ onClose, onCreated }: { onClose: () => void; onCreate
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-lg rounded-2xl border border-gray-200 p-6"
-        style={{ background: "#101828" }}>
+        className="w-full max-w-lg rounded-2xl border border-gray-200 p-6 bg-white">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold text-[#101828]">Add Vehicle</h2>
           <button onClick={onClose} className="text-gray-600 hover:text-[#101828] text-xl leading-none">×</button>
@@ -243,7 +242,7 @@ function NewVehicleModal({ onClose, onCreated }: { onClose: () => void; onCreate
               Cancel
             </button>
             <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
               style={{ background: "#101828" }}>
               {loading ? "Adding…" : "Add Vehicle"}
             </button>

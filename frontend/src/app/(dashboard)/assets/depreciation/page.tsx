@@ -134,7 +134,7 @@ export default function DepreciationPage() {
           <button
             onClick={handleRun}
             disabled={running}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60 transition-opacity"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60 transition-opacity"
             style={{ background: "#101828" }}
           >
             {running ? (

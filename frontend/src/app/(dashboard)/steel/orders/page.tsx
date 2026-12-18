@@ -46,12 +46,12 @@ export default function SteelOrdersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div><h1 className="text-2xl font-bold text-[#101828]">Orders</h1><p className="text-gray-400 text-sm mt-1">Steel sales and purchases</p></div>
-        <button onClick={() => { setOrderType(tab); setShowModal(true); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> New Order</button>
+        <button onClick={() => { setOrderType(tab); setShowModal(true); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> New Order</button>
       </div>
 
       <div className="flex gap-2">
         {(["sale","purchase"] as const).map(t => (
-          <button key={t} onClick={() => setTab(t)} className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all ${tab===t?"bg-violet-600 text-white":"bg-white text-gray-400 hover:text-white"}`}>{t==="sale"?"Sales":"Purchases"}</button>
+          <button key={t} onClick={() => setTab(t)} className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all ${tab===t?"bg-violet-600 text-white":"bg-white text-gray-400 hover:text-[#101828]"}`}>{t==="sale"?"Sales":"Purchases"}</button>
         ))}
       </div>
 
@@ -110,7 +110,7 @@ export default function SteelOrdersPage() {
             </div>
             <div className="flex gap-3">
               <button onClick={()=>setShowModal(false)} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 text-sm">Cancel</button>
-              <button onClick={()=>create.mutate()} disabled={create.isPending||!party.name||items.length===0} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50" style={{background: "#101828"}}>{create.isPending?"Creating…":"Create Order"}</button>
+              <button onClick={()=>create.mutate()} disabled={create.isPending||!party.name||items.length===0} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{ background: "#101828"}}>{create.isPending?"Creating…":"Create Order"}</button>
             </div>
           </div>
         </div>

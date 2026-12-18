@@ -113,7 +113,7 @@ export default function AuditSuccessPage() {
           className="flex justify-center mb-8"
         >
           <div className="bg-[#027A48] w-24 h-24 rounded-full r flex items-center justify-center shadow-2xl">
-            <CheckCircle2 className="w-12 h-12 text-[#101828]" strokeWidth={1.8} />
+            <CheckCircle2 className="w-12 h-12 text-white" strokeWidth={1.8} />
           </div>
         </motion.div>
 
@@ -126,7 +126,7 @@ export default function AuditSuccessPage() {
         >
           {/* Header */}
           <div className="bg-[#027A48] px-8 py-6 text-center">
-            <h1 className="text-[#101828] font-extrabold text-2xl sm:text-3xl">Request Received!</h1>
+            <h1 className="text-white font-extrabold text-2xl sm:text-3xl">Request Received!</h1>
             <p className="text-emerald-100 text-sm mt-1.5">
               You're one step closer to a more efficient business
             </p>

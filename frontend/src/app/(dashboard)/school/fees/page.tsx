@@ -169,13 +169,13 @@ export default function FeesPage() {
       <div className="flex gap-2">
         <button
           onClick={() => setTab('all')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === 'all' ? 'bg-blue-600 text-white' : 'bg-white text-gray-400 hover:text-white'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === 'all' ? 'bg-blue-600 text-white' : 'bg-white text-gray-400 hover:text-[#101828]'}`}
         >
           All Fees
         </button>
         <button
           onClick={() => setTab('defaulters')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${tab === 'defaulters' ? 'bg-red-600 text-white' : 'bg-white text-gray-400 hover:text-white'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${tab === 'defaulters' ? 'bg-red-600 text-white' : 'bg-white text-gray-400 hover:text-[#101828]'}`}
         >
           <AlertTriangle size={13} /> Defaulters ({defaulters.length})
         </button>

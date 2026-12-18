@@ -132,7 +132,7 @@ export default function JobCardDetailPage() {
           )}
           {dirty && (
             <button onClick={handleSave} disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-[#101828]"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white"
               style={{ background: "#101828" }}>
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Changes
@@ -224,7 +224,7 @@ export default function JobCardDetailPage() {
         </div>
         {dirty && (
           <button onClick={handleSave} disabled={saving}
-            className="mt-4 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-[#101828]"
+            className="mt-4 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white"
             style={{ background: "#101828" }}>
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Save Changes
@@ -359,7 +359,7 @@ export default function JobCardDetailPage() {
               <button onClick={() => setAddingItem(false)}
                 className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 text-sm">Cancel</button>
               <button onClick={() => addItemMut.mutate(newItem)} disabled={addItemMut.isPending || !newItem.description}
-                className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
                 style={{ background: "#101828" }}>
                 {addItemMut.isPending ? "Adding…" : "Add"}
               </button>

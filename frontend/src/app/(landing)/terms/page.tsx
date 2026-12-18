@@ -13,7 +13,7 @@ export default function TermsPage() {
         <Link href="/home" className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center"
             style={{ background: "#101828" }}>
-            <Zap className="w-4 h-4 text-[#101828]" />
+            <Zap className="w-4 h-4 text-white" />
           </div>
           <span className="font-extrabold text-[#101828]">Flow<span className="text-violet-400">ERP</span></span>
         </Link>

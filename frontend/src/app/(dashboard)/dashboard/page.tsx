@@ -139,7 +139,7 @@ export default function DashboardPage() {
             prefix="PKR "
             decimals={0}
             sub={`${s.today_orders || 0} orders today`}
-            icon={<TrendingUp className="h-5 w-5 text-[#101828]" />}
+            icon={<TrendingUp className="h-5 w-5 text-white" />}
             color="bg-[#101828]"
             href="/sales/orders"
             trend={s.sales_growth}
@@ -152,7 +152,7 @@ export default function DashboardPage() {
             prefix="PKR "
             decimals={0}
             sub="This month"
-            icon={<DollarSign className="h-5 w-5 text-[#101828]" />}
+            icon={<DollarSign className="h-5 w-5 text-white" />}
             color="bg-[#027A48]"
             href="/reports"
             trend={s.revenue_growth}
@@ -163,7 +163,7 @@ export default function DashboardPage() {
             title="Total Customers"
             value={s.total_customers || 0}
             sub={`${s.new_customers_month || 0} new this month`}
-            icon={<Users className="h-5 w-5 text-[#101828]" />}
+            icon={<Users className="h-5 w-5 text-white" />}
             color="bg-[#344054]"
             href="/sales/customers"
           />
@@ -173,7 +173,7 @@ export default function DashboardPage() {
             title="Active Products"
             value={s.total_products || 0}
             sub={`${s.low_stock_count || 0} low stock`}
-            icon={<Package className="h-5 w-5 text-[#101828]" />}
+            icon={<Package className="h-5 w-5 text-white" />}
             color="bg-orange-500"
             href="/inventory/products"
           />
@@ -192,7 +192,7 @@ export default function DashboardPage() {
             title="Pending Orders"
             value={s.pending_orders || 0}
             sub="Awaiting processing"
-            icon={<ShoppingCart className="h-5 w-5 text-[#101828]" />}
+            icon={<ShoppingCart className="h-5 w-5 text-white" />}
             color="bg-[#B54708]"
             href="/sales/orders"
           />
@@ -202,7 +202,7 @@ export default function DashboardPage() {
             title="Open POs"
             value={s.open_purchase_orders || 0}
             sub="Purchase orders"
-            icon={<Truck className="h-5 w-5 text-[#101828]" />}
+            icon={<Truck className="h-5 w-5 text-white" />}
             color="bg-indigo-500"
             href="/purchasing/purchase-orders"
           />
@@ -214,7 +214,7 @@ export default function DashboardPage() {
             prefix="PKR "
             decimals={0}
             sub="Receivables"
-            icon={<AlertTriangle className="h-5 w-5 text-[#101828]" />}
+            icon={<AlertTriangle className="h-5 w-5 text-white" />}
             color="bg-red-500"
             href="/finance/payments"
           />
@@ -224,7 +224,7 @@ export default function DashboardPage() {
             title="Total Employees"
             value={s.total_employees || 0}
             sub="Active staff"
-            icon={<Users className="h-5 w-5 text-[#101828]" />}
+            icon={<Users className="h-5 w-5 text-white" />}
             color="bg-teal-500"
             href="/hr/employees"
           />

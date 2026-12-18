@@ -238,7 +238,7 @@ export default function NewJobPage() {
         {/* Actions */}
         <div className="flex gap-3">
           <motion.button type="submit" disabled={saving} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
             style={{ background: "#101828" }}>
             <Save className="w-4 h-4" /> {saving ? "Creating…" : "Create Job"}
           </motion.button>

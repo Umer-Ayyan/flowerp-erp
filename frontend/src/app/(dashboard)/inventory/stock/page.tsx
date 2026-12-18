@@ -101,9 +101,9 @@ export default function StockPage() {
             <p className="text-xs text-gray-400 uppercase tracking-wide">Low / Zero Stock</p>
             <p className="text-2xl font-bold text-red-500 mt-1">{levels.filter(r => r.quantity_on_hand <= 0).length}</p>
           </div>
-          <div className="bg-white rounded-xl border border-violet-100 p-4 shadow-sm" style={{ background: '#101828' }}>
-            <p className="text-xs text-violet-500 uppercase tracking-wide">Total Stock Value</p>
-            <p className="text-2xl font-bold text-violet-700 mt-1">PKR {totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
+          <div className="bg-white rounded-xl border border-gray-100 p-4 shadow-sm">
+            <p className="text-xs text-gray-500 uppercase tracking-wide">Total Stock Value</p>
+            <p className="text-2xl font-bold text-[#101828] mt-1">PKR {totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
           </div>
         </div>
       )}

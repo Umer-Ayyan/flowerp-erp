@@ -48,14 +48,14 @@ export function PWAInstallBanner() {
   if (installed || dismissed || !prompt) return null;
 
   return (
-    <div className="flex items-center justify-between gap-3 bg-violet-600/10 border border-violet-500/20 rounded-2xl px-4 py-3">
+    <div className="flex items-center justify-between gap-3 bg-white border border-gray-200 shadow-card rounded-2xl px-4 py-3">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-violet-500/20 flex items-center justify-center flex-shrink-0">
-          <Download className="w-4 h-4 text-violet-400" />
+        <div className="w-9 h-9 rounded-xl bg-[#101828] flex items-center justify-center flex-shrink-0">
+          <Download className="w-4 h-4 text-white" />
         </div>
         <div>
-          <p className="text-sm font-semibold text-white">Install FlowERP App</p>
-          <p className="text-xs text-gray-400">Add to home screen for faster access — works offline too</p>
+          <p className="text-sm font-semibold text-[#101828]">Install FlowERP App</p>
+          <p className="text-xs text-gray-600">Add to home screen for faster access — works offline too</p>
         </div>
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
@@ -64,7 +64,7 @@ export function PWAInstallBanner() {
           style={{ background: "#101828" }}>
           Install
         </button>
-        <button onClick={handleDismiss} className="p-1.5 text-gray-500 hover:text-gray-300">
+        <button onClick={handleDismiss} className="p-1.5 text-gray-500 hover:text-[#101828]">
           <X className="w-4 h-4" />
         </button>
       </div>

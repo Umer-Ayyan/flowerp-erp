@@ -115,7 +115,7 @@ export default function ShipmentsPage() {
         <motion.button
           whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={() => setShowNew(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
           style={{ background: "#101828" }}
         >
           <Plus className="w-4 h-4" /> New Shipment
@@ -322,8 +322,7 @@ function NewShipmentModal({ onClose, onCreated }: { onClose: () => void; onCreat
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-2xl rounded-2xl border border-gray-200 p-6 overflow-y-auto max-h-[90vh]"
-        style={{ background: "#101828" }}>
+        className="w-full max-w-2xl rounded-2xl border border-gray-200 p-6 overflow-y-auto max-h-[90vh] bg-white">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-bold text-[#101828] flex items-center gap-2">
             <Ship className="w-5 h-5 text-blue-400" /> New Shipment
@@ -415,7 +414,7 @@ function NewShipmentModal({ onClose, onCreated }: { onClose: () => void; onCreat
               Cancel
             </button>
             <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
               style={{ background: "#101828" }}>
               {loading ? "Creating…" : "Create Shipment"}
             </button>

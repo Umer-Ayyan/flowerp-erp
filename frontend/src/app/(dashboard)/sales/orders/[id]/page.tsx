@@ -40,7 +40,7 @@ const CANCEL_ALLOWED = ['draft', 'confirmed', 'approved'];
 const VARIANT_CLASSES: Record<string, string> = {
   violet: 'bg-violet-600 hover:bg-violet-700 text-white',
   green:  'bg-emerald-600 hover:bg-emerald-700 text-white',
-  purple: 'bg-purple-600 hover:bg-purple-700 text-[#101828]',
+  purple: 'bg-purple-600 hover:bg-purple-700 text-white',
   red:    'bg-red-500 hover:bg-red-600 text-white',
 };
 

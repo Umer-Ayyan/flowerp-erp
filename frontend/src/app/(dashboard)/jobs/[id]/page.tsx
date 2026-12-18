@@ -160,7 +160,7 @@ export default function JobDetailPage() {
           {editing ? (
             <>
               <motion.button onClick={saveJob} disabled={saving} whileHover={{ scale: 1.02 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white"
                 style={{ background: "#101828" }}>
                 <Save className="w-3.5 h-3.5" /> {saving ? "Saving…" : "Save"}
               </motion.button>

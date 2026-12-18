@@ -22,7 +22,7 @@ export default function PropertiesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div><h1 className="text-2xl font-bold text-[#101828]">Properties</h1><p className="text-gray-400 text-sm mt-1">{properties.length} properties</p></div>
-        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> Add Property</button>
+        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> Add Property</button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -62,7 +62,7 @@ export default function PropertiesPage() {
             </div>
             <div className="flex gap-3 mt-5">
               <button onClick={() => setShowModal(false)} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 text-sm">Cancel</button>
-              <button onClick={() => create.mutate(form)} disabled={create.isPending||!form.name} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50" style={{background: "#101828"}}>{create.isPending?"Saving…":"Add Property"}</button>
+              <button onClick={() => create.mutate(form)} disabled={create.isPending||!form.name} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{ background: "#101828"}}>{create.isPending?"Saving…":"Add Property"}</button>
             </div>
           </div>
         </div>

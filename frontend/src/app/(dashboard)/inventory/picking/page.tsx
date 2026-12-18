@@ -77,7 +77,7 @@ export default function PickingPage() {
           <p className="text-gray-400 text-sm mt-1">Warehouse picking lists — mobile optimized</p>
         </div>
         <button onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white"
           style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Pick List
         </button>
@@ -105,7 +105,7 @@ export default function PickingPage() {
         {tabs.map(t => (
           <button key={t.value} onClick={() => setStatusFilter(t.value)}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-              statusFilter === t.value ? "bg-violet-600 text-white" : "bg-white text-gray-400 hover:text-white"
+              statusFilter === t.value ? "bg-violet-600 text-white" : "bg-white text-gray-400 hover:text-[#101828]"
             }`}>
             {t.label}
             <span className={`text-xs px-1.5 py-0.5 rounded-full ${statusFilter === t.value ? "bg-white/20" : "bg-gray-100"}`}>
@@ -208,7 +208,7 @@ export default function PickingPage() {
               </button>
               <button onClick={() => create.mutate()}
                 disabled={create.isPending || !selectedOrder}
-                className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
                 style={{ background: "#101828" }}>
                 {create.isPending ? "Creating…" : "Create Pick List"}
               </button>

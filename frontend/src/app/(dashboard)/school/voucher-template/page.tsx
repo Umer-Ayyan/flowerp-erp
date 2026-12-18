@@ -181,7 +181,7 @@ export default function VoucherTemplatePage() {
           <p className="text-gray-400 text-sm mt-1">Upload your school's challan design and map the data fields</p>
         </div>
         <button onClick={() => { setEditingId(null); setImageData(null); setMappings({}); setTplName("Main Fee Voucher"); setActiveTab("editor"); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white"
           style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Template
         </button>
@@ -437,7 +437,7 @@ export default function VoucherTemplatePage() {
               Cancel
             </button>
             <button onClick={handleSave} disabled={saving || !editingId}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
               style={{ background: "#101828" }}>
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Template

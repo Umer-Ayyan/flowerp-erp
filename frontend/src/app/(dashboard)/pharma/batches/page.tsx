@@ -330,7 +330,7 @@ export default function BatchesPage() {
               <div className="flex justify-end gap-3 pt-2">
                 <button type="button" onClick={() => setRecallBatch(null)} className="px-4 py-2 text-slate-400 hover:text-[#101828] text-sm">Cancel</button>
                 <button type="submit" disabled={recallMut.isPending}
-                  className="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-[#101828] text-sm rounded-lg transition-colors disabled:opacity-50">
+                  className="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-sm rounded-lg transition-colors disabled:opacity-50">
                   {recallMut.isPending ? 'Processing...' : 'Confirm Recall'}
                 </button>
               </div>

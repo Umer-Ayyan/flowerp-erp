@@ -142,7 +142,7 @@ export default function AssetsDashboard() {
           </button>
           <button
             onClick={() => router.push("/assets/register")}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
             style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> Add Asset

@@ -123,7 +123,7 @@ export default function OnboardingPage() {
         <div className="flex items-center gap-3 mb-8">
           <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg"
             style={{ background: "#101828" }}>
-            <Zap className="h-5 w-5 text-[#101828]" />
+            <Zap className="h-5 w-5 text-white" />
           </div>
           <span className="text-[#101828] font-extrabold text-xl">
             Flow<span className="text-violet-400">ERP</span>
@@ -195,7 +195,7 @@ export default function OnboardingPage() {
                 </div>
 
                 <button onClick={() => setStep(2)}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-[#101828]"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
                   style={{ background: "#101828" }}>
                   Let's Get Started <ArrowRight className="w-4 h-4" />
                 </button>
@@ -279,7 +279,7 @@ export default function OnboardingPage() {
                     <ArrowLeft className="w-4 h-4" /> Back
                   </button>
                   <button onClick={saveCompanyProfile} disabled={loading}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-60"
+                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white disabled:opacity-60"
                     style={{ background: "#101828" }}>
                     {loading ? "Saving…" : <><Check className="w-4 h-4" /> Save & Continue</>}
                   </button>
@@ -349,7 +349,7 @@ export default function OnboardingPage() {
                     <ArrowLeft className="w-4 h-4" /> Back
                   </button>
                   <button onClick={sendInvites} disabled={inviteSending}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-60"
+                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white disabled:opacity-60"
                     style={{ background: "#101828" }}>
                     {inviteSending ? "Sending…" : <><Mail className="w-4 h-4" /> Send Invites</>}
                   </button>
@@ -396,7 +396,7 @@ export default function OnboardingPage() {
                 </div>
 
                 <button onClick={finish}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-[#101828]"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
                   style={{ background: "#101828" }}>
                   <Rocket className="w-4 h-4" /> Go to Dashboard
                 </button>
