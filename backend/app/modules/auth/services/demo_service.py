@@ -110,9 +110,20 @@ async def create_demo_session(db: AsyncSession) -> dict:
     if not _pool.empty():
         session = _pool.get_nowait()
         warm_demo_pool()
+        # Pooled sessions may sit longer than the 60-min token expiry;
+        # mint a fresh token at claim time.
+        user_id = session.pop("_user_id", None)
+        org_id = session.pop("_org_id", None)
+        if user_id and org_id:
+            session["access_token"] = create_access_token(
+                user_id, {"org_id": org_id, "org_slug": session["org_slug"]}
+            )
         return session
     warm_demo_pool()
-    return await _create_demo_session_raw(db)
+    session = await _create_demo_session_raw(db)
+    session.pop("_user_id", None)
+    session.pop("_org_id", None)
+    return session
 
 
 async def _create_demo_session_raw(db: AsyncSession) -> dict:
@@ -508,6 +519,8 @@ async def _create_demo_session_raw(db: AsyncSession) -> dict:
         "demo": True,
         "org_slug": org.slug,
         "message": "Demo session created.",
+        "_user_id": str(user.id),
+        "_org_id": str(org.id),
     }
 
 

@@ -86,15 +86,15 @@ export default function DemoPage() {
         <motion.div
           initial={{ scale: 0 }} animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-          className="bg-[#101828] w-16 h-16 rounded-2xl r flex items-center justify-center mx-auto mb-6 shadow-2xl text-white"
+          className="flex items-center justify-center mx-auto mb-6"
         >
-          <Layers className="w-8 h-8 text-[#101828]" />
+          <img src="/logo-icon.png" alt="FlowERP" className="h-14 w-auto" />
         </motion.div>
 
         <h1 className="text-3xl font-extrabold text-[#101828] mb-2">
           Setting Up Your Demo
         </h1>
-        <p className="text-gray-400 text-sm mb-10">
+        <p className="text-gray-600 text-sm mb-10">
           We&apos;re creating a fully-seeded sandbox with real FMCG data — just for you.
         </p>
 
