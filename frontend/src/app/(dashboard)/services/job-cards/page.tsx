@@ -41,8 +41,8 @@ interface JobCard {
 
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
   open:          { label: "Open",          color: "#3b82f6" },
-  assigned:      { label: "Assigned",      color: "#6366f1" },
-  in_progress:   { label: "In Progress",   color: "#8b5cf6" },
+  assigned:      { label: "Assigned",      color: "#FF5A00" },
+  in_progress:   { label: "In Progress",   color: "#1D2939" },
   pending_parts: { label: "Pending Parts", color: "#f59e0b" },
   completed:     { label: "Completed",     color: "#10b981" },
   billed:        { label: "Billed",        color: "#059669" },
@@ -51,7 +51,7 @@ const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
 
 const PRIORITY_CONFIG: Record<string, { label: string; color: string }> = {
   urgent: { label: "Urgent", color: "#ef4444" },
-  high:   { label: "High",   color: "#f97316" },
+  high:   { label: "High",   color: "#FF5A00" },
   medium: { label: "Medium", color: "#f59e0b" },
   low:    { label: "Low",    color: "#3b82f6" },
 };
@@ -114,7 +114,7 @@ export default function JobCardsPage() {
           <button
             onClick={() => { setEditing(null); setShowModal(true); }}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-            style={{ background: "linear-gradient(135deg, #8b5cf6, #7c3aed)" }}
+            style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> New Job Card
           </button>
@@ -513,7 +513,7 @@ function JobCardModal({
               type="submit"
               disabled={loading}
               className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
-              style={{ background: "linear-gradient(135deg, #8b5cf6, #7c3aed)" }}
+              style={{ background: "#101828" }}
             >
               {loading ? "Saving…" : isEdit ? "Update Job Card" : "Create Job Card"}
             </button>

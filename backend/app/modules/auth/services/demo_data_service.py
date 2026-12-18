@@ -452,9 +452,9 @@ async def seed_demo_data(org_id: uuid.UUID, industry: str, db: AsyncSession) -> 
             from app.modules.pos.models.pos import POSCategory
 
             pos_cats = [
-                ("Beverages", "🥤", "#2980b9", 1),
-                ("Snacks", "🍟", "#e67e22", 2),
-                ("Grocery", "🛒", "#27ae60", 3),
+                ("Beverages", "", "#2980b9", 1),
+                ("Snacks", "", "#e67e22", 2),
+                ("Grocery", "", "#27ae60", 3),
             ]
             for cat_name, icon, color, sort in pos_cats:
                 db.add(

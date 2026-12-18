@@ -25,8 +25,8 @@ interface Summary {
 
 const STATUS_COLORS: Record<string, string> = {
   open:          "#3b82f6",
-  assigned:      "#6366f1",
-  in_progress:   "#8b5cf6",
+  assigned:      "#FF5A00",
+  in_progress:   "#1D2939",
   pending_parts: "#f59e0b",
   completed:     "#10b981",
   billed:        "#059669",
@@ -35,7 +35,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 const PRIORITY_COLORS: Record<string, string> = {
   urgent: "#ef4444",
-  high:   "#f97316",
+  high:   "#FF5A00",
   medium: "#f59e0b",
   low:    "#3b82f6",
 };
@@ -111,7 +111,7 @@ export default function ServicesDashboard() {
           <button
             onClick={() => router.push("/services/job-cards")}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-            style={{ background: "linear-gradient(135deg, #8b5cf6, #7c3aed)" }}
+            style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> New Job Card
           </button>
@@ -127,13 +127,13 @@ export default function ServicesDashboard() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Total Jobs", value: summary?.total_jobs ?? 0, icon: Briefcase, color: "#8b5cf6", fmt: (v: number) => v.toString() },
+          { label: "Total Jobs", value: summary?.total_jobs ?? 0, icon: Briefcase, color: "#1D2939", fmt: (v: number) => v.toString() },
           { label: "Total Revenue", value: summary?.total_revenue ?? 0, icon: DollarSign, color: "#10b981", fmt },
           { label: "Completed Jobs", value: summary?.completed_jobs ?? 0, icon: CheckCircle2, color: "#059669", fmt: (v: number) => v.toString() },
           { label: "Open Jobs", value: summary?.open_jobs ?? 0, icon: Circle, color: "#3b82f6", fmt: (v: number) => v.toString() },
           { label: "Avg Rating", value: summary?.avg_customer_rating ?? 0, icon: Star, color: "#f59e0b", fmt: (v: number) => `${v.toFixed(1)}/5` },
-          { label: "Active Contracts", value: summary?.active_contracts ?? 0, icon: FileText, color: "#6366f1", fmt: (v: number) => v.toString() },
-          { label: "Expiring (30d)", value: summary?.expiring_contracts_30d ?? 0, icon: AlertTriangle, color: "#f97316", fmt: (v: number) => v.toString() },
+          { label: "Active Contracts", value: summary?.active_contracts ?? 0, icon: FileText, color: "#FF5A00", fmt: (v: number) => v.toString() },
+          { label: "Expiring (30d)", value: summary?.expiring_contracts_30d ?? 0, icon: AlertTriangle, color: "#FF5A00", fmt: (v: number) => v.toString() },
           { label: "Contract Value", value: summary?.contract_value ?? 0, icon: TrendingUp, color: "#06b6d4", fmt },
         ].map((kpi) => {
           const Icon = kpi.icon;
@@ -216,7 +216,7 @@ export default function ServicesDashboard() {
                     className="flex-1 rounded-t-sm transition-all"
                     style={{
                       height: `${Math.max((m.jobs / maxJobs) * 100, 4)}%`,
-                      background: "#8b5cf6",
+                      background: "#1D2939",
                     }}
                     title={`${m.jobs} jobs`}
                   />
@@ -247,8 +247,8 @@ export default function ServicesDashboard() {
       {/* Quick Nav */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: "Job Cards", href: "/services/job-cards", icon: Briefcase, color: "#8b5cf6" },
-          { label: "Contracts", href: "/services/contracts", icon: FileText, color: "#6366f1" },
+          { label: "Job Cards", href: "/services/job-cards", icon: Briefcase, color: "#1D2939" },
+          { label: "Contracts", href: "/services/contracts", icon: FileText, color: "#FF5A00" },
           { label: "Reports", href: "/services/reports", icon: TrendingUp, color: "#10b981" },
         ].map((item) => {
           const Icon = item.icon;

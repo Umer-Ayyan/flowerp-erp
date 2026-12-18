@@ -29,14 +29,14 @@ interface Declaration {
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; icon: React.ElementType }> = {
   draft:        { label: "Draft",        color: "#6b7280", bg: "#6b728015", icon: Clock },
   submitted:    { label: "Submitted",    color: "#3b82f6", bg: "#3b82f615", icon: FileText },
-  under_review: { label: "Under Review", color: "#f97316", bg: "#f9731615", icon: AlertCircle },
+  under_review: { label: "Under Review", color: "#FF5A00", bg: "#FF5A0015", icon: AlertCircle },
   approved:     { label: "Approved",     color: "#10b981", bg: "#10b98115", icon: Check },
   rejected:     { label: "Rejected",     color: "#ef4444", bg: "#ef444415", icon: XCircle },
   cleared:      { label: "Cleared",      color: "#a855f7", bg: "#a855f715", icon: Check },
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  import: "#3b82f6", export: "#10b981", transit: "#f97316", temporary: "#8b5cf6",
+  import: "#3b82f6", export: "#10b981", transit: "#FF5A00", temporary: "#1D2939",
 };
 
 export default function DeclarationsPage() {
@@ -83,7 +83,7 @@ export default function DeclarationsPage() {
         <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={() => setShowNew(true)}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-          style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}>
+          style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Declaration
         </motion.button>
       </div>
@@ -263,7 +263,7 @@ function DeclarationModal({ initial, onClose, onSaved }: {
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-2xl rounded-2xl border border-white/[0.08] p-6 overflow-y-auto max-h-[90vh]"
-        style={{ background: "linear-gradient(180deg, #12122a 0%, #0d0d20 100%)" }}>
+        style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold text-white">{initial ? "Edit Declaration" : "New Customs Declaration"}</h2>
           <button onClick={onClose} className="text-gray-600 hover:text-white text-xl leading-none">×</button>
@@ -349,7 +349,7 @@ function DeclarationModal({ initial, onClose, onSaved }: {
             <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm transition-all">Cancel</button>
             <button type="submit" disabled={loading}
               className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
-              style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}>
+              style={{ background: "#101828" }}>
               {loading ? "Saving…" : initial ? "Update" : "Create Declaration"}
             </button>
           </div>

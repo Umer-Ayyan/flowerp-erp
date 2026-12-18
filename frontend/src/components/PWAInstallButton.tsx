@@ -61,7 +61,7 @@ export function PWAInstallBanner() {
       <div className="flex items-center gap-2 flex-shrink-0">
         <button onClick={handleInstall}
           className="px-3 py-1.5 rounded-lg text-xs font-bold text-white"
-          style={{ background: "linear-gradient(135deg,#7c3aed,#6d28d9)" }}>
+          style={{ background: "#101828" }}>
           Install
         </button>
         <button onClick={handleDismiss} className="p-1.5 text-gray-500 hover:text-gray-300">

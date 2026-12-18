@@ -45,7 +45,7 @@ interface Job {
 const STATUS_CFG: Record<string, { label: string; color: string; next?: string }> = {
   draft:       { label: "Draft",       color: "#6b7280", next: "confirmed" },
   confirmed:   { label: "Confirmed",   color: "#3b82f6", next: "in_progress" },
-  in_progress: { label: "In Progress", color: "#f97316", next: "at_customs" },
+  in_progress: { label: "In Progress", color: "#FF5A00", next: "at_customs" },
   at_customs:  { label: "At Customs",  color: "#eab308", next: "completed" },
   completed:   { label: "Completed",   color: "#10b981" },
   cancelled:   { label: "Cancelled",   color: "#ef4444" },
@@ -53,8 +53,8 @@ const STATUS_CFG: Record<string, { label: string; color: string; next?: string }
 const TYPE_CFG: Record<string, { label: string; color: string }> = {
   import:  { label: "Import",  color: "#3b82f6" },
   export:  { label: "Export",  color: "#10b981" },
-  transit: { label: "Transit", color: "#f97316" },
-  local:   { label: "Local",   color: "#8b5cf6" },
+  transit: { label: "Transit", color: "#FF5A00" },
+  local:   { label: "Local",   color: "#1D2939" },
 };
 
 export default function JobDetailPage() {
@@ -161,7 +161,7 @@ export default function JobDetailPage() {
             <>
               <motion.button onClick={saveJob} disabled={saving} whileHover={{ scale: 1.02 }}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white"
-                style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                style={{ background: "#101828" }}>
                 <Save className="w-3.5 h-3.5" /> {saving ? "Saving…" : "Save"}
               </motion.button>
               <button onClick={() => { setEditing(false); setEditForm(job); }}

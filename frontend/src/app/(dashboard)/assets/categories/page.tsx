@@ -22,7 +22,7 @@ const DEP_METHOD_LABELS: Record<string, string> = {
   none: "None",
 };
 const DEP_METHOD_COLORS: Record<string, string> = {
-  straight_line: "#6366f1",
+  straight_line: "#FF5A00",
   reducing_balance: "#10b981",
   none: "#6b7280",
 };
@@ -78,7 +78,7 @@ export default function CategoriesPage() {
           <button
             onClick={() => { setEditing(null); setShowModal(true); }}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-            style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}
+            style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> New Category
           </button>
@@ -326,7 +326,7 @@ function CategoryModal({
               type="submit"
               disabled={loading}
               className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60 transition-opacity"
-              style={{ background: "linear-gradient(135deg, #10b981, #059669)" }}
+              style={{ background: "#101828" }}
             >
               {loading ? "Saving…" : initial ? "Update" : "Create"}
             </button>

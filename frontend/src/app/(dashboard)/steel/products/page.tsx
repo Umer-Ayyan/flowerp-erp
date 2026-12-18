@@ -31,7 +31,7 @@ export default function SteelProductsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div><h1 className="text-2xl font-bold text-white">Steel Products</h1><p className="text-gray-400 text-sm mt-1">{products.length} products in catalog</p></div>
-        <button onClick={() => { setEditing(null); setForm(blank); setShowModal(true); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "linear-gradient(135deg,#7c3aed,#6d28d9)" }}><Plus className="w-4 h-4" /> Add Product</button>
+        <button onClick={() => { setEditing(null); setForm(blank); setShowModal(true); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> Add Product</button>
       </div>
 
       <div className="bg-[#0f172a] rounded-2xl border border-white/[0.06] overflow-x-auto">
@@ -73,7 +73,7 @@ export default function SteelProductsPage() {
             </div>
             <div className="flex gap-3 mt-5">
               <button onClick={()=>{setShowModal(false);setEditing(null);}} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 text-sm">Cancel</button>
-              <button onClick={()=>save.mutate(form)} disabled={save.isPending||!form.name} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{background:"linear-gradient(135deg,#7c3aed,#6d28d9)"}}>{save.isPending?"Saving…":"Save"}</button>
+              <button onClick={()=>save.mutate(form)} disabled={save.isPending||!form.name} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{background: "#101828"}}>{save.isPending?"Saving…":"Save"}</button>
             </div>
           </div>
         </div>

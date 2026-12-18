@@ -45,22 +45,22 @@ const MODE_ICONS: Record<string, React.ElementType> = {
 const MODE_COLORS: Record<string, string> = {
   air: "#3b82f6",
   sea: "#06b6d4",
-  land: "#f97316",
-  rail: "#8b5cf6",
+  land: "#FF5A00",
+  rail: "#1D2939",
 };
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; icon: React.ElementType }> = {
   draft:      { label: "Draft",      color: "#6b7280", bg: "#6b728015", icon: Clock },
   booked:     { label: "Booked",     color: "#3b82f6", bg: "#3b82f615", icon: CheckCircle2 },
-  in_transit: { label: "In Transit", color: "#f97316", bg: "#f9731615", icon: ArrowRight },
+  in_transit: { label: "In Transit", color: "#FF5A00", bg: "#FF5A0015", icon: ArrowRight },
   at_customs: { label: "At Customs", color: "#eab308", bg: "#eab30815", icon: AlertCircle },
   delivered:  { label: "Delivered",  color: "#10b981", bg: "#10b98115", icon: CheckCircle2 },
   cancelled:  { label: "Cancelled",  color: "#ef4444", bg: "#ef444415", icon: XCircle },
 };
 
 const STATS = [
-  { key: "all",       label: "Total",      color: "#7c3aed" },
-  { key: "in_transit",label: "In Transit", color: "#f97316" },
+  { key: "all",       label: "Total",      color: "#101828" },
+  { key: "in_transit",label: "In Transit", color: "#FF5A00" },
   { key: "at_customs",label: "At Customs", color: "#eab308" },
   { key: "delivered", label: "Delivered",  color: "#10b981" },
 ];
@@ -116,7 +116,7 @@ export default function ShipmentsPage() {
           whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={() => setShowNew(true)}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-          style={{ background: "linear-gradient(135deg, #3b82f6, #1d4ed8)" }}
+          style={{ background: "#101828" }}
         >
           <Plus className="w-4 h-4" /> New Shipment
         </motion.button>
@@ -323,7 +323,7 @@ function NewShipmentModal({ onClose, onCreated }: { onClose: () => void; onCreat
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-2xl rounded-2xl border border-white/[0.08] p-6 overflow-y-auto max-h-[90vh]"
-        style={{ background: "linear-gradient(180deg, #12122a 0%, #0d0d20 100%)" }}>
+        style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <Ship className="w-5 h-5 text-blue-400" /> New Shipment
@@ -416,7 +416,7 @@ function NewShipmentModal({ onClose, onCreated }: { onClose: () => void; onCreat
             </button>
             <button type="submit" disabled={loading}
               className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
-              style={{ background: "linear-gradient(135deg, #3b82f6, #1d4ed8)" }}>
+              style={{ background: "#101828" }}>
               {loading ? "Creating…" : "Create Shipment"}
             </button>
           </div>

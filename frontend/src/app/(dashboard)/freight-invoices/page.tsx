@@ -39,7 +39,7 @@ interface FreightInvoice {
 const STATUS_CFG: Record<string, { label: string; color: string }> = {
   draft:     { label: "Draft",     color: "#6b7280" },
   issued:    { label: "Issued",    color: "#3b82f6" },
-  partially_paid: { label: "Partial", color: "#f97316" },
+  partially_paid: { label: "Partial", color: "#FF5A00" },
   paid:      { label: "Paid",      color: "#10b981" },
   overdue:   { label: "Overdue",   color: "#ef4444" },
   cancelled: { label: "Cancelled", color: "#6b7280" },
@@ -47,9 +47,9 @@ const STATUS_CFG: Record<string, { label: string; color: string }> = {
 
 const TYPE_CFG: Record<string, { label: string; color: string }> = {
   invoice:     { label: "Invoice",     color: "#3b82f6" },
-  debit_note:  { label: "Debit Note",  color: "#f97316" },
+  debit_note:  { label: "Debit Note",  color: "#FF5A00" },
   credit_note: { label: "Credit Note", color: "#10b981" },
-  proforma:    { label: "Proforma",    color: "#8b5cf6" },
+  proforma:    { label: "Proforma",    color: "#1D2939" },
 };
 
 export default function FreightInvoicesPage() {
@@ -143,16 +143,16 @@ export default function FreightInvoicesPage() {
         </div>
         <motion.button onClick={() => setShowNew(true)} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-          style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+          style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Invoice
         </motion.button>
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-4 gap-4">
-        <KPI label="Total Invoices" value={`${total}`} color="#7c3aed" />
+        <KPI label="Total Invoices" value={`${total}`} color="#101828" />
         <KPI label="Total Billed" value={`$${totalRevenue.toLocaleString()}`} color="#3b82f6" />
-        <KPI label="Outstanding" value={`$${totalOutstanding.toLocaleString()}`} color="#f97316" />
+        <KPI label="Outstanding" value={`$${totalOutstanding.toLocaleString()}`} color="#FF5A00" />
         <div className={`rounded-2xl border p-4 ${overdue > 0 ? "border-red-500/30" : "border-white/[0.07]"}`}
           style={{ background: overdue > 0 ? "#ef444410" : "rgba(255,255,255,0.02)" }}>
           <p className="text-xs text-gray-500 flex items-center gap-1">
@@ -359,7 +359,7 @@ export default function FreightInvoicesPage() {
               <div className="flex gap-3 pt-2">
                 <motion.button onClick={create} disabled={saving} whileHover={{ scale: 1.02 }}
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                  style={{ background: "#101828" }}>
                   {saving ? "Creating…" : "Create Invoice"}
                 </motion.button>
                 <button onClick={() => setShowNew(false)}

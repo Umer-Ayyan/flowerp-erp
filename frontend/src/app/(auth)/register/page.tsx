@@ -68,17 +68,17 @@ const INDUSTRY_OPTIONS: IndustryOption[] = [
   { key: "retail",             label: "Retail / POS",           icon: Store,           color: "#a855f7" },
   { key: "freight_forwarding", label: "Freight Forwarding",     icon: Ship,            color: "#3b82f6" },
   { key: "manufacturing",      label: "Manufacturing",          icon: Factory,         color: "#10b981" },
-  { key: "ecommerce",          label: "E-commerce",             icon: ShoppingCart,    color: "#f97316" },
+  { key: "ecommerce",          label: "E-commerce",             icon: ShoppingCart,    color: "#FF5A00" },
   { key: "textile",            label: "Textile",                icon: Shirt,           color: "#06b6d4" },
   { key: "pharmaceutical",     label: "Pharmaceutical",         icon: Pill,            color: "#22c55e" },
-  { key: "indenting",          label: "Indenting / Commission", icon: FileText,        color: "#8b5cf6" },
+  { key: "indenting",          label: "Indenting / Commission", icon: FileText,        color: "#1D2939" },
   { key: "hospital",           label: "Hospital / Clinic",      icon: Stethoscope,     color: "#f43f5e" },
   { key: "school",             label: "School / Academy",       icon: GraduationCap,   color: "#eab308" },
   { key: "steel",              label: "Steel / Metal",          icon: Layers,          color: "#64748b" },
   { key: "rice",               label: "Rice Mill / Flour Mill", icon: Wheat,           color: "#d97706" },
   { key: "automotive",         label: "Automotive / Workshop",  icon: Car,             color: "#dc2626" },
   { key: "real_estate",        label: "Real Estate",            icon: Home,            color: "#0ea5e9" },
-  { key: "chemical",           label: "Chemical / Paint",       icon: FlaskConical,    color: "#7c3aed" },
+  { key: "chemical",           label: "Chemical / Paint",       icon: FlaskConical,    color: "#101828" },
   { key: "trading",            label: "Trading / Import-Export",icon: Tag,             color: "#f59e0b" },
   { key: "general",            label: "General / Other",        icon: Briefcase,       color: "#6b7280" },
 ];
@@ -226,22 +226,15 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#060612]">
+    <div className="min-h-screen flex bg-white">
 
       {/* ── Left Panel ── */}
-      <div className="hidden lg:flex lg:w-[44%] relative flex-col justify-between p-14 overflow-hidden">
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(124,58,237,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,0.04)_1px,transparent_1px)] bg-[size:52px_52px]" />
-        <motion.div className="absolute w-[450px] h-[450px] rounded-full blur-3xl opacity-10 bg-violet-600 -top-20 -left-20 pointer-events-none"
-          animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 8, repeat: Infinity }} />
+      <div className="hidden lg:flex lg:w-[44%] relative flex-col justify-between p-14 overflow-hidden bg-[#101828]">
 
         <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="relative flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #f97316)" }}>
-            <Zap className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <span className="text-white font-extrabold text-xl">Flow<span className="text-violet-400">ERP</span></span>
-            <p className="text-[10px] text-gray-600 uppercase tracking-widest font-semibold">Enterprise Suite</p>
+          <div className="bg-white rounded-lg px-3 py-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="FlowERP" className="h-9 w-auto object-contain" />
           </div>
         </motion.div>
 
@@ -251,7 +244,7 @@ export default function RegisterPage() {
           </div>
           <h1 className="text-4xl font-extrabold text-white leading-tight mb-4">
             Built for<br />
-            <span className="bg-gradient-to-r from-violet-400 to-purple-400 bg-clip-text text-transparent">
+            <span className="text-[#FF5A00]">
               your industry.
             </span>
           </h1>
@@ -277,18 +270,15 @@ export default function RegisterPage() {
 
       {/* ── Right Panel ── */}
       <div className="flex-1 flex items-center justify-center p-8 relative overflow-y-auto">
-        <div className="absolute inset-0 bg-[#09091f]" />
+        <div className="absolute inset-0 bg-white" />
 
         <motion.div className="relative w-full max-w-lg my-auto"
           initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}>
 
           {/* Mobile logo */}
           <div className="flex items-center gap-2.5 mb-8 lg:hidden">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg, #7c3aed, #f97316)" }}>
-              <Zap className="h-4 w-4 text-white" />
-            </div>
-            <span className="font-extrabold text-white text-lg">Flow<span className="text-violet-400">ERP</span></span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="FlowERP" className="h-10 w-auto object-contain" />
           </div>
 
           {/* Step indicator */}
@@ -338,7 +328,7 @@ export default function RegisterPage() {
                   onClick={handleVerifyOtp}
                   disabled={otpLoading || otpValue.length < 6}
                   className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                  style={{ background: "#101828" }}>
                   {otpLoading ? (
                     <><svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
@@ -448,7 +438,7 @@ export default function RegisterPage() {
                 <motion.button type="button" onClick={goToStep2}
                   whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                   className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white mt-2"
-                  style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                  style={{ background: "#101828" }}>
                   Continue <ArrowRight className="w-4 h-4" />
                 </motion.button>
               </motion.div>
@@ -488,7 +478,7 @@ export default function RegisterPage() {
                   </Field>
                   <Field label="Last Name" error={errors.last_name?.message}>
                     <input {...register("last_name")} placeholder="Ali"
-                      className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all" />
+                      className="w-full bg-white border border-gray-300 text-gray-900 placeholder-gray-400 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all" />
                   </Field>
                 </div>
 
@@ -510,7 +500,7 @@ export default function RegisterPage() {
                   <div className="relative">
                     <div className="absolute left-3.5 top-1/2 -translate-y-1/2"><Lock className="w-4 h-4 text-gray-600" /></div>
                     <input {...register("password")} type={showPass ? "text" : "password"} placeholder="Min 8 characters"
-                      className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl pl-10 pr-11 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all" />
+                      className="w-full bg-white border border-gray-300 text-gray-900 placeholder-gray-400 rounded-lg pl-10 pr-11 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all" />
                     <button type="button" onClick={() => setShowPass(p => !p)}
                       className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-400">
                       {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -521,7 +511,7 @@ export default function RegisterPage() {
                 <Field label="Confirm Password" error={errors.confirm_password?.message}>
                   <div className="relative">
                     <input {...register("confirm_password")} type={showConfirm ? "text" : "password"} placeholder="Repeat password"
-                      className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-4 pr-11 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all" />
+                      className="w-full bg-white border border-gray-300 text-gray-900 placeholder-gray-400 rounded-lg px-4 pr-11 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all" />
                     <button type="button" onClick={() => setShowConfirm(p => !p)}
                       className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-400">
                       {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -537,7 +527,7 @@ export default function RegisterPage() {
                   <motion.button onClick={handleSubmit(onSubmit)} disabled={loading}
                     whileHover={{ scale: loading ? 1 : 1.02 }} whileTap={{ scale: loading ? 1 : 0.98 }}
                     className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white disabled:opacity-60"
-                    style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                    style={{ background: "#101828" }}>
                     {loading ? (
                       <><svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>

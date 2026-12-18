@@ -82,11 +82,11 @@ export function Header() {
             onClick={() => setSearchOpen(true)}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm text-violet-500 bg-violet-50 border border-violet-200 rounded-xl hover:bg-violet-100 hover:border-violet-300 hover:text-violet-700 transition-all duration-200"
+            className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 hover:border-gray-400 hover:text-[#101828] transition-all duration-200"
           >
             <Search className="h-3.5 w-3.5" />
             <span className="hidden md:inline text-xs font-medium">Quick search…</span>
-            <kbd className="hidden md:inline text-[10px] bg-violet-200/60 text-violet-500 px-1.5 py-0.5 rounded-md font-mono">⌘K</kbd>
+            <kbd className="hidden md:inline text-[10px] bg-gray-200/60 text-gray-600 px-1.5 py-0.5 rounded-md font-mono">⌘K</kbd>
           </motion.button>
 
           {/* Notifications */}
@@ -95,7 +95,7 @@ export function Header() {
               onClick={() => { setNotifOpen(p => !p); setDropdownOpen(false); }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="relative p-2 text-violet-500 bg-violet-50 border border-violet-200 hover:bg-violet-100 hover:text-violet-700 rounded-xl transition-all duration-200"
+              className="relative p-2 text-gray-600 bg-gray-50 border border-gray-200 hover:bg-gray-100 hover:text-[#101828] rounded-lg transition-all duration-200"
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
@@ -123,10 +123,10 @@ export function Header() {
               onClick={() => { setDropdownOpen(p => !p); setNotifOpen(false); }}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl hover:bg-gray-50 transition-all duration-200"
+              className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-lg hover:bg-gray-50 transition-all duration-200"
             >
               <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-white text-xs font-bold shadow-md"
-                style={{ background: 'linear-gradient(135deg, #7c3aed, #a78bfa)' }}>
+                style={{ background: '#101828' }}>
                 {initials}
               </div>
               <div className="hidden md:block text-left">
@@ -150,9 +150,9 @@ export function Header() {
                     className="absolute right-0 top-full mt-2 w-56 bg-white border border-gray-100 rounded-2xl shadow-xl shadow-gray-200/60 z-20 overflow-hidden"
                   >
                     <div className="px-4 py-3.5 border-b border-gray-100"
-                      style={{ background: 'linear-gradient(135deg, #f5f3ff, #ede9fe)' }}>
+                      style={{ background: '#101828' }}>
                       <p className="text-sm font-bold text-gray-900">{user?.full_name}</p>
-                      <p className="text-xs text-violet-500 truncate mt-0.5">{user?.email}</p>
+                      <p className="text-xs text-gray-600 truncate mt-0.5">{user?.email}</p>
                     </div>
                     <div className="py-1.5">
                       <button

@@ -46,7 +46,7 @@ export default function SteelOrdersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div><h1 className="text-2xl font-bold text-white">Orders</h1><p className="text-gray-400 text-sm mt-1">Steel sales and purchases</p></div>
-        <button onClick={() => { setOrderType(tab); setShowModal(true); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "linear-gradient(135deg,#7c3aed,#6d28d9)" }}><Plus className="w-4 h-4" /> New Order</button>
+        <button onClick={() => { setOrderType(tab); setShowModal(true); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> New Order</button>
       </div>
 
       <div className="flex gap-2">
@@ -110,7 +110,7 @@ export default function SteelOrdersPage() {
             </div>
             <div className="flex gap-3">
               <button onClick={()=>setShowModal(false)} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 text-sm">Cancel</button>
-              <button onClick={()=>create.mutate()} disabled={create.isPending||!party.name||items.length===0} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{background:"linear-gradient(135deg,#7c3aed,#6d28d9)"}}>{create.isPending?"Creating…":"Create Order"}</button>
+              <button onClick={()=>create.mutate()} disabled={create.isPending||!party.name||items.length===0} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{background: "#101828"}}>{create.isPending?"Creating…":"Create Order"}</button>
             </div>
           </div>
         </div>

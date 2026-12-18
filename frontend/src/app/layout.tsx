@@ -86,7 +86,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7c3aed",
+  themeColor: "#101828",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -100,6 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd />
         {/* PWA — manifest */}
         <link rel="manifest" href="/manifest.json" />
+        <link rel="icon" type="image/png" href="/favicon.png" />
         {/* PWA meta tags */}
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -111,7 +112,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" sizes="144x144" href="/icons/icon-144x144.png" />
         <link rel="apple-touch-icon" sizes="128x128" href="/icons/icon-128x128.png" />
         <meta name="msapplication-TileImage" content="/icons/icon-144x144.png" />
-        <meta name="msapplication-TileColor" content="#7c3aed" />
+        <meta name="msapplication-TileColor" content="#101828" />
       </head>
       <body className={inter.className}>
         <Providers>

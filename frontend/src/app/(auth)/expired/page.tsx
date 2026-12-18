@@ -90,15 +90,12 @@ export default function TrialExpiredPage() {
   return (
     <div className="min-h-screen bg-[#060612] text-white flex flex-col">
       {/* Background */}
-      <div className="fixed inset-0 bg-[linear-gradient(rgba(124,58,237,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,0.03)_1px,transparent_1px)] bg-[size:52px_52px] pointer-events-none" />
-      <motion.div className="fixed w-[600px] h-[600px] rounded-full blur-3xl opacity-[0.07] bg-violet-600 -top-40 -left-40 pointer-events-none"
-        animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 8, repeat: Infinity }} />
 
       {/* Nav */}
       <div className="relative border-b border-white/5 px-8 h-14 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #f97316)" }}>
+            style={{ background: "#101828" }}>
             <Zap className="w-4 h-4 text-white" />
           </div>
           <span className="font-extrabold text-white">Flow<span className="text-violet-400">ERP</span></span>
@@ -136,11 +133,11 @@ export default function TrialExpiredPage() {
               transition={{ delay: 0.15 + i * 0.08 }}
               className={`relative rounded-2xl p-5 flex flex-col ${
                 highlight
-                  ? "bg-gradient-to-b from-violet-600/20 to-purple-900/10 border-2 border-violet-500/40"
+                  ? "bg-gray-50 border-2 border-violet-500/40"
                   : "bg-white/[0.03] border border-white/8"
               }`}>
               {highlight && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-violet-600 to-purple-600 text-white text-[10px] font-bold px-3 py-1 rounded-full">
+                <div className="bg-[#101828] absolute -top-3 left-1/2 -translate-x-1/2 text-white text-[10px] font-bold px-3 py-1 rounded-full">
                   MOST POPULAR
                 </div>
               )}
@@ -161,7 +158,7 @@ export default function TrialExpiredPage() {
                 target="_blank" rel="noopener noreferrer"
                 className={`w-full py-2.5 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                   highlight
-                    ? "bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white shadow-lg shadow-violet-500/25"
+                    ? "bg-[#101828] text-white shadow-lg"
                     : "border border-white/10 hover:border-white/20 text-gray-300 hover:bg-white/5"
                 }`}>
                 {cta} <ArrowRight className="w-3.5 h-3.5" />

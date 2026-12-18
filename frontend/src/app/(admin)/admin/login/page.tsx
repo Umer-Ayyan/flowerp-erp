@@ -43,14 +43,13 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#060612]">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(124,58,237,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,0.03)_1px,transparent_1px)] bg-[size:52px_52px]" />
 
       <motion.div className="relative w-full max-w-sm px-8"
         initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
 
         <div className="flex flex-col items-center mb-10">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 shadow-lg shadow-violet-500/30"
-            style={{ background: 'linear-gradient(135deg, #7c3aed, #4c1d95)' }}>
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 shadow-lg"
+            style={{ background: '#101828' }}>
             <Shield className="h-7 w-7 text-white" />
           </div>
           <h1 className="text-2xl font-extrabold text-white">Admin Console</h1>
@@ -81,7 +80,7 @@ export default function AdminLoginPage() {
           <motion.button type="submit" disabled={loading}
             whileHover={{ scale: loading ? 1 : 1.02 }} whileTap={{ scale: loading ? 1 : 0.98 }}
             className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white disabled:opacity-60 transition-all mt-2"
-            style={{ background: 'linear-gradient(135deg, #7c3aed, #4c1d95)' }}>
+            style={{ background: '#101828' }}>
             {loading ? "Signing in…" : <> Sign In <ArrowRight className="w-4 h-4" /></>}
           </motion.button>
         </form>

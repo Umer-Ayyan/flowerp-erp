@@ -33,7 +33,7 @@ const MODE_ICONS: Record<string, React.ElementType> = {
   air: Plane, sea: Ship, land: Truck, rail: Train,
 };
 const MODE_COLORS: Record<string, string> = {
-  air: "#3b82f6", sea: "#06b6d4", land: "#f97316", rail: "#8b5cf6",
+  air: "#3b82f6", sea: "#06b6d4", land: "#FF5A00", rail: "#1D2939",
 };
 
 const TRACK_STATUSES = ["booked", "in_transit", "at_customs", "delivered"];
@@ -106,7 +106,7 @@ export default function TrackingPage() {
         <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={handleSearch}
           className="px-5 py-3 rounded-xl text-sm font-semibold text-white"
-          style={{ background: "linear-gradient(135deg, #3b82f6, #1d4ed8)" }}>
+          style={{ background: "#101828" }}>
           Track
         </motion.button>
       </div>
@@ -182,7 +182,7 @@ export default function TrackingPage() {
 
 function StatusBadge({ status }: { status: string }) {
   const colors: Record<string, string> = {
-    draft: "#6b7280", booked: "#3b82f6", in_transit: "#f97316",
+    draft: "#6b7280", booked: "#3b82f6", in_transit: "#FF5A00",
     at_customs: "#eab308", delivered: "#10b981", cancelled: "#ef4444",
   };
   const c = colors[status] ?? "#6b7280";
@@ -225,7 +225,7 @@ function TrackingDetail({ shipment: s }: { shipment: Shipment }) {
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Journey Progress</p>
           <div className="relative">
             <div className="absolute top-4 left-4 right-4 h-0.5 bg-white/[0.06]" />
-            <div className="absolute top-4 left-4 h-0.5 bg-gradient-to-r from-blue-500 to-transparent transition-all duration-700"
+            <div className="bg-[#175CD3] absolute top-4 left-4 h-0.5 to-transparent transition-all duration-700"
               style={{ width: `${Math.max(0, (step - 1) / 3 * 100)}%` }} />
             <div className="flex justify-between relative">
               {TRACK_STATUSES.map((st, i) => {

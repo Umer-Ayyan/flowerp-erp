@@ -153,25 +153,22 @@ export default function BusinessAuditPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-violet-950 via-violet-900 to-indigo-950 relative overflow-hidden">
+    <main className="bg-[#101828] min-h-screen r relative overflow-hidden">
       {/* Decorative blobs */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
-        <div className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full bg-violet-600/20 blur-3xl" />
-        <div className="absolute top-1/2 -right-40 w-[500px] h-[500px] rounded-full bg-indigo-500/15 blur-3xl" />
-        <div className="absolute bottom-0 left-1/3 w-[400px] h-[400px] rounded-full bg-purple-700/10 blur-3xl" />
       </div>
 
       {/* Nav */}
       <nav className="relative z-10 px-6 py-5 flex items-center justify-between max-w-6xl mx-auto">
-        <Link href="/" className="flex items-center gap-2 text-white/80 hover:text-white transition-colors text-sm">
+        <Link href="/" className="flex items-center gap-2 text-[#101828]/80 hover:text-[#101828] transition-colors text-sm">
           <ChevronLeft className="w-4 h-4" />
           Back to FlowERP
         </Link>
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-400 to-purple-600 flex items-center justify-center shadow">
-            <Zap className="w-4 h-4 text-white" />
+          <div className="bg-[#101828] w-7 h-7 rounded-lg r flex items-center justify-center shadow">
+            <Zap className="w-4 h-4 text-[#101828]" />
           </div>
-          <span className="text-white font-semibold text-sm">FlowERP</span>
+          <span className="text-[#101828] font-semibold text-sm">FlowERP</span>
         </div>
       </nav>
 
@@ -191,8 +188,8 @@ export default function BusinessAuditPage() {
           </div>
 
           <div className="space-y-4">
-            <h1 className="text-4xl sm:text-5xl font-extrabold text-white leading-[1.1]">
-              Get Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-rose-400">FREE</span>{' '}
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-[#101828] leading-[1.1]">
+              Get Your <span className="text-[#FF5A00]">FREE</span>{' '}
               Business Operations Audit
             </h1>
             <p className="text-violet-200 text-lg leading-relaxed max-w-lg">
@@ -235,8 +232,8 @@ export default function BusinessAuditPage() {
         >
           <div className="bg-white rounded-3xl shadow-2xl shadow-black/40 overflow-hidden">
             {/* Card header */}
-            <div className="bg-gradient-to-r from-violet-600 to-indigo-600 px-8 py-6">
-              <h2 className="text-white font-bold text-xl">Request Your Free Audit</h2>
+            <div className="bg-[#101828] px-8 py-6">
+              <h2 className="text-[#101828] font-bold text-xl">Request Your Free Audit</h2>
               <p className="text-violet-200 text-sm mt-1">Takes less than 2 minutes. Our team responds within 24 hours.</p>
             </div>
 
@@ -318,7 +315,7 @@ export default function BusinessAuditPage() {
                           onClick={() => { setForm(f => ({ ...f, companySize: size })); setErrors(p => ({ ...p, companySize: undefined })); }}
                           className={`px-2 py-2 rounded-xl text-xs font-medium border transition-all text-center leading-tight ${
                             form.companySize === size
-                              ? 'bg-violet-600 border-violet-600 text-white shadow-sm shadow-violet-200'
+                              ? 'bg-violet-600 border-violet-600 text-white shadow-sm'
                               : 'bg-white border-gray-200 text-gray-600 hover:border-violet-400 hover:text-violet-700'
                           }`}
                         >
@@ -368,7 +365,7 @@ export default function BusinessAuditPage() {
                 type="submit"
                 loading={api === 'loading'}
                 size="lg"
-                className="w-full !bg-gradient-to-r !from-orange-500 !to-rose-500 hover:!from-orange-600 hover:!to-rose-600 !border-transparent !shadow-orange-200 !text-white !font-semibold"
+                className="bg-[#FF5A00] w-full ! ! ! hover:! hover:! !border-transparent ! !text-white !font-semibold"
                 icon={api === 'loading' ? undefined : <ArrowRight className="w-4 h-4" />}
               >
                 {api === 'loading' ? 'Submitting your request…' : 'Get My Free Audit'}

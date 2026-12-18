@@ -35,7 +35,7 @@ export function DataTable<T extends { id?: string }>({
   columns, data, isLoading, onRowClick, emptyMessage = 'No records found', emptyIcon,
 }: DataTableProps<T>) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-xl border border-gray-200 shadow-card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -51,7 +51,7 @@ export function DataTable<T extends { id?: string }>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-gray-100">
             {isLoading ? (
               Array.from({ length: 6 }).map((_, i) => (
                 <tr key={i}>
@@ -67,7 +67,7 @@ export function DataTable<T extends { id?: string }>({
                 <td colSpan={columns.length} className="px-4 py-16 text-center">
                   <div className="flex flex-col items-center gap-2">
                     {emptyIcon && <div className="text-gray-300 mb-1">{emptyIcon}</div>}
-                    <p className="text-sm font-medium text-gray-400">{emptyMessage}</p>
+                    <p className="text-sm font-medium text-gray-600">{emptyMessage}</p>
                     <p className="text-xs text-gray-300">No data to display</p>
                   </div>
                 </td>
@@ -80,7 +80,7 @@ export function DataTable<T extends { id?: string }>({
                   variants={rowVariants}
                   initial="hidden"
                   animate="visible"
-                  className={`hover:bg-blue-50/30 transition-colors ${onRowClick ? 'cursor-pointer' : ''}`}
+                  className={`hover:bg-gray-50 transition-colors ${onRowClick ? 'cursor-pointer' : ''}`}
                   onClick={() => onRowClick?.(row)}
                 >
                   {columns.map((col) => (

@@ -155,7 +155,7 @@ export default function PickingDetailPage() {
           <div className="h-full rounded-full transition-all duration-700"
             style={{
               width: `${pl.progress_percent}%`,
-              background: pl.progress_percent === 100 ? "#10b981" : "linear-gradient(90deg,#7c3aed,#6d28d9)"
+              background: pl.progress_percent === 100 ? "#10b981" : "#101828"
             }} />
         </div>
         <p className="text-xs text-gray-500 mt-1.5">{pl.progress_percent}% complete</p>
@@ -204,7 +204,7 @@ export default function PickingDetailPage() {
                 <div className="flex gap-2 mt-4">
                   <button onClick={() => handlePick(item)}
                     className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-white text-sm"
-                    style={{ background: "linear-gradient(135deg,#10b981,#059669)" }}>
+                    style={{ background: "#101828" }}>
                     <CheckCircle2 className="w-4 h-4" /> Picked
                   </button>
                   <button
@@ -286,7 +286,7 @@ export default function PickingDetailPage() {
         <div className="fixed bottom-0 left-0 right-0 p-4 bg-[#020817]/80 backdrop-blur-xl border-t border-white/[0.06]">
           <button onClick={handleComplete} disabled={completing}
             className="w-full max-w-lg mx-auto flex items-center justify-center gap-2 py-4 rounded-2xl text-white font-bold text-base disabled:opacity-70"
-            style={{ background: "linear-gradient(135deg,#10b981,#059669)", display: "flex" }}>
+            style={{ background: "#101828", display: "flex" }}>
             {completing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Trophy className="w-5 h-5" />}
             Complete Pick List
           </button>

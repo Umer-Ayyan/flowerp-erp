@@ -147,8 +147,8 @@ export default function AdminDashboard() {
             <AreaChart data={stats?.recent_signups || []}>
               <defs>
                 <linearGradient id="signupGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#7c3aed" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#101828" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#101828" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
@@ -156,9 +156,9 @@ export default function AdminDashboard() {
               <YAxis tick={{ fill: "#4b5563", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
               <Tooltip
                 contentStyle={{ background: "#111120", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, fontSize: 12 }}
-                labelStyle={{ color: "#9ca3af" }} itemStyle={{ color: "#a78bfa" }}
+                labelStyle={{ color: "#9ca3af" }} itemStyle={{ color: "#98A2B3" }}
               />
-              <Area type="monotone" dataKey="signups" stroke="#7c3aed" strokeWidth={2} fill="url(#signupGrad)" />
+              <Area type="monotone" dataKey="signups" stroke="#101828" strokeWidth={2} fill="url(#signupGrad)" />
             </AreaChart>
           </ResponsiveContainer>
         </div>

@@ -6,19 +6,18 @@ import { motion } from "framer-motion";
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-[#060612] text-white">
-      <div className="fixed inset-0 bg-[linear-gradient(rgba(124,58,237,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,0.03)_1px,transparent_1px)] bg-[size:52px_52px] pointer-events-none" />
+    <div className="min-h-screen bg-white text-[#101828]">
 
       {/* Nav */}
-      <div className="relative border-b border-white/5 px-8 h-14 flex items-center justify-between">
+      <div className="relative border-b border-gray-200 px-8 h-14 flex items-center justify-between">
         <Link href="/home" className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #f97316)" }}>
-            <Zap className="w-4 h-4 text-white" />
+            style={{ background: "#101828" }}>
+            <Zap className="w-4 h-4 text-[#101828]" />
           </div>
-          <span className="font-extrabold text-white">Flow<span className="text-violet-400">ERP</span></span>
+          <span className="font-extrabold text-[#101828]">Flow<span className="text-violet-400">ERP</span></span>
         </Link>
-        <Link href="/home" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-300 transition-colors">
+        <Link href="/home" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-600 transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back
         </Link>
       </div>
@@ -75,7 +74,7 @@ export default function TermsPage() {
               },
             ].map(({ title, body }) => (
               <div key={title}>
-                <h2 className="text-white font-bold text-lg mb-3">{title}</h2>
+                <h2 className="text-[#101828] font-bold text-lg mb-3">{title}</h2>
                 <p>{body}</p>
               </div>
             ))}
@@ -83,7 +82,7 @@ export default function TermsPage() {
         </motion.div>
       </div>
 
-      <div className="border-t border-white/5 py-6 text-center text-xs text-gray-700">
+      <div className="border-t border-gray-200 py-6 text-center text-xs text-gray-700">
         © 2026 CodeLabs. All rights reserved.
       </div>
     </div>

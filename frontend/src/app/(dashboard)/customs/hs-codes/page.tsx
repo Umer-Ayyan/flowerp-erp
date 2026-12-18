@@ -55,7 +55,7 @@ export default function HSCodesPage() {
         <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={() => setShowNew(true)}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-          style={{ background: "linear-gradient(135deg, #3b82f6, #1d4ed8)" }}>
+          style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> Add Custom Code
         </motion.button>
       </div>
@@ -170,7 +170,7 @@ function AddHSCodeModal({ onClose, onSaved }: { onClose: () => void; onSaved: ()
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-md rounded-2xl border border-white/[0.08] p-6"
-        style={{ background: "linear-gradient(180deg, #12122a 0%, #0d0d20 100%)" }}>
+        style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold text-white">Add Custom HS Code</h2>
           <button onClick={onClose} className="text-gray-600 hover:text-white text-xl leading-none">×</button>
@@ -203,7 +203,7 @@ function AddHSCodeModal({ onClose, onSaved }: { onClose: () => void; onSaved: ()
             <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm">Cancel</button>
             <button type="submit" disabled={loading}
               className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
-              style={{ background: "linear-gradient(135deg, #3b82f6, #1d4ed8)" }}>
+              style={{ background: "#101828" }}>
               {loading ? "Adding…" : "Add Code"}
             </button>
           </div>

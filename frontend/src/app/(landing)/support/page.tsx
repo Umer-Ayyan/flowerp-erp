@@ -33,19 +33,18 @@ const FAQS = [
 
 export default function SupportPage() {
   return (
-    <div className="min-h-screen bg-[#060612] text-white">
-      <div className="fixed inset-0 bg-[linear-gradient(rgba(124,58,237,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,0.03)_1px,transparent_1px)] bg-[size:52px_52px] pointer-events-none" />
+    <div className="min-h-screen bg-white text-[#101828]">
 
       {/* Nav */}
-      <div className="relative border-b border-white/5 px-8 h-14 flex items-center justify-between">
+      <div className="relative border-b border-gray-200 px-8 h-14 flex items-center justify-between">
         <Link href="/home" className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #f97316)" }}>
-            <Zap className="w-4 h-4 text-white" />
+            style={{ background: "#101828" }}>
+            <Zap className="w-4 h-4 text-[#101828]" />
           </div>
-          <span className="font-extrabold text-white">Flow<span className="text-violet-400">ERP</span></span>
+          <span className="font-extrabold text-[#101828]">Flow<span className="text-violet-400">ERP</span></span>
         </Link>
-        <Link href="/home" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-300 transition-colors">
+        <Link href="/home" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-600 transition-colors">
           <ArrowLeft className="w-4 h-4" /> Back
         </Link>
       </div>
@@ -90,12 +89,12 @@ export default function SupportPage() {
                 key={title}
                 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="rounded-2xl border border-white/8 bg-white/[0.03] p-6"
+                className="rounded-2xl border border-white/8 bg-white p-6"
               >
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center border mb-4 ${color}`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <p className="font-bold text-white mb-1">{title}</p>
+                <p className="font-bold text-[#101828] mb-1">{title}</p>
                 <p className="text-gray-500 text-sm mb-3">{desc}</p>
                 {href ? (
                   <a href={href} className="text-sm font-semibold text-violet-400 hover:text-violet-300 transition-colors">{action}</a>
@@ -114,9 +113,9 @@ export default function SupportPage() {
                 key={q}
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 + i * 0.05 }}
-                className="rounded-2xl border border-white/8 bg-white/[0.03] p-6"
+                className="rounded-2xl border border-white/8 bg-white p-6"
               >
-                <p className="font-semibold text-white mb-2">{q}</p>
+                <p className="font-semibold text-[#101828] mb-2">{q}</p>
                 <p className="text-gray-400 text-sm leading-relaxed">{a}</p>
               </motion.div>
             ))}
@@ -129,7 +128,7 @@ export default function SupportPage() {
             <p className="text-gray-400 text-sm mb-6">Our team is ready to assist you with any questions or issues.</p>
             <a
               href="mailto:hello@codelabs.space"
-              className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white font-semibold text-sm transition-all duration-200"
+              className="bg-[#101828] inline-flex items-center gap-2 px-8 py-3 rounded-xl text-white font-semibold text-sm transition-all duration-200"
             >
               <Mail className="w-4 h-4" /> Email Us
             </a>
@@ -137,7 +136,7 @@ export default function SupportPage() {
         </motion.div>
       </div>
 
-      <div className="border-t border-white/5 py-6 text-center text-xs text-gray-700">
+      <div className="border-t border-gray-200 py-6 text-center text-xs text-gray-700">
         © 2026 CodeLabs. All rights reserved.
       </div>
     </div>

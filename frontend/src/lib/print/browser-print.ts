@@ -133,7 +133,7 @@ export function printKOT(data: KOTData): void {
     ${data.items.map(i => `
       <div class="item">
         <div class="name">${i.qty}x &nbsp; ${i.item_name}${i.variant ? ` <span style="font-weight:normal;font-size:12px">(${i.variant})</span>` : ''}</div>
-        ${i.notes ? `<div class="meta">📝 ${i.notes}</div>` : ''}
+        ${i.notes ? `<div class="meta">${i.notes}</div>` : ''}
       </div>
     `).join('')}
 

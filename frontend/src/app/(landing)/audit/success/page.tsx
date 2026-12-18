@@ -34,7 +34,7 @@ const PARTICLES = Array.from({ length: 48 }, (_, i) => ({
   delay: Math.random() * 1.2,
   dur: 1.8 + Math.random() * 1.4,
   size: 6 + Math.random() * 8,
-  color: ['#7C3AED', '#F97316', '#06B6D4', '#10B981', '#F59E0B', '#EC4899', '#6366F1'][i % 7],
+  color: ['#101828', '#F97316', '#06B6D4', '#10B981', '#F59E0B', '#EC4899', '#FF5A00'][i % 7],
 }));
 
 export default function AuditSuccessPage() {
@@ -50,7 +50,7 @@ export default function AuditSuccessPage() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const COLORS = ['#7C3AED', '#F97316', '#06B6D4', '#10B981', '#F59E0B', '#EC4899'];
+    const COLORS = ['#101828', '#F97316', '#06B6D4', '#10B981', '#F59E0B', '#EC4899'];
     type Particle = { x: number; y: number; vx: number; vy: number; color: string; size: number; angle: number; spin: number };
     const particles: Particle[] = Array.from({ length: 120 }, () => ({
       x: canvas.width / 2,
@@ -94,15 +94,13 @@ export default function AuditSuccessPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-violet-950 via-violet-900 to-indigo-950 flex flex-col items-center justify-center px-4 relative overflow-hidden">
+    <main className="bg-[#101828] min-h-screen r flex flex-col items-center justify-center px-4 relative overflow-hidden">
 
       {/* Confetti canvas */}
       <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none z-20" />
 
       {/* Background blobs */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-violet-600/20 blur-3xl" />
-        <div className="absolute bottom-0 -right-40 w-[500px] h-[500px] rounded-full bg-indigo-500/15 blur-3xl" />
       </div>
 
       <div className="relative z-10 max-w-2xl w-full">
@@ -114,8 +112,8 @@ export default function AuditSuccessPage() {
           transition={{ type: 'spring', stiffness: 280, damping: 18, delay: 0.1 }}
           className="flex justify-center mb-8"
         >
-          <div className="w-24 h-24 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-2xl shadow-emerald-500/30">
-            <CheckCircle2 className="w-12 h-12 text-white" strokeWidth={1.8} />
+          <div className="bg-[#027A48] w-24 h-24 rounded-full r flex items-center justify-center shadow-2xl">
+            <CheckCircle2 className="w-12 h-12 text-[#101828]" strokeWidth={1.8} />
           </div>
         </motion.div>
 
@@ -127,8 +125,8 @@ export default function AuditSuccessPage() {
           className="bg-white rounded-3xl shadow-2xl shadow-black/40 overflow-hidden"
         >
           {/* Header */}
-          <div className="bg-gradient-to-r from-emerald-500 to-teal-500 px-8 py-6 text-center">
-            <h1 className="text-white font-extrabold text-2xl sm:text-3xl">Request Received!</h1>
+          <div className="bg-[#027A48] px-8 py-6 text-center">
+            <h1 className="text-[#101828] font-extrabold text-2xl sm:text-3xl">Request Received!</h1>
             <p className="text-emerald-100 text-sm mt-1.5">
               You're one step closer to a more efficient business
             </p>

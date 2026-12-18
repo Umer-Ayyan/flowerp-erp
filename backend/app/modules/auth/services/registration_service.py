@@ -379,7 +379,7 @@ async def verify_email_otp(db: AsyncSession, email: str, otp: str) -> dict:
     org = result2.scalar_one_or_none()
     if org:
         await send_email(
-            email, f"Welcome to FlowERP, {user.first_name}! 🎉", welcome_email_html(user.first_name, org.name)
+            email, f"Welcome to FlowERP, {user.first_name}!", welcome_email_html(user.first_name, org.name)
         )
 
     return {"success": True, "email": email, "message": "Email verified successfully."}

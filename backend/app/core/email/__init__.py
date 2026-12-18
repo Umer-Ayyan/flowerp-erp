@@ -202,7 +202,7 @@ def welcome_email_html(name: str, org_name: str, trial_days: int = 14) -> str:
   <div style="max-width:520px;margin:40px auto;background:#0d0d20;border:1px solid rgba(255,255,255,0.08);border-radius:16px;overflow:hidden;">
     <div style="background:linear-gradient(135deg,#7c3aed,#f97316);padding:28px;text-align:center;">
       <h1 style="margin:0;color:#fff;font-size:24px;font-weight:800;">Flow<span style="color:#fde68a;">ERP</span></h1>
-      <p style="color:rgba(255,255,255,0.8);margin:8px 0 0;font-size:14px;">Welcome aboard! 🎉</p>
+      <p style="color:rgba(255,255,255,0.8);margin:8px 0 0;font-size:14px;">Welcome aboard!</p>
     </div>
     <div style="padding:32px;">
       <p style="color:#e2e8f0;font-size:16px;margin:0 0 12px;">Hi {name},</p>

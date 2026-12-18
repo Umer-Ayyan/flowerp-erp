@@ -78,7 +78,7 @@ export default function PickingPage() {
         </div>
         <button onClick={() => setShowModal(true)}
           className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white"
-          style={{ background: "linear-gradient(135deg,#7c3aed,#6d28d9)" }}>
+          style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Pick List
         </button>
       </div>
@@ -146,7 +146,7 @@ export default function PickingPage() {
               </div>
               <div className="h-2 bg-white/[0.06] rounded-full overflow-hidden">
                 <div className="h-full rounded-full transition-all duration-500"
-                  style={{ width: `${pl.progress_percent}%`, background: pl.progress_percent === 100 ? "#10b981" : "linear-gradient(90deg,#7c3aed,#6d28d9)" }} />
+                  style={{ width: `${pl.progress_percent}%`, background: pl.progress_percent === 100 ? "#10b981" : "#101828" }} />
               </div>
               <p className="text-xs text-gray-600 mt-1">{pl.progress_percent}% done</p>
             </div>
@@ -209,7 +209,7 @@ export default function PickingPage() {
               <button onClick={() => create.mutate()}
                 disabled={create.isPending || !selectedOrder}
                 className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
-                style={{ background: "linear-gradient(135deg,#7c3aed,#6d28d9)" }}>
+                style={{ background: "#101828" }}>
                 {create.isPending ? "Creating…" : "Create Pick List"}
               </button>
             </div>

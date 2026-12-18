@@ -68,32 +68,18 @@ export default function IndustriesIndexPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <div className="relative min-h-screen bg-[#060612] text-white overflow-x-hidden">
-        {/* Atmosphere */}
-        <div aria-hidden className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-          <div className="absolute inset-0" style={{
-            background: `radial-gradient(ellipse 80% 50% at 15% 8%, rgba(124,58,237,.10) 0%, transparent 55%),
-                         radial-gradient(ellipse 70% 45% at 85% 20%, rgba(37,99,235,.06) 0%, transparent 52%)`
-          }} />
-          <div className="lp-orb" style={{
-            width: 760, height: 620, top: -200, left: -180,
-            background: "radial-gradient(ellipse, rgba(124,58,237,.9) 0%, transparent 66%)",
-            filter: "blur(100px)", animation: "lp-aurora-1 34s ease-in-out infinite", opacity: .14,
-          }} />
-        </div>
+      <div className="relative min-h-screen bg-white text-[#101828] overflow-x-hidden">
 
         <div className="relative z-10">
           {/* Nav */}
-          <nav className="fixed top-0 inset-x-0 z-50 border-b border-white/5 bg-[#060612]/85 backdrop-blur-xl">
+          <nav className="fixed top-0 inset-x-0 z-50 border-b border-gray-200 bg-white/85 backdrop-blur">
             <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
               <Link href="/" className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl flex items-center justify-center shadow-lg shadow-violet-500/30" style={{ background: "linear-gradient(135deg,#7c3aed,#f97316)" }}>
-                  <Zap className="w-3.5 h-3.5 text-white" />
-                </div>
-                <span className="font-bold text-white">Flow<span className="text-violet-400">ERP</span></span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo.png" alt="FlowERP" className="h-8 w-auto object-contain" />
               </Link>
               <div className="flex items-center gap-4">
-                <Link href="/#pricing" className="text-sm text-gray-400 hover:text-white transition-colors">Pricing</Link>
+                <Link href="/#pricing" className="text-sm text-gray-400 hover:text-[#101828] transition-colors">Pricing</Link>
                 <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors">Free Trial</Link>
               </div>
             </div>
@@ -105,7 +91,7 @@ export default function IndustriesIndexPage() {
               <Layers className="w-4 h-4" /> 18 Industry Presets
             </div>
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight mb-6 max-w-3xl mx-auto">
-              ERP Built for <span className="bg-gradient-to-r from-violet-400 to-purple-400 bg-clip-text text-transparent">Your Industry</span>
+              ERP Built for <span className="text-[#FF5A00]">Your Industry</span>
             </h1>
             <p className="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
               Pick your industry at signup and FlowERP auto-configures the right modules,
@@ -125,7 +111,7 @@ export default function IndustriesIndexPage() {
                       <span className="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5 text-violet-300" />
                       </span>
-                      <h2 className="font-bold text-white text-base group-hover:text-violet-300 transition-colors">{ind.name}</h2>
+                      <h2 className="font-bold text-[#101828] text-base group-hover:text-violet-300 transition-colors">{ind.name}</h2>
                     </div>
                     <p className="text-gray-400 text-sm leading-relaxed line-clamp-2">{ind.heroDesc}</p>
                     <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-violet-400 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -138,14 +124,14 @@ export default function IndustriesIndexPage() {
           </section>
 
           {/* CTA */}
-          <section className="py-20 px-6 border-t border-white/5">
+          <section className="py-20 px-6 border-t border-gray-200">
             <div className="max-w-2xl mx-auto text-center">
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">Don&apos;t see your industry?</h2>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#101828] mb-4">Don&apos;t see your industry?</h2>
               <p className="text-gray-400 mb-8">
                 FlowERP adapts to almost any business. Start a free trial and configure it your way — or talk to us.
               </p>
               <Link href="/register"
-                className="inline-flex items-center gap-2 px-10 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 font-bold text-base shadow-2xl shadow-violet-500/30 transition-all hover:scale-105">
+                className="bg-[#101828] inline-flex items-center gap-2 px-10 py-4 rounded-2xl font-bold text-base shadow-2xl transition-all hover:scale-105">
                 Start Free 14-Day Trial <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

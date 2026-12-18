@@ -75,7 +75,7 @@ export default function AssetReportsPage() {
       {/* KPI Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Total Assets", value: summary?.total_assets ?? 0, fmt: (v: number) => v.toString(), color: "#6366f1" },
+          { label: "Total Assets", value: summary?.total_assets ?? 0, fmt: (v: number) => v.toString(), color: "#FF5A00" },
           { label: "Purchase Value", value: summary?.total_purchase_value ?? 0, fmt, color: "#10b981" },
           { label: "Current Value", value: summary?.total_current_value ?? 0, fmt, color: "#3b82f6" },
           { label: "Total Depreciation", value: summary?.total_depreciation_percent ?? 0, fmt: (v: number) => `${v.toFixed(1)}%`, color: "#f59e0b" },
@@ -129,7 +129,7 @@ export default function AssetReportsPage() {
                     className="h-2.5 rounded-full"
                     style={{
                       width: `${(cat.count / maxCat) * 100}%`,
-                      background: "linear-gradient(90deg, #6366f1, #818cf8)",
+                      background: "#101828",
                     }}
                   />
                 </div>
@@ -150,7 +150,7 @@ export default function AssetReportsPage() {
                   className="w-full rounded-t transition-all group-hover:opacity-80"
                   style={{
                     height: `${Math.max((d.amount / maxDep) * 100, 4)}%`,
-                    background: "linear-gradient(180deg, #f59e0b, #b45309)",
+                    background: "#101828",
                   }}
                 />
               </div>
@@ -197,9 +197,9 @@ export default function AssetReportsPage() {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Upcoming Maintenance (30d)", value: summary?.upcoming_maintenance_30d ?? 0, color: "#a78bfa" },
+          { label: "Upcoming Maintenance (30d)", value: summary?.upcoming_maintenance_30d ?? 0, color: "#98A2B3" },
           { label: "Overdue Maintenance", value: summary?.overdue_maintenance ?? 0, color: "#ef4444" },
-          { label: "Warranty Expiring (30d)", value: summary?.warranty_expiring_30d ?? 0, color: "#f97316" },
+          { label: "Warranty Expiring (30d)", value: summary?.warranty_expiring_30d ?? 0, color: "#FF5A00" },
         ].map((s) => (
           <div key={s.label} className="rounded-2xl border p-4" style={{ background: `${s.color}08`, borderColor: `${s.color}25` }}>
             <p className="text-xs text-gray-500 uppercase tracking-wider">{s.label}</p>

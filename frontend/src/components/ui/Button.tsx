@@ -11,9 +11,9 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants = {
-  primary: 'bg-blue-600 hover:bg-blue-700 text-white border-transparent shadow-sm shadow-blue-200',
+  primary: 'bg-[#101828] hover:bg-[#1D2939] text-white border-transparent shadow-sm',
   secondary: 'bg-white hover:bg-gray-50 text-gray-700 border-gray-200 shadow-sm',
-  danger: 'bg-red-600 hover:bg-red-700 text-white border-transparent shadow-sm shadow-red-200',
+  danger: 'bg-[#B42318] hover:bg-[#912018] text-white border-transparent shadow-sm',
   ghost: 'bg-transparent hover:bg-gray-100 text-gray-600 border-transparent',
 };
 
@@ -41,7 +41,7 @@ export function Button({
       className={`
         relative inline-flex items-center justify-center font-medium rounded-lg border
         transition-all duration-200 select-none overflow-hidden
-        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+        focus:outline-none focus:ring-2 focus:ring-[#FF5A00] focus:ring-offset-2
         disabled:opacity-60 disabled:cursor-not-allowed
         active:scale-[0.97]
         ${variants[variant]}

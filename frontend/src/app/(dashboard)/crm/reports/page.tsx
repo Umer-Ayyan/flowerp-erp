@@ -112,7 +112,7 @@ export default function CRMReportsPage() {
                 value={`${(s.win_rate || 0).toFixed(1)}%`}
                 label="Win Rate"
                 sub={`Last ${days} days`}
-                color="bg-gradient-to-br from-violet-500 to-violet-600"
+                color="bg-[#101828] r"
               />
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.07 }}>
@@ -120,7 +120,7 @@ export default function CRMReportsPage() {
                 value={formatCurrency(s.won_value_month || 0)}
                 label="Won Value"
                 sub={`${s.won_count_month || 0} deals`}
-                color="bg-gradient-to-br from-emerald-500 to-emerald-600"
+                color="bg-[#027A48] r"
               />
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.14 }}>
@@ -128,7 +128,7 @@ export default function CRMReportsPage() {
                 value={formatCurrency(s.pipeline_value || 0)}
                 label="Pipeline Value"
                 sub="Active deals"
-                color="bg-gradient-to-br from-blue-500 to-blue-600"
+                color="bg-[#175CD3] r"
               />
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.21 }}>
@@ -136,7 +136,7 @@ export default function CRMReportsPage() {
                 value={formatCurrency(s.avg_deal_size || 0)}
                 label="Avg Deal Size"
                 sub="Per won lead"
-                color="bg-gradient-to-br from-amber-500 to-amber-600"
+                color="bg-[#FF5A00] r"
               />
             </motion.div>
           </div>

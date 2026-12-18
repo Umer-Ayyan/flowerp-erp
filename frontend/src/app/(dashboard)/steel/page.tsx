@@ -11,9 +11,9 @@ export default function SteelDashboard() {
 
   const s = stats || {};
   const cards = [
-    { label: "Stock Value", value: `PKR ${(s.stock_value||0).toLocaleString()}`, icon: Package, color: "#7c3aed" },
+    { label: "Stock Value", value: `PKR ${(s.stock_value||0).toLocaleString()}`, icon: Package, color: "#101828" },
     { label: "Today's Sales", value: `PKR ${(s.today_sales||0).toLocaleString()}`, icon: TrendingUp, color: "#10b981" },
-    { label: "Pending Orders", value: s.pending_orders||0, icon: ShoppingCart, color: "#f97316" },
+    { label: "Pending Orders", value: s.pending_orders||0, icon: ShoppingCart, color: "#FF5A00" },
     { label: "Low Stock Items", value: s.low_stock_count||0, icon: AlertTriangle, color: "#ef4444" },
   ];
 

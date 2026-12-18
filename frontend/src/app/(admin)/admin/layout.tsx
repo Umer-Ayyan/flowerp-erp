@@ -34,7 +34,7 @@ export default function AdminPanelLayout({ children }: { children: React.ReactNo
       {/* Logo */}
       <div className="h-16 flex items-center gap-3 px-5 border-b border-white/5">
         <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-          style={{ background: "linear-gradient(135deg, #7c3aed, #f97316)" }}>
+          style={{ background: "#101828" }}>
           <Zap className="w-4 h-4 text-white" />
         </div>
         <div>

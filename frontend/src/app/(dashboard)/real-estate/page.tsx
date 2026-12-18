@@ -10,10 +10,10 @@ export default function RealEstateDashboard() {
 
   const s = stats || {};
   const cards = [
-    { label: "Total Units", value: s.total_units || 0, icon: Building2, color: "#7c3aed" },
+    { label: "Total Units", value: s.total_units || 0, icon: Building2, color: "#101828" },
     { label: "Available", value: s.available_units || 0, icon: Home, color: "#10b981" },
     { label: "Booked / Sold", value: s.booked_units || 0, icon: CheckCircle, color: "#3b82f6" },
-    { label: "Monthly Collection", value: `PKR ${(s.monthly_collection || 0).toLocaleString()}`, icon: TrendingUp, color: "#f97316" },
+    { label: "Monthly Collection", value: `PKR ${(s.monthly_collection || 0).toLocaleString()}`, icon: TrendingUp, color: "#FF5A00" },
   ];
 
   return (

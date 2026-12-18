@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Plus, Pencil, Trash2, Leaf, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const COLORS = ['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899'];
+const COLORS = ['#ef4444','#FF5A00','#eab308','#22c55e','#06b6d4','#3b82f6','#1D2939','#ec4899'];
 
 const emptyCategory = { name: '', description: '', sort_order: '0', color: '#3b82f6' };
 const emptyItem = {

@@ -6,29 +6,28 @@
 
 @layer base {
   :root {
-    /* FlowERP Design System */
-    --primary: 262 84% 58%;          /* #7C3AED violet */
+    /* FlowERP corporate design tokens — navy #101828, orange #FF5A00 */
+    --primary: 220 43% 11%;          /* #101828 navy */
     --primary-foreground: 0 0% 100%;
-    --secondary: 263 57% 74%;        /* #A78BFA */
-    --cta: 25 95% 53%;               /* #F97316 orange */
-    --background: 270 100% 99%;      /* #FAF5FF */
-    --foreground: 222.2 84% 4.9%;
+    --secondary: 220 16% 96%;        /* #F2F4F7 */
+    --cta: 21 100% 50%;              /* #FF5A00 orange */
+    --background: 0 0% 100%;
+    --foreground: 220 43% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 220 43% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary-foreground: 210 40% 98%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 270 40% 97%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 263 57% 95%;
-    --accent-foreground: 262 84% 40%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 270 20% 91%;
-    --input: 270 20% 91%;
-    --ring: 262 84% 58%;
-    --radius: 0.75rem;
+    --popover-foreground: 220 43% 11%;
+    --secondary-foreground: 220 25% 26%;
+    --muted: 220 16% 96%;
+    --muted-foreground: 220 12% 42%; /* #667085 */
+    --accent: 24 100% 96%;           /* #FFF4ED */
+    --accent-foreground: 21 100% 38%;
+    --destructive: 4 74% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 16% 91%;           /* #EAECF0 */
+    --input: 220 16% 91%;
+    --ring: 21 100% 50%;
+    --radius: 0.5rem;
   }
 
   .dark {
@@ -38,7 +37,7 @@
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
+    --primary: 21 100% 50%;
     --primary-foreground: 222.2 47.4% 11.2%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
@@ -50,7 +49,7 @@
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --ring: 21 100% 50%;
   }
 }
 
@@ -69,8 +68,8 @@
   /* Scrollbar */
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #ddd6fe; border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: #a78bfa; }
+  ::-webkit-scrollbar-thumb { background: #D0D5DD; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #98A2B3; }
   .scrollbar-none { scrollbar-width: none; }
   .scrollbar-none::-webkit-scrollbar { display: none; }
 }
@@ -108,7 +107,7 @@
   100% { background-position:  600px 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background: #F2F4F7;
   background-size: 600px 100%;
   animation: shimmer 1.5s infinite linear;
   border-radius: 6px;
@@ -123,125 +122,20 @@
   animation: fade-up 0.3s ease-out forwards;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   LANDING PAGE — ENTERPRISE ATMOSPHERE SYSTEM  (lp- prefixed)
-   Scoped visual system for the marketing landing page only.
-   ═══════════════════════════════════════════════════════════════ */
-
-/* ── Aurora orbs (GPU transforms only) ── */
-@keyframes lp-aurora-1 {
-  0%,100% { transform: translate(0,0) scale(1);        opacity: .16; }
-  25%     { transform: translate(4%,-6%) scale(1.08);  opacity: .22; }
-  50%     { transform: translate(-3%,5%) scale(.95);   opacity: .13; }
-  75%     { transform: translate(2%,3%) scale(1.04);   opacity: .19; }
-}
-@keyframes lp-aurora-2 {
-  0%,100% { transform: translate(0,0) scale(1);        opacity: .12; }
-  33%     { transform: translate(-6%,6%) scale(1.10);  opacity: .18; }
-  66%     { transform: translate(5%,-4%) scale(.92);   opacity: .10; }
-}
-@keyframes lp-aurora-3 {
-  0%,100% { transform: translate(0,0) scale(1.05);     opacity: .10; }
-  40%     { transform: translate(3%,-5%) scale(.90);   opacity: .16; }
-  80%     { transform: translate(-2%,4%) scale(1.08);  opacity: .09; }
-}
-.lp-orb {
-  position: absolute;
-  border-radius: 50%;
-  will-change: transform, opacity;
-  pointer-events: none;
-}
-
-/* ── Grain texture ── */
-.lp-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  opacity: .028;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
-  mix-blend-mode: overlay;
-}
-
-/* ── Cursor glow ── */
-.lp-cursor-glow {
-  position: fixed;
-  pointer-events: none;
-  z-index: 30;
-  width: 520px;
-  height: 520px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(124,58,237,.06) 0%, transparent 68%);
-  transform: translate(-50%, -50%);
-  left: -400px; top: -400px;
-  will-change: left, top;
-  transition: left .13s ease, top .13s ease;
-}
-
-/* ── Glass surface depth (premium studio surface) ── */
+/* Landing page — flat corporate surfaces (no gradients, orbs or glow) */
 .lp-glass {
-  background: linear-gradient(180deg, rgba(255,255,255,.050) 0%, rgba(255,255,255,.018) 46%, rgba(255,255,255,.022) 100%);
-  border: 1px solid rgba(255,255,255,.075);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.07),
-    0 18px 40px rgba(0,0,0,.30),
-    0 4px 10px rgba(0,0,0,.18);
-  transition: border-color .3s ease, box-shadow .3s ease, transform .3s cubic-bezier(.16,1,.3,1), background .3s ease;
+  background: #FFFFFF;
+  border: 1px solid #EAECF0;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06);
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
 .lp-glass:hover {
-  background: linear-gradient(180deg, rgba(255,255,255,.070) 0%, rgba(255,255,255,.028) 46%, rgba(255,255,255,.032) 100%);
-  border-color: rgba(124,58,237,.30);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.10),
-    0 24px 52px rgba(0,0,0,.36),
-    0 0 34px rgba(124,58,237,.11);
+  border-color: #D0D5DD;
+  box-shadow: 0 4px 12px rgba(16,24,40,.08);
 }
-
-/* ── Light rays (Layer 5) ── */
-.lp-rays {
-  position: absolute;
-  top: -10%; left: 50%;
-  width: 140%; height: 70%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  background:
-    conic-gradient(from 180deg at 50% 0%,
-      transparent 0deg,
-      rgba(124,58,237,.05) 8deg,
-      transparent 18deg,
-      rgba(75,120,255,.04) 30deg,
-      transparent 44deg,
-      rgba(124,58,237,.045) 62deg,
-      transparent 80deg);
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,.9), transparent 78%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.9), transparent 78%);
-  opacity: .7;
-}
-
-/* ── Focus-visible rings (accessibility) ── */
 .lp-focus:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px #060612, 0 0 0 4px rgba(124,58,237,.75);
-  border-radius: 12px;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #FF5A00;
+  border-radius: 8px;
 }
-
-/* ── Premium button glow ── */
-.lp-btn-glow { position: relative; }
-.lp-btn-glow::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 0 0 rgba(124,58,237,0);
-  transition: box-shadow .3s ease;
-  pointer-events: none;
-}
-.lp-btn-glow:hover::after { box-shadow: 0 0 32px rgba(124,58,237,.45); }
-
-/* ── Reduced motion ── */
-@media (prefers-reduced-motion: reduce) {
-  .lp-orb { animation: none !important; }
-  .lp-cursor-glow { display: none !important; }
-  .lp-glass { transition: none !important; }
-}
+.lp-orb, .lp-rays, .lp-grain, .lp-cursor-glow { display: none !important; }

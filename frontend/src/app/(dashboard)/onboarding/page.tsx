@@ -112,7 +112,6 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-[#060612] flex items-center justify-center p-6">
       {/* Background glow */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-violet-600/10 rounded-full blur-3xl" />
       </div>
 
       <motion.div
@@ -123,7 +122,7 @@ export default function OnboardingPage() {
         {/* Logo */}
         <div className="flex items-center gap-3 mb-8">
           <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #f97316)" }}>
+            style={{ background: "#101828" }}>
             <Zap className="h-5 w-5 text-white" />
           </div>
           <span className="text-white font-extrabold text-xl">
@@ -167,7 +166,7 @@ export default function OnboardingPage() {
                 initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
                 className="space-y-6">
                 <div className="text-center py-4">
-                  <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-violet-600/30 to-purple-600/20 border border-violet-500/20 flex items-center justify-center mx-auto mb-5">
+                  <div className="bg-gray-50 w-20 h-20 rounded-3xl r border border-violet-500/20 flex items-center justify-center mx-auto mb-5">
                     <Sparkles className="w-10 h-10 text-violet-400" />
                   </div>
                   <h3 className="text-2xl font-extrabold text-white mb-3">
@@ -197,7 +196,7 @@ export default function OnboardingPage() {
 
                 <button onClick={() => setStep(2)}
                   className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
-                  style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                  style={{ background: "#101828" }}>
                   Let's Get Started <ArrowRight className="w-4 h-4" />
                 </button>
 
@@ -281,7 +280,7 @@ export default function OnboardingPage() {
                   </button>
                   <button onClick={saveCompanyProfile} disabled={loading}
                     className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white disabled:opacity-60"
-                    style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                    style={{ background: "#101828" }}>
                     {loading ? "Saving…" : <><Check className="w-4 h-4" /> Save & Continue</>}
                   </button>
                 </div>
@@ -351,7 +350,7 @@ export default function OnboardingPage() {
                   </button>
                   <button onClick={sendInvites} disabled={inviteSending}
                     className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white disabled:opacity-60"
-                    style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                    style={{ background: "#101828" }}>
                     {inviteSending ? "Sending…" : <><Mail className="w-4 h-4" /> Send Invites</>}
                   </button>
                 </div>
@@ -369,7 +368,7 @@ export default function OnboardingPage() {
 
                 <motion.div
                   initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
-                  className="w-24 h-24 rounded-full bg-gradient-to-br from-green-500/30 to-emerald-500/20 border border-green-500/30 flex items-center justify-center mx-auto">
+                  className="bg-gray-50 w-24 h-24 rounded-full r border border-green-500/30 flex items-center justify-center mx-auto">
                   <Check className="w-12 h-12 text-green-400" />
                 </motion.div>
 
@@ -385,7 +384,7 @@ export default function OnboardingPage() {
                   {[
                     { href: "/sales/orders/new", label: "Create First Sale", color: "#10b981" },
                     { href: "/inventory/products", label: "Add Products", color: "#3b82f6" },
-                    { href: "/crm/contacts", label: "Add Customers", color: "#f97316" },
+                    { href: "/crm/contacts", label: "Add Customers", color: "#FF5A00" },
                     { href: "/hr/employees", label: "Add Employees", color: "#a855f7" },
                   ].map(link => (
                     <a key={link.href} href={link.href}
@@ -398,7 +397,7 @@ export default function OnboardingPage() {
 
                 <button onClick={finish}
                   className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
-                  style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                  style={{ background: "#101828" }}>
                   <Rocket className="w-4 h-4" /> Go to Dashboard
                 </button>
               </motion.div>

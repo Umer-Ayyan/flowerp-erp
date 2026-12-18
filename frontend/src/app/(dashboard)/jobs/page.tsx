@@ -32,7 +32,7 @@ interface Job {
 const STATUS_CFG: Record<string, { label: string; color: string }> = {
   draft:       { label: "Draft",       color: "#6b7280" },
   confirmed:   { label: "Confirmed",   color: "#3b82f6" },
-  in_progress: { label: "In Progress", color: "#f97316" },
+  in_progress: { label: "In Progress", color: "#FF5A00" },
   at_customs:  { label: "At Customs",  color: "#eab308" },
   completed:   { label: "Completed",   color: "#10b981" },
   cancelled:   { label: "Cancelled",   color: "#ef4444" },
@@ -40,8 +40,8 @@ const STATUS_CFG: Record<string, { label: string; color: string }> = {
 const TYPE_CFG: Record<string, { label: string; color: string }> = {
   import:  { label: "Import",  color: "#3b82f6" },
   export:  { label: "Export",  color: "#10b981" },
-  transit: { label: "Transit", color: "#f97316" },
-  local:   { label: "Local",   color: "#8b5cf6" },
+  transit: { label: "Transit", color: "#FF5A00" },
+  local:   { label: "Local",   color: "#1D2939" },
 };
 
 export default function JobsPage() {
@@ -86,7 +86,7 @@ export default function JobsPage() {
         <Link href="/jobs/new">
           <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+            style={{ background: "#101828" }}>
             <Plus className="w-4 h-4" /> New Job
           </motion.button>
         </Link>
@@ -94,7 +94,7 @@ export default function JobsPage() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-violet-500/20 p-4" style={{ background: "#7c3aed10" }}>
+        <div className="rounded-2xl border border-violet-500/20 p-4" style={{ background: "#10182810" }}>
           <p className="text-xs text-gray-500 uppercase tracking-wider">Total Jobs</p>
           <p className="text-3xl font-bold text-violet-400 mt-1">{total}</p>
         </div>

@@ -135,7 +135,7 @@ export default function DepreciationPage() {
             onClick={handleRun}
             disabled={running}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60 transition-opacity"
-            style={{ background: "linear-gradient(135deg, #f59e0b, #d97706)" }}
+            style={{ background: "#101828" }}
           >
             {running ? (
               <><RefreshCw className="w-4 h-4 animate-spin" /> Running…</>

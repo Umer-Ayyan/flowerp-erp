@@ -114,14 +114,14 @@ export default function RateCardsPage() {
         </div>
         <motion.button onClick={() => setShowNew(true)} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-          style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+          style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Rate Card
         </motion.button>
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-3 gap-4">
-        <KPI label="Total Cards" value={total} color="#7c3aed" />
+        <KPI label="Total Cards" value={total} color="#101828" />
         <KPI label="Active" value={active} color="#10b981" />
         <KPI label="Inactive" value={total - active} color="#6b7280" />
       </div>
@@ -155,7 +155,7 @@ export default function RateCardsPage() {
           {cards.map(card => (
             <motion.div key={card.id} layout
               className={`rounded-2xl border p-5 space-y-3 ${card.is_active ? "border-violet-500/20" : "border-white/[0.07] opacity-60"}`}
-              style={{ background: card.is_active ? "rgba(124,58,237,0.05)" : "rgba(255,255,255,0.02)" }}>
+              style={{ background: card.is_active ? "rgba(16,24,40,0.05)" : "rgba(255,255,255,0.02)" }}>
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-sm font-bold text-white">{card.name}</p>
@@ -292,7 +292,7 @@ export default function RateCardsPage() {
               <div className="flex gap-3 pt-2">
                 <motion.button onClick={create} disabled={saving} whileHover={{ scale: 1.02 }}
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                  style={{ background: "#101828" }}>
                   {saving ? "Creating…" : "Create Rate Card"}
                 </motion.button>
                 <button onClick={() => setShowNew(false)}

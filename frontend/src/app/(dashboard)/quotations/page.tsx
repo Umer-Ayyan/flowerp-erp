@@ -38,7 +38,7 @@ const STATUS_CFG: Record<string, { label: string; color: string }> = {
   sent:     { label: "Sent",     color: "#3b82f6" },
   accepted: { label: "Accepted", color: "#10b981" },
   rejected: { label: "Rejected", color: "#ef4444" },
-  expired:  { label: "Expired",  color: "#f97316" },
+  expired:  { label: "Expired",  color: "#FF5A00" },
 };
 
 export default function QuotationsPage() {
@@ -121,7 +121,7 @@ export default function QuotationsPage() {
           </Link>
           <motion.button onClick={() => setShowNew(true)} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+            style={{ background: "#101828" }}>
             <Plus className="w-4 h-4" /> New Quote
           </motion.button>
         </div>
@@ -129,7 +129,7 @@ export default function QuotationsPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-3 gap-4">
-        <KPI label="Total Quotes" value={total} color="#7c3aed" />
+        <KPI label="Total Quotes" value={total} color="#101828" />
         <KPI label="Accepted" value={accepted} color="#10b981" />
         <div className="rounded-2xl border border-blue-500/20 p-4" style={{ background: "#3b82f610" }}>
           <p className="text-xs text-gray-500 uppercase tracking-wider">Pipeline Value</p>
@@ -315,7 +315,7 @@ export default function QuotationsPage() {
               <div className="flex gap-3 pt-2">
                 <motion.button onClick={create} disabled={saving} whileHover={{ scale: 1.02 }}
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
-                  style={{ background: "linear-gradient(135deg, #7c3aed, #6d28d9)" }}>
+                  style={{ background: "#101828" }}>
                   {saving ? "Creating…" : "Create Quotation"}
                 </motion.button>
                 <button onClick={() => setShowNew(false)}

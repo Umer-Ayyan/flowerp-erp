@@ -83,7 +83,7 @@ export default function CRMDashboardPage() {
       value: `${(s.win_rate || 0).toFixed(1)}%`,
       icon: <Target className="h-5 w-5 text-white" />,
       color: 'bg-violet-500',
-      glow: '#8b5cf6',
+      glow: '#1D2939',
       sub: 'Last 30 days',
       href: '/crm/reports',
     },
@@ -326,7 +326,7 @@ export default function CRMDashboardPage() {
           </div>
 
           {/* Today's Activity count */}
-          <div className="bg-gradient-to-br from-violet-500 to-violet-600 rounded-2xl p-5 text-white">
+          <div className="bg-[#101828] r rounded-2xl p-5 text-white">
             <p className="text-xs font-medium text-violet-200 uppercase tracking-wide mb-1">Today</p>
             <p className="text-3xl font-bold">{activities?.items?.length || 0}</p>
             <p className="text-sm text-violet-200 mt-0.5">Activities pending</p>

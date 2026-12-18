@@ -114,7 +114,7 @@ export default function AssetRegisterPage() {
           <button
             onClick={() => { setEditing(null); setShowModal(true); }}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-            style={{ background: "linear-gradient(135deg, #6366f1, #4f46e5)" }}
+            style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> Add Asset
           </button>
@@ -423,7 +423,7 @@ function AssetModal({
               type="submit"
               disabled={loading}
               className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
-              style={{ background: "linear-gradient(135deg, #6366f1, #4f46e5)" }}
+              style={{ background: "#101828" }}
             >
               {loading ? "Saving…" : initial ? "Update Asset" : "Create Asset"}
             </button>

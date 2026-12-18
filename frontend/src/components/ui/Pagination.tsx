@@ -38,7 +38,7 @@ export function Pagination({ page, totalPages, onPageChange, total, pageSize = 2
         {pages.map(p => (
           <button key={p} onClick={() => onPageChange(p)}
             className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-colors ${
-              p === page ? 'bg-violet-600 text-white' : 'text-gray-500 hover:bg-violet-50 hover:text-violet-600'
+              p === page ? 'bg-[#101828] text-white' : 'text-gray-600 hover:bg-gray-100 hover:text-[#101828]'
             }`}>
             {p}
           </button>

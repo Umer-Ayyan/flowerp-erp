@@ -74,29 +74,6 @@ export const INDUSTRY_LABELS: Record<Industry, string> = {
   general:            "General / Other",
 };
 
-export const INDUSTRY_ICONS: Record<Industry, string> = {
-  freight_forwarding: "🚢",
-  ecommerce:          "🛒",
-  manufacturing:      "🏭",
-  textile:            "🧵",
-  pharmaceutical:     "💊",
-  food_beverage:      "🍔",
-  steel:              "⚙️",
-  trading:            "📦",
-  real_estate:        "🏗️",
-  services_industry:  "💼",
-  automotive:         "🚗",
-  chemical:           "🧪",
-  retail:             "🏪",
-  restaurant:         "🍽️",
-  rice:               "🌾",
-  paint:              "🎨",
-  indenting:          "📋",
-  hospital:           "🏥",
-  school:             "🎓",
-  general:            "🏢",
-};
-
 export const INDUSTRY_DESCRIPTIONS: Record<Industry, string> = {
   freight_forwarding: "Air, sea & land freight, customs clearance, fleet management",
   ecommerce:          "Products, orders, inventory, returns & delivery tracking",

@@ -25,13 +25,13 @@ const TYPE_LABELS: Record<string, string> = {
   body: "Body", other: "Other",
 };
 const TYPE_COLORS: Record<string, string> = {
-  routine: "#6b7280", oil_change: "#f97316", tire: "#3b82f6",
+  routine: "#6b7280", oil_change: "#FF5A00", tire: "#3b82f6",
   brake: "#ef4444", engine: "#dc2626", electrical: "#eab308",
   body: "#a855f7", other: "#6b7280",
 };
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   scheduled:   { label: "Scheduled",   color: "#3b82f6", icon: Clock },
-  in_progress: { label: "In Progress", color: "#f97316", icon: AlertCircle },
+  in_progress: { label: "In Progress", color: "#FF5A00", icon: AlertCircle },
   completed:   { label: "Completed",   color: "#10b981", icon: CheckCircle2 },
   cancelled:   { label: "Cancelled",   color: "#6b7280", icon: AlertCircle },
 };
@@ -84,7 +84,7 @@ export default function MaintenancePage() {
           <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             onClick={() => setShowNew(true)}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-            style={{ background: "linear-gradient(135deg, #f59e0b, #d97706)" }}>
+            style={{ background: "#101828" }}>
             <Plus className="w-4 h-4" /> Schedule Maintenance
           </motion.button>
         </div>
@@ -94,7 +94,7 @@ export default function MaintenancePage() {
       <div className="grid grid-cols-3 gap-4">
         {[
           { label: "Scheduled", value: due, color: "#3b82f6" },
-          { label: "In Progress", value: inProgress, color: "#f97316" },
+          { label: "In Progress", value: inProgress, color: "#FF5A00" },
           { label: "Total Cost", value: `$${totalCost.toLocaleString()}`, color: "#10b981" },
         ].map(s => (
           <div key={s.label} className="rounded-2xl border border-white/[0.07] p-4" style={{ background: `${s.color}08`, borderColor: `${s.color}20` }}>
@@ -232,7 +232,7 @@ function MaintenanceModal({ initial, vehicles, onClose, onSaved }: {
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-lg rounded-2xl border border-white/[0.08] p-6"
-        style={{ background: "linear-gradient(180deg, #12122a 0%, #0d0d20 100%)" }}>
+        style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold text-white">{initial ? "Edit Maintenance" : "Schedule Maintenance"}</h2>
           <button onClick={onClose} className="text-gray-600 hover:text-white text-xl leading-none">×</button>
@@ -294,7 +294,7 @@ function MaintenanceModal({ initial, vehicles, onClose, onSaved }: {
             <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm">Cancel</button>
             <button type="submit" disabled={loading}
               className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
-              style={{ background: "linear-gradient(135deg, #f59e0b, #d97706)" }}>
+              style={{ background: "#101828" }}>
               {loading ? "Saving…" : initial ? "Update" : "Schedule"}
             </button>
           </div>

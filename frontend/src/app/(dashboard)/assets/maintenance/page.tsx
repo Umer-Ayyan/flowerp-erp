@@ -32,7 +32,7 @@ interface AssetBasic {
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   pending:     { label: "Pending",     color: "#3b82f6", icon: Clock },
-  in_progress: { label: "In Progress", color: "#f97316", icon: Clock },
+  in_progress: { label: "In Progress", color: "#FF5A00", icon: Clock },
   completed:   { label: "Completed",   color: "#10b981", icon: CheckCircle2 },
   overdue:     { label: "Overdue",     color: "#ef4444", icon: AlertTriangle },
   cancelled:   { label: "Cancelled",   color: "#6b7280", icon: XCircle },
@@ -120,7 +120,7 @@ export default function AssetMaintenancePage() {
           <button
             onClick={() => { setEditing(null); setShowCreate(true); }}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-            style={{ background: "linear-gradient(135deg, #f59e0b, #d97706)" }}
+            style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> Schedule Maintenance
           </button>
@@ -428,7 +428,7 @@ function MaintenanceModal({
               type="submit"
               disabled={loading}
               className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
-              style={{ background: "linear-gradient(135deg, #f59e0b, #d97706)" }}
+              style={{ background: "#101828" }}
             >
               {loading ? "Saving…" : isEdit ? "Update" : "Schedule"}
             </button>

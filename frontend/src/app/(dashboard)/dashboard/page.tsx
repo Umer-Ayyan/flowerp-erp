@@ -52,7 +52,7 @@ function SetupBanner() {
   return (
     <motion.div
       initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-      className="relative rounded-2xl border border-violet-500/20 bg-gradient-to-r from-violet-500/10 to-purple-500/5 p-5 mb-6"
+      className="bg-gray-50 relative rounded-2xl border border-violet-500/20 p-5 mb-6"
     >
       <button onClick={dismiss}
         className="absolute top-4 right-4 text-gray-600 hover:text-gray-400 transition-colors">
@@ -113,10 +113,10 @@ export default function DashboardPage() {
     <div className="space-y-6">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-semibold text-[#101828]">
           {greeting}, {user?.first_name} 
         </h1>
-        <p className="text-gray-400 text-sm mt-1">
+        <p className="text-gray-500 text-sm mt-1">
           {new Date().toLocaleDateString('en-PK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </p>
       </motion.div>
@@ -140,8 +140,7 @@ export default function DashboardPage() {
             decimals={0}
             sub={`${s.today_orders || 0} orders today`}
             icon={<TrendingUp className="h-5 w-5 text-white" />}
-            color="bg-blue-500"
-            glowColor="#3b82f6"
+            color="bg-[#101828]"
             href="/sales/orders"
             trend={s.sales_growth}
           />
@@ -154,8 +153,7 @@ export default function DashboardPage() {
             decimals={0}
             sub="This month"
             icon={<DollarSign className="h-5 w-5 text-white" />}
-            color="bg-emerald-500"
-            glowColor="#10b981"
+            color="bg-[#027A48]"
             href="/reports"
             trend={s.revenue_growth}
           />
@@ -166,8 +164,7 @@ export default function DashboardPage() {
             value={s.total_customers || 0}
             sub={`${s.new_customers_month || 0} new this month`}
             icon={<Users className="h-5 w-5 text-white" />}
-            color="bg-violet-500"
-            glowColor="#8b5cf6"
+            color="bg-[#344054]"
             href="/sales/customers"
           />
         </motion.div>
@@ -178,7 +175,6 @@ export default function DashboardPage() {
             sub={`${s.low_stock_count || 0} low stock`}
             icon={<Package className="h-5 w-5 text-white" />}
             color="bg-orange-500"
-            glowColor="#f97316"
             href="/inventory/products"
           />
         </motion.div>
@@ -197,8 +193,7 @@ export default function DashboardPage() {
             value={s.pending_orders || 0}
             sub="Awaiting processing"
             icon={<ShoppingCart className="h-5 w-5 text-white" />}
-            color="bg-amber-500"
-            glowColor="#f59e0b"
+            color="bg-[#B54708]"
             href="/sales/orders"
           />
         </motion.div>
@@ -209,7 +204,6 @@ export default function DashboardPage() {
             sub="Purchase orders"
             icon={<Truck className="h-5 w-5 text-white" />}
             color="bg-indigo-500"
-            glowColor="#6366f1"
             href="/purchasing/purchase-orders"
           />
         </motion.div>
@@ -222,7 +216,6 @@ export default function DashboardPage() {
             sub="Receivables"
             icon={<AlertTriangle className="h-5 w-5 text-white" />}
             color="bg-red-500"
-            glowColor="#ef4444"
             href="/finance/payments"
           />
         </motion.div>
@@ -233,7 +226,6 @@ export default function DashboardPage() {
             sub="Active staff"
             icon={<Users className="h-5 w-5 text-white" />}
             color="bg-teal-500"
-            glowColor="#14b8a6"
             href="/hr/employees"
           />
         </motion.div>
@@ -247,7 +239,7 @@ export default function DashboardPage() {
         className="grid grid-cols-1 md:grid-cols-2 gap-6"
       >
         {/* Recent Orders */}
-        <motion.div variants={item} className="bg-white rounded-2xl border border-gray-100 p-5">
+        <motion.div variants={item} className="bg-white rounded-xl border border-gray-200 shadow-card p-5">
           <div className="flex justify-between items-center mb-4">
             <h2 className="font-semibold text-gray-900">Recent Orders</h2>
             <Link href="/sales/orders" className="text-xs text-violet-600 hover:text-blue-700 font-medium">View all →</Link>
@@ -293,7 +285,7 @@ export default function DashboardPage() {
         </motion.div>
 
         {/* Low Stock */}
-        <motion.div variants={item} className="bg-white rounded-2xl border border-gray-100 p-5">
+        <motion.div variants={item} className="bg-white rounded-xl border border-gray-200 shadow-card p-5">
           <div className="flex justify-between items-center mb-4">
             <h2 className="font-semibold text-gray-900">Low Stock Alert</h2>
             <Link href="/inventory/stock" className="text-xs text-violet-600 hover:text-blue-700 font-medium">View all →</Link>

@@ -28,7 +28,7 @@ interface BIData {
   open_receivables: { count: number; value: number };
 }
 
-const COLORS = ["#6366f1", "#10b981", "#f59e0b", "#ef4444", "#3b82f6", "#8b5cf6", "#ec4899", "#14b8a6"];
+const COLORS = ["#FF5A00", "#10b981", "#f59e0b", "#ef4444", "#3b82f6", "#1D2939", "#ec4899", "#14b8a6"];
 
 function fmt(n: number, short = false): string {
   if (short) {
@@ -158,8 +158,8 @@ export default function BIDashboard() {
           <AreaChart data={data.monthly_trend} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#6366f1" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                <stop offset="5%" stopColor="#FF5A00" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#FF5A00" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="profGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#10b981" stopOpacity={0.15} />
@@ -176,7 +176,7 @@ export default function BIDashboard() {
               tickFormatter={v => fmt(v, true)} />
             <Tooltip {...TooltipStyle} formatter={(v: any, name: string) => [`PKR ${fmt(v)}`, name]} />
             <Legend wrapperStyle={{ color: "#64748b", fontSize: 12 }} />
-            <Area type="monotone" dataKey="revenue" stroke="#6366f1" strokeWidth={2} fill="url(#revGrad)" name="Revenue" />
+            <Area type="monotone" dataKey="revenue" stroke="#FF5A00" strokeWidth={2} fill="url(#revGrad)" name="Revenue" />
             <Area type="monotone" dataKey="expenses" stroke="#ef4444" strokeWidth={2} fill="url(#expGrad)" name="Expenses" />
             <Area type="monotone" dataKey="profit" stroke="#10b981" strokeWidth={2} fill="url(#profGrad)" name="Profit" />
           </AreaChart>
@@ -197,7 +197,7 @@ export default function BIDashboard() {
                 tickFormatter={v => fmt(v, true)} />
               <Tooltip {...TooltipStyle} formatter={(v: any, name: string) => [`PKR ${fmt(v)}`, name]} />
               <Legend wrapperStyle={{ color: "#64748b", fontSize: 12 }} />
-              <Bar dataKey="income" fill="#6366f1" radius={[4, 4, 0, 0]} name="Income" />
+              <Bar dataKey="income" fill="#FF5A00" radius={[4, 4, 0, 0]} name="Income" />
               <Bar dataKey="expenses" fill="#ef4444" radius={[4, 4, 0, 0]} name="Expenses" />
             </BarChart>
           </ResponsiveContainer>

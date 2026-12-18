@@ -29,7 +29,7 @@ const AVAILABLE_FIELDS = [
 ];
 
 const FIELD_COLORS: Record<string, string> = {
-  voucher_no: "#a78bfa", student_name: "#34d399", father_name: "#34d399",
+  voucher_no: "#98A2B3", student_name: "#34d399", father_name: "#34d399",
   class_section: "#60a5fa", roll_no: "#60a5fa", month: "#f59e0b",
   due_date: "#f59e0b", total_amount: "#f87171", fine: "#f87171",
   copy_label: "#e879f9",
@@ -182,7 +182,7 @@ export default function VoucherTemplatePage() {
         </div>
         <button onClick={() => { setEditingId(null); setImageData(null); setMappings({}); setTplName("Main Fee Voucher"); setActiveTab("editor"); }}
           className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white"
-          style={{ background: "linear-gradient(135deg,#7c3aed,#6d28d9)" }}>
+          style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Template
         </button>
       </div>
@@ -438,7 +438,7 @@ export default function VoucherTemplatePage() {
             </button>
             <button onClick={handleSave} disabled={saving || !editingId}
               className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
-              style={{ background: "linear-gradient(135deg,#7c3aed,#6d28d9)" }}>
+              style={{ background: "#101828" }}>
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Template
             </button>

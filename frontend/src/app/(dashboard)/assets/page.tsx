@@ -72,7 +72,7 @@ export default function AssetsDashboard() {
       label: "Total Assets",
       value: summary?.total_assets ?? 0,
       icon: Package,
-      color: "#6366f1",
+      color: "#FF5A00",
       fmt: (v: number) => v.toString(),
     },
     {
@@ -100,7 +100,7 @@ export default function AssetsDashboard() {
       label: "Upcoming Maintenance",
       value: summary?.upcoming_maintenance_30d ?? 0,
       icon: Wrench,
-      color: "#a78bfa",
+      color: "#98A2B3",
       fmt: (v: number) => v.toString(),
     },
     {
@@ -114,7 +114,7 @@ export default function AssetsDashboard() {
       label: "Warranty Expiring",
       value: summary?.warranty_expiring_30d ?? 0,
       icon: ShieldAlert,
-      color: "#f97316",
+      color: "#FF5A00",
       fmt: (v: number) => v.toString(),
     },
     {
@@ -143,7 +143,7 @@ export default function AssetsDashboard() {
           <button
             onClick={() => router.push("/assets/register")}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
-            style={{ background: "linear-gradient(135deg, #6366f1, #4f46e5)" }}
+            style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> Add Asset
           </button>
@@ -202,7 +202,7 @@ export default function AssetsDashboard() {
                     className="h-2 rounded-full transition-all"
                     style={{
                       width: `${(cat.count / maxCat) * 100}%`,
-                      background: "linear-gradient(90deg, #6366f1, #818cf8)",
+                      background: "#101828",
                     }}
                   />
                 </div>
@@ -256,7 +256,7 @@ export default function AssetsDashboard() {
                     style={{
                       height: `${(d.amount / maxDep) * 100}%`,
                       minHeight: "4px",
-                      background: "linear-gradient(180deg, #f59e0b, #d97706)",
+                      background: "#101828",
                     }}
                   />
                 </div>
@@ -275,7 +275,7 @@ export default function AssetsDashboard() {
       {/* Quick Navigation */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: "Asset Register", href: "/assets/register", icon: Package, color: "#6366f1" },
+          { label: "Asset Register", href: "/assets/register", icon: Package, color: "#FF5A00" },
           { label: "Categories", href: "/assets/categories", icon: BarChart3, color: "#10b981" },
           { label: "Depreciation", href: "/assets/depreciation", icon: TrendingDown, color: "#f59e0b" },
           { label: "Maintenance", href: "/assets/maintenance", icon: Wrench, color: "#ef4444" },

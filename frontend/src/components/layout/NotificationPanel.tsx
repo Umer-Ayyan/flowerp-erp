@@ -41,7 +41,7 @@ export function NotificationPanel({ open, onClose, notifications, onMarkAllRead,
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100"
-              style={{ background: 'linear-gradient(135deg, #f5f3ff, #ede9fe)' }}>
+              style={{ background: '#101828' }}>
               <div className="flex items-center gap-2">
                 <Bell className="h-4 w-4 text-violet-600" />
                 <span className="font-bold text-gray-900 text-sm">Notifications</span>

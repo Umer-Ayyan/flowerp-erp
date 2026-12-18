@@ -80,23 +80,18 @@ export default function DemoPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#060612] flex items-center justify-center px-4">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(124,58,237,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(124,58,237,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
-      <motion.div
-        className="absolute w-[500px] h-[500px] bg-violet-600 rounded-full blur-3xl opacity-10 pointer-events-none"
-        animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 4, repeat: Infinity }}
-      />
+    <div className="min-h-screen bg-white flex items-center justify-center px-4">
 
       <div className="relative text-center max-w-md mx-auto">
         <motion.div
           initial={{ scale: 0 }} animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-          className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-violet-500/30"
+          className="bg-[#101828] w-16 h-16 rounded-2xl r flex items-center justify-center mx-auto mb-6 shadow-2xl"
         >
-          <Layers className="w-8 h-8 text-white" />
+          <Layers className="w-8 h-8 text-[#101828]" />
         </motion.div>
 
-        <h1 className="text-3xl font-extrabold text-white mb-2">
+        <h1 className="text-3xl font-extrabold text-[#101828] mb-2">
           Setting Up Your Demo
         </h1>
         <p className="text-gray-400 text-sm mb-10">
@@ -129,9 +124,9 @@ export default function DemoPage() {
                   ) : idx === step ? (
                     <Loader2 className="w-5 h-5 text-violet-400 shrink-0 animate-spin" />
                   ) : (
-                    <div className="w-5 h-5 rounded-full border border-white/15 shrink-0" />
+                    <div className="w-5 h-5 rounded-full border border-gray-300 shrink-0" />
                   )}
-                  <span className={`text-sm ${idx <= step ? 'text-gray-200' : 'text-gray-600'}`}>{s}</span>
+                  <span className={`text-sm ${idx <= step ? 'text-gray-700' : 'text-gray-600'}`}>{s}</span>
                 </motion.div>
               ))}
             </div>
@@ -145,9 +140,9 @@ export default function DemoPage() {
               </motion.p>
             )}
 
-            <div className="w-full bg-white/5 rounded-full h-1.5 overflow-hidden">
+            <div className="w-full bg-gray-50 rounded-full h-1.5 overflow-hidden">
               <motion.div
-                className="h-full bg-gradient-to-r from-violet-600 to-purple-500 rounded-full"
+                className="bg-[#101828] h-full rounded-full"
                 animate={{ width: `${Math.min(100, (step / STEPS.length) * 100)}%` }}
                 transition={{ duration: 0.5 }}
               />

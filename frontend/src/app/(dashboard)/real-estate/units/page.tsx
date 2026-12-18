@@ -29,7 +29,7 @@ export default function UnitsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div><h1 className="text-2xl font-bold text-white">Units</h1><p className="text-gray-400 text-sm mt-1">{units.length} units</p></div>
-        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "linear-gradient(135deg,#7c3aed,#6d28d9)" }}><Plus className="w-4 h-4" /> Add Unit</button>
+        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> Add Unit</button>
       </div>
 
       <select value={propertyFilter} onChange={e=>setPropertyFilter(e.target.value)} className="bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none w-64">
@@ -71,7 +71,7 @@ export default function UnitsPage() {
             </div>
             <div className="flex gap-3 mt-5">
               <button onClick={() => setShowModal(false)} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 text-sm">Cancel</button>
-              <button onClick={() => create.mutate(form)} disabled={create.isPending||!form.unit_number||!form.property_id} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{background:"linear-gradient(135deg,#7c3aed,#6d28d9)"}}>{create.isPending?"Saving…":"Add Unit"}</button>
+              <button onClick={() => create.mutate(form)} disabled={create.isPending||!form.unit_number||!form.property_id} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{background: "#101828"}}>{create.isPending?"Saving…":"Add Unit"}</button>
             </div>
           </div>
         </div>

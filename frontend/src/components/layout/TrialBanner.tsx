@@ -28,11 +28,11 @@ export function TrialBanner() {
   // Demo sessions — small chip only
   if (status.is_demo) {
     return (
-      <div className="bg-blue-500/10 border-b border-blue-500/20 px-6 py-1.5 flex items-center justify-between text-xs">
-        <span className="text-blue-400 font-medium">
+      <div className="bg-[#FFF4ED] border-b border-orange-100 px-6 py-1.5 flex items-center justify-between text-xs">
+        <span className="text-[#B83E00] font-medium">
           Demo session — data resets when you leave
         </span>
-        <Link href="/" className="text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1">
+        <Link href="/" className="text-[#B83E00] hover:text-[#FF5A00] font-semibold flex items-center gap-1">
           Get full access <ArrowRight className="w-3 h-3" />
         </Link>
       </div>
@@ -69,12 +69,12 @@ export function TrialBanner() {
         className={`border-b px-6 py-2 flex items-center justify-between text-xs ${
           urgent
             ? "bg-orange-500/10 border-orange-500/20"
-            : "bg-violet-500/10 border-violet-500/15"
+            : "bg-gray-600/10 border-gray-600/15"
         }`}
       >
         <div className="flex items-center gap-2">
-          <Sparkles className={`w-3.5 h-3.5 ${urgent ? "text-orange-400" : "text-violet-400"}`} />
-          <span className={urgent ? "text-orange-300" : "text-violet-300"}>
+          <Sparkles className={`w-3.5 h-3.5 ${urgent ? "text-orange-400" : "text-gray-500"}`} />
+          <span className={urgent ? "text-orange-300" : "text-gray-400"}>
             <span className="font-bold">{days} day{days !== 1 ? "s" : ""}</span> left in your free trial
             {urgent && " — upgrade soon to avoid interruption"}
           </span>
@@ -84,7 +84,7 @@ export function TrialBanner() {
             className={`flex items-center gap-1 font-bold px-3 py-1 rounded-lg transition-colors ${
               urgent
                 ? "bg-orange-500 hover:bg-orange-600 text-white"
-                : "text-violet-400 hover:text-violet-300 border border-violet-500/30 hover:border-violet-400/50 px-3 py-1 rounded-lg"
+                : "text-gray-500 hover:text-gray-400 border border-gray-600/30 hover:border-gray-500/50 px-3 py-1 rounded-lg"
             }`}>
             Upgrade <ArrowRight className="w-3 h-3" />
           </Link>
