@@ -70,7 +70,52 @@ def _days_ago(n: int) -> date:
     return (datetime.now(timezone.utc) - timedelta(days=n)).date()
 
 
+import asyncio
+
+_pool: asyncio.Queue = asyncio.Queue()
+_pool_target = 5
+_refilling = False
+
+
+async def _refill_pool() -> None:
+    global _refilling
+    if _refilling:
+        return
+    _refilling = True
+    try:
+        from app.core.database.base import AsyncSessionLocal
+
+        while _pool.qsize() < _pool_target:
+            async with AsyncSessionLocal() as db:
+                session = await _create_demo_session_raw(db)
+            await _pool.put(session)
+    except Exception:
+        import logging
+
+        logging.exception("Failed to refill demo pool")
+    finally:
+        _refilling = False
+
+
+def warm_demo_pool() -> None:
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return
+    if _pool.qsize() < _pool_target and not _refilling:
+        asyncio.create_task(_refill_pool())
+
+
 async def create_demo_session(db: AsyncSession) -> dict:
+    if not _pool.empty():
+        session = _pool.get_nowait()
+        warm_demo_pool()
+        return session
+    warm_demo_pool()
+    return await _create_demo_session_raw(db)
+
+
+async def _create_demo_session_raw(db: AsyncSession) -> dict:
     slug = _rand_slug()
     rng = random.Random()  # unseeded — different each session
 

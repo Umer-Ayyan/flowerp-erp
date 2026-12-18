@@ -34,6 +34,12 @@ if settings.SENTRY_DSN:
 async def lifespan(app: FastAPI):
     await cache.connect()
     logging.info("✅ Redis connected — rate limiter active")
+    try:
+        from app.modules.auth.services.demo_service import warm_demo_pool
+
+        warm_demo_pool()
+    except Exception:
+        logging.exception("Failed to warm demo pool")
     # Ensure any new columns exist (safe ALTER IF NOT EXISTS)
     try:
         from app.core.database.base import engine

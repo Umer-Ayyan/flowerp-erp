@@ -13,10 +13,13 @@ from app.modules.sales.models.invoice import Invoice, InvoiceStatus
 from app.modules.inventory.models.stock import StockLevel
 from app.modules.inventory.models.product import Product
 from app.modules.hr.models.employee import Employee, EmployeeStatus
+from app.modules.sales.models.customer import Customer
+from app.modules.purchasing.models.purchase_order import PurchaseOrder, POStatus
 
 router = APIRouter()
 
 
+@router.get("")
 @router.get("/stats")
 async def get_dashboard_stats(
     current_user: User = Depends(require_permissions(Permission.VIEW_REPORTS)),
@@ -93,16 +96,47 @@ async def get_dashboard_stats(
         )
     )
 
+    total_customers = await db.execute(
+        select(func.count(Customer.id)).where(
+            Customer.organization_id == org_id,
+            Customer.is_deleted == False,
+        )
+    )
+    open_pos = await db.execute(
+        select(func.count(PurchaseOrder.id)).where(
+            PurchaseOrder.organization_id == org_id,
+            PurchaseOrder.is_deleted == False,
+            PurchaseOrder.status.in_([POStatus.APPROVED, POStatus.PARTIALLY_RECEIVED]),
+        )
+    )
+
+    monthly_revenue_value = float(revenue_month.scalar() or 0)
+    low_stock_count = low_stock.scalar() or 0
+    pending_orders = pending_deliveries.scalar() or 0
+    total_customers_count = total_customers.scalar() or 0
+    open_pos_count = open_pos.scalar() or 0
+    total_employees_count = total_employees.scalar() or 0
+
     return {
         "orders_today": ot_row[0] or 0,
         "revenue_today": float(ot_row[1] or 0),
-        "revenue_this_month": float(revenue_month.scalar() or 0),
+        "revenue_this_month": monthly_revenue_value,
         "total_products": total_products.scalar() or 0,
-        "low_stock_items": low_stock.scalar() or 0,
-        "pending_deliveries": pending_deliveries.scalar() or 0,
+        "low_stock_items": low_stock_count,
+        "pending_deliveries": pending_orders,
         "overdue_invoices_count": oi_row[0] or 0,
         "overdue_invoices_amount": float(oi_row[1] or 0),
-        "total_active_employees": total_employees.scalar() or 0,
+        "total_active_employees": total_employees_count,
+        "today_sales": float(ot_row[1] or 0),
+        "today_orders": ot_row[0] or 0,
+        "monthly_revenue": monthly_revenue_value,
+        "total_customers": total_customers_count,
+        "new_customers_month": 0,
+        "low_stock_count": low_stock_count,
+        "pending_orders": pending_orders,
+        "open_purchase_orders": open_pos_count,
+        "overdue_payments": float(oi_row[1] or 0),
+        "total_employees": total_employees_count,
     }
 
 
