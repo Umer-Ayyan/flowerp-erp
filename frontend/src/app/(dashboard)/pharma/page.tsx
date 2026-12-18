@@ -78,7 +78,7 @@ export default function PharmaDashboard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Pharmaceutical</h1>
+          <h1 className="text-2xl font-bold text-[#101828]">Pharmaceutical</h1>
           <p className="text-slate-400 text-sm mt-1">Batch tracking, expiry alerts, DRAP compliance, recalls &amp; cold chain</p>
         </div>
         <div className="flex gap-2">
@@ -94,7 +94,7 @@ export default function PharmaDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map((k) => (
           <Link key={k.label} href={k.href}>
-            <div className={`${k.bg} border border-white/10 rounded-xl p-5 hover:border-white/20 transition-colors cursor-pointer`}>
+            <div className={`${k.bg} border border-gray-200 rounded-xl p-5 hover:border-gray-200 transition-colors cursor-pointer`}>
               <div className="flex items-center gap-2 mb-3">
                 <k.icon className={k.color} size={18} />
                 <span className="text-slate-400 text-xs">{k.label}</span>
@@ -109,9 +109,9 @@ export default function PharmaDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Expiry Timeline */}
-        <div className="bg-slate-800/50 border border-white/10 rounded-xl p-5">
+        <div className="bg-white border border-gray-200 rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-white font-semibold flex items-center gap-2">
+            <h2 className="text-[#101828] font-semibold flex items-center gap-2">
               <Clock size={16} className="text-orange-400" /> Expiry Timeline (Next 90 Days)
             </h2>
             <Link href="/pharma/batches" className="text-violet-400 text-xs hover:text-violet-300">View all</Link>
@@ -131,10 +131,10 @@ export default function PharmaDashboard() {
           ) : (
             <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
               {(d?.expiring_items || []).map((item: any) => (
-                <div key={item.id} className="flex items-center gap-3 py-2 border-b border-white/5">
+                <div key={item.id} className="flex items-center gap-3 py-2 border-b border-gray-200">
                   <span className={`w-2 h-2 rounded-full flex-shrink-0 ${expiryDot(item.days_left)}`} />
                   <div className="flex-1 min-w-0">
-                    <div className="text-white text-sm font-medium truncate">{item.product_name}</div>
+                    <div className="text-[#101828] text-sm font-medium truncate">{item.product_name}</div>
                     <div className="text-slate-400 text-xs">{item.batch_number} · {item.category}</div>
                   </div>
                   <div className={`text-sm font-semibold flex-shrink-0 ${expiryColor(item.days_left)}`}>
@@ -147,9 +147,9 @@ export default function PharmaDashboard() {
         </div>
 
         {/* Recent QC Checks */}
-        <div className="bg-slate-800/50 border border-white/10 rounded-xl p-5">
+        <div className="bg-white border border-gray-200 rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-white font-semibold flex items-center gap-2">
+            <h2 className="text-[#101828] font-semibold flex items-center gap-2">
               <FlaskConical size={16} className="text-blue-400" /> Recent Quality Checks
             </h2>
             <Link href="/pharma/quality" className="text-violet-400 text-xs hover:text-violet-300">View all</Link>
@@ -171,8 +171,8 @@ export default function PharmaDashboard() {
                 </thead>
                 <tbody>
                   {(d?.recent_qc || []).map((q: any) => (
-                    <tr key={q.id} className="border-t border-white/5">
-                      <td className="py-2 text-white text-xs truncate max-w-[120px]">{q.product_name || '—'}</td>
+                    <tr key={q.id} className="border-t border-gray-200">
+                      <td className="py-2 text-[#101828] text-xs truncate max-w-[120px]">{q.product_name || '—'}</td>
                       <td className="py-2 text-slate-400 text-xs">{q.check_date}</td>
                       <td className="py-2 text-slate-400 text-xs truncate max-w-[80px]">{q.checked_by}</td>
                       <td className="py-2">
@@ -202,9 +202,9 @@ export default function PharmaDashboard() {
           { href: '/pharma/cold-chain', label: 'Cold Chain', icon: Thermometer, color: 'text-cyan-400' },
         ].map((link) => (
           <Link key={link.href} href={link.href}>
-            <div className="bg-slate-800/50 border border-white/10 rounded-xl p-4 hover:border-white/20 transition-colors cursor-pointer text-center">
+            <div className="bg-white border border-gray-200 rounded-xl p-4 hover:border-gray-200 transition-colors cursor-pointer text-center">
               <link.icon className={`${link.color} mx-auto mb-2`} size={20} />
-              <div className="text-white text-xs font-medium">{link.label}</div>
+              <div className="text-[#101828] text-xs font-medium">{link.label}</div>
             </div>
           </Link>
         ))}

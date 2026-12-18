@@ -53,18 +53,18 @@ export default function DriversPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <UserCheck className="w-6 h-6 text-cyan-400" /> Drivers
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">{total} drivers registered</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={fetch} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white transition-colors">
+          <button onClick={fetch} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] transition-colors">
             <RefreshCw className="w-4 h-4" />
           </button>
           <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             onClick={() => setShowNew(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
             style={{ background: "#101828" }}>
             <Plus className="w-4 h-4" /> Add Driver
           </motion.button>
@@ -87,16 +87,16 @@ export default function DriversPage() {
             const color = STATUS_COLORS[d.status] ?? "#6b7280";
             return (
               <motion.div key={d.id} whileHover={{ y: -2 }}
-                className="rounded-2xl border border-white/[0.07] p-4"
+                className="rounded-2xl border border-gray-200 p-4"
                 style={{ background: "rgba(255,255,255,0.02)" }}>
                 <div className="flex items-start gap-3">
-                  <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-sm font-bold text-white"
+                  <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-sm font-bold text-[#101828]"
                     style={{ background: `${color}30`, border: `2px solid ${color}40` }}>
                     {initials(d.name)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between">
-                      <p className="text-base font-bold text-white">{d.name}</p>
+                      <p className="text-base font-bold text-[#101828]">{d.name}</p>
                       <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize shrink-0"
                         style={{ color, background: `${color}20` }}>
                         {STATUS_LABELS[d.status] ?? d.status}
@@ -123,7 +123,7 @@ export default function DriversPage() {
                     {d.notes && <p className="text-xs text-gray-700 mt-1.5 line-clamp-1">{d.notes}</p>}
                   </div>
                 </div>
-                <div className="flex gap-2 mt-3 pt-3 border-t border-white/[0.06]">
+                <div className="flex gap-2 mt-3 pt-3 border-t border-gray-200">
                   <button onClick={() => setEditing(d)}
                     className="flex-1 text-xs text-blue-400 hover:text-blue-300 py-1.5 rounded-lg hover:bg-blue-500/10 transition-colors">
                     Edit
@@ -179,17 +179,17 @@ function DriverModal({ initial, onClose, onSaved }: { initial: Driver | null; on
     } finally { setLoading(false); }
   };
 
-  const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-500/60 transition-all";
+  const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyan-500/60 transition-all";
   const LBL = "block text-xs text-gray-500 uppercase tracking-wider mb-1.5";
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md rounded-2xl border border-white/[0.08] p-6"
+        className="w-full max-w-md rounded-2xl border border-gray-200 p-6"
         style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">{initial ? "Edit Driver" : "Add Driver"}</h2>
-          <button onClick={onClose} className="text-gray-600 hover:text-white text-xl leading-none">×</button>
+          <h2 className="text-lg font-bold text-[#101828]">{initial ? "Edit Driver" : "Add Driver"}</h2>
+          <button onClick={onClose} className="text-gray-600 hover:text-[#101828] text-xl leading-none">×</button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -204,7 +204,7 @@ function DriverModal({ initial, onClose, onSaved }: { initial: Driver | null; on
             <div>
               <label className={LBL}>Status</label>
               <select value={form.status} onChange={e => set("status", e.target.value)}
-                className="w-full bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+                className="w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
                 <option value="active">Active</option>
                 <option value="on_trip">On Trip</option>
                 <option value="off_duty">Off Duty</option>
@@ -227,9 +227,9 @@ function DriverModal({ initial, onClose, onSaved }: { initial: Driver | null; on
             <textarea value={form.notes} onChange={e => set("notes", e.target.value)} rows={2} className={`${INP} resize-none`} />
           </div>
           <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm">Cancel</button>
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm">Cancel</button>
             <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
               style={{ background: "#101828" }}>
               {loading ? "Saving…" : initial ? "Update" : "Add Driver"}
             </button>

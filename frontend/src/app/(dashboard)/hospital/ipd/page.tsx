@@ -98,10 +98,10 @@ export default function IPDPage() {
         }
       />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Admission #</th>
               <th className="px-4 py-3 text-left">Patient</th>
               <th className="px-4 py-3 text-left">Doctor</th>
@@ -117,13 +117,13 @@ export default function IPDPage() {
               <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No admissions yet</td></tr>
             ) : (
               admissions.map((a: any) => (
-                <tr key={a.id} className="border-b border-white/5 hover:bg-white/5">
-                  <td className="px-4 py-3 font-mono text-gray-300">{a.admission_number}</td>
-                  <td className="px-4 py-3 text-white">{a.patient_name}</td>
+                <tr key={a.id} className="border-b border-gray-200 hover:bg-gray-50">
+                  <td className="px-4 py-3 font-mono text-gray-700">{a.admission_number}</td>
+                  <td className="px-4 py-3 text-[#101828]">{a.patient_name}</td>
                   <td className="px-4 py-3 text-blue-300">{a.attending_doctor_name || a.doctor_id || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{a.ward || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{a.bed_number || '—'}</td>
-                  <td className="px-4 py-3 text-gray-300">PKR {a.daily_rate?.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-gray-700">PKR {a.daily_rate?.toLocaleString()}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                       a.status === 'admitted' ? 'bg-blue-500/20 text-blue-300' : 'bg-green-500/20 text-green-300'
@@ -154,7 +154,7 @@ export default function IPDPage() {
           <div>
             <label className="block text-sm text-gray-400 mb-1">Patient *</label>
             <select required value={form.patient_id} onChange={e => set('patient_id', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">Select patient...</option>
               {patients.map((p: any) => <option key={p.id} value={p.id}>{p.name} ({p.patient_number})</option>)}
             </select>
@@ -162,7 +162,7 @@ export default function IPDPage() {
           <div>
             <label className="block text-sm text-gray-400 mb-1">Attending Doctor</label>
             <select value={form.attending_doctor_id} onChange={e => set('attending_doctor_id', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">Select doctor...</option>
               {doctors.filter((d: any) => d.status === 'active').map((d: any) => <option key={d.id} value={d.id}>{d.name} — {d.specialization}</option>)}
             </select>
@@ -171,7 +171,7 @@ export default function IPDPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Ward</label>
               <select value={form.ward_id} onChange={e => onWardChange(e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="">Select ward...</option>
                 {wards.map((w: any) => <option key={w.id} value={w.id}>{w.name} ({w.available_beds} available)</option>)}
               </select>
@@ -179,7 +179,7 @@ export default function IPDPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Bed</label>
               <select value={form.bed_id} onChange={e => set('bed_id', e.target.value)} disabled={!form.ward_id}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50">
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500 disabled:opacity-50">
                 <option value="">Select bed...</option>
                 {beds.map((b: any) => <option key={b.id} value={b.id}>{b.bed_number}</option>)}
               </select>
@@ -187,13 +187,13 @@ export default function IPDPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Daily Rate (PKR)</label>
               <input type="number" value={form.daily_rate} onChange={e => set('daily_rate', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Diagnosis</label>
             <textarea value={form.diagnosis} onChange={e => set('diagnosis', e.target.value)} rows={2}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setShowModal(false)}>Cancel</Button>

@@ -28,8 +28,8 @@ type Tab = typeof TABS[number];
 
 function expiryBadge(days: number | null, status: string) {
   if (status === 'recalled') return <span className="px-2 py-0.5 rounded text-xs bg-rose-900/40 text-rose-300">Recalled</span>;
-  if (status === 'expired' || (days !== null && days < 0)) return <span className="px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-400">Expired</span>;
-  if (days === null) return <span className="px-2 py-0.5 rounded text-xs bg-gray-700 text-gray-400">—</span>;
+  if (status === 'expired' || (days !== null && days < 0)) return <span className="px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-400">Expired</span>;
+  if (days === null) return <span className="px-2 py-0.5 rounded text-xs bg-gray-100 text-gray-400">—</span>;
   if (days <= 30) return <span className="px-2 py-0.5 rounded text-xs bg-red-900/40 text-red-300 font-semibold">{days}d ⚠</span>;
   if (days <= 60) return <span className="px-2 py-0.5 rounded text-xs bg-orange-900/40 text-orange-300">{days}d</span>;
   if (days <= 90) return <span className="px-2 py-0.5 rounded text-xs bg-yellow-900/40 text-yellow-300">{days}d</span>;
@@ -40,11 +40,11 @@ function statusBadge(status: string) {
   const map: Record<string, string> = {
     active: 'bg-green-900/30 text-green-300',
     recalled: 'bg-rose-900/30 text-rose-300',
-    expired: 'bg-gray-700 text-gray-400',
-    depleted: 'bg-slate-700 text-slate-300',
+    expired: 'bg-gray-100 text-gray-400',
+    depleted: 'bg-gray-100 text-slate-300',
   };
   return (
-    <span className={`px-2 py-0.5 rounded text-xs capitalize ${map[status] || 'bg-slate-700 text-slate-300'}`}>
+    <span className={`px-2 py-0.5 rounded text-xs capitalize ${map[status] || 'bg-gray-100 text-slate-300'}`}>
       {status}
     </span>
   );
@@ -117,7 +117,7 @@ export default function BatchesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2">
             <Package size={22} className="text-violet-400" /> Batch / Lot Tracking
           </h1>
           <p className="text-slate-400 text-sm mt-1">FEFO-driven inventory with expiry management</p>
@@ -131,7 +131,7 @@ export default function BatchesPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-slate-800/50 border border-white/10 rounded-lg p-1 w-fit">
+      <div className="flex gap-1 bg-white border border-gray-200 rounded-lg p-1 w-fit">
         {TABS.map((t) => (
           <button
             key={t}
@@ -153,9 +153,9 @@ export default function BatchesPage() {
       )}
 
       {/* Table */}
-      <div className="bg-slate-800/50 border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900/50">
+          <thead className="bg-white">
             <tr className="text-slate-400 text-xs">
               <th className="text-left px-4 py-3">Batch #</th>
               <th className="text-left px-4 py-3">Product</th>
@@ -176,13 +176,13 @@ export default function BatchesPage() {
               <tr><td colSpan={10} className="text-center py-8 text-slate-500">No batches found</td></tr>
             ) : (
               filtered.map((b) => (
-                <tr key={b.id} className="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <tr key={b.id} className="border-t border-gray-200 hover:bg-gray-50 transition-colors">
                   <td className="px-4 py-3 text-violet-300 font-mono text-xs">{b.batch_number}</td>
-                  <td className="px-4 py-3 text-white font-medium">{b.product_name}</td>
+                  <td className="px-4 py-3 text-[#101828] font-medium">{b.product_name}</td>
                   <td className="px-4 py-3">
-                    <span className="px-2 py-0.5 rounded text-xs bg-slate-700 text-slate-300 capitalize">{b.category}</span>
+                    <span className="px-2 py-0.5 rounded text-xs bg-gray-100 text-slate-300 capitalize">{b.category}</span>
                   </td>
-                  <td className="px-4 py-3 text-right text-white">{b.remaining_quantity.toLocaleString()} <span className="text-slate-400 text-xs">{b.unit}</span></td>
+                  <td className="px-4 py-3 text-right text-[#101828]">{b.remaining_quantity.toLocaleString()} <span className="text-slate-400 text-xs">{b.unit}</span></td>
                   <td className="px-4 py-3 text-slate-400 text-xs">{b.manufacture_date}</td>
                   <td className="px-4 py-3 text-slate-300 text-xs">{b.expiry_date}</td>
                   <td className="px-4 py-3">{expiryBadge(b.days_left, b.status)}</td>
@@ -208,27 +208,27 @@ export default function BatchesPage() {
       {/* Add Batch Modal */}
       {showAdd && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-slate-900 border border-white/15 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-5 border-b border-white/10">
-              <h2 className="text-white font-semibold text-lg">Add New Batch / Lot</h2>
-              <button onClick={() => setShowAdd(false)} className="text-slate-400 hover:text-white"><X size={18} /></button>
+          <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-5 border-b border-gray-200">
+              <h2 className="text-[#101828] font-semibold text-lg">Add New Batch / Lot</h2>
+              <button onClick={() => setShowAdd(false)} className="text-slate-400 hover:text-[#101828]"><X size={18} /></button>
             </div>
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Batch Number *</label>
                   <input required value={form.batch_number} onChange={e => setForm(f => ({ ...f, batch_number: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Product Name *</label>
                   <input required value={form.product_name} onChange={e => setForm(f => ({ ...f, product_name: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Category</label>
                   <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500">
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500">
                     {['tablet', 'syrup', 'injection', 'capsule', 'cream', 'ointment', 'drops', 'inhaler', 'powder', 'other'].map(c => (
                       <option key={c} value={c}>{c}</option>
                     ))}
@@ -237,7 +237,7 @@ export default function BatchesPage() {
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Unit</label>
                   <select value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500">
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500">
                     {['strips', 'bottles', 'vials', 'tubes', 'sachets', 'ampoules', 'units'].map(u => (
                       <option key={u} value={u}>{u}</option>
                     ))}
@@ -246,38 +246,38 @@ export default function BatchesPage() {
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Quantity *</label>
                   <input required type="number" value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Manufacture Date *</label>
                   <input required type="date" value={form.manufacture_date} onChange={e => setForm(f => ({ ...f, manufacture_date: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Expiry Date *</label>
                   <input required type="date" value={form.expiry_date} onChange={e => setForm(f => ({ ...f, expiry_date: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Purchase Price</label>
                   <input type="number" value={form.purchase_price} onChange={e => setForm(f => ({ ...f, purchase_price: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Sale Price</label>
                   <input type="number" value={form.sale_price} onChange={e => setForm(f => ({ ...f, sale_price: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Location</label>
                   <input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
                     placeholder="e.g. Warehouse A, Shelf 3"
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Temperature Requirement</label>
                   <select value={form.temperature_requirement} onChange={e => setForm(f => ({ ...f, temperature_requirement: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500">
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500">
                     <option value="">None specified</option>
                     <option value="room_temp">Room Temperature (15-25°C)</option>
                     <option value="refrigerated">Refrigerated (2-8°C)</option>
@@ -286,7 +286,7 @@ export default function BatchesPage() {
                 </div>
               </div>
               <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2 text-slate-400 hover:text-white text-sm">Cancel</button>
+                <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2 text-slate-400 hover:text-[#101828] text-sm">Cancel</button>
                 <button type="submit" disabled={createMut.isPending}
                   className="px-5 py-2 bg-violet-600 hover:bg-violet-500 text-white text-sm rounded-lg transition-colors disabled:opacity-50">
                   {createMut.isPending ? 'Saving...' : 'Add Batch'}
@@ -300,12 +300,12 @@ export default function BatchesPage() {
       {/* Recall Modal */}
       {recallBatch && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-slate-900 border border-white/15 rounded-2xl w-full max-w-md">
-            <div className="flex items-center justify-between p-5 border-b border-white/10">
-              <h2 className="text-white font-semibold flex items-center gap-2">
+          <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-md">
+            <div className="flex items-center justify-between p-5 border-b border-gray-200">
+              <h2 className="text-[#101828] font-semibold flex items-center gap-2">
                 <AlertTriangle size={16} className="text-rose-400" /> Initiate Recall
               </h2>
-              <button onClick={() => setRecallBatch(null)} className="text-slate-400 hover:text-white"><X size={18} /></button>
+              <button onClick={() => setRecallBatch(null)} className="text-slate-400 hover:text-[#101828]"><X size={18} /></button>
             </div>
             <form onSubmit={handleRecall} className="p-5 space-y-4">
               <div className="bg-rose-900/20 border border-rose-500/20 rounded-lg p-3 text-sm">
@@ -315,22 +315,22 @@ export default function BatchesPage() {
               <div>
                 <label className="text-slate-400 text-xs mb-1 block">Recall Reason *</label>
                 <textarea required value={recallForm.reason} onChange={e => setRecallForm(f => ({ ...f, reason: e.target.value }))}
-                  rows={3} className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                  rows={3} className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
               </div>
               <div>
                 <label className="text-slate-400 text-xs mb-1 block">Quantity to Recall</label>
                 <input type="number" value={recallForm.quantity_recalled} onChange={e => setRecallForm(f => ({ ...f, quantity_recalled: e.target.value }))}
-                  className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                  className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
               </div>
               <div>
                 <label className="text-slate-400 text-xs mb-1 block">Notes</label>
                 <input value={recallForm.notes} onChange={e => setRecallForm(f => ({ ...f, notes: e.target.value }))}
-                  className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                  className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
               </div>
               <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setRecallBatch(null)} className="px-4 py-2 text-slate-400 hover:text-white text-sm">Cancel</button>
+                <button type="button" onClick={() => setRecallBatch(null)} className="px-4 py-2 text-slate-400 hover:text-[#101828] text-sm">Cancel</button>
                 <button type="submit" disabled={recallMut.isPending}
-                  className="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-white text-sm rounded-lg transition-colors disabled:opacity-50">
+                  className="px-5 py-2 bg-rose-600 hover:bg-rose-500 text-[#101828] text-sm rounded-lg transition-colors disabled:opacity-50">
                   {recallMut.isPending ? 'Processing...' : 'Confirm Recall'}
                 </button>
               </div>

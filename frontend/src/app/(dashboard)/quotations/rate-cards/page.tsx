@@ -107,13 +107,13 @@ export default function RateCardsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <ScrollText className="w-6 h-6 text-violet-400" /> Rate Cards
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Saved lane rates for quick quote generation</p>
         </div>
         <motion.button onClick={() => setShowNew(true)} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
           style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Rate Card
         </motion.button>
@@ -128,13 +128,13 @@ export default function RateCardsPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 flex-1 min-w-[200px]">
+        <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-gray-600 shrink-0" />
           <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search name, origin, destination…"
-            className="bg-transparent text-white placeholder-gray-600 text-sm focus:outline-none w-full" />
+            className="bg-transparent text-[#101828] placeholder-gray-400 text-sm focus:outline-none w-full" />
         </div>
-        <button onClick={load} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white">
+        <button onClick={load} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828]">
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
@@ -154,15 +154,15 @@ export default function RateCardsPage() {
         <div className="grid grid-cols-2 gap-4">
           {cards.map(card => (
             <motion.div key={card.id} layout
-              className={`rounded-2xl border p-5 space-y-3 ${card.is_active ? "border-violet-500/20" : "border-white/[0.07] opacity-60"}`}
+              className={`rounded-2xl border p-5 space-y-3 ${card.is_active ? "border-violet-500/20" : "border-gray-200 opacity-60"}`}
               style={{ background: card.is_active ? "rgba(16,24,40,0.05)" : "rgba(255,255,255,0.02)" }}>
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-sm font-bold text-white">{card.name}</p>
+                  <p className="text-sm font-bold text-[#101828]">{card.name}</p>
                   <p className="text-xs text-gray-500 mt-0.5 capitalize">{card.mode} · {card.carrier || "Any carrier"}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => toggleActive(card)} className="text-gray-500 hover:text-white">
+                  <button onClick={() => toggleActive(card)} className="text-gray-500 hover:text-[#101828]">
                     {card.is_active
                       ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                       : <XCircle className="w-4 h-4 text-gray-600" />
@@ -175,18 +175,18 @@ export default function RateCardsPage() {
               </div>
 
               <div className="flex items-center gap-2 text-xs">
-                <span className="px-2 py-0.5 rounded-lg bg-white/[0.04] text-gray-300">{card.origin || "Any"}</span>
+                <span className="px-2 py-0.5 rounded-lg bg-white text-gray-700">{card.origin || "Any"}</span>
                 <span className="text-gray-600">→</span>
-                <span className="px-2 py-0.5 rounded-lg bg-white/[0.04] text-gray-300">{card.destination || "Any"}</span>
+                <span className="px-2 py-0.5 rounded-lg bg-white text-gray-700">{card.destination || "Any"}</span>
                 {card.incoterms && <span className="px-2 py-0.5 rounded-lg bg-blue-500/10 text-blue-400">{card.incoterms}</span>}
               </div>
 
               {card.rate_lines && card.rate_lines.length > 0 && (
-                <div className="space-y-1 border-t border-white/[0.06] pt-2">
+                <div className="space-y-1 border-t border-gray-200 pt-2">
                   {card.rate_lines.slice(0, 3).map((l, i) => (
                     <div key={i} className="flex items-center justify-between text-xs">
                       <span className="text-gray-500">{l.description}</span>
-                      <span className="text-white font-semibold">{l.currency} {Number(l.rate).toLocaleString()}<span className="text-gray-600 font-normal"> / {l.unit}</span></span>
+                      <span className="text-[#101828] font-semibold">{l.currency} {Number(l.rate).toLocaleString()}<span className="text-gray-600 font-normal"> / {l.unit}</span></span>
                     </div>
                   ))}
                   {card.rate_lines.length > 3 && (
@@ -223,12 +223,12 @@ export default function RateCardsPage() {
           <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowNew(false)} />
-            <motion.div className="relative w-full max-w-2xl rounded-2xl border border-white/[0.1] p-6 space-y-5 overflow-y-auto max-h-[90vh]"
+            <motion.div className="relative w-full max-w-2xl rounded-2xl border border-gray-200 p-6 space-y-5 overflow-y-auto max-h-[90vh]"
               style={{ background: "#0f0f1a" }}
               initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}>
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-white">New Rate Card</h2>
-                <button onClick={() => setShowNew(false)} className="text-gray-500 hover:text-white"><X className="w-5 h-5" /></button>
+                <h2 className="text-lg font-bold text-[#101828]">New Rate Card</h2>
+                <button onClick={() => setShowNew(false)} className="text-gray-500 hover:text-[#101828]"><X className="w-5 h-5" /></button>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -291,12 +291,12 @@ export default function RateCardsPage() {
 
               <div className="flex gap-3 pt-2">
                 <motion.button onClick={create} disabled={saving} whileHover={{ scale: 1.02 }}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-50"
                   style={{ background: "#101828" }}>
                   {saving ? "Creating…" : "Create Rate Card"}
                 </motion.button>
                 <button onClick={() => setShowNew(false)}
-                  className="px-5 py-2.5 rounded-xl text-sm text-gray-400 border border-white/[0.08] hover:bg-white/5">
+                  className="px-5 py-2.5 rounded-xl text-sm text-gray-400 border border-gray-200 hover:bg-gray-50">
                   Cancel
                 </button>
               </div>
@@ -326,6 +326,6 @@ function MF({ label, value, onChange, placeholder, type = "text" }: { label: str
   );
 }
 
-const INP = "bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500/50";
-const SEL = "bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
-const PGBTN = "px-3 py-1.5 rounded-lg border border-white/[0.08] text-xs text-gray-400 disabled:opacity-40 hover:bg-white/5 transition-colors";
+const INP = "bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500/50";
+const SEL = "bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
+const PGBTN = "px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-400 disabled:opacity-40 hover:bg-gray-50 transition-colors";

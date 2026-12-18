@@ -28,27 +28,27 @@ export default function UnitsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div><h1 className="text-2xl font-bold text-white">Units</h1><p className="text-gray-400 text-sm mt-1">{units.length} units</p></div>
-        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> Add Unit</button>
+        <div><h1 className="text-2xl font-bold text-[#101828]">Units</h1><p className="text-gray-400 text-sm mt-1">{units.length} units</p></div>
+        <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> Add Unit</button>
       </div>
 
-      <select value={propertyFilter} onChange={e=>setPropertyFilter(e.target.value)} className="bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none w-64">
+      <select value={propertyFilter} onChange={e=>setPropertyFilter(e.target.value)} className="bg-white border border-gray-200 text-[#101828] rounded-xl px-4 py-2.5 text-sm focus:outline-none w-64">
         <option value="">All Properties</option>
         {properties.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
       </select>
 
-      <div className="bg-[#0f172a] rounded-2xl border border-white/[0.06] overflow-hidden">
+      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
         <table className="w-full">
-          <thead><tr className="border-b border-white/[0.06]">{["Unit #","Property","Type","Size (sqft)","Marla","Floor","Price","Status"].map(h=><th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase whitespace-nowrap">{h}</th>)}</tr></thead>
+          <thead><tr className="border-b border-gray-200">{["Unit #","Property","Type","Size (sqft)","Marla","Floor","Price","Status"].map(h=><th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase whitespace-nowrap">{h}</th>)}</tr></thead>
           <tbody>{units.map(u => (
-            <tr key={u.id} className="border-b border-white/[0.04] hover:bg-white/[0.02]">
+            <tr key={u.id} className="border-b border-gray-200 hover:bg-gray-50">
               <td className="px-4 py-3 text-sm font-bold text-violet-400">{u.unit_number}</td>
-              <td className="px-4 py-3 text-sm text-white">{propName(u.property_id)}</td>
-              <td className="px-4 py-3 text-sm text-gray-300">{u.unit_type}</td>
-              <td className="px-4 py-3 text-sm text-gray-300">{u.size_sqft||"—"}</td>
-              <td className="px-4 py-3 text-sm text-gray-300">{u.size_marla||"—"}</td>
-              <td className="px-4 py-3 text-sm text-gray-300">{u.floor!=null?u.floor:"—"}</td>
-              <td className="px-4 py-3 text-sm font-semibold text-white">PKR {u.total_price?.toLocaleString()}</td>
+              <td className="px-4 py-3 text-sm text-[#101828]">{propName(u.property_id)}</td>
+              <td className="px-4 py-3 text-sm text-gray-700">{u.unit_type}</td>
+              <td className="px-4 py-3 text-sm text-gray-700">{u.size_sqft||"—"}</td>
+              <td className="px-4 py-3 text-sm text-gray-700">{u.size_marla||"—"}</td>
+              <td className="px-4 py-3 text-sm text-gray-700">{u.floor!=null?u.floor:"—"}</td>
+              <td className="px-4 py-3 text-sm font-semibold text-[#101828]">PKR {u.total_price?.toLocaleString()}</td>
               <td className="px-4 py-3"><span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_COLOR[u.status]||""}`}>{u.status}</span></td>
             </tr>
           ))}</tbody>
@@ -58,20 +58,20 @@ export default function UnitsPage() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#0f172a] rounded-2xl border border-white/[0.08] w-full max-w-lg p-6">
-            <div className="flex items-center justify-between mb-5"><h2 className="text-lg font-bold text-white">Add Unit</h2><button onClick={() => setShowModal(false)}><X className="w-5 h-5 text-gray-400" /></button></div>
+          <div className="bg-white rounded-2xl border border-gray-200 w-full max-w-lg p-6">
+            <div className="flex items-center justify-between mb-5"><h2 className="text-lg font-bold text-[#101828]">Add Unit</h2><button onClick={() => setShowModal(false)}><X className="w-5 h-5 text-gray-400" /></button></div>
             <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2"><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Property</label><select value={form.property_id} onChange={e=>setForm(p=>({...p,property_id:e.target.value}))} className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none"><option value="">Select property</option>{properties.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-              <div><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Unit Number</label><input value={form.unit_number} onChange={e=>setForm(p=>({...p,unit_number:e.target.value}))} placeholder="A-101" className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60"/></div>
-              <div><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Type</label><select value={form.unit_type} onChange={e=>setForm(p=>({...p,unit_type:e.target.value}))} className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none">{TYPES.map(t=><option key={t}>{t}</option>)}</select></div>
+              <div className="col-span-2"><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Property</label><select value={form.property_id} onChange={e=>setForm(p=>({...p,property_id:e.target.value}))} className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none"><option value="">Select property</option>{properties.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+              <div><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Unit Number</label><input value={form.unit_number} onChange={e=>setForm(p=>({...p,unit_number:e.target.value}))} placeholder="A-101" className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60"/></div>
+              <div><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Type</label><select value={form.unit_type} onChange={e=>setForm(p=>({...p,unit_type:e.target.value}))} className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none">{TYPES.map(t=><option key={t}>{t}</option>)}</select></div>
               {[["size_sqft","Size (sqft)","number"],["size_marla","Size (Marla)","number"],["floor","Floor","number"],["total_price","Total Price (PKR)","number"]].map(([k,l,t])=>(
-                <div key={k}><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">{l}</label><input type={t} value={(form as any)[k]} onChange={e=>setForm(p=>({...p,[k]:parseFloat(e.target.value)||0}))} className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60"/></div>
+                <div key={k}><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">{l}</label><input type={t} value={(form as any)[k]} onChange={e=>setForm(p=>({...p,[k]:parseFloat(e.target.value)||0}))} className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60"/></div>
               ))}
-              <div className="col-span-2"><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Status</label><select value={form.status} onChange={e=>setForm(p=>({...p,status:e.target.value}))} className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none">{["available","booked","sold","rented"].map(s=><option key={s}>{s}</option>)}</select></div>
+              <div className="col-span-2"><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Status</label><select value={form.status} onChange={e=>setForm(p=>({...p,status:e.target.value}))} className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none">{["available","booked","sold","rented"].map(s=><option key={s}>{s}</option>)}</select></div>
             </div>
             <div className="flex gap-3 mt-5">
-              <button onClick={() => setShowModal(false)} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 text-sm">Cancel</button>
-              <button onClick={() => create.mutate(form)} disabled={create.isPending||!form.unit_number||!form.property_id} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{background: "#101828"}}>{create.isPending?"Saving…":"Add Unit"}</button>
+              <button onClick={() => setShowModal(false)} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 text-sm">Cancel</button>
+              <button onClick={() => create.mutate(form)} disabled={create.isPending||!form.unit_number||!form.property_id} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50" style={{background: "#101828"}}>{create.isPending?"Saving…":"Add Unit"}</button>
             </div>
           </div>
         </div>

@@ -8,7 +8,7 @@ import { TextPlugin } from 'gsap/TextPlugin';
 import Link from 'next/link';
 import {
   ArrowRight, BarChart3, Box, Users, ShoppingCart, Truck,
-  FileText, Layers, Zap, Shield, Globe, ChevronDown,
+  FileText, Layers, Zap, Shield, Globe, ChevronDown, Wallet,
   Check, Star, Menu, X, Play, TrendingUp, Package, CreditCard,
   ClipboardCheck,
   UtensilsCrossed, HeartPulse, Ship, Monitor, GraduationCap,
@@ -28,7 +28,7 @@ const NAV_LINKS = [
 
 const STATS = [
   { value: '18', label: 'Industry Presets', icon: Layers },
-  { value: 'PKR', label: 'Local Pricing', icon: Zap },
+  { value: 'PKR', label: 'Local Pricing', icon: Wallet },
   { value: 'Cloud', label: 'Multi-Tenant SaaS', icon: BarChart3 },
   { value: 'Role-Based', label: 'Access Control', icon: Globe },
 ];
@@ -308,7 +308,7 @@ export default function LandingPage() {
               onMouseLeave={() => setProductsOpen(false)}
             >
               <button
-                className="lp-focus flex items-center gap-1 text-sm text-gray-400 hover:text-[#101828] transition-colors duration-200 font-medium"
+                className="lp-focus flex items-center gap-1 text-sm text-gray-600 hover:text-[#101828] transition-colors duration-200 font-medium"
                 onClick={() => setProductsOpen(o => !o)}
                 aria-expanded={productsOpen}
               >
@@ -377,7 +377,7 @@ export default function LandingPage() {
 
             {NAV_LINKS.map(l => (
               <a key={l.label} href={l.href}
-                className="text-sm text-gray-400 hover:text-[#101828] transition-colors duration-200 font-medium">
+                className="text-sm text-gray-600 hover:text-[#101828] transition-colors duration-200 font-medium">
                 {l.label}
               </a>
             ))}
@@ -389,12 +389,12 @@ export default function LandingPage() {
               Sign In
             </Link>
             <Link href="/register"
-              className="bg-[#101828] lp-focus flex items-center gap-2 text-sm font-semibold px-5 py-2 rounded-xl shadow-lg transition-all duration-200 hover: ">
+              className="bg-[#101828] hover:bg-[#1d2939] lp-focus flex items-center gap-2 text-sm font-semibold text-white px-5 py-2 rounded-xl shadow-lg transition-all duration-200">
               <Play className="w-3.5 h-3.5" /> Try Demo
             </Link>
           </div>
 
-          <button className="md:hidden p-2 text-gray-400 hover:text-[#101828]" onClick={() => setMenuOpen(p => !p)}>
+          <button className="md:hidden p-2 text-gray-600 hover:text-[#101828]" onClick={() => setMenuOpen(p => !p)}>
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
@@ -408,7 +408,7 @@ export default function LandingPage() {
             >
               {NAV_LINKS.map(l => (
                 <a key={l.label} href={l.href} onClick={() => setMenuOpen(false)}
-                  className="block text-sm text-gray-400 hover:text-[#101828] py-1.5 font-medium">
+                  className="block text-sm text-gray-600 hover:text-[#101828] py-1.5 font-medium">
                   {l.label}
                 </a>
               ))}
@@ -419,7 +419,7 @@ export default function LandingPage() {
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1">
                   {MENU_INDUSTRIES.map(({ name, slug }) => (
                     <Link key={slug} href={`/industries/${slug}`} onClick={() => setMenuOpen(false)}
-                      className="block text-sm text-gray-400 hover:text-[#101828] py-1">
+                      className="block text-sm text-gray-600 hover:text-[#101828] py-1">
                       {name}
                     </Link>
                   ))}
@@ -432,7 +432,7 @@ export default function LandingPage() {
 
               <div className="pt-3 border-t border-gray-200 flex flex-col gap-2">
                 <Link href="/login" className="text-sm text-gray-600 text-center py-2">Sign In</Link>
-                <Link href="/register" className="bg-[#101828] text-sm font-semibold text-center py-2.5 rounded-xl">
+                <Link href="/register" className="bg-[#101828] hover:bg-[#1d2939] text-white text-sm font-semibold text-center py-2.5 rounded-xl">
                   Try Demo Free
                 </Link>
               </div>
@@ -452,7 +452,7 @@ export default function LandingPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.4 }}
-          className="inline-flex items-center gap-2 bg-[#FFF4ED] border border-orange-200 text-[#FF5A00] text-xs font-semibold px-4 py-1.5 rounded-full mb-8"
+          className="text-[#FF5A00] text-xs font-bold uppercase tracking-widest mb-8"
         >
           Cloud ERP for Pakistani Enterprises &amp; SMEs
         </motion.div>
@@ -470,7 +470,7 @@ export default function LandingPage() {
 
         {/* Subtitle */}
         <p ref={subtitleRef}
-          className="text-center text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
+          className="text-center text-gray-600 text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
           style={{ opacity: 0 }}
         >
           FlowERP connects sales, inventory, distribution, finance, and HR in a single unified platform, built for speed and reliability.
@@ -516,7 +516,7 @@ export default function LandingPage() {
                 {/* Sidebar */}
                 <div className="hidden sm:flex flex-col gap-1 w-36 shrink-0">
                   {['Dashboard','Sales','Inventory','Finance','HR','Reports'].map((m, i) => (
-                    <div key={m} className={`px-3 py-2 rounded-lg text-xs font-medium ${i === 0 ? 'bg-[#101828] text-white' : 'text-gray-600 hover:text-gray-400'}`}>
+                    <div key={m} className={`px-3 py-2 rounded-lg text-xs font-medium ${i === 0 ? 'bg-[#101828] text-white' : 'text-gray-600 hover:text-gray-600'}`}>
                       {m}
                     </div>
                   ))}
@@ -564,7 +564,7 @@ export default function LandingPage() {
                     ].map(r => (
                       <div key={r.num} className="flex items-center gap-3 px-3 py-2 border-b border-white/3 last:border-0">
                         <span className="text-[10px] text-gray-500 font-mono">{r.num}</span>
-                        <span className="text-[10px] text-gray-400 flex-1">{r.cust}</span>
+                        <span className="text-[10px] text-gray-600 flex-1">{r.cust}</span>
                         <span className="text-[10px] text-gray-600">${r.amt}</span>
                         <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${
                           r.status === 'invoiced' ? 'bg-emerald-500/20 text-emerald-400' :
@@ -597,7 +597,7 @@ export default function LandingPage() {
             {/* Left: Copy */}
             <div className="gsap-fade-up">
               {/* Badge */}
-              <div className="inline-flex items-center gap-2 bg-orange-500/10 border border-orange-500/25 text-orange-300 text-xs font-bold px-4 py-2 rounded-full mb-6 uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-[#FF8A4C] text-xs font-bold mb-6 uppercase tracking-widest">
                 <ClipboardCheck className="w-3.5 h-3.5" />
                 100% Free · Limited Slots Available
               </div>
@@ -610,7 +610,7 @@ export default function LandingPage() {
                 in Your Business
               </h2>
 
-              <p className="text-gray-400 text-lg leading-relaxed mb-8 max-w-lg">
+              <p className="text-gray-300 text-lg leading-relaxed mb-8 max-w-lg">
                 Our experts will review your sales, inventory, finance and operations
                 and prepare a personalized improvement report.
               </p>
@@ -623,7 +623,7 @@ export default function LandingPage() {
                   'Personalized Report',
                 ].map(badge => (
                   <div key={badge}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-gray-300 text-sm">
+                    className="flex items-center gap-1.5 text-gray-200 text-sm font-medium">
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     {badge}
                   </div>
@@ -686,7 +686,7 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 gsap-stagger">
           {STATS.map(({ value, label, icon: Icon }) => (
             <div key={label} className="gsap-item text-center">
-              <Icon className="w-5 h-5 text-[#101828] mx-auto mb-2 opacity-70" />
+              <Icon className="w-5 h-5 text-[#FF5A00] mx-auto mb-2" />
               <p className="text-3xl font-extrabold text-[#101828] mb-1">
                 <AnimatedCounter target={value} />
               </p>
@@ -702,7 +702,7 @@ export default function LandingPage() {
           <div className="text-center mb-16 gsap-fade-up">
             <span className="text-xs font-bold text-[#101828] uppercase tracking-widest mb-3 block">What You Get</span>
             <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">Everything in One System</h2>
-            <p className="text-gray-400 max-w-xl mx-auto text-lg">No more juggling spreadsheets, WhatsApp, and disconnected apps. FlowERP unifies your entire operation.</p>
+            <p className="text-gray-600 max-w-xl mx-auto text-lg">No more juggling spreadsheets, WhatsApp, and disconnected apps. FlowERP unifies your entire operation.</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 gsap-stagger">
             {FEATURES.map(({ icon: Icon, color, title, desc }) => (
@@ -711,12 +711,12 @@ export default function LandingPage() {
                 className="gsap-item group relative lp-glass rounded-2xl p-6 cursor-default overflow-hidden"
                 whileHover={{ y: -4 }}
               >
-                <div className={`bg-[#101828] w-11 h-11 rounded-xl r ${color} flex items-center justify-center mb-4 shadow-lg`}>
+                <div className={`bg-[#101828] w-11 h-11 rounded-xl ${color} flex items-center justify-center mb-4 shadow-lg text-white`}>
                   <Icon className="w-5 h-5 text-white" />
                 </div>
                 <h3 className="font-bold text-[#101828] text-lg mb-2">{title}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
-                <div className={`bg-[#101828] absolute inset-0 r ${color} opacity-0 group-hover:opacity-[0.03] transition-opacity duration-300 pointer-events-none rounded-2xl`} />
+                <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
+                <div className={`bg-[#101828] absolute inset-0 ${color} opacity-0 group-hover:opacity-[0.03] transition-opacity duration-300 pointer-events-none rounded-2xl`} />
               </motion.div>
             ))}
           </div>
@@ -729,7 +729,7 @@ export default function LandingPage() {
           <div className="text-center mb-16 gsap-fade-up">
             <span className="text-xs font-bold text-[#101828] uppercase tracking-widest mb-3 block">Simple Setup</span>
             <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">Up & Running in Hours</h2>
-            <p className="text-gray-400 text-lg">Not weeks. Not months. FlowERP is designed for fast deployment.</p>
+            <p className="text-gray-600 text-lg">Not weeks. Not months. FlowERP is designed for fast deployment.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-8 gsap-stagger">
             {STEPS.map(({ num, title, desc }) => (
@@ -739,7 +739,7 @@ export default function LandingPage() {
                   <span className="text-[#101828] text-xs font-bold">{num}</span>
                 </div>
                 <h3 className="font-bold text-[#101828] text-lg mt-2 mb-2">{title}</h3>
-                <p className="text-gray-400 text-sm leading-relaxed">{desc}</p>
+                <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -752,7 +752,7 @@ export default function LandingPage() {
           <div className="text-center mb-16 gsap-fade-up">
             <span className="text-xs font-bold text-[#101828] uppercase tracking-widest mb-3 block">Full Coverage</span>
             <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">10 Integrated Modules</h2>
-            <p className="text-gray-400 text-lg">Every department, one login.</p>
+            <p className="text-gray-600 text-lg">Every department, one login.</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 gsap-stagger">
             {MODULES.map(({ icon: Icon, name, color }) => (
@@ -778,7 +778,7 @@ export default function LandingPage() {
           <div className="text-center mb-16 gsap-fade-up">
             <span className="text-xs font-bold text-[#101828] uppercase tracking-widest mb-3 block">Pricing</span>
             <h2 className="text-4xl sm:text-5xl font-extrabold mb-4">Simple, Transparent Plans</h2>
-            <p className="text-gray-400 text-lg">Transparent monthly pricing. No hidden fees.</p>
+            <p className="text-gray-600 text-lg">Transparent monthly pricing. No hidden fees.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6 gsap-stagger">
             {PLANS.map(({ name, price, desc, features, cta, highlight, wa }) => (
@@ -792,12 +792,12 @@ export default function LandingPage() {
                 whileHover={{ y: -6 }}
               >
                 {highlight && (
-                  <div className="bg-[#101828] absolute -top-3.5 left-1/2 -translate-x-1/2 text-white text-xs font-bold px-4 py-1 rounded-full">
+                  <div className="bg-[#FF5A00] absolute -top-3.5 left-1/2 -translate-x-1/2 text-white text-xs font-bold px-3 py-1 rounded-md">
                     Most Popular
                   </div>
                 )}
                 <div className="mb-6">
-                  <p className="text-sm font-semibold text-gray-400 mb-1">{name}</p>
+                  <p className="text-sm font-semibold text-gray-600 mb-1">{name}</p>
                   <div className="flex items-end gap-1">
                     {price === 'Custom' ? (
                       <span className="text-3xl font-extrabold text-[#101828]">Custom</span>
@@ -840,7 +840,7 @@ export default function LandingPage() {
           <div className="text-center mb-12 gsap-fade-up">
             <p className="text-xs font-semibold text-[#101828] uppercase tracking-widest mb-3">Industries We Serve</p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#101828] mb-4">Built for Every Business Type</h2>
-            <p className="text-gray-400 max-w-xl mx-auto">18 industry presets: your modules, workflows, and reports auto-configure at signup.</p>
+            <p className="text-gray-600 max-w-xl mx-auto">18 industry presets: your modules, workflows, and reports auto-configure at signup.</p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">
             {INDUSTRY_LOGOS.map((ind) => (
@@ -866,12 +866,12 @@ export default function LandingPage() {
                 className="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-semibold text-[#FF5A00] bg-violet-500/15 border border-violet-500/20 px-2.5 py-1 rounded-full">
+                    <span className="text-xs font-bold text-[#FF5A00] uppercase tracking-widest">
                       {category}
                     </span>
                   </div>
                   <h3 className="text-lg font-bold text-[#101828] mb-2.5">{title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed mb-6">{desc}</p>
+                  <p className="text-gray-600 text-sm leading-relaxed mb-6">{desc}</p>
                 </div>
                 <div className="pt-4 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
                   <span>Included Module</span>
@@ -886,21 +886,21 @@ export default function LandingPage() {
       {/* ── CTA Banner ── */}
       <section className="py-28 px-6">
         <div className="max-w-4xl mx-auto text-center gsap-fade-up">
-          <div className="bg-[#101828] relative rounded-3xl overflow-hidden p-12 border border-violet-500/20">
+          <div className="bg-[#101828] relative rounded-3xl overflow-hidden p-12 border border-violet-500/20 text-white">
             <div className="relative">
               <h2 className="text-4xl sm:text-5xl font-bold mb-4 text-white">
                 Ready to Upgrade<br />Your Operations?
               </h2>
-              <p className="text-gray-400 text-lg mb-10 max-w-xl mx-auto">
+              <p className="text-gray-300 text-lg mb-10 max-w-xl mx-auto">
                 Join Pakistani businesses scaling on FlowERP. Start your 14-day free trial with no credit card required.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/register"
-                  className="lp-focus flex items-center gap-2.5 px-9 py-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-base shadow-xl transition-all duration-200">
+                  className="lp-focus flex items-center gap-2.5 px-9 py-4 rounded-xl bg-[#FF5A00] hover:bg-[#E04E00] text-white font-bold text-base shadow-xl transition-all duration-200">
                   <Play className="w-4 h-4" /> Start 14-Day Free Trial
                 </Link>
                 <Link href="/login"
-                  className="lp-focus flex items-center gap-2 px-8 py-4 rounded-xl border border-gray-300 hover:border-gray-400 text-gray-600 hover:text-[#101828] font-medium transition-all duration-200 bg-gray-50">
+                  className="lp-focus flex items-center gap-2 px-8 py-4 rounded-xl border border-white/30 hover:border-white/60 text-white font-medium transition-all duration-200">
                   Sign In to Existing Account
                 </Link>
               </div>
@@ -914,7 +914,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#101828] mb-3">Complete Business Software Suite</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">FlowERP replaces fragmented software tools. One unified system for your entire business, built for Pakistan.</p>
+            <p className="text-gray-600 max-w-2xl mx-auto">FlowERP replaces fragmented software tools. One unified system for your entire business, built for Pakistan.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 mb-12">
             {[
@@ -957,11 +957,11 @@ export default function LandingPage() {
       <section className="py-10 px-6 bg-white border-t border-gray-200">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <p className="text-gray-400 text-sm">FlowERP is built by <a href="https://codelabs.space" target="_blank" rel="noopener noreferrer" className="text-[#101828] hover:text-[#FF5A00] font-semibold">CodeLabs</a>: Software development in Karachi, Pakistan</p>
+            <p className="text-gray-600 text-sm">FlowERP is built by <a href="https://codelabs.space" target="_blank" rel="noopener noreferrer" className="text-[#101828] hover:text-[#FF5A00] font-semibold">CodeLabs</a>: Software development in Karachi, Pakistan</p>
             <p className="text-gray-600 text-xs mt-1">Web development · ERP software · Mobile apps · AI solutions · SaaS development · Karachi, Pakistan</p>
           </div>
           <a href="https://codelabs.space" target="_blank" rel="noopener noreferrer"
-            className="px-4 py-2 rounded-lg border border-gray-200 text-gray-400 hover:text-[#101828] hover:border-gray-400 text-sm transition-colors flex-shrink-0">
+            className="px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:text-[#101828] hover:border-gray-400 text-sm transition-colors flex-shrink-0">
             Visit CodeLabs
           </a>
         </div>

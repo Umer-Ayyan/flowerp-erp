@@ -77,14 +77,14 @@ export default function OTSchedulePage() {
       <PageHeader title="OT Schedule" actions={<Button onClick={() => setShowModal(true)}><Plus size={15} className="mr-1" /> New OT</Button>} />
 
       <div className="flex gap-3">
-        <input type="date" value={filterDate} onChange={e => setFilterDate(e.target.value)} className="px-3 py-2 bg-gray-900/50 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+        <input type="date" value={filterDate} onChange={e => setFilterDate(e.target.value)} className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
         <Button variant="ghost" onClick={() => setFilterDate('')}>Clear</Button>
       </div>
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">OT #</th>
               <th className="px-4 py-3 text-left">Patient</th>
               <th className="px-4 py-3 text-left">Surgeon</th>
@@ -100,16 +100,16 @@ export default function OTSchedulePage() {
             {ots.length === 0 ? (
               <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-500">No OT schedules</td></tr>
             ) : ots.map((o: any) => (
-              <tr key={o.id} className="border-b border-white/5 hover:bg-white/5">
-                <td className="px-4 py-3 font-mono text-gray-300">{o.ot_number}</td>
-                <td className="px-4 py-3 text-white">{o.patient_name}</td>
+              <tr key={o.id} className="border-b border-gray-200 hover:bg-gray-50">
+                <td className="px-4 py-3 font-mono text-gray-700">{o.ot_number}</td>
+                <td className="px-4 py-3 text-[#101828]">{o.patient_name}</td>
                 <td className="px-4 py-3 text-blue-300">{o.doctor_name}</td>
-                <td className="px-4 py-3 text-gray-300">{o.procedure_name}</td>
+                <td className="px-4 py-3 text-gray-700">{o.procedure_name}</td>
                 <td className="px-4 py-3 text-gray-400">{o.scheduled_date} {o.scheduled_time}</td>
                 <td className="px-4 py-3 text-gray-400">{o.duration_minutes} min</td>
                 <td className="px-4 py-3 text-gray-400">{o.anesthesia_type || '—'}</td>
                 <td className="px-4 py-3">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[o.status] || 'bg-gray-700 text-gray-300'}`}>{o.status}</span>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors[o.status] || 'bg-gray-100 text-gray-300'}`}>{o.status}</span>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex gap-2 text-xs">
@@ -129,42 +129,42 @@ export default function OTSchedulePage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm text-gray-400 mb-1">Patient *</label>
-              <select required value={form.patient_id} onChange={e => set('patient_id', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              <select required value={form.patient_id} onChange={e => set('patient_id', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="">Select...</option>
                 {patients.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Surgeon *</label>
-              <select required value={form.doctor_id} onChange={e => set('doctor_id', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              <select required value={form.doctor_id} onChange={e => set('doctor_id', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="">Select...</option>
                 {doctors.filter((d: any) => d.status === 'active').map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </div>
             <div className="col-span-2">
               <label className="block text-sm text-gray-400 mb-1">Procedure *</label>
-              <input required value={form.procedure_name} onChange={e => set('procedure_name', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input required value={form.procedure_name} onChange={e => set('procedure_name', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Date *</label>
-              <input type="date" required value={form.scheduled_date} onChange={e => set('scheduled_date', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="date" required value={form.scheduled_date} onChange={e => set('scheduled_date', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Time</label>
-              <input type="time" value={form.scheduled_time} onChange={e => set('scheduled_time', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="time" value={form.scheduled_time} onChange={e => set('scheduled_time', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Duration (min)</label>
-              <input type="number" value={form.duration_minutes} onChange={e => set('duration_minutes', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="number" value={form.duration_minutes} onChange={e => set('duration_minutes', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Anesthesia Type</label>
-              <input placeholder="General, Local, Spinal..." value={form.anesthesia_type} onChange={e => set('anesthesia_type', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input placeholder="General, Local, Spinal..." value={form.anesthesia_type} onChange={e => set('anesthesia_type', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Pre-op Notes</label>
-            <textarea value={form.pre_op_notes} onChange={e => set('pre_op_notes', e.target.value)} rows={2} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+            <textarea value={form.pre_op_notes} onChange={e => set('pre_op_notes', e.target.value)} rows={2} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setShowModal(false)}>Cancel</Button>
@@ -178,11 +178,11 @@ export default function OTSchedulePage() {
           <div className="space-y-4">
             <div>
               <label className="block text-sm text-gray-400 mb-1">Pre-op Notes</label>
-              <textarea value={activeOT.pre_op_notes || ''} onChange={e => setActiveOT((o: any) => ({ ...o, pre_op_notes: e.target.value }))} rows={3} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <textarea value={activeOT.pre_op_notes || ''} onChange={e => setActiveOT((o: any) => ({ ...o, pre_op_notes: e.target.value }))} rows={3} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Post-op Notes</label>
-              <textarea value={activeOT.post_op_notes || ''} onChange={e => setActiveOT((o: any) => ({ ...o, post_op_notes: e.target.value }))} rows={3} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <textarea value={activeOT.post_op_notes || ''} onChange={e => setActiveOT((o: any) => ({ ...o, post_op_notes: e.target.value }))} rows={3} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div className="flex justify-end gap-3">
               <Button variant="ghost" onClick={() => setShowNotesModal(false)}>Cancel</Button>

@@ -73,11 +73,11 @@ export default function PickingPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Order Picking</h1>
+          <h1 className="text-2xl font-bold text-[#101828]">Order Picking</h1>
           <p className="text-gray-400 text-sm mt-1">Warehouse picking lists — mobile optimized</p>
         </div>
         <button onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]"
           style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Pick List
         </button>
@@ -90,11 +90,11 @@ export default function PickingPage() {
           { label: "In Progress", value: s.in_progress||0, color: "#3b82f6" },
           { label: "Completed",   value: s.completed||0,   color: "#10b981" },
         ].map(c => (
-          <div key={c.label} className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-5">
+          <div key={c.label} className="bg-white border border-gray-200 rounded-2xl p-5">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3" style={{ background: `${c.color}20` }}>
               <ClipboardList className="w-4 h-4" style={{ color: c.color }} />
             </div>
-            <p className="text-2xl font-bold text-white">{c.value}</p>
+            <p className="text-2xl font-bold text-[#101828]">{c.value}</p>
             <p className="text-xs text-gray-500 mt-1">{c.label}</p>
           </div>
         ))}
@@ -105,10 +105,10 @@ export default function PickingPage() {
         {tabs.map(t => (
           <button key={t.value} onClick={() => setStatusFilter(t.value)}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-              statusFilter === t.value ? "bg-violet-600 text-white" : "bg-white/[0.04] text-gray-400 hover:text-white"
+              statusFilter === t.value ? "bg-violet-600 text-white" : "bg-white text-gray-400 hover:text-white"
             }`}>
             {t.label}
-            <span className={`text-xs px-1.5 py-0.5 rounded-full ${statusFilter === t.value ? "bg-white/20" : "bg-white/10"}`}>
+            <span className={`text-xs px-1.5 py-0.5 rounded-full ${statusFilter === t.value ? "bg-white/20" : "bg-gray-100"}`}>
               {t.count}
             </span>
           </button>
@@ -119,13 +119,13 @@ export default function PickingPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {pickLists.map(pl => (
           <Link key={pl.id} href={`/inventory/picking/${pl.id}`}
-            className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-5 hover:border-violet-500/30 transition-all group block">
+            className="bg-white border border-gray-200 rounded-2xl p-5 hover:border-violet-500/30 transition-all group block">
 
             {/* Top row */}
             <div className="flex items-start justify-between mb-3">
               <div>
                 <p className="text-xs font-mono text-violet-400 font-bold">{pl.pick_number}</p>
-                <p className="text-sm font-semibold text-white mt-0.5">SO: {pl.sales_order_number}</p>
+                <p className="text-sm font-semibold text-[#101828] mt-0.5">SO: {pl.sales_order_number}</p>
               </div>
               <span className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border ${STATUS_COLOR[pl.status]}`}>
                 {STATUS_ICON[pl.status]}
@@ -134,7 +134,7 @@ export default function PickingPage() {
             </div>
 
             {/* Customer + Picker */}
-            <p className="text-sm text-gray-300 mb-1"> {pl.customer_name}</p>
+            <p className="text-sm text-gray-700 mb-1"> {pl.customer_name}</p>
             {pl.assigned_to && <p className="text-xs text-gray-500 mb-3">Picker: {pl.assigned_to}</p>}
             {pl.warehouse_name && <p className="text-xs text-gray-500 mb-3"> {pl.warehouse_name}</p>}
 
@@ -142,9 +142,9 @@ export default function PickingPage() {
             <div className="mt-3">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs text-gray-500">Progress</span>
-                <span className="text-xs font-semibold text-white">{pl.items_done}/{pl.items_total} items</span>
+                <span className="text-xs font-semibold text-[#101828]">{pl.items_done}/{pl.items_total} items</span>
               </div>
-              <div className="h-2 bg-white/[0.06] rounded-full overflow-hidden">
+              <div className="h-2 bg-white rounded-full overflow-hidden">
                 <div className="h-full rounded-full transition-all duration-500"
                   style={{ width: `${pl.progress_percent}%`, background: pl.progress_percent === 100 ? "#10b981" : "#101828" }} />
               </div>
@@ -169,9 +169,9 @@ export default function PickingPage() {
       {/* Create Modal */}
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#0f172a] rounded-2xl border border-white/[0.08] w-full max-w-md p-6">
+          <div className="bg-white rounded-2xl border border-gray-200 w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-white">New Pick List</h2>
+              <h2 className="text-lg font-bold text-[#101828]">New Pick List</h2>
               <button onClick={() => setShowModal(false)}><X className="w-5 h-5 text-gray-400" /></button>
             </div>
 
@@ -181,7 +181,7 @@ export default function PickingPage() {
                   Sales Order
                 </label>
                 <select value={selectedOrder} onChange={e => setSelectedOrder(e.target.value)}
-                  className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60">
+                  className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60">
                   <option value="">Select a confirmed order</option>
                   {(Array.isArray(orders) ? orders : []).map((o: any) => (
                     <option key={o.id} value={o.id}>
@@ -197,18 +197,18 @@ export default function PickingPage() {
                 </label>
                 <input value={assignedTo} onChange={e => setAssignedTo(e.target.value)}
                   placeholder="e.g. Ahmed Khan"
-                  className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
+                  className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
               </div>
             </div>
 
             <div className="flex gap-3 mt-5">
               <button onClick={() => setShowModal(false)}
-                className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 text-sm">
+                className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 text-sm">
                 Cancel
               </button>
               <button onClick={() => create.mutate()}
                 disabled={create.isPending || !selectedOrder}
-                className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50"
                 style={{ background: "#101828" }}>
                 {create.isPending ? "Creating…" : "Create Pick List"}
               </button>

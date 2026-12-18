@@ -125,19 +125,19 @@ export default function QuotationsPage() {
         }
       />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         {loading ? (
           <div className="py-16 text-center text-gray-400">Loading...</div>
         ) : quotations.length === 0 ? (
           <div className="py-16 text-center">
             <FileText className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-            <p className="text-white font-medium">No quotations yet</p>
+            <p className="text-[#101828] font-medium">No quotations yet</p>
             <p className="text-gray-400 text-sm mt-1">Create your first quotation to get started</p>
           </div>
         ) : (
           <table className="w-full">
             <thead>
-              <tr className="text-left text-xs text-gray-400 border-b border-white/10">
+              <tr className="text-left text-xs text-gray-400 border-b border-gray-200">
                 <th className="px-6 py-3 font-medium">Quote #</th>
                 <th className="px-6 py-3 font-medium">Customer</th>
                 <th className="px-6 py-3 font-medium">Date</th>
@@ -147,14 +147,14 @@ export default function QuotationsPage() {
                 <th className="px-6 py-3 font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-gray-200">
               {quotations.map(q => (
-                <tr key={q.id} className="hover:bg-white/5 transition-colors">
+                <tr key={q.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4 font-mono text-sm font-semibold text-blue-400">{q.number}</td>
-                  <td className="px-6 py-4 text-white text-sm">{q.customer?.name || '-'}</td>
+                  <td className="px-6 py-4 text-[#101828] text-sm">{q.customer?.name || '-'}</td>
                   <td className="px-6 py-4 text-gray-400 text-sm">{q.date}</td>
                   <td className="px-6 py-4 text-gray-400 text-sm">{q.valid_until}</td>
-                  <td className="px-6 py-4 text-white text-sm font-medium">
+                  <td className="px-6 py-4 text-[#101828] text-sm font-medium">
                     {Number(q.total_amount).toLocaleString('en-PK', { style: 'currency', currency: 'PKR' })}
                   </td>
                   <td className="px-6 py-4">
@@ -164,13 +164,13 @@ export default function QuotationsPage() {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-1">
-                      <button className="p-1.5 rounded hover:bg-white/10 text-gray-400 hover:text-white" title="View">
+                      <button className="p-1.5 rounded hover:bg-gray-100 text-gray-400 hover:text-[#101828]" title="View">
                         <Eye className="w-4 h-4" />
                       </button>
-                      <button onClick={() => convertToInvoice(q)} className="p-1.5 rounded hover:bg-white/10 text-gray-400 hover:text-green-400" title="Convert to Invoice">
+                      <button onClick={() => convertToInvoice(q)} className="p-1.5 rounded hover:bg-gray-100 text-gray-400 hover:text-green-400" title="Convert to Invoice">
                         <FileText className="w-4 h-4" />
                       </button>
-                      <button onClick={() => markSent(q.id)} className="p-1.5 rounded hover:bg-white/10 text-gray-400 hover:text-blue-400" title="Mark Sent">
+                      <button onClick={() => markSent(q.id)} className="p-1.5 rounded hover:bg-gray-100 text-gray-400 hover:text-blue-400" title="Mark Sent">
                         <Send className="w-4 h-4" />
                       </button>
                       <button onClick={() => deleteQuotation(q.id)} className="p-1.5 rounded hover:bg-red-500/10 text-gray-400 hover:text-red-400" title="Delete">

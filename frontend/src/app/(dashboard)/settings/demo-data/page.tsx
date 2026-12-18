@@ -44,7 +44,7 @@ export default function DemoDataPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white p-6 md:p-10">
+    <div className="min-h-screen bg-gray-50 text-[#101828] p-6 md:p-10">
       <div className="max-w-xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3">
@@ -52,7 +52,7 @@ export default function DemoDataPage() {
             <Database className="w-6 h-6 text-violet-400" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-white">Load Demo Data</h1>
+            <h1 className="text-2xl font-bold text-[#101828]">Load Demo Data</h1>
             <p className="text-slate-400 text-sm mt-0.5">
               Populate your account with realistic sample data to explore the system.
             </p>
@@ -70,7 +70,7 @@ export default function DemoDataPage() {
         </div>
 
         {/* Card */}
-        <div className="rounded-2xl border border-slate-700/60 bg-slate-800/50 p-6 space-y-4">
+        <div className="rounded-2xl border border-slate-700/60 bg-white p-6 space-y-4">
           <h2 className="font-semibold text-slate-200">What will be created</h2>
           <ul className="space-y-2 text-sm text-slate-400">
             {[

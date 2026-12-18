@@ -70,7 +70,7 @@ export default function MillingPage() {
   const lotMap = Object.fromEntries(lots.map((l) => [l.id, l.lot_number]));
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50 text-[#101828] p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Milling Records</h1>
@@ -84,7 +84,7 @@ export default function MillingPage() {
         </button>
       </div>
 
-      <div className="rounded-2xl border border-slate-700/60 bg-slate-800/50 overflow-x-auto">
+      <div className="rounded-2xl border border-slate-700/60 bg-white overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-slate-700/60 text-slate-400">
@@ -123,10 +123,10 @@ export default function MillingPage() {
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white border border-slate-700 rounded-2xl p-6 w-full max-w-md space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">Add Milling Record</h2>
-              <button onClick={() => setOpen(false)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setOpen(false)} className="text-slate-400 hover:text-[#101828]">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -137,7 +137,7 @@ export default function MillingPage() {
                   value={form.lot_id}
                   onChange={(e) => setForm((f) => ({ ...f, lot_id: e.target.value }))}
                   required
-                  className="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500"
+                  className="w-full bg-white border border-slate-600 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500"
                 >
                   <option value="">Select lot...</option>
                   {lots.map((l) => (
@@ -162,12 +162,12 @@ export default function MillingPage() {
                     value={(form as any)[key]}
                     onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
                     step="any"
-                    className="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500"
+                    className="w-full bg-white border border-slate-600 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500"
                   />
                 </div>
               ))}
               <div className="flex gap-2 pt-2">
-                <button type="button" onClick={() => setOpen(false)} className="flex-1 border border-slate-600 text-slate-300 rounded-xl py-2 text-sm hover:bg-slate-800">Cancel</button>
+                <button type="button" onClick={() => setOpen(false)} className="flex-1 border border-slate-600 text-slate-300 rounded-xl py-2 text-sm hover:bg-white">Cancel</button>
                 <button type="submit" disabled={createMutation.isPending} className="flex-1 bg-violet-600 hover:bg-violet-500 text-white rounded-xl py-2 text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50">
                   {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Save
                 </button>

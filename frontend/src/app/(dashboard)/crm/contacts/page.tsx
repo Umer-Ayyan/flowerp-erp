@@ -143,7 +143,7 @@ export default function ContactsPage() {
           </div>
         ) : items.length === 0 ? (
           <div className="py-16 text-center">
-            <Users className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+            <Users className="h-12 w-12 text-gray-700 mx-auto mb-3" />
             <p className="text-gray-500 font-medium">No contacts found</p>
             <p className="text-gray-400 text-sm mt-1">Add your first contact to get started</p>
             <button onClick={openCreate} className="mt-4 px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-medium hover:bg-violet-700 transition-colors">
@@ -184,28 +184,28 @@ export default function ContactsPage() {
                       <a href={`mailto:${contact.email}`} className="flex items-center gap-1.5 text-gray-600 hover:text-violet-600 transition-colors">
                         <Mail className="h-3.5 w-3.5 text-gray-400" /> {contact.email}
                       </a>
-                    ) : <span className="text-gray-300">—</span>}
+                    ) : <span className="text-gray-700">—</span>}
                   </td>
                   <td className="px-4 py-3.5">
                     {contact.phone ? (
                       <div className="flex items-center gap-1.5 text-gray-600">
                         <Phone className="h-3.5 w-3.5 text-gray-400" /> {contact.phone}
                       </div>
-                    ) : <span className="text-gray-300">—</span>}
+                    ) : <span className="text-gray-700">—</span>}
                   </td>
                   <td className="px-4 py-3.5">
                     {contact.position ? (
                       <div className="flex items-center gap-1.5 text-gray-600">
                         <Briefcase className="h-3.5 w-3.5 text-gray-400" /> {contact.position}
                       </div>
-                    ) : <span className="text-gray-300">—</span>}
+                    ) : <span className="text-gray-700">—</span>}
                   </td>
                   <td className="px-4 py-3.5">
                     {contact.company_name ? (
                       <div className="flex items-center gap-1.5 text-gray-600">
                         <Building2 className="h-3.5 w-3.5 text-gray-400" /> {contact.company_name}
                       </div>
-                    ) : <span className="text-gray-300">—</span>}
+                    ) : <span className="text-gray-700">—</span>}
                   </td>
                   <td className="px-4 py-3.5">
                     <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${CONTACT_TYPE_COLORS[contact.contact_type] || 'bg-gray-100 text-gray-600'}`}>

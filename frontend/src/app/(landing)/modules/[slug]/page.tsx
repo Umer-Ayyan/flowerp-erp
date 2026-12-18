@@ -83,7 +83,7 @@ export default function ModulePage({ params }: Props) {
               </Link>
               <div className="flex items-center gap-4">
                 <Link href="/#pricing" className="text-sm text-gray-400 hover:text-[#101828] transition-colors">Pricing</Link>
-                <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors">Free Trial</Link>
+                <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors text-white">Free Trial</Link>
               </div>
             </div>
           </nav>
@@ -97,7 +97,7 @@ export default function ModulePage({ params }: Props) {
               <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight mb-6">{m.heroTitle}</h1>
               <p className="text-gray-400 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">{m.heroDesc}</p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link href="/register" className="bg-[#101828] flex items-center gap-2 px-8 py-4 rounded-2xl font-semibold text-base shadow-xl transition-all hover:scale-105">
+                <Link href="/register" className="bg-[#101828] flex items-center gap-2 px-8 py-4 rounded-2xl font-semibold text-base shadow-xl transition-all hover:scale-105 text-white">
                   Start Free Trial <ArrowRight className="w-4 h-4" />
                 </Link>
                 <p className="text-sm text-gray-500">14-day free trial · No credit card · Setup in 30 minutes</p>
@@ -188,7 +188,7 @@ export default function ModulePage({ params }: Props) {
               </div>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#101828] mb-4">Start Using {m.name} Free</h2>
               <p className="text-gray-400 mb-8">Set up in 30 minutes. All modules included. No credit card required.</p>
-              <Link href="/register" className="bg-[#101828] inline-flex items-center gap-2 px-10 py-4 rounded-2xl font-bold text-base shadow-2xl transition-all hover:scale-105">
+              <Link href="/register" className="bg-[#101828] inline-flex items-center gap-2 px-10 py-4 rounded-2xl font-bold text-base shadow-2xl transition-all hover:scale-105 text-white">
                 Start Free 14-Day Trial <ArrowRight className="w-4 h-4" />
               </Link>
               <p className="text-xs text-gray-600 mt-4">PKR 4,999/month after trial · Cancel anytime</p>

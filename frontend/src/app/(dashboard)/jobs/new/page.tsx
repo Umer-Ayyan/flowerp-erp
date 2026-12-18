@@ -91,12 +91,12 @@ export default function NewJobPage() {
       {/* Header */}
       <div className="flex items-center gap-4">
         <Link href="/jobs">
-          <button className="p-2 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white">
+          <button className="p-2 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828]">
             <ArrowLeft className="w-4 h-4" />
           </button>
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <Briefcase className="w-6 h-6 text-violet-400" /> New Job Order
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Create a new freight job dossier</p>
@@ -189,8 +189,8 @@ export default function NewJobPage() {
             ))}
             <div className="grid grid-cols-12 gap-2 text-xs text-gray-500 px-1">
               <span className="col-span-5"></span>
-              <span className="col-span-2 text-right pr-2">Sell: <span className="text-white font-semibold">${chargesSellTotal.toLocaleString()}</span></span>
-              <span className="col-span-2 text-right pr-2">Buy: <span className="text-white font-semibold">${chargesBuyTotal.toLocaleString()}</span></span>
+              <span className="col-span-2 text-right pr-2">Sell: <span className="text-[#101828] font-semibold">${chargesSellTotal.toLocaleString()}</span></span>
+              <span className="col-span-2 text-right pr-2">Buy: <span className="text-[#101828] font-semibold">${chargesBuyTotal.toLocaleString()}</span></span>
             </div>
             <button type="button" onClick={addCharge}
               className="flex items-center gap-1.5 text-sm text-violet-400 hover:text-violet-300 mt-1">
@@ -238,12 +238,12 @@ export default function NewJobPage() {
         {/* Actions */}
         <div className="flex gap-3">
           <motion.button type="submit" disabled={saving} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-50"
             style={{ background: "#101828" }}>
             <Save className="w-4 h-4" /> {saving ? "Creating…" : "Create Job"}
           </motion.button>
           <Link href="/jobs">
-            <button type="button" className="px-5 py-2.5 rounded-xl text-sm text-gray-400 border border-white/[0.08] hover:bg-white/5">
+            <button type="button" className="px-5 py-2.5 rounded-xl text-sm text-gray-400 border border-gray-200 hover:bg-gray-50">
               Cancel
             </button>
           </Link>
@@ -255,7 +255,7 @@ export default function NewJobPage() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-white/[0.07] p-5 space-y-4" style={{ background: "rgba(255,255,255,0.02)" }}>
+    <div className="rounded-2xl border border-gray-200 p-5 space-y-4" style={{ background: "rgba(255,255,255,0.02)" }}>
       <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">{title}</h3>
       {children}
     </div>
@@ -271,5 +271,5 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500/50";
-const SEL = "w-full bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
+const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500/50";
+const SEL = "w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";

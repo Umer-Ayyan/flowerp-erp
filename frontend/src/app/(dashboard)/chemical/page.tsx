@@ -15,11 +15,11 @@ function KpiCard({ title, value, subtitle, icon: Icon, color, warn }: {
   title: string; value: string; subtitle?: string; icon: React.ElementType; color: string; warn?: boolean;
 }) {
   return (
-    <div className={`rounded-2xl border p-5 ${warn ? "border-red-500/30 bg-red-500/5" : "border-slate-700/60 bg-slate-800/50"}`}>
+    <div className={`rounded-2xl border p-5 ${warn ? "border-red-500/30 bg-red-500/5" : "border-slate-700/60 bg-white"}`}>
       <div className="flex items-start justify-between">
         <div className="space-y-1">
           <p className="text-sm text-slate-400">{title}</p>
-          <p className={`text-2xl font-bold ${warn ? "text-red-400" : "text-white"}`}>{value}</p>
+          <p className={`text-2xl font-bold ${warn ? "text-red-400" : "text-[#101828]"}`}>{value}</p>
           {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
         </div>
         <div className={`p-2.5 rounded-xl ${color}`}>
@@ -37,7 +37,7 @@ export default function ChemicalDashboardPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50 text-[#101828] p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Chemical / Paint Dashboard</h1>
         <p className="text-slate-400 text-sm mt-1">Production, inventory & order overview</p>
@@ -45,7 +45,7 @@ export default function ChemicalDashboardPage() {
 
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => <div key={i} className="rounded-2xl border border-slate-700/60 bg-slate-800/50 p-5 h-28 animate-pulse" />)}
+          {[...Array(4)].map((_, i) => <div key={i} className="rounded-2xl border border-slate-700/60 bg-white p-5 h-28 animate-pulse" />)}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -64,7 +64,7 @@ export default function ChemicalDashboardPage() {
           { label: "Raw Materials", href: "/chemical/raw-materials", desc: "Ingredient stock", color: "bg-amber-600/20 border-amber-600/30" },
         ].map((c) => (
           <a key={c.href} href={c.href} className={`rounded-2xl border p-5 hover:opacity-90 transition-opacity ${c.color}`}>
-            <p className="font-semibold text-white">{c.label}</p>
+            <p className="font-semibold text-[#101828]">{c.label}</p>
             <p className="text-sm text-slate-400 mt-1">{c.desc}</p>
           </a>
         ))}

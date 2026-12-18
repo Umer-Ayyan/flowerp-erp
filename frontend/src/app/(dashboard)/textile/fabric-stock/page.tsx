@@ -74,30 +74,30 @@ export default function FabricStockPage() {
       {/* Summary */}
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-violet-900/30 border border-violet-500/20 rounded-xl p-4">
-          <div className="text-2xl font-bold text-white">
+          <div className="text-2xl font-bold text-[#101828]">
             {stock.reduce((s, r) => s + r.available_meters, 0).toLocaleString()} m
           </div>
           <div className="text-xs text-gray-400 mt-1">Total Available</div>
         </div>
         <div className="bg-blue-900/30 border border-blue-500/20 rounded-xl p-4">
-          <div className="text-2xl font-bold text-white">
+          <div className="text-2xl font-bold text-[#101828]">
             {stock.reduce((s, r) => s + r.reserved_meters, 0).toLocaleString()} m
           </div>
           <div className="text-xs text-gray-400 mt-1">Total Reserved</div>
         </div>
         <div className="bg-green-900/30 border border-green-500/20 rounded-xl p-4">
-          <div className="text-2xl font-bold text-white">
+          <div className="text-2xl font-bold text-[#101828]">
             {totalValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
           </div>
           <div className="text-xs text-gray-400 mt-1">Total Stock Value</div>
         </div>
       </div>
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+              <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
                 <th className="px-4 py-3 text-left">Fabric Type</th>
                 <th className="px-4 py-3 text-left">Color</th>
                 <th className="px-4 py-3 text-right">Width (in)</th>
@@ -108,31 +108,31 @@ export default function FabricStockPage() {
                 <th className="px-4 py-3 text-left">Location</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-gray-200">
               {isLoading && <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>}
               {!isLoading && stock.length === 0 && (
                 <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No fabric stock entries.</td></tr>
               )}
               {stock.map(s => (
-                <tr key={s.id} className="hover:bg-white/5 transition-colors">
-                  <td className="px-4 py-3 text-gray-200 capitalize">{s.fabric_type}</td>
+                <tr key={s.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-4 py-3 text-gray-700 capitalize">{s.fabric_type}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       {s.color && (
                         <div
-                          className="w-4 h-4 rounded-full border border-white/20 flex-shrink-0"
+                          className="w-4 h-4 rounded-full border border-gray-200 flex-shrink-0"
                           style={{ backgroundColor: s.color.startsWith('#') ? s.color : '#888' }}
                           title={s.color}
                         />
                       )}
-                      <span className="text-gray-300">{s.color ?? '—'}</span>
+                      <span className="text-gray-700">{s.color ?? '—'}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right text-gray-200">{s.width_inches}</td>
-                  <td className="px-4 py-3 text-right text-white font-medium">{s.available_meters.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{s.width_inches}</td>
+                  <td className="px-4 py-3 text-right text-[#101828] font-medium">{s.available_meters.toLocaleString()}</td>
                   <td className="px-4 py-3 text-right text-blue-300">{s.reserved_meters.toLocaleString()}</td>
-                  <td className="px-4 py-3 text-right text-gray-200">{s.rate_per_meter.toLocaleString()}</td>
-                  <td className="px-4 py-3 text-right text-gray-300">
+                  <td className="px-4 py-3 text-right text-gray-700">{s.rate_per_meter.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">
                     {(s.available_meters * s.rate_per_meter).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                   </td>
                   <td className="px-4 py-3 text-gray-400">{s.location ?? '—'}</td>
@@ -149,7 +149,7 @@ export default function FabricStockPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Fabric Type *</label>
               <select value={form.fabric_type} onChange={f('fabric_type')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 {['woven', 'knitted', 'denim', 'twill', 'canvas', 'jersey', 'fleece'].map(t => (
                   <option key={t} value={t}>{t}</option>
                 ))}
@@ -158,32 +158,32 @@ export default function FabricStockPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Color / Color Code</label>
               <input value={form.color} onChange={f('color')} placeholder="#FFFFFF or color name"
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Width (inches) *</label>
               <input required type="number" step="0.1" value={form.width_inches} onChange={f('width_inches')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Available Meters *</label>
               <input required type="number" step="0.01" value={form.available_meters} onChange={f('available_meters')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Reserved Meters</label>
               <input type="number" step="0.01" value={form.reserved_meters} onChange={f('reserved_meters')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Rate per Meter *</label>
               <input required type="number" step="0.01" value={form.rate_per_meter} onChange={f('rate_per_meter')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div className="col-span-2">
               <label className="block text-xs text-gray-400 mb-1">Location (warehouse/rack)</label>
               <input value={form.location} onChange={f('location')} placeholder="e.g. Rack A-12"
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-2">

@@ -47,27 +47,27 @@ export default function HSCodesPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <BookOpen className="w-6 h-6 text-blue-400" /> HS Code Lookup
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Harmonized System codes for customs classification</p>
         </div>
         <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={() => setShowNew(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
           style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> Add Custom Code
         </motion.button>
       </div>
 
       {/* Search */}
-      <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3">
+      <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-3">
         <Search className="w-4 h-4 text-gray-600 shrink-0" />
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="Search by HS code or description…  e.g. 8471 or laptop"
-          className="bg-transparent text-white placeholder-gray-600 text-sm focus:outline-none w-full"
+          className="bg-transparent text-[#101828] placeholder-gray-400 text-sm focus:outline-none w-full"
         />
       </div>
 
@@ -85,15 +85,15 @@ export default function HSCodesPage() {
         <div className="space-y-2">
           {items.map(h => (
             <motion.div key={h.id} whileHover={{ x: 2 }}
-              className="flex items-start gap-4 p-4 rounded-xl border border-white/[0.06] transition-colors hover:bg-white/[0.03]"
+              className="flex items-start gap-4 p-4 rounded-xl border border-gray-200 transition-colors hover:bg-gray-50"
               style={{ background: "rgba(255,255,255,0.02)" }}>
               <div className="w-24 shrink-0">
-                <span className="font-mono text-sm font-bold text-white bg-white/[0.08] px-2 py-0.5 rounded">
+                <span className="font-mono text-sm font-bold text-[#101828] bg-gray-100 px-2 py-0.5 rounded">
                   {h.code}
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-gray-300 leading-relaxed">{h.description}</p>
+                <p className="text-sm text-gray-700 leading-relaxed">{h.description}</p>
                 {h.notes && <p className="text-xs text-gray-600 mt-1">{h.notes}</p>}
               </div>
               <div className="flex items-center gap-3 shrink-0 text-right">
@@ -130,8 +130,8 @@ export default function HSCodesPage() {
         <div className="flex justify-between">
           <p className="text-xs text-gray-600">Showing {((page - 1) * 30) + 1}–{Math.min(page * 30, total)} of {total}</p>
           <div className="flex gap-2">
-            <button disabled={page === 1} onClick={() => setPage(p => p - 1)} className="px-3 py-1.5 rounded-lg border border-white/[0.08] text-xs text-gray-400 disabled:opacity-40 hover:bg-white/5">Previous</button>
-            <button disabled={page * 30 >= total} onClick={() => setPage(p => p + 1)} className="px-3 py-1.5 rounded-lg border border-white/[0.08] text-xs text-gray-400 disabled:opacity-40 hover:bg-white/5">Next</button>
+            <button disabled={page === 1} onClick={() => setPage(p => p - 1)} className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-400 disabled:opacity-40 hover:bg-gray-50">Previous</button>
+            <button disabled={page * 30 >= total} onClick={() => setPage(p => p + 1)} className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-400 disabled:opacity-40 hover:bg-gray-50">Next</button>
           </div>
         </div>
       )}
@@ -163,17 +163,17 @@ function AddHSCodeModal({ onClose, onSaved }: { onClose: () => void; onSaved: ()
     } finally { setLoading(false); }
   };
 
-  const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500/60 transition-all";
+  const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500/60 transition-all";
   const LBL = "block text-xs text-gray-500 uppercase tracking-wider mb-1.5";
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md rounded-2xl border border-white/[0.08] p-6"
+        className="w-full max-w-md rounded-2xl border border-gray-200 p-6"
         style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">Add Custom HS Code</h2>
-          <button onClick={onClose} className="text-gray-600 hover:text-white text-xl leading-none">×</button>
+          <h2 className="text-lg font-bold text-[#101828]">Add Custom HS Code</h2>
+          <button onClick={onClose} className="text-gray-600 hover:text-[#101828] text-xl leading-none">×</button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -200,9 +200,9 @@ function AddHSCodeModal({ onClose, onSaved }: { onClose: () => void; onSaved: ()
             <input value={form.notes} onChange={e => set("notes", e.target.value)} className={INP} />
           </div>
           <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm">Cancel</button>
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm">Cancel</button>
             <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
               style={{ background: "#101828" }}>
               {loading ? "Adding…" : "Add Code"}
             </button>

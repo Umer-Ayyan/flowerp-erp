@@ -134,7 +134,7 @@ export default function ImportPage() {
       <PageHeader title="Data Import" subtitle="Import data from Excel or CSV files" />
 
       {/* Tab selector */}
-      <div className="flex gap-1 mb-6 border-b border-white/10 overflow-x-auto">
+      <div className="flex gap-1 mb-6 border-b border-gray-200 overflow-x-auto">
         {TABS.map(tab => (
           <button
             key={tab.key}
@@ -142,7 +142,7 @@ export default function ImportPage() {
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors ${
               activeTab === tab.key
                 ? 'border-blue-500 text-blue-400'
-                : 'border-transparent text-gray-400 hover:text-white'
+                : 'border-transparent text-gray-400 hover:text-[#101828]'
             }`}
           >
             {tab.label}
@@ -152,9 +152,9 @@ export default function ImportPage() {
 
       <div className="space-y-5">
         {/* Template download */}
-        <div className="bg-gray-900/50 border border-white/10 rounded-2xl p-5 flex items-center justify-between">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5 flex items-center justify-between">
           <div>
-            <p className="text-white font-medium text-sm">Download Template</p>
+            <p className="text-[#101828] font-medium text-sm">Download Template</p>
             <p className="text-gray-400 text-xs mt-0.5">
               Headers: {TEMPLATES[activeTab].headers.join(', ')}
             </p>
@@ -171,18 +171,18 @@ export default function ImportPage() {
           onDragLeave={() => setDragOver(false)}
           onClick={() => fileRef.current?.click()}
           className={`border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-colors ${
-            dragOver ? 'border-blue-500 bg-blue-500/5' : 'border-white/10 hover:border-white/20 bg-gray-900/30'
+            dragOver ? 'border-blue-500 bg-blue-500/5' : 'border-gray-200 hover:border-gray-200 bg-white'
           }`}
         >
           <Upload className="w-10 h-10 text-gray-500 mx-auto mb-3" />
           {file ? (
             <div>
-              <p className="text-white font-medium">{file.name}</p>
+              <p className="text-[#101828] font-medium">{file.name}</p>
               <p className="text-gray-400 text-sm mt-1">{(file.size / 1024).toFixed(1)} KB</p>
             </div>
           ) : (
             <div>
-              <p className="text-white font-medium">Drop your file here</p>
+              <p className="text-[#101828] font-medium">Drop your file here</p>
               <p className="text-gray-400 text-sm mt-1">or click to browse — .xlsx, .csv accepted</p>
             </div>
           )}
@@ -197,25 +197,25 @@ export default function ImportPage() {
 
         {/* Preview */}
         {preview.length > 0 && (
-          <div className="bg-gray-900/50 border border-white/10 rounded-2xl overflow-hidden">
-            <div className="px-5 py-3 border-b border-white/10">
-              <p className="text-white font-medium text-sm">Column Mapping Preview</p>
+          <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+            <div className="px-5 py-3 border-b border-gray-200">
+              <p className="text-[#101828] font-medium text-sm">Column Mapping Preview</p>
               <p className="text-gray-400 text-xs">Showing first {preview.length - 1} rows</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-white/10">
+                  <tr className="border-b border-gray-200">
                     {(preview[0] || []).map((h, i) => (
                       <th key={i} className="px-4 py-2 text-left text-xs font-medium text-blue-400">{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-gray-200">
                   {preview.slice(1).map((row, i) => (
-                    <tr key={i} className="hover:bg-white/5">
+                    <tr key={i} className="hover:bg-gray-50">
                       {row.map((cell, j) => (
-                        <td key={j} className="px-4 py-2 text-gray-300 text-xs">{cell}</td>
+                        <td key={j} className="px-4 py-2 text-gray-700 text-xs">{cell}</td>
                       ))}
                     </tr>
                   ))}
@@ -230,9 +230,9 @@ export default function ImportPage() {
           <div>
             <div className="flex justify-between text-sm mb-1">
               <span className="text-gray-400">Importing...</span>
-              <span className="text-white">{progress}%</span>
+              <span className="text-[#101828]">{progress}%</span>
             </div>
-            <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+            <div className="h-2 bg-white rounded-full overflow-hidden">
               <div className="h-full bg-blue-500 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
             </div>
           </div>
@@ -240,27 +240,27 @@ export default function ImportPage() {
 
         {/* Result */}
         {result && (
-          <div className="bg-gray-900/50 border border-white/10 rounded-2xl p-5 space-y-3">
-            <p className="text-white font-semibold">Import Results</p>
+          <div className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
+            <p className="text-[#101828] font-semibold">Import Results</p>
             <div className="grid grid-cols-3 gap-4">
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-5 h-5 text-green-400" />
                 <div>
-                  <p className="text-white font-semibold">{result.imported}</p>
+                  <p className="text-[#101828] font-semibold">{result.imported}</p>
                   <p className="text-gray-400 text-xs">Imported</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-5 h-5 text-yellow-400" />
                 <div>
-                  <p className="text-white font-semibold">{result.skipped}</p>
+                  <p className="text-[#101828] font-semibold">{result.skipped}</p>
                   <p className="text-gray-400 text-xs">Skipped</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <XCircle className="w-5 h-5 text-red-400" />
                 <div>
-                  <p className="text-white font-semibold">{result.errors.length}</p>
+                  <p className="text-[#101828] font-semibold">{result.errors.length}</p>
                   <p className="text-gray-400 text-xs">Errors</p>
                 </div>
               </div>

@@ -28,7 +28,7 @@ interface YarnLot { id: string; lot_number: string; yarn_type: string; }
 interface Machine { id: string; name: string; machine_type: string; }
 
 const STATUS_COLORS: Record<string, string> = {
-  planned: 'bg-gray-500/20 text-gray-300',
+  planned: 'bg-gray-500/20 text-gray-700',
   in_progress: 'bg-blue-500/20 text-blue-300',
   completed: 'bg-green-500/20 text-green-300',
   cancelled: 'bg-red-500/20 text-red-300',
@@ -142,11 +142,11 @@ export default function FabricOrdersPage() {
         actions={<Button onClick={() => setShowModal(true)}>+ New Order</Button>}
       />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+              <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
                 <th className="px-4 py-3 text-left">Order #</th>
                 <th className="px-4 py-3 text-left">Fabric Type</th>
                 <th className="px-4 py-3 text-right">Target (m)</th>
@@ -157,7 +157,7 @@ export default function FabricOrdersPage() {
                 <th className="px-4 py-3 text-left">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-gray-200">
               {isLoading && (
                 <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
               )}
@@ -167,13 +167,13 @@ export default function FabricOrdersPage() {
               {orders.map(order => {
                 const pct = order.target_meters > 0 ? Math.min(100, (order.produced_meters / order.target_meters) * 100) : 0;
                 return (
-                  <tr key={order.id} className="hover:bg-white/5 transition-colors">
-                    <td className="px-4 py-3 font-mono text-white font-medium">{order.order_number}</td>
-                    <td className="px-4 py-3 text-gray-200 capitalize">{order.fabric_type}</td>
-                    <td className="px-4 py-3 text-right text-gray-200">{order.target_meters.toLocaleString()}</td>
+                  <tr key={order.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-4 py-3 font-mono text-[#101828] font-medium">{order.order_number}</td>
+                    <td className="px-4 py-3 text-gray-700 capitalize">{order.fabric_type}</td>
+                    <td className="px-4 py-3 text-right text-gray-700">{order.target_meters.toLocaleString()}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 min-w-[120px]">
-                        <div className="flex-1 bg-gray-800 rounded-full h-1.5">
+                        <div className="flex-1 bg-white rounded-full h-1.5">
                           <div
                             className="h-1.5 rounded-full bg-violet-500"
                             style={{ width: `${pct}%` }}
@@ -183,7 +183,7 @@ export default function FabricOrdersPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs px-2 py-1 rounded-full capitalize ${STATUS_COLORS[order.status] ?? 'bg-gray-700 text-gray-300'}`}>
+                      <span className={`text-xs px-2 py-1 rounded-full capitalize ${STATUS_COLORS[order.status] ?? 'bg-gray-100 text-gray-300'}`}>
                         {order.status.replace('_', ' ')}
                       </span>
                     </td>
@@ -211,7 +211,7 @@ export default function FabricOrdersPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Fabric Type *</label>
               <select value={form.fabric_type} onChange={f('fabric_type')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 {['woven', 'knitted', 'denim', 'twill', 'canvas', 'jersey', 'fleece'].map(t => (
                   <option key={t} value={t}>{t}</option>
                 ))}
@@ -220,22 +220,22 @@ export default function FabricOrdersPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Design Reference</label>
               <input value={form.design_reference} onChange={f('design_reference')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Width (inches) *</label>
               <input required type="number" step="0.1" value={form.width_inches} onChange={f('width_inches')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Target Meters *</label>
               <input required type="number" step="0.01" value={form.target_meters} onChange={f('target_meters')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Yarn Lot</label>
               <select value={form.yarn_lot_id} onChange={f('yarn_lot_id')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="">— Select Yarn Lot —</option>
                 {yarnLots.map(y => (
                   <option key={y.id} value={y.id}>{y.lot_number} ({y.yarn_type})</option>
@@ -245,7 +245,7 @@ export default function FabricOrdersPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Machine</label>
               <select value={form.machine_id} onChange={f('machine_id')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="">— Select Machine —</option>
                 {machines.map(m => (
                   <option key={m.id} value={m.id}>{m.name} ({m.machine_type})</option>
@@ -255,18 +255,18 @@ export default function FabricOrdersPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Start Date</label>
               <input type="date" value={form.start_date} onChange={f('start_date')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">End Date</label>
               <input type="date" value={form.end_date} onChange={f('end_date')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
           </div>
           <div>
             <label className="block text-xs text-gray-400 mb-1">Notes</label>
             <textarea value={form.notes} onChange={f('notes')} rows={2}
-              className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500 resize-none" />
+              className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500 resize-none" />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="secondary" type="button" onClick={() => setShowModal(false)}>Cancel</Button>
@@ -284,7 +284,7 @@ export default function FabricOrdersPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Produced Meters</label>
               <input type="number" step="0.01" value={progress.produced_meters} onChange={p('produced_meters')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
               {selectedOrder && (
                 <p className="text-xs text-gray-500 mt-1">Target: {selectedOrder.target_meters} m</p>
               )}
@@ -292,12 +292,12 @@ export default function FabricOrdersPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Yarn Consumed (kg)</label>
               <input type="number" step="0.01" value={progress.yarn_consumed_kg} onChange={p('yarn_consumed_kg')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div className="col-span-2">
               <label className="block text-xs text-gray-400 mb-1">Status</label>
               <select value={progress.status} onChange={p('status')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="planned">Planned</option>
                 <option value="in_progress">In Progress</option>
                 <option value="completed">Completed</option>

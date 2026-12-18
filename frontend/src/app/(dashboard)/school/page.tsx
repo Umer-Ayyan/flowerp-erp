@@ -47,11 +47,11 @@ export default function SchoolDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {stats.map(s => (
           <Link key={s.label} href={s.href}>
-            <div className={`${s.bg} border border-white/10 rounded-xl p-6 hover:border-white/20 transition-colors cursor-pointer`}>
+            <div className={`${s.bg} border border-gray-200 rounded-xl p-6 hover:border-gray-200 transition-colors cursor-pointer`}>
               <div className="flex items-center justify-between mb-4">
                 <s.icon className={s.color} size={24} />
               </div>
-              <div className="text-3xl font-bold text-white">{s.value}</div>
+              <div className="text-3xl font-bold text-[#101828]">{s.value}</div>
               <div className="text-sm text-gray-400 mt-2">{s.label}</div>
             </div>
           </Link>
@@ -65,8 +65,8 @@ export default function SchoolDashboard() {
           { label: 'Attendance', href: '/school/attendance', desc: 'Mark and track class attendance' },
         ].map(a => (
           <Link key={a.href} href={a.href}>
-            <div className="bg-gray-900/50 border border-white/10 rounded-xl p-5 hover:border-white/20 transition-colors cursor-pointer">
-              <h3 className="font-semibold text-white mb-1">{a.label}</h3>
+            <div className="bg-white border border-gray-200 rounded-xl p-5 hover:border-gray-200 transition-colors cursor-pointer">
+              <h3 className="font-semibold text-[#101828] mb-1">{a.label}</h3>
               <p className="text-sm text-gray-400">{a.desc}</p>
             </div>
           </Link>

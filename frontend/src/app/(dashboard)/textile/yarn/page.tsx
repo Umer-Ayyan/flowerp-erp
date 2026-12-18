@@ -111,11 +111,11 @@ export default function YarnLotsPage() {
         actions={<Button onClick={openAdd}>+ Add Yarn Lot</Button>}
       />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+              <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
                 <th className="px-4 py-3 text-left">Lot #</th>
                 <th className="px-4 py-3 text-left">Type</th>
                 <th className="px-4 py-3 text-left">Count</th>
@@ -128,7 +128,7 @@ export default function YarnLotsPage() {
                 <th className="px-4 py-3 text-left">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-gray-200">
               {isLoading && (
                 <tr><td colSpan={10} className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
               )}
@@ -138,22 +138,22 @@ export default function YarnLotsPage() {
               {lots.map(lot => {
                 const lowStock = lot.remaining_kg < lot.quantity_kg * 0.2;
                 return (
-                  <tr key={lot.id} className="hover:bg-white/5 transition-colors">
-                    <td className="px-4 py-3 font-mono text-white font-medium">{lot.lot_number}</td>
-                    <td className="px-4 py-3 text-gray-200 capitalize">{lot.yarn_type}</td>
-                    <td className="px-4 py-3 text-gray-200">{lot.count}</td>
-                    <td className="px-4 py-3 text-right text-gray-200">{lot.quantity_kg.toLocaleString()}</td>
+                  <tr key={lot.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-4 py-3 font-mono text-[#101828] font-medium">{lot.lot_number}</td>
+                    <td className="px-4 py-3 text-gray-700 capitalize">{lot.yarn_type}</td>
+                    <td className="px-4 py-3 text-gray-700">{lot.count}</td>
+                    <td className="px-4 py-3 text-right text-gray-700">{lot.quantity_kg.toLocaleString()}</td>
                     <td className="px-4 py-3 text-right">
-                      <span className={lowStock ? 'text-orange-400 font-semibold' : 'text-gray-200'}>
+                      <span className={lowStock ? 'text-orange-400 font-semibold' : 'text-gray-700'}>
                         {lot.remaining_kg.toLocaleString()}
                         {lowStock && <AlertTriangle size={12} className="inline ml-1" />}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right text-gray-200">{lot.rate_per_kg.toLocaleString()}</td>
-                    <td className="px-4 py-3 text-gray-300">{lot.color ?? '—'}</td>
+                    <td className="px-4 py-3 text-right text-gray-700">{lot.rate_per_kg.toLocaleString()}</td>
+                    <td className="px-4 py-3 text-gray-700">{lot.color ?? '—'}</td>
                     <td className="px-4 py-3 text-gray-400">{lot.received_date}</td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs px-2 py-1 rounded-full capitalize ${STATUS_COLORS[lot.status] ?? 'bg-gray-700 text-gray-300'}`}>
+                      <span className={`text-xs px-2 py-1 rounded-full capitalize ${STATUS_COLORS[lot.status] ?? 'bg-gray-100 text-gray-300'}`}>
                         {lot.status.replace('_', ' ')}
                       </span>
                     </td>
@@ -180,12 +180,12 @@ export default function YarnLotsPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Lot Number *</label>
               <input required value={form.lot_number} onChange={f('lot_number')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Yarn Type *</label>
               <select value={form.yarn_type} onChange={f('yarn_type')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 {['cotton', 'polyester', 'blended', 'wool', 'silk', 'viscose', 'acrylic'].map(t => (
                   <option key={t} value={t}>{t}</option>
                 ))}
@@ -194,38 +194,38 @@ export default function YarnLotsPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Count (e.g. 30s) *</label>
               <input required value={form.count} onChange={f('count')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Color</label>
               <input value={form.color} onChange={f('color')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Quantity (kg) *</label>
               <input required type="number" step="0.01" value={form.quantity_kg} onChange={f('quantity_kg')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Remaining (kg)</label>
               <input type="number" step="0.01" value={form.remaining_kg} onChange={f('remaining_kg')}
                 placeholder="Same as quantity if blank"
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Rate per kg *</label>
               <input required type="number" step="0.01" value={form.rate_per_kg} onChange={f('rate_per_kg')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Received Date *</label>
               <input required type="date" value={form.received_date} onChange={f('received_date')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Status</label>
               <select value={form.status} onChange={f('status')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="available">Available</option>
                 <option value="in_use">In Use</option>
                 <option value="consumed">Consumed</option>

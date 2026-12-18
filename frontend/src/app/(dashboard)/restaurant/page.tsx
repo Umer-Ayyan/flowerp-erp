@@ -130,7 +130,7 @@ export default function RestaurantDashboard() {
             { label: 'Manage Menu', href: '/restaurant/menu', icon: UtensilsCrossed, color: 'bg-purple-500' },
             { label: 'View Reports', href: '/restaurant/reports', icon: TrendingUp, color: 'bg-green-500' },
           ].map(a => (
-            <Link key={a.href} href={a.href} className="flex items-center gap-3 p-4 rounded-xl hover:opacity-90 transition-opacity text-white" style={{ backgroundColor: a.color.replace('bg-', '') }}>
+            <Link key={a.href} href={a.href} className="flex items-center gap-3 p-4 rounded-xl hover:opacity-90 transition-opacity text-[#101828]" style={{ backgroundColor: a.color.replace('bg-', '') }}>
               <a.icon size={20} />
               <span className="font-medium text-sm">{a.label}</span>
             </Link>

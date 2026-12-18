@@ -60,14 +60,14 @@ export default function StudentsPage() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search students..."
-          className="w-full pl-9 pr-4 py-2 bg-gray-800 border border-white/10 rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+          className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-[#101828] placeholder-gray-500 focus:outline-none focus:border-blue-500"
         />
       </div>
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Student #</th>
               <th className="px-4 py-3 text-left">Name</th>
               <th className="px-4 py-3 text-left">Father Name</th>
@@ -83,9 +83,9 @@ export default function StudentsPage() {
               <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No students found</td></tr>
             ) : (
               students.map((s: any) => (
-                <tr key={s.id} className="border-b border-white/5 hover:bg-white/5">
-                  <td className="px-4 py-3 font-mono text-gray-300">{s.student_number}</td>
-                  <td className="px-4 py-3 text-white font-medium">{s.name}</td>
+                <tr key={s.id} className="border-b border-gray-200 hover:bg-gray-50">
+                  <td className="px-4 py-3 font-mono text-gray-700">{s.student_number}</td>
+                  <td className="px-4 py-3 text-[#101828] font-medium">{s.name}</td>
                   <td className="px-4 py-3 text-gray-400">{s.father_name || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{s.class_name || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{s.section || '—'}</td>
@@ -93,7 +93,7 @@ export default function StudentsPage() {
                   <td className="px-4 py-3 text-gray-400">{s.phone || '—'}</td>
                   <td className="px-4 py-3">
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      s.status === 'active' ? 'bg-green-500/20 text-green-300' : 'bg-gray-700 text-gray-400'
+                      s.status === 'active' ? 'bg-green-500/20 text-green-300' : 'bg-gray-100 text-gray-400'
                     }`}>
                       {s.status}
                     </span>
@@ -111,34 +111,34 @@ export default function StudentsPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Full Name *</label>
               <input required value={form.name} onChange={e => set('name', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Father Name</label>
               <input value={form.father_name} onChange={e => set('father_name', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Class</label>
               <input value={form.class_name} onChange={e => set('class_name', e.target.value)}
                 placeholder="e.g. Grade 5"
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Section</label>
               <input value={form.section} onChange={e => set('section', e.target.value)}
                 placeholder="e.g. A"
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Date of Birth</label>
               <input type="date" value={form.dob} onChange={e => set('dob', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Gender</label>
               <select value={form.gender} onChange={e => set('gender', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="male">Male</option>
                 <option value="female">Female</option>
                 <option value="other">Other</option>
@@ -147,12 +147,12 @@ export default function StudentsPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Phone</label>
               <input value={form.phone} onChange={e => set('phone', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div className="col-span-2">
               <label className="block text-sm text-gray-400 mb-1">Address</label>
               <textarea value={form.address} onChange={e => set('address', e.target.value)} rows={2}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-2">

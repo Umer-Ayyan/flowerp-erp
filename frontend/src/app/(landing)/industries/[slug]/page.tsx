@@ -99,7 +99,7 @@ export default function IndustryPage({ params }: Props) {
             </Link>
             <div className="flex items-center gap-4">
               <Link href="/#pricing" className="text-sm text-gray-400 hover:text-[#101828] transition-colors">Pricing</Link>
-              <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors">
+              <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors text-white">
                 Free Trial
               </Link>
             </div>
@@ -121,7 +121,7 @@ export default function IndustryPage({ params }: Props) {
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/register"
-                className="bg-[#101828] flex items-center gap-2 px-8 py-4 rounded-2xl font-semibold text-base shadow-xl transition-all hover:scale-105">
+                className="bg-[#101828] flex items-center gap-2 px-8 py-4 rounded-2xl font-semibold text-base shadow-xl transition-all hover:scale-105 text-white">
                 Start Free Trial
                 <ArrowRight className="w-4 h-4" />
               </Link>
@@ -289,7 +289,7 @@ export default function IndustryPage({ params }: Props) {
               Set up in 30 minutes. {ind.name} preset auto-configures everything. No credit card required.
             </p>
             <Link href="/register"
-              className="bg-[#101828] inline-flex items-center gap-2 px-10 py-4 rounded-2xl font-bold text-base shadow-2xl transition-all hover:scale-105">
+              className="bg-[#101828] inline-flex items-center gap-2 px-10 py-4 rounded-2xl font-bold text-base shadow-2xl transition-all hover:scale-105 text-white">
               Start Free 14-Day Trial
               <ArrowRight className="w-4 h-4" />
             </Link>

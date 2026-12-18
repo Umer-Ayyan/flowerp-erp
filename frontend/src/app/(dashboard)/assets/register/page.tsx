@@ -102,18 +102,18 @@ export default function AssetRegisterPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <Package className="w-6 h-6 text-indigo-400" /> Asset Register
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">{total} assets</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white transition-colors">
+          <button onClick={load} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] transition-colors">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button
             onClick={() => { setEditing(null); setShowModal(true); }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
             style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> Add Asset
@@ -129,13 +129,13 @@ export default function AssetRegisterPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search assets…"
-            className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500/50"
+            className="w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500/50"
           />
         </div>
         <select
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value)}
-          className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"
+          className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"
         >
           <option value="">All Categories</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -143,7 +143,7 @@ export default function AssetRegisterPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"
+          className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"
         >
           <option value="">All Statuses</option>
           {Object.entries(STATUS_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
@@ -161,25 +161,25 @@ export default function AssetRegisterPage() {
           <p className="text-gray-500">No assets found</p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-white/[0.07] overflow-hidden">
+        <div className="rounded-2xl border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/[0.06] bg-white/[0.02]">
+                <tr className="border-b border-gray-200 bg-gray-50">
                   {["Code", "Asset Name", "Category", "Status", "Purchase Price", "Current Value", "Location", "Dept", "Warranty", ""].map((h) => (
                     <th key={h} className="text-left text-xs text-gray-500 uppercase tracking-wider px-4 py-3 whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody className="divide-y divide-gray-200">
                 {items.map((a) => {
                   const st = STATUS_CONFIG[a.status] ?? STATUS_CONFIG.active;
                   const ws = warrantyStatus(a.warranty_expiry);
                   return (
-                    <tr key={a.id} className="hover:bg-white/[0.02] transition-colors group">
+                    <tr key={a.id} className="hover:bg-gray-50 transition-colors group">
                       <td className="px-4 py-3 text-xs font-mono text-indigo-400 whitespace-nowrap">{a.asset_code}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <p className="text-sm font-medium text-white">{a.name}</p>
+                        <p className="text-sm font-medium text-[#101828]">{a.name}</p>
                         {a.brand && <p className="text-xs text-gray-500">{a.brand}</p>}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-400 whitespace-nowrap">{a.category_name ?? "—"}</td>
@@ -191,8 +191,8 @@ export default function AssetRegisterPage() {
                           {st.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-gray-300 whitespace-nowrap">{fmt(a.purchase_price)}</td>
-                      <td className="px-4 py-3 text-sm text-white font-medium whitespace-nowrap">{fmt(a.current_value)}</td>
+                      <td className="px-4 py-3 text-sm text-gray-700 whitespace-nowrap">{fmt(a.purchase_price)}</td>
+                      <td className="px-4 py-3 text-sm text-[#101828] font-medium whitespace-nowrap">{fmt(a.current_value)}</td>
                       <td className="px-4 py-3 text-sm text-gray-400">{a.location ?? "—"}</td>
                       <td className="px-4 py-3 text-sm text-gray-400">{a.department ?? "—"}</td>
                       <td className="px-4 py-3">
@@ -321,19 +321,19 @@ function AssetModal({
     }
   };
 
-  const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500/60 transition-all";
-  const SEL = "w-full bg-[#0f1117] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500/60";
+  const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500/60 transition-all";
+  const SEL = "w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500/60";
   const LBL = "block text-xs text-gray-500 uppercase tracking-wider mb-1.5";
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div
-        className="w-full max-w-2xl rounded-2xl border border-white/[0.08] p-6 overflow-y-auto"
+        className="w-full max-w-2xl rounded-2xl border border-gray-200 p-6 overflow-y-auto"
         style={{ background: "#13141f", maxHeight: "90vh" }}
       >
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">{initial ? "Edit Asset" : "Add Asset"}</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-white text-xl leading-none">×</button>
+          <h2 className="text-lg font-bold text-[#101828]">{initial ? "Edit Asset" : "Add Asset"}</h2>
+          <button onClick={onClose} className="text-gray-500 hover:text-[#101828] text-xl leading-none">×</button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -416,13 +416,13 @@ function AssetModal({
             <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} className={INP} />
           </div>
           <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm transition-colors">
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm transition-colors">
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
               style={{ background: "#101828" }}
             >
               {loading ? "Saving…" : initial ? "Update Asset" : "Create Asset"}

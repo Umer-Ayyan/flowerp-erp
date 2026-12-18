@@ -75,14 +75,14 @@ export default function DeclarationsPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <FileText className="w-6 h-6 text-emerald-400" /> Customs Declarations
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Manage import / export customs declarations</p>
         </div>
         <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={() => setShowNew(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
           style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Declaration
         </motion.button>
@@ -90,11 +90,11 @@ export default function DeclarationsPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 flex-1 min-w-[200px]">
+        <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-gray-600 shrink-0" />
           <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search declaration no, shipment, importer…"
-            className="bg-transparent text-white placeholder-gray-600 text-sm focus:outline-none w-full" />
+            className="bg-transparent text-[#101828] placeholder-gray-400 text-sm focus:outline-none w-full" />
         </div>
         <select value={type} onChange={e => { setType(e.target.value); setPage(1); }} className={SEL}>
           <option value="">All Types</option>
@@ -107,13 +107,13 @@ export default function DeclarationsPage() {
           <option value="">All Statuses</option>
           {Object.entries(STATUS_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
-        <button onClick={fetch} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white">
+        <button onClick={fetch} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828]">
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-white/[0.07] overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
+      <div className="rounded-2xl border border-gray-200 overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
         {loading ? (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
@@ -127,20 +127,20 @@ export default function DeclarationsPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/[0.06]">
+                <tr className="border-b border-gray-200">
                   {["Declaration No", "Type", "Importer / Exporter", "Route", "Value", "Duty", "Status", ""].map(h => (
                     <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody className="divide-y divide-gray-200">
                 {items.map(d => {
                   const st = STATUS_CONFIG[d.status] ?? STATUS_CONFIG.draft;
                   const StIcon = st.icon;
                   return (
-                    <tr key={d.id} className="hover:bg-white/[0.03] transition-colors">
+                    <tr key={d.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-4 py-3.5">
-                        <p className="text-sm font-semibold text-white">{d.declaration_no}</p>
+                        <p className="text-sm font-semibold text-[#101828]">{d.declaration_no}</p>
                         {d.shipment_ref && <p className="text-xs text-gray-600">SHP: {d.shipment_ref}</p>}
                       </td>
                       <td className="px-4 py-3.5">
@@ -150,14 +150,14 @@ export default function DeclarationsPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="text-sm text-gray-300">{d.importer_name || d.exporter_name || "—"}</p>
+                        <p className="text-sm text-gray-700">{d.importer_name || d.exporter_name || "—"}</p>
                       </td>
                       <td className="px-4 py-3.5">
                         <p className="text-xs text-gray-400">{d.country_of_origin || "—"} → {d.country_of_destination || "—"}</p>
                         {d.port_of_entry && <p className="text-xs text-gray-600">{d.port_of_entry}</p>}
                       </td>
                       <td className="px-4 py-3.5">
-                        {d.customs_value ? <p className="text-sm text-white">{d.currency} {d.customs_value.toLocaleString()}</p>
+                        {d.customs_value ? <p className="text-sm text-[#101828]">{d.currency} {d.customs_value.toLocaleString()}</p>
                           : <span className="text-gray-600 text-xs">—</span>}
                       </td>
                       <td className="px-4 py-3.5">
@@ -262,11 +262,11 @@ function DeclarationModal({ initial, onClose, onSaved }: {
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-2xl rounded-2xl border border-white/[0.08] p-6 overflow-y-auto max-h-[90vh]"
+        className="w-full max-w-2xl rounded-2xl border border-gray-200 p-6 overflow-y-auto max-h-[90vh]"
         style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">{initial ? "Edit Declaration" : "New Customs Declaration"}</h2>
-          <button onClick={onClose} className="text-gray-600 hover:text-white text-xl leading-none">×</button>
+          <h2 className="text-lg font-bold text-[#101828]">{initial ? "Edit Declaration" : "New Customs Declaration"}</h2>
+          <button onClick={onClose} className="text-gray-600 hover:text-[#101828] text-xl leading-none">×</button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
@@ -346,9 +346,9 @@ function DeclarationModal({ initial, onClose, onSaved }: {
             </div>
           </div>
           <div className="flex gap-3 pt-2">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm transition-all">Cancel</button>
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm transition-all">Cancel</button>
             <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
               style={{ background: "#101828" }}>
               {loading ? "Saving…" : initial ? "Update" : "Create Declaration"}
             </button>
@@ -359,8 +359,8 @@ function DeclarationModal({ initial, onClose, onSaved }: {
   );
 }
 
-const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60 transition-all";
-const SEL = "bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
-const SEL_M = "w-full bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
+const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60 transition-all";
+const SEL = "bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
+const SEL_M = "w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
 const LBL = "block text-xs text-gray-500 uppercase tracking-wider mb-1.5";
-const PGBTN = "px-3 py-1.5 rounded-lg border border-white/[0.08] text-xs text-gray-400 disabled:opacity-40 hover:bg-white/5 transition-colors";
+const PGBTN = "px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-400 disabled:opacity-40 hover:bg-gray-50 transition-colors";

@@ -59,7 +59,7 @@ export default function BlogPostPage({ params }: Props) {
               </div>
               <span className="font-bold text-[#101828]">FlowERP</span>
             </Link>
-            <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors">
+            <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors text-white">
               Free Trial
             </Link>
           </div>
@@ -90,7 +90,7 @@ export default function BlogPostPage({ params }: Props) {
                 if (line.startsWith("**") && line.endsWith("**")) return <p key={i} className="font-semibold text-[#101828]">{line.slice(2, -2)}</p>;
                 if (line.includes("[Start Free Trial](/register)")) return (
                   <div key={i} className="my-6">
-                    <Link href="/register" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 font-semibold text-sm transition-colors">
+                    <Link href="/register" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 font-semibold text-sm transition-colors text-white">
                       Start Free Trial <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
@@ -105,7 +105,7 @@ export default function BlogPostPage({ params }: Props) {
               <h3 className="text-xl font-bold text-[#101828] mb-2">Ready to try FlowERP?</h3>
               <p className="text-gray-400 text-sm mb-6">14-day free trial. No credit card. Setup in 30 minutes.</p>
               <Link href="/register"
-                className="bg-[#101828] inline-flex items-center gap-2 px-8 py-3 rounded-xl font-semibold transition-all hover:scale-105">
+                className="bg-[#101828] inline-flex items-center gap-2 px-8 py-3 rounded-xl font-semibold transition-all hover:scale-105 text-white">
                 Start Free Trial <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

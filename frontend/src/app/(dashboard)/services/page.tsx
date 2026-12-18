@@ -99,25 +99,25 @@ export default function ServicesDashboard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <Briefcase className="w-6 h-6 text-violet-400" /> Services
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Service jobs and contract management</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white transition-colors">
+          <button onClick={load} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] transition-colors">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button
             onClick={() => router.push("/services/job-cards")}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
             style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> New Job Card
           </button>
           <button
             onClick={() => router.push("/services/contracts")}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white border border-white/10 hover:border-white/20 transition-colors"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828] border border-gray-200 hover:border-gray-200 transition-colors"
           >
             <FileText className="w-4 h-4" /> New Contract
           </button>
@@ -155,7 +155,7 @@ export default function ServicesDashboard() {
       {(summary?.avg_customer_rating ?? 0) > 0 && (
         <div className="flex items-center gap-3 p-4 rounded-2xl border border-amber-500/20 bg-amber-500/5">
           <Star className="w-5 h-5 text-amber-400" fill="#f59e0b" />
-          <span className="text-sm text-gray-300">Average Customer Rating</span>
+          <span className="text-sm text-gray-700">Average Customer Rating</span>
           <StarRating rating={summary?.avg_customer_rating ?? 0} />
         </div>
       )}
@@ -164,8 +164,8 @@ export default function ServicesDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
 
         {/* By Status */}
-        <div className="rounded-2xl border border-white/[0.07] p-5 bg-white/[0.02]">
-          <h3 className="text-sm font-semibold text-white mb-4">Jobs by Status</h3>
+        <div className="rounded-2xl border border-gray-200 p-5 bg-gray-50">
+          <h3 className="text-sm font-semibold text-[#101828] mb-4">Jobs by Status</h3>
           <div className="space-y-3">
             {(summary?.by_status ?? []).map((s) => {
               const color = STATUS_COLORS[s.status] ?? "#6b7280";
@@ -175,7 +175,7 @@ export default function ServicesDashboard() {
                     <span className="text-gray-400 capitalize">{s.status.replace(/_/g, " ")}</span>
                     <span style={{ color }}>{s.count}</span>
                   </div>
-                  <div className="h-2 rounded-full bg-white/5">
+                  <div className="h-2 rounded-full bg-white">
                     <div className="h-2 rounded-full" style={{ width: `${(s.count / maxSt) * 100}%`, background: color }} />
                   </div>
                 </div>
@@ -185,8 +185,8 @@ export default function ServicesDashboard() {
         </div>
 
         {/* By Priority */}
-        <div className="rounded-2xl border border-white/[0.07] p-5 bg-white/[0.02]">
-          <h3 className="text-sm font-semibold text-white mb-4">Jobs by Priority</h3>
+        <div className="rounded-2xl border border-gray-200 p-5 bg-gray-50">
+          <h3 className="text-sm font-semibold text-[#101828] mb-4">Jobs by Priority</h3>
           <div className="space-y-3">
             {(summary?.by_priority ?? []).map((p) => {
               const color = PRIORITY_COLORS[p.priority] ?? "#6b7280";
@@ -194,7 +194,7 @@ export default function ServicesDashboard() {
                 <div key={p.priority} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="w-2.5 h-2.5 rounded-full" style={{ background: color }} />
-                    <span className="text-sm text-gray-300 capitalize">{p.priority}</span>
+                    <span className="text-sm text-gray-700 capitalize">{p.priority}</span>
                   </div>
                   <span className="text-sm font-semibold px-2 py-0.5 rounded-full" style={{ color, background: `${color}20` }}>
                     {p.count}
@@ -206,8 +206,8 @@ export default function ServicesDashboard() {
         </div>
 
         {/* Monthly Trend */}
-        <div className="rounded-2xl border border-white/[0.07] p-5 bg-white/[0.02]">
-          <h3 className="text-sm font-semibold text-white mb-4">Monthly Trend</h3>
+        <div className="rounded-2xl border border-gray-200 p-5 bg-gray-50">
+          <h3 className="text-sm font-semibold text-[#101828] mb-4">Monthly Trend</h3>
           <div className="flex items-end gap-1.5 h-32">
             {(summary?.monthly_trend ?? []).slice(-12).map((m) => (
               <div key={m.month} className="flex-1 flex flex-col items-center gap-1 group">
@@ -256,13 +256,13 @@ export default function ServicesDashboard() {
             <button
               key={item.href}
               onClick={() => router.push(item.href)}
-              className="flex items-center justify-between p-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.04] transition-all group"
+              className="flex items-center justify-between p-4 rounded-2xl border border-gray-200 bg-gray-50 hover:bg-white transition-all group"
             >
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: `${item.color}20` }}>
                   <Icon className="w-4 h-4" style={{ color: item.color }} />
                 </div>
-                <span className="text-sm font-medium text-gray-300 group-hover:text-white transition-colors">{item.label}</span>
+                <span className="text-sm font-medium text-gray-700 group-hover:text-[#101828] transition-colors">{item.label}</span>
               </div>
               <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-gray-400 transition-colors" />
             </button>

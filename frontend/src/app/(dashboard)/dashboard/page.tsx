@@ -64,7 +64,7 @@ function SetupBanner() {
           <Sparkles className="w-4 h-4 text-violet-400" />
         </div>
         <div>
-          <p className="text-sm font-bold text-white">Quick Setup</p>
+          <p className="text-sm font-bold text-[#101828]">Quick Setup</p>
           <p className="text-xs text-gray-500">Complete these steps to get started</p>
         </div>
         <Link href="/onboarding"
@@ -76,9 +76,9 @@ function SetupBanner() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {steps.map((s, i) => (
           <Link key={i} href={s.href}
-            className="flex items-center gap-2.5 p-3 rounded-xl bg-white/[0.04] border border-white/[0.06] hover:bg-white/[0.07] transition-all group">
-            <div className="w-5 h-5 rounded-full border-2 border-white/20 flex items-center justify-center shrink-0 group-hover:border-violet-500/50 transition-colors" />
-            <span className="text-xs text-gray-400 group-hover:text-gray-200 transition-colors leading-tight">{s.label}</span>
+            className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 transition-all group">
+            <div className="w-5 h-5 rounded-full border-2 border-gray-200 flex items-center justify-center shrink-0 group-hover:border-violet-500/50 transition-colors" />
+            <span className="text-xs text-gray-400 group-hover:text-gray-700 transition-colors leading-tight">{s.label}</span>
           </Link>
         ))}
       </div>
@@ -139,7 +139,7 @@ export default function DashboardPage() {
             prefix="PKR "
             decimals={0}
             sub={`${s.today_orders || 0} orders today`}
-            icon={<TrendingUp className="h-5 w-5 text-white" />}
+            icon={<TrendingUp className="h-5 w-5 text-[#101828]" />}
             color="bg-[#101828]"
             href="/sales/orders"
             trend={s.sales_growth}
@@ -152,7 +152,7 @@ export default function DashboardPage() {
             prefix="PKR "
             decimals={0}
             sub="This month"
-            icon={<DollarSign className="h-5 w-5 text-white" />}
+            icon={<DollarSign className="h-5 w-5 text-[#101828]" />}
             color="bg-[#027A48]"
             href="/reports"
             trend={s.revenue_growth}
@@ -163,7 +163,7 @@ export default function DashboardPage() {
             title="Total Customers"
             value={s.total_customers || 0}
             sub={`${s.new_customers_month || 0} new this month`}
-            icon={<Users className="h-5 w-5 text-white" />}
+            icon={<Users className="h-5 w-5 text-[#101828]" />}
             color="bg-[#344054]"
             href="/sales/customers"
           />
@@ -173,7 +173,7 @@ export default function DashboardPage() {
             title="Active Products"
             value={s.total_products || 0}
             sub={`${s.low_stock_count || 0} low stock`}
-            icon={<Package className="h-5 w-5 text-white" />}
+            icon={<Package className="h-5 w-5 text-[#101828]" />}
             color="bg-orange-500"
             href="/inventory/products"
           />
@@ -192,7 +192,7 @@ export default function DashboardPage() {
             title="Pending Orders"
             value={s.pending_orders || 0}
             sub="Awaiting processing"
-            icon={<ShoppingCart className="h-5 w-5 text-white" />}
+            icon={<ShoppingCart className="h-5 w-5 text-[#101828]" />}
             color="bg-[#B54708]"
             href="/sales/orders"
           />
@@ -202,7 +202,7 @@ export default function DashboardPage() {
             title="Open POs"
             value={s.open_purchase_orders || 0}
             sub="Purchase orders"
-            icon={<Truck className="h-5 w-5 text-white" />}
+            icon={<Truck className="h-5 w-5 text-[#101828]" />}
             color="bg-indigo-500"
             href="/purchasing/purchase-orders"
           />
@@ -214,7 +214,7 @@ export default function DashboardPage() {
             prefix="PKR "
             decimals={0}
             sub="Receivables"
-            icon={<AlertTriangle className="h-5 w-5 text-white" />}
+            icon={<AlertTriangle className="h-5 w-5 text-[#101828]" />}
             color="bg-red-500"
             href="/finance/payments"
           />
@@ -224,7 +224,7 @@ export default function DashboardPage() {
             title="Total Employees"
             value={s.total_employees || 0}
             sub="Active staff"
-            icon={<Users className="h-5 w-5 text-white" />}
+            icon={<Users className="h-5 w-5 text-[#101828]" />}
             color="bg-teal-500"
             href="/hr/employees"
           />
@@ -246,7 +246,7 @@ export default function DashboardPage() {
           </div>
           {(recentOrders?.items || []).length === 0 ? (
             <div className="text-center py-10">
-              <Clock className="h-8 w-8 text-gray-200 mx-auto mb-2" />
+              <Clock className="h-8 w-8 text-gray-700 mx-auto mb-2" />
               <p className="text-sm text-gray-400">No orders yet</p>
             </div>
           ) : (
@@ -292,7 +292,7 @@ export default function DashboardPage() {
           </div>
           {(lowStock?.items || []).length === 0 ? (
             <div className="text-center py-10">
-              <Package className="h-8 w-8 text-gray-200 mx-auto mb-2" />
+              <Package className="h-8 w-8 text-gray-700 mx-auto mb-2" />
               <p className="text-sm text-emerald-500 font-medium">All stock levels OK ✓</p>
             </div>
           ) : (

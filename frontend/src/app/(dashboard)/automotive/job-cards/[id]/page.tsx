@@ -111,17 +111,17 @@ export default function JobCardDetailPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <button onClick={() => router.push("/automotive/job-cards")}
-            className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-gray-400">
+            className="p-2 rounded-xl bg-white hover:bg-gray-100 text-gray-400">
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
             <p className="text-xs font-mono text-violet-400 font-bold">{jc.job_number}</p>
-            <h1 className="text-xl font-bold text-white">{jc.customer_name}</h1>
+            <h1 className="text-xl font-bold text-[#101828]">{jc.customer_name}</h1>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => window.print()}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/10 text-gray-400 text-sm hover:text-white">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-400 text-sm hover:text-[#101828]">
             <Printer className="w-4 h-4" /> Print
           </button>
           {!jc.is_paid && (
@@ -132,7 +132,7 @@ export default function JobCardDetailPage() {
           )}
           {dirty && (
             <button onClick={handleSave} disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-[#101828]"
               style={{ background: "#101828" }}>
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Changes
@@ -144,31 +144,31 @@ export default function JobCardDetailPage() {
       {/* Top grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Vehicle */}
-        <div className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-5">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
             <Car className="w-4 h-4 text-violet-400" />
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Vehicle</p>
           </div>
-          <p className="font-bold text-white text-lg">{jc.vehicle_reg || "—"}</p>
+          <p className="font-bold text-[#101828] text-lg">{jc.vehicle_reg || "—"}</p>
           <p className="text-gray-400 text-sm">{jc.vehicle_display || "—"}</p>
           {jc.odometer_in && <p className="text-xs text-gray-500 mt-2">ODO in: {jc.odometer_in.toLocaleString()} km</p>}
           {jc.odometer_out && <p className="text-xs text-gray-500">ODO out: {jc.odometer_out.toLocaleString()} km</p>}
         </div>
 
         {/* Customer */}
-        <div className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-5">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
             <User className="w-4 h-4 text-violet-400" />
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Customer</p>
           </div>
-          <p className="font-bold text-white">{jc.customer_name}</p>
+          <p className="font-bold text-[#101828]">{jc.customer_name}</p>
           <p className="text-gray-400 text-sm">{jc.customer_phone}</p>
           <p className="text-xs text-gray-500 mt-2">Date in: {jc.date_in ? new Date(jc.date_in).toLocaleDateString() : "—"}</p>
           {jc.date_out && <p className="text-xs text-gray-500">Date out: {new Date(jc.date_out).toLocaleDateString()}</p>}
         </div>
 
         {/* Financials */}
-        <div className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-5">
+        <div className="bg-white border border-gray-200 rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
             <DollarSign className="w-4 h-4 text-violet-400" />
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Financials</p>
@@ -177,7 +177,7 @@ export default function JobCardDetailPage() {
             <div className="flex justify-between text-gray-400"><span>Parts</span><span>PKR {jc.total_parts_cost.toLocaleString()}</span></div>
             <div className="flex justify-between text-gray-400"><span>Labour</span><span>PKR {jc.total_labour_cost.toLocaleString()}</span></div>
             {jc.discount > 0 && <div className="flex justify-between text-red-400"><span>Discount</span><span>- PKR {jc.discount.toLocaleString()}</span></div>}
-            <div className="flex justify-between font-bold text-white border-t border-white/[0.06] pt-1.5"><span>Total</span><span>PKR {jc.total_amount.toLocaleString()}</span></div>
+            <div className="flex justify-between font-bold text-[#101828] border-t border-gray-200 pt-1.5"><span>Total</span><span>PKR {jc.total_amount.toLocaleString()}</span></div>
           </div>
           <span className={`mt-3 inline-flex text-xs font-semibold px-2.5 py-1 rounded-full ${jc.is_paid ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}>
             {jc.is_paid ? "✓ Paid" : "Unpaid"}
@@ -186,45 +186,45 @@ export default function JobCardDetailPage() {
       </div>
 
       {/* Status + Details */}
-      <div className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-5">
+      <div className="bg-white border border-gray-200 rounded-2xl p-5">
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Job Details</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs text-gray-500 mb-1.5">Status</label>
             <select value={editStatus}
               onChange={e => { setEditStatus(e.target.value); setDirty(true); }}
-              className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60">
+              className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60">
               {STATUSES.map(s => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
             </select>
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1.5">Technician</label>
             <input value={editTechnician} onChange={e => { setEditTechnician(e.target.value); setDirty(true); }}
-              className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
+              className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1.5">Complaint</label>
-            <div className="bg-white/[0.02] border border-white/[0.06] rounded-xl px-3 py-2.5 text-sm text-gray-300">{jc.complaint || "—"}</div>
+            <div className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-700">{jc.complaint || "—"}</div>
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1.5">Diagnosis</label>
             <textarea value={editDiagnosis} onChange={e => { setEditDiagnosis(e.target.value); setDirty(true); }} rows={2}
-              className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60 resize-none" />
+              className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60 resize-none" />
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1.5">Discount (PKR)</label>
             <input type="number" value={editDiscount} onChange={e => { setEditDiscount(parseFloat(e.target.value)||0); setDirty(true); }}
-              className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
+              className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1.5">Notes</label>
             <textarea value={editNotes} onChange={e => { setEditNotes(e.target.value); setDirty(true); }} rows={2}
-              className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60 resize-none" />
+              className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60 resize-none" />
           </div>
         </div>
         {dirty && (
           <button onClick={handleSave} disabled={saving}
-            className="mt-4 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white"
+            className="mt-4 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-[#101828]"
             style={{ background: "#101828" }}>
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Save Changes
@@ -233,11 +233,11 @@ export default function JobCardDetailPage() {
       </div>
 
       {/* Items — Parts */}
-      <div className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-5">
+      <div className="bg-white border border-gray-200 rounded-2xl p-5">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Package className="w-4 h-4 text-violet-400" />
-            <p className="text-sm font-semibold text-white">Parts Used</p>
+            <p className="text-sm font-semibold text-[#101828]">Parts Used</p>
           </div>
           <button onClick={() => { setAddingItem(true); setNewItem(p => ({ ...p, item_type: "part" })); }}
             className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-violet-500/10 text-violet-400 hover:bg-violet-500/20">
@@ -248,18 +248,18 @@ export default function JobCardDetailPage() {
           <p className="text-sm text-gray-600 text-center py-4">No parts added yet</p>
         ) : (
           <table className="w-full text-sm">
-            <thead><tr className="text-xs text-gray-500 border-b border-white/[0.06]">
+            <thead><tr className="text-xs text-gray-500 border-b border-gray-200">
               <th className="text-left pb-2">Description</th><th className="text-left pb-2">Part #</th>
               <th className="text-right pb-2">Qty</th><th className="text-right pb-2">Unit Price</th>
               <th className="text-right pb-2">Total</th><th className="pb-2"></th>
             </tr></thead>
             <tbody>{parts.map(i => (
-              <tr key={i.id} className="border-b border-white/[0.03]">
-                <td className="py-2 text-gray-300">{i.description}</td>
+              <tr key={i.id} className="border-b border-gray-200">
+                <td className="py-2 text-gray-700">{i.description}</td>
                 <td className="py-2 text-gray-500 font-mono text-xs">{i.part_number || "—"}</td>
-                <td className="py-2 text-right text-gray-300">{i.quantity}</td>
-                <td className="py-2 text-right text-gray-300">PKR {i.unit_price.toLocaleString()}</td>
-                <td className="py-2 text-right font-semibold text-white">PKR {i.total_price.toLocaleString()}</td>
+                <td className="py-2 text-right text-gray-700">{i.quantity}</td>
+                <td className="py-2 text-right text-gray-700">PKR {i.unit_price.toLocaleString()}</td>
+                <td className="py-2 text-right font-semibold text-[#101828]">PKR {i.total_price.toLocaleString()}</td>
                 <td className="py-2 text-right">
                   <button onClick={() => deleteItemMut.mutate(i.id)} className="text-red-400 hover:text-red-300 p-1">
                     <Trash2 className="w-3.5 h-3.5" />
@@ -272,11 +272,11 @@ export default function JobCardDetailPage() {
       </div>
 
       {/* Items — Labour */}
-      <div className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-5">
+      <div className="bg-white border border-gray-200 rounded-2xl p-5">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Wrench className="w-4 h-4 text-violet-400" />
-            <p className="text-sm font-semibold text-white">Labour Charges</p>
+            <p className="text-sm font-semibold text-[#101828]">Labour Charges</p>
           </div>
           <button onClick={() => { setAddingItem(true); setNewItem(p => ({ ...p, item_type: "labour" })); }}
             className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-violet-500/10 text-violet-400 hover:bg-violet-500/20">
@@ -287,16 +287,16 @@ export default function JobCardDetailPage() {
           <p className="text-sm text-gray-600 text-center py-4">No labour charges added yet</p>
         ) : (
           <table className="w-full text-sm">
-            <thead><tr className="text-xs text-gray-500 border-b border-white/[0.06]">
+            <thead><tr className="text-xs text-gray-500 border-b border-gray-200">
               <th className="text-left pb-2">Description</th><th className="text-right pb-2">Hrs</th>
               <th className="text-right pb-2">Rate</th><th className="text-right pb-2">Total</th><th className="pb-2"></th>
             </tr></thead>
             <tbody>{labour.map(i => (
-              <tr key={i.id} className="border-b border-white/[0.03]">
-                <td className="py-2 text-gray-300">{i.description}</td>
-                <td className="py-2 text-right text-gray-300">{i.quantity}</td>
-                <td className="py-2 text-right text-gray-300">PKR {i.unit_price.toLocaleString()}</td>
-                <td className="py-2 text-right font-semibold text-white">PKR {i.total_price.toLocaleString()}</td>
+              <tr key={i.id} className="border-b border-gray-200">
+                <td className="py-2 text-gray-700">{i.description}</td>
+                <td className="py-2 text-right text-gray-700">{i.quantity}</td>
+                <td className="py-2 text-right text-gray-700">PKR {i.unit_price.toLocaleString()}</td>
+                <td className="py-2 text-right font-semibold text-[#101828]">PKR {i.total_price.toLocaleString()}</td>
                 <td className="py-2 text-right">
                   <button onClick={() => deleteItemMut.mutate(i.id)} className="text-red-400 hover:text-red-300 p-1">
                     <Trash2 className="w-3.5 h-3.5" />
@@ -311,15 +311,15 @@ export default function JobCardDetailPage() {
       {/* Add item modal */}
       {addingItem && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#0f172a] rounded-2xl border border-white/[0.08] w-full max-w-md p-6">
-            <h2 className="text-lg font-bold text-white mb-4">
+          <div className="bg-white rounded-2xl border border-gray-200 w-full max-w-md p-6">
+            <h2 className="text-lg font-bold text-[#101828] mb-4">
               Add {newItem.item_type === "part" ? "Part" : "Labour Charge"}
             </h2>
             <div className="space-y-3">
               <div>
                 <label className="block text-xs text-gray-500 mb-1">Type</label>
                 <select value={newItem.item_type} onChange={e => setNewItem(p => ({ ...p, item_type: e.target.value }))}
-                  className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60">
+                  className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60">
                   <option value="part">Part / Material</option>
                   <option value="labour">Labour</option>
                 </select>
@@ -327,13 +327,13 @@ export default function JobCardDetailPage() {
               <div>
                 <label className="block text-xs text-gray-500 mb-1">Description</label>
                 <input value={newItem.description} onChange={e => setNewItem(p => ({ ...p, description: e.target.value }))}
-                  className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
+                  className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
               </div>
               {newItem.item_type === "part" && (
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Part Number</label>
                   <input value={newItem.part_number} onChange={e => setNewItem(p => ({ ...p, part_number: e.target.value }))}
-                    className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
+                    className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
                 </div>
               )}
               <div className="grid grid-cols-2 gap-3">
@@ -341,25 +341,25 @@ export default function JobCardDetailPage() {
                   <label className="block text-xs text-gray-500 mb-1">{newItem.item_type === "labour" ? "Hours" : "Qty"}</label>
                   <input type="number" min={0.1} step={0.5} value={newItem.quantity}
                     onChange={e => setNewItem(p => ({ ...p, quantity: parseFloat(e.target.value) || 1 }))}
-                    className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
+                    className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Unit Price (PKR)</label>
                   <input type="number" min={0} value={newItem.unit_price}
                     onChange={e => setNewItem(p => ({ ...p, unit_price: parseFloat(e.target.value) || 0 }))}
-                    className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
+                    className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
                 </div>
               </div>
-              <div className="bg-white/[0.03] rounded-xl px-4 py-2.5 text-sm flex justify-between">
+              <div className="bg-gray-50 rounded-xl px-4 py-2.5 text-sm flex justify-between">
                 <span className="text-gray-400">Total</span>
-                <span className="font-bold text-white">PKR {((newItem.quantity || 0) * (newItem.unit_price || 0)).toLocaleString()}</span>
+                <span className="font-bold text-[#101828]">PKR {((newItem.quantity || 0) * (newItem.unit_price || 0)).toLocaleString()}</span>
               </div>
             </div>
             <div className="flex gap-3 mt-5">
               <button onClick={() => setAddingItem(false)}
-                className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 text-sm">Cancel</button>
+                className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 text-sm">Cancel</button>
               <button onClick={() => addItemMut.mutate(newItem)} disabled={addItemMut.isPending || !newItem.description}
-                className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
+                className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50"
                 style={{ background: "#101828" }}>
                 {addItemMut.isPending ? "Adding…" : "Add"}
               </button>

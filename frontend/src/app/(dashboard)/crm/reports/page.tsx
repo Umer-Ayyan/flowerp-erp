@@ -31,7 +31,7 @@ const PERIODS = [
 
 function BigNumber({ value, label, sub, color }: { value: string | number; label: string; sub?: string; color: string }) {
   return (
-    <div className={`rounded-2xl p-6 ${color} text-white`}>
+    <div className={`rounded-2xl p-6 ${color} text-[#101828]`}>
       <p className="text-sm font-medium opacity-80 mb-1">{label}</p>
       <p className="text-4xl font-black">{value}</p>
       {sub && <p className="text-sm opacity-70 mt-1">{sub}</p>}

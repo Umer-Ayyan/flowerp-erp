@@ -66,18 +66,18 @@ export default function CategoriesPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <Tag className="w-6 h-6 text-emerald-400" /> Asset Categories
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">{items.length} categories</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white transition-colors">
+          <button onClick={load} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] transition-colors">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button
             onClick={() => { setEditing(null); setShowModal(true); }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
             style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> New Category
@@ -107,7 +107,7 @@ export default function CategoriesPage() {
             return (
               <div
                 key={cat.id}
-                className="rounded-2xl border border-white/[0.07] p-5 bg-white/[0.02] hover:bg-white/[0.04] transition-all"
+                className="rounded-2xl border border-gray-200 p-5 bg-gray-50 hover:bg-white transition-all"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
@@ -115,7 +115,7 @@ export default function CategoriesPage() {
                       <Tag className="w-5 h-5" style={{ color }} />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-white">{cat.name}</p>
+                      <p className="text-sm font-semibold text-[#101828]">{cat.name}</p>
                       {cat.asset_count !== undefined && (
                         <p className="text-xs text-gray-500">{cat.asset_count} assets</p>
                       )}
@@ -155,19 +155,19 @@ export default function CategoriesPage() {
                   {cat.useful_life_years && (
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-gray-600">Useful Life</span>
-                      <span className="text-xs text-gray-300">{cat.useful_life_years} years</span>
+                      <span className="text-xs text-gray-700">{cat.useful_life_years} years</span>
                     </div>
                   )}
                   {cat.salvage_percent !== undefined && cat.salvage_percent !== null && (
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-gray-600">Salvage Value</span>
-                      <span className="text-xs text-gray-300">{cat.salvage_percent}%</span>
+                      <span className="text-xs text-gray-700">{cat.salvage_percent}%</span>
                     </div>
                   )}
                   {cat.depreciation_rate !== undefined && cat.depreciation_rate !== null && (
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-gray-600">Dep. Rate</span>
-                      <span className="text-xs text-gray-300">{cat.depreciation_rate}%</span>
+                      <span className="text-xs text-gray-700">{cat.depreciation_rate}%</span>
                     </div>
                   )}
                 </div>
@@ -238,16 +238,16 @@ function CategoryModal({
     }
   };
 
-  const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60 transition-all";
-  const SEL = "w-full bg-[#0f1117] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60";
+  const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60 transition-all";
+  const SEL = "w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500/60";
   const LBL = "block text-xs text-gray-500 uppercase tracking-wider mb-1.5";
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/[0.08] p-6" style={{ background: "#13141f" }}>
+      <div className="w-full max-w-md rounded-2xl border border-gray-200 p-6" style={{ background: "#13141f" }}>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">{initial ? "Edit Category" : "New Category"}</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-white text-xl leading-none">×</button>
+          <h2 className="text-lg font-bold text-[#101828]">{initial ? "Edit Category" : "New Category"}</h2>
+          <button onClick={onClose} className="text-gray-500 hover:text-[#101828] text-xl leading-none">×</button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -319,13 +319,13 @@ function CategoryModal({
             </div>
           </div>
           <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm transition-colors">
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm transition-colors">
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60 transition-opacity"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60 transition-opacity"
               style={{ background: "#101828" }}
             >
               {loading ? "Saving…" : initial ? "Update" : "Create"}

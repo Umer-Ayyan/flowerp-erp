@@ -170,7 +170,7 @@ export default function CompaniesPage() {
         )
       ) : items.length === 0 ? (
         <div className="py-16 text-center bg-white rounded-2xl border border-gray-100">
-          <Building2 className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+          <Building2 className="h-12 w-12 text-gray-700 mx-auto mb-3" />
           <p className="text-gray-500 font-medium">No companies found</p>
           <p className="text-gray-400 text-sm mt-1">Add your first company</p>
           <button onClick={openCreate} className="mt-4 px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-medium hover:bg-violet-700 transition-colors">

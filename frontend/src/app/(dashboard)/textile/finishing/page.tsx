@@ -87,11 +87,11 @@ export default function FinishingPage() {
         actions={<Button onClick={() => setShowModal(true)}>+ Add Finishing Record</Button>}
       />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+              <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
                 <th className="px-4 py-3 text-left">Fabric Order</th>
                 <th className="px-4 py-3 text-left">Process Type</th>
                 <th className="px-4 py-3 text-right">Input (m)</th>
@@ -101,25 +101,25 @@ export default function FinishingPage() {
                 <th className="px-4 py-3 text-left">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-gray-200">
               {isLoading && <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>}
               {!isLoading && records.length === 0 && (
                 <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500">No finishing records yet.</td></tr>
               )}
               {records.map(r => (
-                <tr key={r.id} className="hover:bg-white/5 transition-colors">
-                  <td className="px-4 py-3 text-gray-300">{orderMap[r.fabric_order_id] ?? r.fabric_order_id.slice(0, 8)}</td>
-                  <td className="px-4 py-3 text-gray-200 capitalize">{r.process_type}</td>
-                  <td className="px-4 py-3 text-right text-gray-200">{r.input_meters.toLocaleString()}</td>
-                  <td className="px-4 py-3 text-right text-gray-200">{r.output_meters.toLocaleString()}</td>
+                <tr key={r.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-4 py-3 text-gray-700">{orderMap[r.fabric_order_id] ?? r.fabric_order_id.slice(0, 8)}</td>
+                  <td className="px-4 py-3 text-gray-700 capitalize">{r.process_type}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{r.input_meters.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{r.output_meters.toLocaleString()}</td>
                   <td className="px-4 py-3 text-right">
-                    <span className={r.shrinkage_percent > 5 ? 'text-orange-400' : 'text-gray-300'}>
+                    <span className={r.shrinkage_percent > 5 ? 'text-orange-400' : 'text-gray-700'}>
                       {r.shrinkage_percent.toFixed(1)}%
                     </span>
                   </td>
                   <td className="px-4 py-3 text-gray-400">{r.process_date}</td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-1 rounded-full capitalize ${STATUS_COLORS[r.status] ?? 'bg-gray-700 text-gray-300'}`}>
+                    <span className={`text-xs px-2 py-1 rounded-full capitalize ${STATUS_COLORS[r.status] ?? 'bg-gray-100 text-gray-300'}`}>
                       {r.status}
                     </span>
                   </td>
@@ -136,7 +136,7 @@ export default function FinishingPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Fabric Order *</label>
               <select required value={form.fabric_order_id} onChange={f('fabric_order_id')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="">— Select Order —</option>
                 {orders.map(o => <option key={o.id} value={o.id}>{o.order_number}</option>)}
               </select>
@@ -144,7 +144,7 @@ export default function FinishingPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Process Type *</label>
               <select required value={form.process_type} onChange={f('process_type')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 {['bleaching', 'softening', 'calendering', 'sanforizing', 'mercerizing', 'singeing', 'stentering'].map(t => (
                   <option key={t} value={t}>{t}</option>
                 ))}
@@ -153,27 +153,27 @@ export default function FinishingPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Input Meters *</label>
               <input required type="number" step="0.01" value={form.input_meters} onChange={f('input_meters')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Output Meters</label>
               <input type="number" step="0.01" value={form.output_meters} onChange={f('output_meters')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Shrinkage %</label>
               <input type="number" step="0.1" value={form.shrinkage_percent} onChange={f('shrinkage_percent')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Process Date *</label>
               <input required type="date" value={form.process_date} onChange={f('process_date')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Status</label>
               <select value={form.status} onChange={f('status')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="pending">Pending</option>
                 <option value="completed">Completed</option>
               </select>
@@ -182,7 +182,7 @@ export default function FinishingPage() {
           <div>
             <label className="block text-xs text-gray-400 mb-1">Notes</label>
             <textarea value={form.notes} onChange={f('notes')} rows={2}
-              className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500 resize-none" />
+              className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500 resize-none" />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="secondary" type="button" onClick={() => setShowModal(false)}>Cancel</Button>

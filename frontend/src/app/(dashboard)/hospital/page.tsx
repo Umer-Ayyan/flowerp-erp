@@ -32,7 +32,7 @@ export default function HospitalDashboard() {
   const apptStatusColor: Record<string, string> = {
     scheduled: 'bg-blue-500/20 text-blue-300',
     confirmed: 'bg-green-500/20 text-green-300',
-    completed: 'bg-gray-600/40 text-gray-300',
+    completed: 'bg-gray-600/40 text-gray-700',
     cancelled: 'bg-red-500/20 text-red-300',
     no_show: 'bg-orange-500/20 text-orange-300',
   };
@@ -54,11 +54,11 @@ export default function HospitalDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         {stats.map(s => (
           <Link key={s.label} href={s.href}>
-            <div className={`${s.bg} border border-white/10 rounded-xl p-4 hover:border-white/20 transition-colors cursor-pointer`}>
+            <div className={`${s.bg} border border-gray-200 rounded-xl p-4 hover:border-gray-200 transition-colors cursor-pointer`}>
               <div className="flex items-center gap-2 mb-2">
                 <s.icon className={s.color} size={18} />
               </div>
-              <div className="text-2xl font-bold text-white">{s.value}</div>
+              <div className="text-2xl font-bold text-[#101828]">{s.value}</div>
               <div className="text-xs text-gray-400 mt-1">{s.label}</div>
             </div>
           </Link>
@@ -67,15 +67,15 @@ export default function HospitalDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Today's Appointments */}
-        <div className="lg:col-span-2 bg-gray-900/50 border border-white/10 rounded-xl">
-          <div className="p-5 border-b border-white/10 flex justify-between items-center">
-            <h3 className="font-semibold text-white">Today&apos;s Appointments</h3>
+        <div className="lg:col-span-2 bg-white border border-gray-200 rounded-xl">
+          <div className="p-5 border-b border-gray-200 flex justify-between items-center">
+            <h3 className="font-semibold text-[#101828]">Today&apos;s Appointments</h3>
             <Link href="/hospital/appointments" className="text-sm text-blue-400 hover:underline">View all</Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+                <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
                   <th className="px-4 py-3 text-left">Patient</th>
                   <th className="px-4 py-3 text-left">Doctor</th>
                   <th className="px-4 py-3 text-left">Time</th>
@@ -86,12 +86,12 @@ export default function HospitalDashboard() {
                 {recentAppts.length === 0 ? (
                   <tr><td colSpan={4} className="px-4 py-8 text-center text-gray-500">No appointments today</td></tr>
                 ) : recentAppts.map((a: any) => (
-                  <tr key={a.id} className="border-b border-white/5 hover:bg-white/5">
-                    <td className="px-4 py-3 text-white">{a.patient_name}</td>
+                  <tr key={a.id} className="border-b border-gray-200 hover:bg-gray-50">
+                    <td className="px-4 py-3 text-[#101828]">{a.patient_name}</td>
                     <td className="px-4 py-3 text-blue-300">{a.doctor_name}</td>
                     <td className="px-4 py-3 text-gray-400">{a.appointment_time || '—'}</td>
                     <td className="px-4 py-3">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${apptStatusColor[a.status] || 'bg-gray-700 text-gray-300'}`}>
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${apptStatusColor[a.status] || 'bg-gray-100 text-gray-300'}`}>
                         {a.status?.replace('_', ' ')}
                       </span>
                     </td>
@@ -105,9 +105,9 @@ export default function HospitalDashboard() {
         {/* Right Column */}
         <div className="space-y-4">
           {/* Bed Occupancy */}
-          <div className="bg-gray-900/50 border border-white/10 rounded-xl p-4">
+          <div className="bg-white border border-gray-200 rounded-xl p-4">
             <div className="flex justify-between items-center mb-3">
-              <h3 className="font-semibold text-white text-sm">Bed Occupancy by Ward</h3>
+              <h3 className="font-semibold text-[#101828] text-sm">Bed Occupancy by Ward</h3>
               <Link href="/hospital/wards" className="text-xs text-blue-400 hover:underline">Manage</Link>
             </div>
             {wards.length === 0 ? (
@@ -118,7 +118,7 @@ export default function HospitalDashboard() {
                   <span className="text-gray-300">{w.name}</span>
                   <span className="text-gray-400">{w.occupied_beds}/{w.total_beds}</span>
                 </div>
-                <div className="bg-gray-800 rounded-full h-1.5">
+                <div className="bg-white rounded-full h-1.5">
                   <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: w.total_beds > 0 ? `${(w.occupied_beds / w.total_beds) * 100}%` : '0%' }} />
                 </div>
               </div>
@@ -134,7 +134,7 @@ export default function HospitalDashboard() {
               </div>
               {lowStock.map((m: any) => (
                 <div key={m.id} className="flex justify-between text-xs mb-1">
-                  <span className="text-gray-300">{m.medicine_name}</span>
+                  <span className="text-gray-700">{m.medicine_name}</span>
                   <span className="text-orange-400">{m.stock_qty} {m.unit}</span>
                 </div>
               ))}

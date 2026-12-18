@@ -47,7 +47,7 @@ function KPICard({ label, value, sub, icon: Icon, color, trend }: {
       <div className="flex items-center justify-between mb-3">
         <span className="text-slate-500 text-sm font-medium">{label}</span>
         <div className={`p-2 rounded-lg ${color}`}>
-          <Icon className="w-4 h-4 text-white" />
+          <Icon className="w-4 h-4 text-[#101828]" />
         </div>
       </div>
       <p className="text-2xl font-extrabold text-slate-900 tracking-tight">{value}</p>
@@ -263,7 +263,7 @@ export default function BIDashboard() {
             <div className="space-y-3">
               {data.top_customers.map((c, i) => (
                 <div key={c.name} className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
+                  <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-[#101828] shrink-0"
                     style={{ background: COLORS[i % COLORS.length] }}>
                     {c.name.charAt(0).toUpperCase()}
                   </div>

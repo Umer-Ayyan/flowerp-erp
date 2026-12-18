@@ -165,7 +165,7 @@ export default function BusinessAuditPage() {
           Back to FlowERP
         </Link>
         <div className="flex items-center gap-2">
-          <div className="bg-[#101828] w-7 h-7 rounded-lg r flex items-center justify-center shadow">
+          <div className="bg-[#101828] w-7 h-7 rounded-lg r flex items-center justify-center shadow text-white">
             <Zap className="w-4 h-4 text-[#101828]" />
           </div>
           <span className="text-[#101828] font-semibold text-sm">FlowERP</span>
@@ -232,7 +232,7 @@ export default function BusinessAuditPage() {
         >
           <div className="bg-white rounded-3xl shadow-2xl shadow-black/40 overflow-hidden">
             {/* Card header */}
-            <div className="bg-[#101828] px-8 py-6">
+            <div className="bg-[#101828] px-8 py-6 text-white">
               <h2 className="text-[#101828] font-bold text-xl">Request Your Free Audit</h2>
               <p className="text-violet-200 text-sm mt-1">Takes less than 2 minutes. Our team responds within 24 hours.</p>
             </div>

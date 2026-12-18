@@ -43,7 +43,7 @@ export default function CommissionPage() {
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Commission Report</h1>
+        <h1 className="text-2xl font-bold text-[#101828]">Commission Report</h1>
         <p className="text-gray-400 text-sm mt-1">Track earned, invoiced & received commissions</p>
       </div>
 
@@ -54,24 +54,24 @@ export default function CommissionPage() {
           { label: "Received", value: summary.commission_received, icon: CheckCircle, color: "green" },
           { label: "Pending / Invoiced", value: summary.commission_pending, icon: Clock, color: "yellow" },
         ].map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="bg-white/[0.03] border border-white/10 rounded-2xl p-5">
+          <div key={label} className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs text-gray-500 uppercase tracking-wide">{label}</p>
               <Icon className={`w-4 h-4 text-${color}-400`} />
             </div>
-            <p className="text-2xl font-bold text-white">${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
+            <p className="text-2xl font-bold text-[#101828]">${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}</p>
           </div>
         ))}
       </div>
 
       {/* Commission table */}
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-white/10">
-          <h2 className="text-sm font-semibold text-white">All Commission Entries</h2>
+      <div className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-200">
+          <h2 className="text-sm font-semibold text-[#101828]">All Commission Entries</h2>
         </div>
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10">
+            <tr className="border-b border-gray-200">
               {["Indent #", "Buyer", "Date", "Order Value", "Rate", "Commission", "Status"].map(h => (
                 <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
               ))}
@@ -79,11 +79,11 @@ export default function CommissionPage() {
           </thead>
           <tbody>
             {orders.map(o => (
-              <tr key={o.id} className="border-b border-white/5 hover:bg-white/[0.02]">
+              <tr key={o.id} className="border-b border-gray-200 hover:bg-gray-50">
                 <td className="px-4 py-3 font-mono text-violet-300">{o.indent_number}</td>
-                <td className="px-4 py-3 text-white">{o.buyer_name}</td>
+                <td className="px-4 py-3 text-[#101828]">{o.buyer_name}</td>
                 <td className="px-4 py-3 text-gray-400">{o.order_date}</td>
-                <td className="px-4 py-3 text-gray-300">{o.currency} {o.total_value.toLocaleString()}</td>
+                <td className="px-4 py-3 text-gray-700">{o.currency} {o.total_value.toLocaleString()}</td>
                 <td className="px-4 py-3 text-gray-400">{o.commission_rate}%</td>
                 <td className="px-4 py-3 font-semibold text-green-400">${o.commission_amount.toLocaleString()}</td>
                 <td className="px-4 py-3">

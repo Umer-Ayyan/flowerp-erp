@@ -63,7 +63,7 @@ export default function CRMDashboardPage() {
     {
       title: 'Pipeline Value',
       value: formatCurrency(s.pipeline_value || 0),
-      icon: <TrendingUp className="h-5 w-5 text-white" />,
+      icon: <TrendingUp className="h-5 w-5 text-[#101828]" />,
       color: 'bg-blue-500',
       glow: '#3b82f6',
       sub: 'Active leads',
@@ -72,7 +72,7 @@ export default function CRMDashboardPage() {
     {
       title: 'Won This Month',
       value: formatCurrency(s.won_value_month || 0),
-      icon: <Trophy className="h-5 w-5 text-white" />,
+      icon: <Trophy className="h-5 w-5 text-[#101828]" />,
       color: 'bg-emerald-500',
       glow: '#10b981',
       sub: `${s.won_count_month || 0} deals closed`,
@@ -81,7 +81,7 @@ export default function CRMDashboardPage() {
     {
       title: 'Win Rate',
       value: `${(s.win_rate || 0).toFixed(1)}%`,
-      icon: <Target className="h-5 w-5 text-white" />,
+      icon: <Target className="h-5 w-5 text-[#101828]" />,
       color: 'bg-violet-500',
       glow: '#1D2939',
       sub: 'Last 30 days',
@@ -90,7 +90,7 @@ export default function CRMDashboardPage() {
     {
       title: 'Overdue Activities',
       value: s.overdue_activities || 0,
-      icon: <Clock className="h-5 w-5 text-white" />,
+      icon: <Clock className="h-5 w-5 text-[#101828]" />,
       color: 'bg-red-500',
       glow: '#ef4444',
       sub: 'Needs attention',
@@ -99,7 +99,7 @@ export default function CRMDashboardPage() {
     {
       title: "Today's Activities",
       value: s.today_activities || 0,
-      icon: <Calendar className="h-5 w-5 text-white" />,
+      icon: <Calendar className="h-5 w-5 text-[#101828]" />,
       color: 'bg-amber-500',
       glow: '#f59e0b',
       sub: 'Scheduled today',
@@ -151,7 +151,7 @@ export default function CRMDashboardPage() {
                 <div className="bg-white rounded-2xl border border-gray-100 p-5 hover:shadow-md transition-all hover:-translate-y-0.5 cursor-pointer group">
                   <div className="flex items-center justify-between mb-3">
                     <div className={`p-2.5 rounded-xl ${k.color}`}>{k.icon}</div>
-                    <ArrowRight className="h-4 w-4 text-gray-300 group-hover:text-gray-400 transition-colors" />
+                    <ArrowRight className="h-4 w-4 text-gray-700 group-hover:text-gray-400 transition-colors" />
                   </div>
                   <p className="text-xl font-bold text-gray-900">{k.value}</p>
                   <p className="text-sm font-medium text-gray-500 mt-0.5">{k.title}</p>
@@ -330,7 +330,7 @@ export default function CRMDashboardPage() {
             <p className="text-xs font-medium text-violet-200 uppercase tracking-wide mb-1">Today</p>
             <p className="text-3xl font-bold">{activities?.items?.length || 0}</p>
             <p className="text-sm text-violet-200 mt-0.5">Activities pending</p>
-            <Link href="/crm/activities" className="mt-3 flex items-center gap-1 text-xs text-white/80 hover:text-white transition-colors">
+            <Link href="/crm/activities" className="mt-3 flex items-center gap-1 text-xs text-[#101828]/80 hover:text-[#101828] transition-colors">
               View all <ArrowRight className="h-3 w-3" />
             </Link>
           </div>

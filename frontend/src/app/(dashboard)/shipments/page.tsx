@@ -107,7 +107,7 @@ export default function ShipmentsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <Ship className="w-6 h-6 text-blue-400" /> Shipments
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Track air, sea & land freight bookings</p>
@@ -115,7 +115,7 @@ export default function ShipmentsPage() {
         <motion.button
           whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={() => setShowNew(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
           style={{ background: "#101828" }}
         >
           <Plus className="w-4 h-4" /> New Shipment
@@ -126,7 +126,7 @@ export default function ShipmentsPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {STATS.map(({ key, label, color }) => (
           <motion.div key={key} whileHover={{ y: -2 }}
-            className="rounded-2xl border border-white/[0.07] p-4 cursor-pointer"
+            className="rounded-2xl border border-gray-200 p-4 cursor-pointer"
             style={{ background: `${color}10`, borderColor: `${color}25` }}
             onClick={() => setStatus(key === "all" ? "" : key)}
           >
@@ -140,37 +140,37 @@ export default function ShipmentsPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3 items-center">
-        <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 flex-1 min-w-[200px]">
+        <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-gray-600 shrink-0" />
           <input
             value={search}
             onChange={e => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search reference, BL, shipper, consignee…"
-            className="bg-transparent text-white placeholder-gray-600 text-sm focus:outline-none w-full"
+            className="bg-transparent text-[#101828] placeholder-gray-400 text-sm focus:outline-none w-full"
           />
         </div>
         <select value={statusFilter} onChange={e => { setStatus(e.target.value); setPage(1); }}
-          className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+          className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
           <option value="">All Statuses</option>
           {Object.entries(STATUS_CONFIG).map(([k, v]) => (
             <option key={k} value={k}>{v.label}</option>
           ))}
         </select>
         <select value={modeFilter} onChange={e => { setMode(e.target.value); setPage(1); }}
-          className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+          className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
           <option value="">All Modes</option>
           <option value="air">✈ Air</option>
           <option value="sea"> Sea</option>
           <option value="land"> Land</option>
           <option value="rail"> Rail</option>
         </select>
-        <button onClick={fetchShipments} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white transition-colors">
+        <button onClick={fetchShipments} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] transition-colors">
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-white/[0.07] overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
+      <div className="rounded-2xl border border-gray-200 overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
         {loading ? (
           <div className="flex items-center justify-center py-16">
             <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
@@ -185,7 +185,7 @@ export default function ShipmentsPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/[0.06]">
+                <tr className="border-b border-gray-200">
                   {["Reference", "Mode", "Shipper → Consignee", "Route", "ETA", "Status", "Charges"].map(h => (
                     <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                       {h}
@@ -193,16 +193,16 @@ export default function ShipmentsPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody className="divide-y divide-gray-200">
                 {shipments.map(s => {
                   const ModeIcon = MODE_ICONS[s.mode] ?? Ship;
                   const modeColor = MODE_COLORS[s.mode] ?? "#6b7280";
                   const st = STATUS_CONFIG[s.status] ?? STATUS_CONFIG.draft;
                   const StIcon = st.icon;
                   return (
-                    <tr key={s.id} className="hover:bg-white/[0.03] transition-colors">
+                    <tr key={s.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-4 py-3.5">
-                        <p className="text-sm font-semibold text-white">{s.reference_no}</p>
+                        <p className="text-sm font-semibold text-[#101828]">{s.reference_no}</p>
                         <p className="text-xs text-gray-600">{s.bl_number || s.awb_number || "—"}</p>
                       </td>
                       <td className="px-4 py-3.5">
@@ -215,7 +215,7 @@ export default function ShipmentsPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="text-sm text-gray-300">{s.shipper_name || "—"}</p>
+                        <p className="text-sm text-gray-700">{s.shipper_name || "—"}</p>
                         <p className="text-xs text-gray-600">{s.consignee_name || "—"}</p>
                       </td>
                       <td className="px-4 py-3.5">
@@ -240,7 +240,7 @@ export default function ShipmentsPage() {
                       </td>
                       <td className="px-4 py-3.5">
                         {s.total_charges ? (
-                          <p className="text-sm font-semibold text-white">
+                          <p className="text-sm font-semibold text-[#101828]">
                             {s.currency} {s.total_charges.toLocaleString()}
                           </p>
                         ) : <span className="text-gray-600 text-xs">—</span>}
@@ -260,11 +260,11 @@ export default function ShipmentsPage() {
           <p className="text-xs text-gray-600">Showing {((page - 1) * 20) + 1}–{Math.min(page * 20, total)} of {total}</p>
           <div className="flex gap-2">
             <button disabled={page === 1} onClick={() => setPage(p => p - 1)}
-              className="px-3 py-1.5 rounded-lg border border-white/[0.08] text-xs text-gray-400 disabled:opacity-40 hover:bg-white/5 transition-colors">
+              className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-400 disabled:opacity-40 hover:bg-gray-50 transition-colors">
               Previous
             </button>
             <button disabled={page * 20 >= total} onClick={() => setPage(p => p + 1)}
-              className="px-3 py-1.5 rounded-lg border border-white/[0.08] text-xs text-gray-400 disabled:opacity-40 hover:bg-white/5 transition-colors">
+              className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-400 disabled:opacity-40 hover:bg-gray-50 transition-colors">
               Next
             </button>
           </div>
@@ -322,13 +322,13 @@ function NewShipmentModal({ onClose, onCreated }: { onClose: () => void; onCreat
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-2xl rounded-2xl border border-white/[0.08] p-6 overflow-y-auto max-h-[90vh]"
+        className="w-full max-w-2xl rounded-2xl border border-gray-200 p-6 overflow-y-auto max-h-[90vh]"
         style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
+          <h2 className="text-lg font-bold text-[#101828] flex items-center gap-2">
             <Ship className="w-5 h-5 text-blue-400" /> New Shipment
           </h2>
-          <button onClick={onClose} className="text-gray-600 hover:text-white transition-colors text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-gray-600 hover:text-[#101828] transition-colors text-xl leading-none">×</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -411,11 +411,11 @@ function NewShipmentModal({ onClose, onCreated }: { onClose: () => void; onCreat
 
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm transition-all">
+              className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm transition-all">
               Cancel
             </button>
             <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
               style={{ background: "#101828" }}>
               {loading ? "Creating…" : "Create Shipment"}
             </button>
@@ -426,5 +426,5 @@ function NewShipmentModal({ onClose, onCreated }: { onClose: () => void; onCreat
   );
 }
 
-const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500/60 transition-all";
-const SEL = "w-full bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
+const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-blue-500/60 transition-all";
+const SEL = "w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";

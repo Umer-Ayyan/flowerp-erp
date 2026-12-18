@@ -29,8 +29,8 @@ export default function SparePartsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div><h1 className="text-2xl font-bold text-white">Spare Parts</h1><p className="text-gray-400 text-sm mt-1">{parts.length} parts · {lowStock.length} low stock</p></div>
-        <button onClick={() => { setEditing(null); setShowModal(true); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> Add Part</button>
+        <div><h1 className="text-2xl font-bold text-[#101828]">Spare Parts</h1><p className="text-gray-400 text-sm mt-1">{parts.length} parts · {lowStock.length} low stock</p></div>
+        <button onClick={() => { setEditing(null); setShowModal(true); }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]" style={{ background: "#101828" }}><Plus className="w-4 h-4" /> Add Part</button>
       </div>
 
       {lowStock.length > 0 && (
@@ -40,18 +40,18 @@ export default function SparePartsPage() {
         </div>
       )}
 
-      <div className="bg-[#0f172a] rounded-2xl border border-white/[0.06] overflow-x-auto">
+      <div className="bg-white rounded-2xl border border-gray-200 overflow-x-auto">
         <table className="w-full">
-          <thead><tr className="border-b border-white/[0.06]">{["Part #","Name","Category","Compatible","Qty","Min","Cost","Sale Price","Location",""].map(h => <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>)}</tr></thead>
+          <thead><tr className="border-b border-gray-200">{["Part #","Name","Category","Compatible","Qty","Min","Cost","Sale Price","Location",""].map(h => <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>)}</tr></thead>
           <tbody>{parts.map(p => (
-            <tr key={p.id} className={`border-b border-white/[0.04] hover:bg-white/[0.02] ${p.quantity <= p.min_stock ? "bg-red-500/5" : ""}`}>
+            <tr key={p.id} className={`border-b border-gray-200 hover:bg-gray-50 ${p.quantity <= p.min_stock ? "bg-red-500/5" : ""}`}>
               <td className="px-4 py-3 text-xs font-mono text-violet-400">{p.part_number}</td>
-              <td className="px-4 py-3 text-sm text-white font-medium">{p.name}</td>
+              <td className="px-4 py-3 text-sm text-[#101828] font-medium">{p.name}</td>
               <td className="px-4 py-3"><span className="text-xs bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full">{p.category}</span></td>
               <td className="px-4 py-3 text-xs text-gray-400">{p.compatible_models}</td>
-              <td className={`px-4 py-3 text-sm font-bold ${p.quantity <= p.min_stock ? "text-red-400" : "text-white"}`}>{p.quantity}</td>
+              <td className={`px-4 py-3 text-sm font-bold ${p.quantity <= p.min_stock ? "text-red-400" : "text-[#101828]"}`}>{p.quantity}</td>
               <td className="px-4 py-3 text-sm text-gray-400">{p.min_stock}</td>
-              <td className="px-4 py-3 text-sm text-gray-300">PKR {p.cost_price?.toLocaleString()}</td>
+              <td className="px-4 py-3 text-sm text-gray-700">PKR {p.cost_price?.toLocaleString()}</td>
               <td className="px-4 py-3 text-sm text-green-400">PKR {p.sale_price?.toLocaleString()}</td>
               <td className="px-4 py-3 text-xs text-gray-500">{p.location}</td>
               <td className="px-4 py-3"><button onClick={() => openEdit(p)} className="text-xs text-violet-400 hover:text-violet-300">Edit</button></td>
@@ -63,29 +63,29 @@ export default function SparePartsPage() {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-[#0f172a] rounded-2xl border border-white/[0.08] w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-5"><h2 className="text-lg font-bold text-white">{editing ? "Edit Part" : "Add Spare Part"}</h2><button onClick={() => { setShowModal(false); setEditing(null); }}><X className="w-5 h-5 text-gray-400" /></button></div>
+          <div className="bg-white rounded-2xl border border-gray-200 w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-5"><h2 className="text-lg font-bold text-[#101828]">{editing ? "Edit Part" : "Add Spare Part"}</h2><button onClick={() => { setShowModal(false); setEditing(null); }}><X className="w-5 h-5 text-gray-400" /></button></div>
             <div className="grid grid-cols-2 gap-4">
               {[["part_number","Part Number"],["name","Part Name"],["compatible_models","Compatible Models"],["supplier","Supplier"],["location","Location (Shelf/Rack)"]].map(([k,l]) => (
                 <div key={k} className={["compatible_models","supplier"].includes(k) ? "col-span-2" : ""}>
                   <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">{l}</label>
-                  <input value={(form as any)[k]} onChange={e => setForm(p=>({...p,[k]:e.target.value}))} className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
+                  <input value={(form as any)[k]} onChange={e => setForm(p=>({...p,[k]:e.target.value}))} className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
                 </div>
               ))}
               <div><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Category</label>
-                <select value={form.category} onChange={e=>setForm(p=>({...p,category:e.target.value}))} className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+                <select value={form.category} onChange={e=>setForm(p=>({...p,category:e.target.value}))} className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none">
                   {CATEGORIES.map(c=><option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
               {[["quantity","Quantity","number"],["min_stock","Min Stock","number"],["cost_price","Cost Price","number"],["sale_price","Sale Price","number"]].map(([k,l,t]) => (
                 <div key={k}><label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">{l}</label>
-                  <input type={t} value={(form as any)[k]} onChange={e=>setForm(p=>({...p,[k]:parseFloat(e.target.value)||0}))} className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
+                  <input type={t} value={(form as any)[k]} onChange={e=>setForm(p=>({...p,[k]:parseFloat(e.target.value)||0}))} className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
                 </div>
               ))}
             </div>
             <div className="flex gap-3 mt-5">
-              <button onClick={() => { setShowModal(false); setEditing(null); }} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 text-sm">Cancel</button>
-              <button onClick={() => save.mutate(form)} disabled={save.isPending} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{ background: "#101828" }}>{save.isPending ? "Saving…" : "Save"}</button>
+              <button onClick={() => { setShowModal(false); setEditing(null); }} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 text-sm">Cancel</button>
+              <button onClick={() => save.mutate(form)} disabled={save.isPending} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50" style={{ background: "#101828" }}>{save.isPending ? "Saving…" : "Save"}</button>
             </div>
           </div>
         </div>

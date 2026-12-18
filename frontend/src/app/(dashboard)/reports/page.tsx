@@ -13,7 +13,7 @@ function StatCard({ label, value, sub, icon: Icon, color }: any) {
       <div className="flex items-center justify-between mb-3">
         <p className="text-sm font-medium text-slate-500">{label}</p>
         <div className={`p-2 rounded-lg ${color}`}>
-          <Icon className="w-4 h-4 text-white" />
+          <Icon className="w-4 h-4 text-[#101828]" />
         </div>
       </div>
       <p className="text-2xl font-bold text-slate-900">{value}</p>

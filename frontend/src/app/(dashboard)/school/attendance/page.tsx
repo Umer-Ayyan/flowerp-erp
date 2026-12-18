@@ -11,8 +11,8 @@ const ATT_STATUSES = ['present', 'absent', 'late', 'leave'];
 const statusColor: Record<string, string> = {
   present: 'bg-green-600 text-white',
   absent: 'bg-red-600 text-white',
-  late: 'bg-yellow-600 text-white',
-  leave: 'bg-gray-600 text-white',
+  late: 'bg-yellow-600 text-[#101828]',
+  leave: 'bg-gray-600 text-[#101828]',
 };
 
 export default function AttendancePage() {
@@ -99,7 +99,7 @@ export default function AttendancePage() {
             type="date"
             value={selectedDate}
             onChange={e => setSelectedDate(e.target.value)}
-            className="px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500"
           />
         </div>
         <div>
@@ -107,7 +107,7 @@ export default function AttendancePage() {
           <select
             value={selectedClass}
             onChange={e => setSelectedClass(e.target.value)}
-            className="px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500"
           >
             <option value="">All Classes</option>
             {classes.map(c => <option key={c} value={c}>{c}</option>)}
@@ -126,7 +126,7 @@ export default function AttendancePage() {
 
       {/* Student Grid */}
       {filteredStudents.length === 0 ? (
-        <div className="bg-gray-900/50 border border-white/10 rounded-xl p-12 text-center text-gray-500">
+        <div className="bg-white border border-gray-200 rounded-xl p-12 text-center text-gray-500">
           {students.length === 0 ? 'No students added yet' : 'No students in this class'}
         </div>
       ) : (
@@ -137,11 +137,11 @@ export default function AttendancePage() {
               <div
                 key={s.id}
                 onClick={() => toggleStudent(s.id)}
-                className="bg-gray-900/50 border border-white/10 rounded-xl p-4 cursor-pointer hover:border-white/20 transition-colors"
+                className="bg-white border border-gray-200 rounded-xl p-4 cursor-pointer hover:border-gray-200 transition-colors"
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <div className="text-white font-medium text-sm">{s.name}</div>
+                    <div className="text-[#101828] font-medium text-sm">{s.name}</div>
                     <div className="text-gray-500 text-xs mt-0.5">{s.student_number}</div>
                     {s.section && <div className="text-gray-500 text-xs">{s.class_name} — {s.section}</div>}
                   </div>

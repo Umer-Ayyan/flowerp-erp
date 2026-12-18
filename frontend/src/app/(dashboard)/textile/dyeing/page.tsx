@@ -137,11 +137,11 @@ export default function DyeingPage() {
         actions={<Button onClick={openAdd}>+ Add Dyeing Record</Button>}
       />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+              <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
                 <th className="px-4 py-3 text-left">Batch #</th>
                 <th className="px-4 py-3 text-left">Fabric Order</th>
                 <th className="px-4 py-3 text-left">Color</th>
@@ -153,27 +153,27 @@ export default function DyeingPage() {
                 <th className="px-4 py-3 text-left">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-gray-200">
               {isLoading && <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>}
               {!isLoading && records.length === 0 && (
                 <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-500">No dyeing records yet.</td></tr>
               )}
               {records.map(r => (
-                <tr key={r.id} className="hover:bg-white/5 transition-colors">
-                  <td className="px-4 py-3 font-mono text-white font-medium">{r.batch_number}</td>
-                  <td className="px-4 py-3 text-gray-300">{orderMap[r.fabric_order_id] ?? r.fabric_order_id.slice(0, 8)}</td>
+                <tr key={r.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-4 py-3 font-mono text-[#101828] font-medium">{r.batch_number}</td>
+                  <td className="px-4 py-3 text-gray-700">{orderMap[r.fabric_order_id] ?? r.fabric_order_id.slice(0, 8)}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       {r.color_code && (
                         <div
-                          className="w-4 h-4 rounded-full border border-white/20"
+                          className="w-4 h-4 rounded-full border border-gray-200"
                           style={{ backgroundColor: r.color_code.startsWith('#') ? r.color_code : `#${r.color_code}` }}
                         />
                       )}
-                      <span className="text-gray-200">{r.color_name}</span>
+                      <span className="text-gray-700">{r.color_name}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right text-gray-200">{r.fabric_meters.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-right text-gray-700">{r.fabric_meters.toLocaleString()}</td>
                   <td className="px-4 py-3 text-right">
                     <span className={r.rejection_meters > 0 ? 'text-orange-400' : 'text-gray-500'}>
                       {r.rejection_meters.toLocaleString()}
@@ -182,13 +182,13 @@ export default function DyeingPage() {
                   <td className="px-4 py-3 text-gray-400">{r.process_date}</td>
                   <td className="px-4 py-3">
                     {r.quality_grade ? (
-                      <span className={`text-xs px-2 py-1 rounded-full font-bold ${GRADE_COLORS[r.quality_grade] ?? 'bg-gray-700 text-gray-300'}`}>
+                      <span className={`text-xs px-2 py-1 rounded-full font-bold ${GRADE_COLORS[r.quality_grade] ?? 'bg-gray-100 text-gray-300'}`}>
                         {r.quality_grade}
                       </span>
                     ) : '—'}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-1 rounded-full capitalize ${STATUS_COLORS[r.status] ?? 'bg-gray-700 text-gray-300'}`}>
+                    <span className={`text-xs px-2 py-1 rounded-full capitalize ${STATUS_COLORS[r.status] ?? 'bg-gray-100 text-gray-300'}`}>
                       {r.status.replace('_', ' ')}
                     </span>
                   </td>
@@ -208,7 +208,7 @@ export default function DyeingPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Fabric Order *</label>
               <select required value={form.fabric_order_id} onChange={f('fabric_order_id')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="">— Select Order —</option>
                 {orders.map(o => <option key={o.id} value={o.id}>{o.order_number}</option>)}
               </select>
@@ -216,32 +216,32 @@ export default function DyeingPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Batch Number</label>
               <input value={form.batch_number} onChange={f('batch_number')} placeholder="Auto-generated if blank"
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Color Name *</label>
               <input required value={form.color_name} onChange={f('color_name')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Color Code (hex/pantone)</label>
               <input value={form.color_code} onChange={f('color_code')} placeholder="#FF5733"
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Fabric Meters *</label>
               <input required type="number" step="0.01" value={form.fabric_meters} onChange={f('fabric_meters')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Rejection Meters</label>
               <input type="number" step="0.01" value={form.rejection_meters} onChange={f('rejection_meters')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Machine</label>
               <select value={form.machine_id} onChange={f('machine_id')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="">— Select Machine —</option>
                 {machines.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
               </select>
@@ -249,12 +249,12 @@ export default function DyeingPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Process Date *</label>
               <input required type="date" value={form.process_date} onChange={f('process_date')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Status</label>
               <select value={form.status} onChange={f('status')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="pending">Pending</option>
                 <option value="in_process">In Process</option>
                 <option value="completed">Completed</option>
@@ -264,7 +264,7 @@ export default function DyeingPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Quality Grade</label>
               <select value={form.quality_grade} onChange={f('quality_grade')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="">— None —</option>
                 <option value="A">A</option>
                 <option value="B">B</option>
@@ -276,12 +276,12 @@ export default function DyeingPage() {
             <label className="block text-xs text-gray-400 mb-1">Dye Recipe</label>
             <textarea value={form.dye_recipe} onChange={f('dye_recipe')} rows={2}
               placeholder="Dye formula / recipe details..."
-              className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500 resize-none" />
+              className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500 resize-none" />
           </div>
           <div>
             <label className="block text-xs text-gray-400 mb-1">Notes</label>
             <textarea value={form.notes} onChange={f('notes')} rows={2}
-              className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500 resize-none" />
+              className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500 resize-none" />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="secondary" type="button" onClick={() => setShowModal(false)}>Cancel</Button>

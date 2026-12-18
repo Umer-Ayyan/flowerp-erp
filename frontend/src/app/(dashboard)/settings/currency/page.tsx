@@ -96,8 +96,8 @@ export default function CurrencySettingsPage() {
       )}
 
       {/* Base currency */}
-      <div className="bg-gray-900/50 border border-white/10 rounded-2xl p-6 mb-6">
-        <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
+      <div className="bg-white border border-gray-200 rounded-2xl p-6 mb-6">
+        <h2 className="text-[#101828] font-semibold mb-4 flex items-center gap-2">
           <DollarSign className="w-4 h-4 text-blue-400" />
           Base Currency
         </h2>
@@ -105,7 +105,7 @@ export default function CurrencySettingsPage() {
           <select
             value={baseCurrency}
             onChange={e => setBaseCurrency(e.target.value)}
-            className="bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {BASE_CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -114,14 +114,14 @@ export default function CurrencySettingsPage() {
       </div>
 
       {/* Exchange rates table */}
-      <div className="bg-gray-900/50 border border-white/10 rounded-2xl overflow-hidden mb-4">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-          <h2 className="text-white font-semibold">Exchange Rates</h2>
+      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden mb-4">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+          <h2 className="text-[#101828] font-semibold">Exchange Rates</h2>
           <Button variant="secondary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={() => setAddOpen(true)}>
             Add Currency
           </Button>
         </div>
-        <p className="px-6 py-2 text-xs text-yellow-400 bg-yellow-500/5 border-b border-white/5">
+        <p className="px-6 py-2 text-xs text-yellow-400 bg-yellow-500/5 border-b border-gray-200">
           Rates are used for purchase orders and reports
         </p>
         {rates.length === 0 ? (
@@ -129,7 +129,7 @@ export default function CurrencySettingsPage() {
         ) : (
           <table className="w-full">
             <thead>
-              <tr className="text-left text-xs text-gray-400 border-b border-white/10">
+              <tr className="text-left text-xs text-gray-400 border-b border-gray-200">
                 <th className="px-6 py-3 font-medium">Code</th>
                 <th className="px-6 py-3 font-medium">Name</th>
                 <th className="px-6 py-3 font-medium">Rate vs {baseCurrency}</th>
@@ -137,19 +137,19 @@ export default function CurrencySettingsPage() {
                 <th className="px-6 py-3 font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-gray-200">
               {rates.map((rate, idx) => (
-                <tr key={idx} className="hover:bg-white/5 transition-colors">
+                <tr key={idx} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4">
-                    <span className="font-mono font-semibold text-white text-sm">{rate.code}</span>
+                    <span className="font-mono font-semibold text-[#101828] text-sm">{rate.code}</span>
                   </td>
-                  <td className="px-6 py-4 text-gray-300 text-sm">{rate.name}</td>
+                  <td className="px-6 py-4 text-gray-700 text-sm">{rate.name}</td>
                   <td className="px-6 py-4">
                     <input
                       type="number"
                       value={rate.rate}
                       onChange={e => handleUpdateRate(idx, e.target.value)}
-                      className="bg-gray-800 border border-white/10 rounded-lg px-3 py-1.5 text-white text-sm w-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-[#101828] text-sm w-32 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       step="0.0001"
                       min="0"
                     />
@@ -161,7 +161,7 @@ export default function CurrencySettingsPage() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleUpdateRate(idx, String(rate.rate))}
-                        className="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-blue-400 transition-colors"
+                        className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-blue-400 transition-colors"
                         title="Update rate"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />

@@ -169,22 +169,22 @@ export default function FeesPage() {
       <div className="flex gap-2">
         <button
           onClick={() => setTab('all')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === 'all' ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === 'all' ? 'bg-blue-600 text-white' : 'bg-white text-gray-400 hover:text-white'}`}
         >
           All Fees
         </button>
         <button
           onClick={() => setTab('defaulters')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${tab === 'defaulters' ? 'bg-red-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${tab === 'defaulters' ? 'bg-red-600 text-white' : 'bg-white text-gray-400 hover:text-white'}`}
         >
           <AlertTriangle size={13} /> Defaulters ({defaulters.length})
         </button>
       </div>
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Voucher #</th>
               <th className="px-4 py-3 text-left">Receipt #</th>
               <th className="px-4 py-3 text-left">Student</th>
@@ -205,24 +205,24 @@ export default function FeesPage() {
               </td></tr>
             ) : (
               list.map((f: any) => (
-                <tr key={f.id} className="border-b border-white/5 hover:bg-white/5">
+                <tr key={f.id} className="border-b border-gray-200 hover:bg-gray-50">
                   <td className="px-4 py-3 font-mono text-gray-400 text-xs">{f.voucher_number || '—'}</td>
-                  <td className="px-4 py-3 font-mono text-gray-300">{f.receipt_number}</td>
-                  <td className="px-4 py-3 text-white">{f.student_name}</td>
+                  <td className="px-4 py-3 font-mono text-gray-700">{f.receipt_number}</td>
+                  <td className="px-4 py-3 text-[#101828]">{f.student_name}</td>
                   <td className="px-4 py-3 text-gray-400">{f.month}</td>
                   <td className="px-4 py-3 text-gray-400 capitalize">{f.fee_type || 'tuition'}</td>
-                  <td className="px-4 py-3 text-gray-300">PKR {f.amount?.toLocaleString()}</td>
+                  <td className="px-4 py-3 text-gray-700">PKR {f.amount?.toLocaleString()}</td>
                   <td className="px-4 py-3 text-green-400">PKR {f.paid_amount?.toLocaleString()}</td>
                   <td className="px-4 py-3 text-red-400">{f.balance > 0 ? `PKR ${f.balance?.toLocaleString()}` : '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{f.due_date || '—'}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[f.status] || 'bg-gray-700 text-gray-300'}`}>
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[f.status] || 'bg-gray-100 text-gray-300'}`}>
                       {f.status}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <button onClick={() => printVoucher(f.id)}
-                      className="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white" title="Print Voucher">
+                      className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#101828]" title="Print Voucher">
                       <Printer size={14} />
                     </button>
                   </td>
@@ -239,7 +239,7 @@ export default function FeesPage() {
           <div>
             <label className="block text-sm text-gray-400 mb-1">Student *</label>
             <select required value={form.student_id} onChange={e => set('student_id', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">Select student...</option>
               {students.map((s: any) => <option key={s.id} value={s.id}>{s.name} — {s.class_name} {s.section} ({s.student_number})</option>)}
             </select>
@@ -248,7 +248,7 @@ export default function FeesPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Month *</label>
               <select required value={form.month} onChange={e => set('month', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="">Select month...</option>
                 {MONTH_OPTIONS.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
@@ -256,7 +256,7 @@ export default function FeesPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Fee Type</label>
               <select value={form.fee_type} onChange={e => set('fee_type', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="tuition">Tuition</option>
                 <option value="transport">Transport</option>
                 <option value="exam">Exam</option>
@@ -268,28 +268,28 @@ export default function FeesPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Fee Amount *</label>
               <input required type="number" value={form.amount} onChange={e => set('amount', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Paid Amount</label>
               <input type="number" value={form.paid_amount} onChange={e => set('paid_amount', e.target.value)}
                 placeholder="Same as fee"
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Discount</label>
               <input type="number" value={form.discount} onChange={e => set('discount', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Due Date</label>
               <input type="date" value={form.due_date} onChange={e => set('due_date', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Payment Method</label>
               <select value={form.payment_method} onChange={e => set('payment_method', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="cash">Cash</option>
                 <option value="bank_transfer">Bank Transfer</option>
                 <option value="cheque">Cheque</option>
@@ -311,7 +311,7 @@ export default function FeesPage() {
           <div>
             <label className="block text-sm text-gray-400 mb-1">Class</label>
             <select value={vchForm.class_id} onChange={e => setVch('class_id', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">All Classes</option>
               {classes.map((c: any) => <option key={c.id} value={c.id}>{c.name} {c.section || ''}</option>)}
             </select>
@@ -320,7 +320,7 @@ export default function FeesPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Month *</label>
               <select required value={vchForm.month} onChange={e => setVch('month', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="">Select month...</option>
                 {MONTH_OPTIONS.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
@@ -328,7 +328,7 @@ export default function FeesPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Fee Type</label>
               <select value={vchForm.fee_type} onChange={e => setVch('fee_type', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="tuition">Tuition</option>
                 <option value="transport">Transport</option>
                 <option value="exam">Exam</option>
@@ -338,12 +338,12 @@ export default function FeesPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Amount *</label>
               <input required type="number" value={vchForm.amount} onChange={e => setVch('amount', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Due Date</label>
               <input type="date" value={vchForm.due_date} onChange={e => setVch('due_date', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-2">

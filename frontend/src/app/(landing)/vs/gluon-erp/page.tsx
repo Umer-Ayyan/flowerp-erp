@@ -67,7 +67,7 @@ export default function VsGluonPage() {
               </div>
               <span className="font-bold text-[#101828]">FlowERP</span>
             </Link>
-            <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors">
+            <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors text-white">
               Free Trial
             </Link>
           </div>
@@ -176,7 +176,7 @@ export default function VsGluonPage() {
                 For most Pakistani SMEs, FlowERP offers more industry-specific features, a self-serve free trial, and faster setup than Gluon ERP — at a comparable price. If you need Indenting, Rice Trading, Freight Forwarding or Paint modules, FlowERP is the only choice.
               </p>
               <Link href="/register"
-                className="bg-[#101828] inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-semibold shadow-xl transition-all hover:scale-105">
+                className="bg-[#101828] inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-semibold shadow-xl transition-all hover:scale-105 text-white">
                 Try FlowERP Free for 14 Days
                 <ArrowRight className="w-4 h-4" />
               </Link>

@@ -32,7 +32,7 @@ export default function IndentingDashboard() {
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Indenting Dashboard</h1>
+        <h1 className="text-2xl font-bold text-[#101828]">Indenting Dashboard</h1>
         <p className="text-gray-400 text-sm mt-1">Commission agent operations — principals, indent orders & billing</p>
       </div>
 
@@ -44,11 +44,11 @@ export default function IndentingDashboard() {
           { label: "Received", value: `$${(summary?.commission_received || 0).toLocaleString()}`, icon: CheckCircle, color: "green" },
           { label: "Pending", value: `$${(summary?.commission_pending || 0).toLocaleString()}`, icon: Clock, color: "yellow" },
         ].map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="bg-white/[0.03] border border-white/10 rounded-2xl p-5">
+          <div key={label} className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
             <div className={`w-10 h-10 rounded-xl bg-${color}-500/15 flex items-center justify-center mb-3`}>
               <Icon className={`w-5 h-5 text-${color}-400`} />
             </div>
-            <p className="text-2xl font-bold text-white">{value}</p>
+            <p className="text-2xl font-bold text-[#101828]">{value}</p>
             <p className="text-xs text-gray-500 mt-1">{label}</p>
           </div>
         ))}
@@ -56,7 +56,7 @@ export default function IndentingDashboard() {
 
       {/* Order status breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6">
+        <div className="bg-gray-50 border border-gray-200 rounded-2xl p-6">
           <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">Orders by Status</h2>
           {summary && Object.entries(summary.by_status).length > 0 ? (
             <div className="space-y-3">
@@ -65,7 +65,7 @@ export default function IndentingDashboard() {
                   <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${STATUS_COLORS[status] || "bg-gray-500/20 text-gray-400"}`}>
                     {status.replace("_", " ").toUpperCase()}
                   </span>
-                  <span className="text-white font-semibold">{count}</span>
+                  <span className="text-[#101828] font-semibold">{count}</span>
                 </div>
               ))}
             </div>
@@ -75,7 +75,7 @@ export default function IndentingDashboard() {
         </div>
 
         {/* Quick links */}
-        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-6">
+        <div className="bg-gray-50 border border-gray-200 rounded-2xl p-6">
           <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">Quick Actions</h2>
           <div className="space-y-3">
             {[
@@ -84,12 +84,12 @@ export default function IndentingDashboard() {
               { href: "/indenting/commission", label: "Commission Report", icon: TrendingUp, desc: "Track earned & received commissions" },
             ].map(({ href, label, icon: Icon, desc }) => (
               <Link key={href} href={href}
-                className="flex items-center gap-4 p-3 rounded-xl hover:bg-white/5 transition-colors group">
+                className="flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition-colors group">
                 <div className="w-9 h-9 rounded-lg bg-violet-500/15 flex items-center justify-center">
                   <Icon className="w-4 h-4 text-violet-400" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-white group-hover:text-violet-300 transition-colors">{label}</p>
+                  <p className="text-sm font-medium text-[#101828] group-hover:text-violet-300 transition-colors">{label}</p>
                   <p className="text-xs text-gray-500">{desc}</p>
                 </div>
               </Link>

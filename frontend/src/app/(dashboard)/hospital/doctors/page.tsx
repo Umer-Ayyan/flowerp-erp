@@ -60,10 +60,10 @@ export default function DoctorsPage() {
         actions={<Button onClick={openAdd}><Plus size={15} className="mr-1" /> Add Doctor</Button>}
       />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Doc #</th>
               <th className="px-4 py-3 text-left">Name</th>
               <th className="px-4 py-3 text-left">Specialization</th>
@@ -78,13 +78,13 @@ export default function DoctorsPage() {
             {doctors.length === 0 ? (
               <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No doctors yet</td></tr>
             ) : doctors.map((d: any) => (
-              <tr key={d.id} className="border-b border-white/5 hover:bg-white/5">
-                <td className="px-4 py-3 font-mono text-gray-300">{d.doctor_number}</td>
-                <td className="px-4 py-3 text-white font-medium">{d.name}</td>
+              <tr key={d.id} className="border-b border-gray-200 hover:bg-gray-50">
+                <td className="px-4 py-3 font-mono text-gray-700">{d.doctor_number}</td>
+                <td className="px-4 py-3 text-[#101828] font-medium">{d.name}</td>
                 <td className="px-4 py-3 text-blue-300">{d.specialization || '—'}</td>
                 <td className="px-4 py-3 text-gray-400">{d.qualification || '—'}</td>
                 <td className="px-4 py-3 text-gray-400">{d.phone || '—'}</td>
-                <td className="px-4 py-3 text-gray-300">PKR {d.consultation_fee?.toLocaleString() || 0}</td>
+                <td className="px-4 py-3 text-gray-700">PKR {d.consultation_fee?.toLocaleString() || 0}</td>
                 <td className="px-4 py-3">
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${d.status === 'active' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>
                     {d.status}
@@ -104,31 +104,31 @@ export default function DoctorsPage() {
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
               <label className="block text-sm text-gray-400 mb-1">Full Name *</label>
-              <input required value={form.name} onChange={e => set('name', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input required value={form.name} onChange={e => set('name', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Specialization</label>
-              <input value={form.specialization} onChange={e => set('specialization', e.target.value)} placeholder="Cardiology, ENT, General..." className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input value={form.specialization} onChange={e => set('specialization', e.target.value)} placeholder="Cardiology, ENT, General..." className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Qualification</label>
-              <input value={form.qualification} onChange={e => set('qualification', e.target.value)} placeholder="MBBS, FCPS, MD..." className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input value={form.qualification} onChange={e => set('qualification', e.target.value)} placeholder="MBBS, FCPS, MD..." className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Phone</label>
-              <input value={form.phone} onChange={e => set('phone', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input value={form.phone} onChange={e => set('phone', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Email</label>
-              <input type="email" value={form.email} onChange={e => set('email', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="email" value={form.email} onChange={e => set('email', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Consultation Fee (PKR)</label>
-              <input type="number" value={form.consultation_fee} onChange={e => set('consultation_fee', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="number" value={form.consultation_fee} onChange={e => set('consultation_fee', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Status</label>
-              <select value={form.status} onChange={e => set('status', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              <select value={form.status} onChange={e => set('status', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
               </select>

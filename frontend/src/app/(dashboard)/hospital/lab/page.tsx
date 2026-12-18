@@ -49,10 +49,10 @@ export default function LabPage() {
     <div className="p-6 space-y-6">
       <PageHeader title="Laboratory" actions={<Button onClick={() => setShowModal(true)}><Plus size={15} className="mr-1" /> New Test</Button>} />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Test #</th>
               <th className="px-4 py-3 text-left">Patient</th>
               <th className="px-4 py-3 text-left">Test</th>
@@ -67,13 +67,13 @@ export default function LabPage() {
             {tests.length === 0 ? (
               <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No lab tests yet</td></tr>
             ) : tests.map((t: any) => (
-              <tr key={t.id} className="border-b border-white/5 hover:bg-white/5">
-                <td className="px-4 py-3 font-mono text-gray-300">{t.test_number}</td>
-                <td className="px-4 py-3 text-white">{t.patient_name}</td>
-                <td className="px-4 py-3 text-gray-300">{t.test_name}</td>
+              <tr key={t.id} className="border-b border-gray-200 hover:bg-gray-50">
+                <td className="px-4 py-3 font-mono text-gray-700">{t.test_number}</td>
+                <td className="px-4 py-3 text-[#101828]">{t.patient_name}</td>
+                <td className="px-4 py-3 text-gray-700">{t.test_name}</td>
                 <td className="px-4 py-3 text-gray-400">{t.result || '—'}</td>
                 <td className="px-4 py-3 text-gray-400">{t.normal_range || '—'}</td>
-                <td className="px-4 py-3 text-gray-300">PKR {t.fee?.toLocaleString()}</td>
+                <td className="px-4 py-3 text-gray-700">PKR {t.fee?.toLocaleString()}</td>
                 <td className="px-4 py-3">
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${t.status === 'completed' ? 'bg-green-500/20 text-green-300' : 'bg-yellow-500/20 text-yellow-300'}`}>
                     {t.status}
@@ -97,7 +97,7 @@ export default function LabPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm text-gray-400 mb-1">Patient *</label>
-            <select required value={form.patient_id} onChange={e => set('patient_id', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+            <select required value={form.patient_id} onChange={e => set('patient_id', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">Select patient...</option>
               {patients.map((p: any) => <option key={p.id} value={p.id}>{p.name} ({p.patient_number})</option>)}
             </select>
@@ -105,15 +105,15 @@ export default function LabPage() {
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
               <label className="block text-sm text-gray-400 mb-1">Test Name *</label>
-              <input required value={form.test_name} onChange={e => set('test_name', e.target.value)} placeholder="CBC, LFT, Blood Sugar..." className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input required value={form.test_name} onChange={e => set('test_name', e.target.value)} placeholder="CBC, LFT, Blood Sugar..." className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Normal Range</label>
-              <input value={form.normal_range} onChange={e => set('normal_range', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input value={form.normal_range} onChange={e => set('normal_range', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Fee (PKR)</label>
-              <input type="number" value={form.fee} onChange={e => set('fee', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="number" value={form.fee} onChange={e => set('fee', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-2">

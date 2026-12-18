@@ -143,7 +143,7 @@ export default function CustomerLedgerPage() {
 
         {entriesWithBalance.length === 0 ? (
           <div className="text-center py-16">
-            <Package className="h-10 w-10 text-gray-200 mx-auto mb-3" />
+            <Package className="h-10 w-10 text-gray-700 mx-auto mb-3" />
             <p className="text-gray-400 text-sm">No transactions found</p>
           </div>
         ) : (
@@ -180,10 +180,10 @@ export default function CustomerLedgerPage() {
         )}
 
         {entriesWithBalance.length > 0 && (
-          <div className="grid grid-cols-12 gap-2 px-5 py-4 bg-gray-900">
+          <div className="grid grid-cols-12 gap-2 px-5 py-4 bg-white">
             <div className="col-span-1" />
             <div className="col-span-2" />
-            <div className="col-span-5 text-sm font-bold text-white">Closing Balance</div>
+            <div className="col-span-5 text-sm font-bold text-[#101828]">Closing Balance</div>
             <div className="col-span-1 text-right text-sm font-bold text-orange-300">{fmt(data?.total_invoiced || 0)}</div>
             <div className="col-span-1 text-right text-sm font-bold text-emerald-300">{fmt(data?.total_paid || 0)}</div>
             <div className={`col-span-2 text-right text-base font-extrabold ${(data?.balance || 0) > 0 ? 'text-red-300' : 'text-emerald-300'}`}>

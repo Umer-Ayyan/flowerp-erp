@@ -18,11 +18,11 @@ interface TradingDashboard {
 
 function KpiCard({ title, value, icon: Icon, color }: { title: string; value: string; icon: React.ElementType; color: string }) {
   return (
-    <div className="rounded-2xl border border-slate-700/60 bg-slate-800/50 p-5">
+    <div className="rounded-2xl border border-slate-700/60 bg-white p-5">
       <div className="flex items-start justify-between">
         <div className="space-y-1">
           <p className="text-sm text-slate-400">{title}</p>
-          <p className="text-2xl font-bold text-white">{value}</p>
+          <p className="text-2xl font-bold text-[#101828]">{value}</p>
         </div>
         <div className={`p-2.5 rounded-xl ${color}`}><Icon className="w-5 h-5" /></div>
       </div>
@@ -42,7 +42,7 @@ export default function TradingDashboardPage() {
   const pipeline = data?.pipeline;
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50 text-[#101828] p-6 space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Trading Dashboard</h1>
         <p className="text-slate-400 text-sm mt-1">Import, export &amp; local trading deals overview</p>
@@ -50,7 +50,7 @@ export default function TradingDashboardPage() {
 
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => <div key={i} className="rounded-2xl border border-slate-700/60 bg-slate-800/50 p-5 h-28 animate-pulse" />)}
+          {[...Array(4)].map((_, i) => <div key={i} className="rounded-2xl border border-slate-700/60 bg-white p-5 h-28 animate-pulse" />)}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -61,7 +61,7 @@ export default function TradingDashboardPage() {
       )}
 
       {/* Deals Pipeline */}
-      <div className="rounded-2xl border border-slate-700/60 bg-slate-800/50 p-5">
+      <div className="rounded-2xl border border-slate-700/60 bg-white p-5">
         <h2 className="font-semibold text-slate-200 mb-4">Deals Pipeline</h2>
         {isLoading ? (
           <div className="animate-pulse h-16 bg-slate-700/40 rounded-xl" />
@@ -89,7 +89,7 @@ export default function TradingDashboardPage() {
           { label: "Prices", href: "/trading/prices", desc: "Commodity market prices" },
         ].map((c) => (
           <a key={c.href} href={c.href} className="rounded-2xl border border-violet-600/30 bg-violet-600/10 p-5 hover:opacity-90 transition-opacity">
-            <p className="font-semibold text-white">{c.label}</p>
+            <p className="font-semibold text-[#101828]">{c.label}</p>
             <p className="text-sm text-slate-400 mt-1">{c.desc}</p>
           </a>
         ))}

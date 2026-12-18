@@ -75,7 +75,7 @@ export default function QualityPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2">
             <CheckCircle2 size={22} className="text-green-400" /> Quality Control
           </h1>
           <p className="text-slate-400 text-sm mt-1">QC records, test parameters &amp; compliance tracking</p>
@@ -89,12 +89,12 @@ export default function QualityPage() {
       {/* Stats Bar */}
       <div className="flex gap-4">
         {[
-          { label: 'Total Checks', value: checks.length, color: 'text-white' },
+          { label: 'Total Checks', value: checks.length, color: 'text-[#101828]' },
           { label: 'Passed', value: checks.filter(q => q.result === 'pass').length, color: 'text-green-400' },
           { label: 'Failed', value: checks.filter(q => q.result === 'fail').length, color: 'text-red-400' },
           { label: 'Conditional', value: checks.filter(q => q.result === 'conditional').length, color: 'text-yellow-400' },
         ].map(s => (
-          <div key={s.label} className="bg-slate-800/50 border border-white/10 rounded-lg px-4 py-2 text-center">
+          <div key={s.label} className="bg-white border border-gray-200 rounded-lg px-4 py-2 text-center">
             <div className={`text-xl font-bold ${s.color}`}>{s.value}</div>
             <div className="text-slate-400 text-xs">{s.label}</div>
           </div>
@@ -102,9 +102,9 @@ export default function QualityPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-slate-800/50 border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900/50">
+          <thead className="bg-white">
             <tr className="text-slate-400 text-xs">
               <th className="text-left px-4 py-3">Batch #</th>
               <th className="text-left px-4 py-3">Product</th>
@@ -122,9 +122,9 @@ export default function QualityPage() {
               <tr><td colSpan={7} className="text-center py-8 text-slate-500">No quality checks recorded</td></tr>
             ) : (
               checks.map(q => (
-                <tr key={q.id} className="border-t border-white/5 hover:bg-white/5 transition-colors">
+                <tr key={q.id} className="border-t border-gray-200 hover:bg-gray-50 transition-colors">
                   <td className="px-4 py-3 text-violet-300 font-mono text-xs">{q.batch_number || '—'}</td>
-                  <td className="px-4 py-3 text-white">{q.product_name || '—'}</td>
+                  <td className="px-4 py-3 text-[#101828]">{q.product_name || '—'}</td>
                   <td className="px-4 py-3 text-slate-400 text-xs">{q.check_date}</td>
                   <td className="px-4 py-3 text-slate-300 text-xs">{q.checked_by}</td>
                   <td className="px-4 py-3">{resultBadge(q.result)}</td>
@@ -140,10 +140,10 @@ export default function QualityPage() {
       {/* Modal */}
       {showAdd && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-slate-900 border border-white/15 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-5 border-b border-white/10">
-              <h2 className="text-white font-semibold text-lg">Add QC Record</h2>
-              <button onClick={() => setShowAdd(false)} className="text-slate-400 hover:text-white"><X size={18} /></button>
+          <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-5 border-b border-gray-200">
+              <h2 className="text-[#101828] font-semibold text-lg">Add QC Record</h2>
+              <button onClick={() => setShowAdd(false)} className="text-slate-400 hover:text-[#101828]"><X size={18} /></button>
             </div>
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               <div className="grid grid-cols-2 gap-4">
@@ -151,33 +151,33 @@ export default function QualityPage() {
                   <label className="text-slate-400 text-xs mb-1 block">Batch # (display)</label>
                   <input value={form.batch_number} onChange={e => setForm(f => ({ ...f, batch_number: e.target.value }))}
                     placeholder="Batch number for display"
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Product Name</label>
                   <input value={form.product_name} onChange={e => setForm(f => ({ ...f, product_name: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Batch Lot ID (UUID) *</label>
                   <input required value={form.batch_lot_id} onChange={e => setForm(f => ({ ...f, batch_lot_id: e.target.value }))}
                     placeholder="UUID of batch lot"
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Check Date *</label>
                   <input required type="date" value={form.check_date} onChange={e => setForm(f => ({ ...f, check_date: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Checked By *</label>
                   <input required value={form.checked_by} onChange={e => setForm(f => ({ ...f, checked_by: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Result *</label>
                   <select required value={form.result} onChange={e => setForm(f => ({ ...f, result: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500">
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500">
                     <option value="pass">Pass</option>
                     <option value="fail">Fail</option>
                     <option value="conditional">Conditional</option>
@@ -187,21 +187,21 @@ export default function QualityPage() {
                   <label className="text-slate-400 text-xs mb-1 block">Parameters (JSON)</label>
                   <textarea value={form.parameters} onChange={e => setForm(f => ({ ...f, parameters: e.target.value }))}
                     rows={3} placeholder={'{\n  "pH": "6.8",\n  "dissolution": "85%",\n  "hardness": "120N"\n}'}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm font-mono focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm font-mono focus:outline-none focus:border-violet-500" />
                 </div>
                 <div className="col-span-2">
                   <label className="text-slate-400 text-xs mb-1 block">Remarks</label>
                   <textarea value={form.remarks} onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))}
-                    rows={2} className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    rows={2} className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div className="col-span-2">
                   <label className="text-slate-400 text-xs mb-1 block">Action Taken</label>
                   <textarea value={form.action_taken} onChange={e => setForm(f => ({ ...f, action_taken: e.target.value }))}
-                    rows={2} className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    rows={2} className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
               </div>
               <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2 text-slate-400 hover:text-white text-sm">Cancel</button>
+                <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2 text-slate-400 hover:text-[#101828] text-sm">Cancel</button>
                 <button type="submit" disabled={createMut.isPending}
                   className="px-5 py-2 bg-violet-600 hover:bg-violet-500 text-white text-sm rounded-lg transition-colors disabled:opacity-50">
                   {createMut.isPending ? 'Saving...' : 'Add QC Record'}

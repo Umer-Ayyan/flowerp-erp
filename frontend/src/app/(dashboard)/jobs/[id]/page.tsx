@@ -132,13 +132,13 @@ export default function JobDetailPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link href="/jobs">
-            <button className="p-2 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white">
+            <button className="p-2 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828]">
               <ArrowLeft className="w-4 h-4" />
             </button>
           </Link>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-white">{job.job_no}</h1>
+              <h1 className="text-2xl font-bold text-[#101828]">{job.job_no}</h1>
               <span className="px-2.5 py-1 rounded-full text-xs font-semibold" style={{ color: tp.color, background: `${tp.color}20` }}>{tp.label}</span>
               <span className="px-2.5 py-1 rounded-full text-xs font-semibold" style={{ color: st.color, background: `${st.color}15` }}>{st.label}</span>
             </div>
@@ -152,7 +152,7 @@ export default function JobDetailPage() {
         <div className="flex items-center gap-2">
           {STATUS_CFG[job.status]?.next && (
             <motion.button onClick={advanceStatus} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-              className="px-4 py-2 rounded-xl text-sm font-semibold text-white"
+              className="px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]"
               style={{ background: `${STATUS_CFG[STATUS_CFG[job.status].next!].color}30`, border: `1px solid ${STATUS_CFG[STATUS_CFG[job.status].next!].color}50`, color: STATUS_CFG[STATUS_CFG[job.status].next!].color }}>
               → {STATUS_CFG[STATUS_CFG[job.status].next!].label}
             </motion.button>
@@ -160,19 +160,19 @@ export default function JobDetailPage() {
           {editing ? (
             <>
               <motion.button onClick={saveJob} disabled={saving} whileHover={{ scale: 1.02 }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]"
                 style={{ background: "#101828" }}>
                 <Save className="w-3.5 h-3.5" /> {saving ? "Saving…" : "Save"}
               </motion.button>
               <button onClick={() => { setEditing(false); setEditForm(job); }}
-                className="p-2 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white">
+                className="p-2 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828]">
                 <X className="w-4 h-4" />
               </button>
             </>
           ) : (
             <>
               <button onClick={() => setEditing(true)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-white/[0.08] text-sm text-gray-400 hover:text-white">
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gray-200 text-sm text-gray-400 hover:text-[#101828]">
                 <Edit3 className="w-3.5 h-3.5" /> Edit
               </button>
               <button onClick={deleteJob}
@@ -186,14 +186,14 @@ export default function JobDetailPage() {
 
       <div className="grid grid-cols-3 gap-4">
         {/* Financials KPI */}
-        <div className="rounded-2xl border border-white/[0.07] p-4" style={{ background: "rgba(255,255,255,0.02)" }}>
+        <div className="rounded-2xl border border-gray-200 p-4" style={{ background: "rgba(255,255,255,0.02)" }}>
           <p className="text-xs text-gray-500 flex items-center gap-1"><TrendingUp className="w-3 h-3" /> Revenue</p>
-          <p className="text-2xl font-bold text-white mt-1">${(job.selling_total ?? 0).toLocaleString()}</p>
+          <p className="text-2xl font-bold text-[#101828] mt-1">${(job.selling_total ?? 0).toLocaleString()}</p>
           <p className="text-xs text-gray-600 mt-0.5">{job.currency ?? "USD"}</p>
         </div>
-        <div className="rounded-2xl border border-white/[0.07] p-4" style={{ background: "rgba(255,255,255,0.02)" }}>
+        <div className="rounded-2xl border border-gray-200 p-4" style={{ background: "rgba(255,255,255,0.02)" }}>
           <p className="text-xs text-gray-500 flex items-center gap-1"><DollarSign className="w-3 h-3" /> Cost</p>
-          <p className="text-2xl font-bold text-white mt-1">${(job.buying_total ?? 0).toLocaleString()}</p>
+          <p className="text-2xl font-bold text-[#101828] mt-1">${(job.buying_total ?? 0).toLocaleString()}</p>
           <p className="text-xs text-gray-600 mt-0.5">Total buying</p>
         </div>
         <div className={`rounded-2xl border p-4 ${profitPositive ? "border-emerald-500/20" : "border-red-500/20"}`}
@@ -262,7 +262,7 @@ export default function JobDetailPage() {
                 <textarea value={editForm.notes ?? ""} onChange={e => ef("notes", e.target.value)}
                   rows={3} className={`${INP} w-full`} placeholder="Internal notes..." />
               ) : (
-                <p className="text-sm text-gray-300 whitespace-pre-wrap">{job.notes}</p>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap">{job.notes}</p>
               )}
             </Card>
           )}
@@ -304,12 +304,12 @@ export default function JobDetailPage() {
               <>
                 <div className="flex items-center gap-3 mb-4">
                   <div className="text-center">
-                    <p className="text-sm font-bold text-white">{job.origin_port || "—"}</p>
+                    <p className="text-sm font-bold text-[#101828]">{job.origin_port || "—"}</p>
                     <p className="text-xs text-gray-600">Origin</p>
                   </div>
                   <ArrowRight className="w-5 h-5 text-gray-600 flex-1" />
                   <div className="text-center">
-                    <p className="text-sm font-bold text-white">{job.destination_port || "—"}</p>
+                    <p className="text-sm font-bold text-[#101828]">{job.destination_port || "—"}</p>
                     <p className="text-xs text-gray-600">Destination</p>
                   </div>
                 </div>
@@ -327,7 +327,7 @@ export default function JobDetailPage() {
           <Card title="Charge Lines" icon={<DollarSign className="w-4 h-4" />}>
             {(job.charges && job.charges.length > 0) ? (
               <div className="space-y-1">
-                <div className="grid grid-cols-12 gap-2 text-xs text-gray-500 pb-1 border-b border-white/[0.06]">
+                <div className="grid grid-cols-12 gap-2 text-xs text-gray-500 pb-1 border-b border-gray-200">
                   <span className="col-span-6">Description</span>
                   <span className="col-span-2 text-right">Sell</span>
                   <span className="col-span-2 text-right">Buy</span>
@@ -335,17 +335,17 @@ export default function JobDetailPage() {
                 </div>
                 {job.charges.map((c, i) => (
                   <div key={i} className="grid grid-cols-12 gap-2 text-xs py-1">
-                    <span className="col-span-6 text-gray-300">{c.description}</span>
-                    <span className="col-span-2 text-right text-white">{c.sell.toLocaleString()}</span>
+                    <span className="col-span-6 text-gray-700">{c.description}</span>
+                    <span className="col-span-2 text-right text-[#101828]">{c.sell.toLocaleString()}</span>
                     <span className="col-span-2 text-right text-gray-500">{c.buy.toLocaleString()}</span>
                     <span className={`col-span-2 text-right font-semibold ${c.sell - c.buy >= 0 ? "text-emerald-400" : "text-red-400"}`}>
                       {(c.sell - c.buy).toLocaleString()}
                     </span>
                   </div>
                 ))}
-                <div className="grid grid-cols-12 gap-2 text-xs pt-1 border-t border-white/[0.06] font-semibold">
+                <div className="grid grid-cols-12 gap-2 text-xs pt-1 border-t border-gray-200 font-semibold">
                   <span className="col-span-6 text-gray-400">Total</span>
-                  <span className="col-span-2 text-right text-white">{(job.selling_total ?? 0).toLocaleString()}</span>
+                  <span className="col-span-2 text-right text-[#101828]">{(job.selling_total ?? 0).toLocaleString()}</span>
                   <span className="col-span-2 text-right text-gray-500">{(job.buying_total ?? 0).toLocaleString()}</span>
                   <span className={`col-span-2 text-right ${profitPositive ? "text-emerald-400" : "text-red-400"}`}>{profit.toLocaleString()}</span>
                 </div>
@@ -365,7 +365,7 @@ export default function JobDetailPage() {
 
 function Card({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-white/[0.07] p-5 space-y-4" style={{ background: "rgba(255,255,255,0.02)" }}>
+    <div className="rounded-2xl border border-gray-200 p-5 space-y-4" style={{ background: "rgba(255,255,255,0.02)" }}>
       <h3 className="text-sm font-semibold text-gray-400 flex items-center gap-2">{icon} {title}</h3>
       {children}
     </div>
@@ -376,7 +376,7 @@ function InfoRow({ label, value }: { label: string; value?: string | React.React
   return (
     <div className="flex items-center justify-between">
       <span className="text-xs text-gray-600">{label}</span>
-      <span className="text-sm text-gray-300">{value || "—"}</span>
+      <span className="text-sm text-gray-700">{value || "—"}</span>
     </div>
   );
 }
@@ -390,5 +390,5 @@ function EF({ label, value, onChange, type = "text" }: { label: string; value?: 
   );
 }
 
-const INP = "bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-violet-500/50";
-const SEL = "w-full bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none";
+const INP = "bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-violet-500/50";
+const SEL = "w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2 text-sm focus:outline-none";

@@ -121,20 +121,20 @@ export default function IndentOrdersPage() {
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search buyer / indent#..."
-            className="w-full pl-9 pr-4 py-2.5 bg-white/[0.03] border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            className="w-full pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-[#101828] placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500" />
         </div>
         <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-          className="px-3 py-2.5 bg-white/[0.03] border border-white/10 rounded-xl text-sm text-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500">
+          className="px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500">
           <option value="">All Statuses</option>
           {STATUSES.map(s => <option key={s} value={s}>{s.replace("_"," ").toUpperCase()}</option>)}
         </select>
       </div>
 
       {/* Table */}
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
+      <div className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10">
+            <tr className="border-b border-gray-200">
               {["Indent #", "Buyer", "Date", "Shipment", "Value", "Commission", "Status", "Actions"].map(h => (
                 <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
               ))}
@@ -142,12 +142,12 @@ export default function IndentOrdersPage() {
           </thead>
           <tbody>
             {orders.map(o => (
-              <tr key={o.id} className="border-b border-white/5 hover:bg-white/[0.02]">
+              <tr key={o.id} className="border-b border-gray-200 hover:bg-gray-50">
                 <td className="px-4 py-3 font-mono text-violet-300 font-medium">{o.indent_number}</td>
-                <td className="px-4 py-3 font-medium text-white">{o.buyer_name}</td>
+                <td className="px-4 py-3 font-medium text-[#101828]">{o.buyer_name}</td>
                 <td className="px-4 py-3 text-gray-400">{o.order_date || "—"}</td>
                 <td className="px-4 py-3 text-gray-400">{o.expected_shipment || "—"}</td>
-                <td className="px-4 py-3 text-white">{o.currency} {o.total_value.toLocaleString()}</td>
+                <td className="px-4 py-3 text-[#101828]">{o.currency} {o.total_value.toLocaleString()}</td>
                 <td className="px-4 py-3">
                   <div className="text-green-400 font-medium">${o.commission_amount.toLocaleString()}</div>
                   <div className="text-xs text-gray-500">{o.commission_rate}% · {o.commission_status}</div>
@@ -159,7 +159,7 @@ export default function IndentOrdersPage() {
                   </select>
                 </td>
                 <td className="px-4 py-3">
-                  <button className="text-xs text-gray-400 hover:text-white transition-colors">View</button>
+                  <button className="text-xs text-gray-400 hover:text-[#101828] transition-colors">View</button>
                 </td>
               </tr>
             ))}

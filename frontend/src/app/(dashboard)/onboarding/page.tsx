@@ -109,7 +109,7 @@ export default function OnboardingPage() {
     setInvites(p => p.map((row, idx) => idx === i ? { ...row, [field]: val } : row));
 
   return (
-    <div className="min-h-screen bg-[#060612] flex items-center justify-center p-6">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
       {/* Background glow */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
       </div>
@@ -123,9 +123,9 @@ export default function OnboardingPage() {
         <div className="flex items-center gap-3 mb-8">
           <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg"
             style={{ background: "#101828" }}>
-            <Zap className="h-5 w-5 text-white" />
+            <Zap className="h-5 w-5 text-[#101828]" />
           </div>
-          <span className="text-white font-extrabold text-xl">
+          <span className="text-[#101828] font-extrabold text-xl">
             Flow<span className="text-violet-400">ERP</span>
           </span>
         </div>
@@ -138,26 +138,26 @@ export default function OnboardingPage() {
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
                   s.id < step ? "bg-violet-600 text-white" :
                   s.id === step ? "bg-violet-600/20 border-2 border-violet-500 text-violet-400" :
-                  "bg-white/5 border border-white/10 text-gray-600"
+                  "bg-white border border-gray-200 text-gray-600"
                 }`}>
                   {s.id < step ? <Check className="w-4 h-4" /> : s.id}
                 </div>
                 {i < STEPS.length - 1 && (
                   <div className={`h-px flex-1 w-16 mx-2 transition-all duration-500 ${
-                    s.id < step ? "bg-violet-600" : "bg-white/10"
+                    s.id < step ? "bg-violet-600" : "bg-gray-100"
                   }`} />
                 )}
               </div>
             ))}
           </div>
           <div>
-            <h2 className="text-xl font-bold text-white">{STEPS[step - 1]?.title}</h2>
+            <h2 className="text-xl font-bold text-[#101828]">{STEPS[step - 1]?.title}</h2>
             <p className="text-gray-500 text-sm mt-0.5">{STEPS[step - 1]?.subtitle}</p>
           </div>
         </div>
 
         {/* Card */}
-        <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-8">
+        <div className="bg-gray-50 border border-gray-200 rounded-2xl p-8">
           <AnimatePresence mode="wait">
 
             {/* ── Step 1: Welcome ── */}
@@ -169,7 +169,7 @@ export default function OnboardingPage() {
                   <div className="bg-gray-50 w-20 h-20 rounded-3xl r border border-violet-500/20 flex items-center justify-center mx-auto mb-5">
                     <Sparkles className="w-10 h-10 text-violet-400" />
                   </div>
-                  <h3 className="text-2xl font-extrabold text-white mb-3">
+                  <h3 className="text-2xl font-extrabold text-[#101828] mb-3">
                     Welcome, {user?.first_name}! 
                   </h3>
                   <p className="text-gray-400 text-sm leading-relaxed max-w-md mx-auto">
@@ -184,18 +184,18 @@ export default function OnboardingPage() {
                     { icon: Users, title: "Invite Team", desc: "Add colleagues" },
                     { icon: Rocket, title: "Start Working", desc: "All set!" },
                   ].map((c, i) => (
-                    <div key={i} className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.06] text-center">
+                    <div key={i} className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-center">
                       <div className="w-9 h-9 rounded-xl bg-violet-500/10 flex items-center justify-center mx-auto mb-2">
                         <c.icon className="w-4 h-4 text-violet-400" />
                       </div>
-                      <p className="text-xs font-semibold text-white">{c.title}</p>
+                      <p className="text-xs font-semibold text-[#101828]">{c.title}</p>
                       <p className="text-[11px] text-gray-600 mt-0.5">{c.desc}</p>
                     </div>
                   ))}
                 </div>
 
                 <button onClick={() => setStep(2)}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-[#101828]"
                   style={{ background: "#101828" }}>
                   Let's Get Started <ArrowRight className="w-4 h-4" />
                 </button>
@@ -214,7 +214,7 @@ export default function OnboardingPage() {
 
                 {/* Logo Upload */}
                 <div className="flex items-center gap-5">
-                  <div className="w-20 h-20 rounded-2xl border-2 border-dashed border-white/10 flex items-center justify-center overflow-hidden bg-white/[0.03] shrink-0">
+                  <div className="w-20 h-20 rounded-2xl border-2 border-dashed border-gray-200 flex items-center justify-center overflow-hidden bg-gray-50 shrink-0">
                     {logoPreview ? (
                       <img src={logoPreview} alt="Logo" className="w-full h-full object-cover" />
                     ) : (
@@ -222,9 +222,9 @@ export default function OnboardingPage() {
                     )}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-white mb-1">Company Logo</p>
+                    <p className="text-sm font-semibold text-[#101828] mb-1">Company Logo</p>
                     <p className="text-xs text-gray-500 mb-2">PNG or JPG, recommended 200×200px</p>
-                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.05] border border-white/10 text-xs font-medium text-gray-300 hover:bg-white/[0.08] transition-all">
+                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-100 transition-all">
                       <Upload className="w-3.5 h-3.5" /> Upload Logo
                       <input type="file" accept="image/*" className="hidden" onChange={handleLogoChange} />
                     </label>
@@ -235,51 +235,51 @@ export default function OnboardingPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">Phone</label>
-                    <div className="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-xl focus-within:border-violet-500/60 transition-all">
+                    <div className="flex items-center bg-white border border-gray-200 rounded-xl focus-within:border-violet-500/60 transition-all">
                       <Phone className="w-4 h-4 text-gray-600 ml-3.5 shrink-0" />
                       <input value={companyPhone} onChange={e => setCompanyPhone(e.target.value)}
                         placeholder="+92 300 1234567"
-                        className="flex-1 bg-transparent text-white placeholder-gray-600 px-3 py-3 text-sm focus:outline-none" />
+                        className="flex-1 bg-transparent text-[#101828] placeholder-gray-400 px-3 py-3 text-sm focus:outline-none" />
                     </div>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">Website</label>
-                    <div className="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-xl focus-within:border-violet-500/60 transition-all">
+                    <div className="flex items-center bg-white border border-gray-200 rounded-xl focus-within:border-violet-500/60 transition-all">
                       <Globe className="w-4 h-4 text-gray-600 ml-3.5 shrink-0" />
                       <input value={companyWebsite} onChange={e => setCompanyWebsite(e.target.value)}
                         placeholder="https://yourcompany.com"
-                        className="flex-1 bg-transparent text-white placeholder-gray-600 px-3 py-3 text-sm focus:outline-none" />
+                        className="flex-1 bg-transparent text-[#101828] placeholder-gray-400 px-3 py-3 text-sm focus:outline-none" />
                     </div>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">Address</label>
-                  <div className="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-xl focus-within:border-violet-500/60 transition-all">
+                  <div className="flex items-center bg-white border border-gray-200 rounded-xl focus-within:border-violet-500/60 transition-all">
                     <MapPin className="w-4 h-4 text-gray-600 ml-3.5 shrink-0" />
                     <input value={companyAddress} onChange={e => setCompanyAddress(e.target.value)}
                       placeholder="Street address"
-                      className="flex-1 bg-transparent text-white placeholder-gray-600 px-3 py-3 text-sm focus:outline-none" />
+                      className="flex-1 bg-transparent text-[#101828] placeholder-gray-400 px-3 py-3 text-sm focus:outline-none" />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">City</label>
-                  <div className="flex items-center bg-white/[0.04] border border-white/[0.08] rounded-xl focus-within:border-violet-500/60 transition-all">
+                  <div className="flex items-center bg-white border border-gray-200 rounded-xl focus-within:border-violet-500/60 transition-all">
                     <MapPin className="w-4 h-4 text-gray-600 ml-3.5 shrink-0" />
                     <input value={companyCity} onChange={e => setCompanyCity(e.target.value)}
                       placeholder="Karachi"
-                      className="flex-1 bg-transparent text-white placeholder-gray-600 px-3 py-3 text-sm focus:outline-none" />
+                      className="flex-1 bg-transparent text-[#101828] placeholder-gray-400 px-3 py-3 text-sm focus:outline-none" />
                   </div>
                 </div>
 
                 <div className="flex gap-3 pt-2">
                   <button onClick={() => setStep(1)}
-                    className="flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm font-medium transition-all hover:bg-white/5">
+                    className="flex items-center gap-2 px-5 py-3 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm font-medium transition-all hover:bg-gray-50">
                     <ArrowLeft className="w-4 h-4" /> Back
                   </button>
                   <button onClick={saveCompanyProfile} disabled={loading}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white disabled:opacity-60"
+                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-60"
                     style={{ background: "#101828" }}>
                     {loading ? "Saving…" : <><Check className="w-4 h-4" /> Save & Continue</>}
                   </button>
@@ -306,20 +306,20 @@ export default function OnboardingPage() {
                 <div className="space-y-3">
                   {invites.map((inv, i) => (
                     <div key={i} className="flex items-center gap-3">
-                      <div className="flex-1 flex items-center bg-white/[0.04] border border-white/[0.08] rounded-xl focus-within:border-violet-500/60 transition-all">
+                      <div className="flex-1 flex items-center bg-white border border-gray-200 rounded-xl focus-within:border-violet-500/60 transition-all">
                         <Mail className="w-4 h-4 text-gray-600 ml-3.5 shrink-0" />
                         <input
                           value={inv.email}
                           onChange={e => updateInvite(i, "email", e.target.value)}
                           placeholder="colleague@company.com"
                           type="email"
-                          className="flex-1 bg-transparent text-white placeholder-gray-600 px-3 py-3 text-sm focus:outline-none"
+                          className="flex-1 bg-transparent text-[#101828] placeholder-gray-400 px-3 py-3 text-sm focus:outline-none"
                         />
                       </div>
                       <select
                         value={inv.role}
                         onChange={e => updateInvite(i, "role", e.target.value)}
-                        className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all"
+                        className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-violet-500/60 transition-all"
                       >
                         <option value="admin">Admin</option>
                         <option value="manager">Manager</option>
@@ -345,11 +345,11 @@ export default function OnboardingPage() {
 
                 <div className="flex gap-3 pt-2">
                   <button onClick={() => setStep(2)}
-                    className="flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm font-medium transition-all hover:bg-white/5">
+                    className="flex items-center gap-2 px-5 py-3 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm font-medium transition-all hover:bg-gray-50">
                     <ArrowLeft className="w-4 h-4" /> Back
                   </button>
                   <button onClick={sendInvites} disabled={inviteSending}
-                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white disabled:opacity-60"
+                    className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-60"
                     style={{ background: "#101828" }}>
                     {inviteSending ? "Sending…" : <><Mail className="w-4 h-4" /> Send Invites</>}
                   </button>
@@ -373,7 +373,7 @@ export default function OnboardingPage() {
                 </motion.div>
 
                 <div>
-                  <h3 className="text-2xl font-extrabold text-white mb-2">You're all set! </h3>
+                  <h3 className="text-2xl font-extrabold text-[#101828] mb-2">You're all set! </h3>
                   <p className="text-gray-400 text-sm leading-relaxed max-w-sm mx-auto">
                     Your workspace is configured and ready. Start by creating your first sale, adding inventory, or exploring your industry modules.
                   </p>
@@ -388,15 +388,15 @@ export default function OnboardingPage() {
                     { href: "/hr/employees", label: "Add Employees", color: "#a855f7" },
                   ].map(link => (
                     <a key={link.href} href={link.href}
-                      className="flex items-center justify-between p-3.5 rounded-xl border border-white/[0.06] hover:bg-white/[0.04] transition-all group">
-                      <span className="text-sm font-medium text-gray-300 group-hover:text-white transition-colors">{link.label}</span>
+                      className="flex items-center justify-between p-3.5 rounded-xl border border-gray-200 hover:bg-white transition-all group">
+                      <span className="text-sm font-medium text-gray-700 group-hover:text-[#101828] transition-colors">{link.label}</span>
                       <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-gray-400 transition-colors" />
                     </a>
                   ))}
                 </div>
 
                 <button onClick={finish}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-[#101828]"
                   style={{ background: "#101828" }}>
                   <Rocket className="w-4 h-4" /> Go to Dashboard
                 </button>

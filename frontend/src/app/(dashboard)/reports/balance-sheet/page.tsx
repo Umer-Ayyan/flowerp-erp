@@ -83,8 +83,8 @@ export default function BalanceSheetPage() {
             <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
               className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
               <div className="bg-blue-600 px-5 py-3 flex items-center gap-2">
-                <Wallet className="h-5 w-5 text-white" />
-                <h2 className="font-bold text-white">ASSETS</h2>
+                <Wallet className="h-5 w-5 text-[#101828]" />
+                <h2 className="font-bold text-[#101828]">ASSETS</h2>
                 <span className="ml-auto text-blue-200 text-sm font-semibold">{fmt(bs?.assets?.total || 0)}</span>
               </div>
               <div className="p-5 space-y-3">
@@ -134,8 +134,8 @@ export default function BalanceSheetPage() {
               {/* Liabilities */}
               <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
                 <div className="bg-red-500 px-5 py-3 flex items-center gap-2">
-                  <Truck className="h-5 w-5 text-white" />
-                  <h2 className="font-bold text-white">LIABILITIES</h2>
+                  <Truck className="h-5 w-5 text-[#101828]" />
+                  <h2 className="font-bold text-[#101828]">LIABILITIES</h2>
                   <span className="ml-auto text-red-100 text-sm font-semibold">{fmt(bs?.liabilities?.total || 0)}</span>
                 </div>
                 <div className="p-5 space-y-3">
@@ -162,8 +162,8 @@ export default function BalanceSheetPage() {
               {/* Equity */}
               <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
                 <div className="bg-emerald-600 px-5 py-3 flex items-center gap-2">
-                  <Scale className="h-5 w-5 text-white" />
-                  <h2 className="font-bold text-white">EQUITY / NET WORTH</h2>
+                  <Scale className="h-5 w-5 text-[#101828]" />
+                  <h2 className="font-bold text-[#101828]">EQUITY / NET WORTH</h2>
                   <span className="ml-auto text-emerald-100 text-sm font-semibold">{fmt(bs?.equity?.total || 0)}</span>
                 </div>
                 <div className="p-5 space-y-3">
@@ -234,8 +234,8 @@ export default function BalanceSheetPage() {
                   <span className="text-sm text-gray-600">Operating Expenses</span>
                   <span className="text-sm font-semibold text-red-500">−{fmt(bs?.summary?.expenses || 0)}</span>
                 </div>
-                <div className="flex justify-between py-3 bg-gray-900 rounded-xl px-4 mt-2">
-                  <span className="font-bold text-white">Net Profit</span>
+                <div className="flex justify-between py-3 bg-white rounded-xl px-4 mt-2">
+                  <span className="font-bold text-[#101828]">Net Profit</span>
                   <span className={`font-extrabold text-lg ${(bs?.summary?.net_profit || 0) >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                     {fmt(bs?.summary?.net_profit || 0)}
                     <span className="text-sm font-normal ml-1 opacity-60">

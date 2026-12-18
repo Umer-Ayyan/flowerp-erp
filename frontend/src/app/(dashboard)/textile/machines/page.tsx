@@ -95,10 +95,10 @@ export default function MachinesPage() {
           const maintenanceAlert = days !== null && days > 30;
 
           return (
-            <div key={machine.id} className="bg-gray-900/50 border border-white/10 rounded-xl p-5 space-y-4">
+            <div key={machine.id} className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="font-semibold text-white text-lg">{machine.name}</h3>
+                  <h3 className="font-semibold text-[#101828] text-lg">{machine.name}</h3>
                   <p className="text-xs text-gray-400 capitalize mt-0.5">{machine.machine_type}</p>
                 </div>
                 <span className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full font-medium ${cfg.color}`}>
@@ -108,7 +108,7 @@ export default function MachinesPage() {
               </div>
 
               {machine.capacity && (
-                <p className="text-sm text-gray-300">
+                <p className="text-sm text-gray-700">
                   <span className="text-gray-500">Capacity:</span> {machine.capacity}
                 </p>
               )}
@@ -128,7 +128,7 @@ export default function MachinesPage() {
               </div>
 
               {/* Quick Status Toggle */}
-              <div className="flex gap-2 pt-2 border-t border-white/5">
+              <div className="flex gap-2 pt-2 border-t border-gray-200">
                 {(['running', 'idle', 'maintenance'] as const).map(s => (
                   <button
                     key={s}
@@ -137,7 +137,7 @@ export default function MachinesPage() {
                     className={`flex-1 text-xs py-1.5 rounded-lg capitalize transition-colors ${
                       machine.status === s
                         ? 'bg-violet-600 text-white cursor-default'
-                        : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'
+                        : 'bg-white text-gray-400 hover:bg-gray-50 hover:text-[#101828]'
                     }`}
                   >
                     {s}
@@ -155,12 +155,12 @@ export default function MachinesPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Machine Name *</label>
               <input required value={form.name} onChange={f('name')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Machine Type *</label>
               <select value={form.machine_type} onChange={f('machine_type')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 {['loom', 'knitting', 'dyeing', 'finishing', 'spinning', 'warping', 'sizing'].map(t => (
                   <option key={t} value={t}>{t}</option>
                 ))}
@@ -169,12 +169,12 @@ export default function MachinesPage() {
             <div>
               <label className="block text-xs text-gray-400 mb-1">Capacity</label>
               <input value={form.capacity} onChange={f('capacity')} placeholder="e.g. 500m/day"
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">Status</label>
               <select value={form.status} onChange={f('status')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500">
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500">
                 <option value="running">Running</option>
                 <option value="idle">Idle</option>
                 <option value="maintenance">Maintenance</option>
@@ -183,7 +183,7 @@ export default function MachinesPage() {
             <div className="col-span-2">
               <label className="block text-xs text-gray-400 mb-1">Last Maintenance Date</label>
               <input type="date" value={form.last_maintenance} onChange={f('last_maintenance')}
-                className="w-full bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-violet-500" />
+                className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#101828] focus:outline-none focus:border-violet-500" />
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-2">

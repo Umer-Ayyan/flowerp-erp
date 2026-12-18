@@ -56,18 +56,18 @@ export default function VehiclesPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <Truck className="w-6 h-6 text-orange-400" /> Vehicles
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">{total} vehicles in fleet</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={fetch} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white transition-colors">
+          <button onClick={fetch} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] transition-colors">
             <RefreshCw className="w-4 h-4" />
           </button>
           <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             onClick={() => setShowNew(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
             style={{ background: "#101828" }}>
             <Plus className="w-4 h-4" /> Add Vehicle
           </motion.button>
@@ -90,11 +90,11 @@ export default function VehiclesPage() {
             const fitExpiring = expiringSoon(v.fitness_expiry);
             return (
               <motion.div key={v.id} whileHover={{ y: -2 }}
-                className="rounded-2xl border border-white/[0.07] p-4 space-y-3"
+                className="rounded-2xl border border-gray-200 p-4 space-y-3"
                 style={{ background: "rgba(255,255,255,0.02)" }}>
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-base font-bold text-white">{v.registration_no}</p>
+                    <p className="text-base font-bold text-[#101828]">{v.registration_no}</p>
                     <p className="text-xs text-gray-500">{TYPE_LABELS[v.vehicle_type] ?? v.vehicle_type}</p>
                   </div>
                   <span className="px-2 py-0.5 rounded-full text-xs font-semibold capitalize"
@@ -171,18 +171,18 @@ function NewVehicleModal({ onClose, onCreated }: { onClose: () => void; onCreate
     } finally { setLoading(false); }
   };
 
-  const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500/60 transition-all";
-  const SEL = "w-full bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
+  const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500/60 transition-all";
+  const SEL = "w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
   const LBL = "block text-xs text-gray-500 uppercase tracking-wider mb-1.5";
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-lg rounded-2xl border border-white/[0.08] p-6"
+        className="w-full max-w-lg rounded-2xl border border-gray-200 p-6"
         style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">Add Vehicle</h2>
-          <button onClick={onClose} className="text-gray-600 hover:text-white text-xl leading-none">×</button>
+          <h2 className="text-lg font-bold text-[#101828]">Add Vehicle</h2>
+          <button onClick={onClose} className="text-gray-600 hover:text-[#101828] text-xl leading-none">×</button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
@@ -239,11 +239,11 @@ function NewVehicleModal({ onClose, onCreated }: { onClose: () => void; onCreate
           </div>
           <div className="flex gap-3 pt-1">
             <button type="button" onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm transition-all">
+              className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm transition-all">
               Cancel
             </button>
             <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
               style={{ background: "#101828" }}>
               {loading ? "Adding…" : "Add Vehicle"}
             </button>

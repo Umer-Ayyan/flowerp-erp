@@ -76,8 +76,8 @@ export default function KitchenPage() {
                 {/* Order Header */}
                 <div className={`px-4 py-3 flex items-center justify-between ${ORDER_STATUS_COLORS[order.status] || 'bg-gray-500'}`}>
                   <div>
-                    <span className="text-white font-bold text-lg">{order.order_no}</span>
-                    <span className="text-white/80 text-sm ml-2 capitalize">{order.order_type.replace('_', ' ')}</span>
+                    <span className="text-[#101828] font-bold text-lg">{order.order_no}</span>
+                    <span className="text-[#101828]/80 text-sm ml-2 capitalize">{order.order_type.replace('_', ' ')}</span>
                   </div>
                   <div className={`flex items-center gap-1 text-sm font-medium px-2 py-1 rounded-full ${isUrgent ? 'bg-red-500 text-white' : 'bg-white/20 text-white'}`}>
                     <Clock size={13} />

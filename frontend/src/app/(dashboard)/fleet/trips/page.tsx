@@ -69,18 +69,18 @@ export default function TripsPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <MapPin className="w-6 h-6 text-green-400" /> Trips
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">{total} trips recorded</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={fetch} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white">
+          <button onClick={fetch} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828]">
             <RefreshCw className="w-4 h-4" />
           </button>
           <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             onClick={() => setShowNew(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
             style={{ background: "#101828" }}>
             <Plus className="w-4 h-4" /> New Trip
           </motion.button>
@@ -89,7 +89,7 @@ export default function TripsPage() {
 
       <div className="flex gap-3">
         <select value={statusFilter} onChange={e => setStatus(e.target.value)}
-          className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+          className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
           <option value="">All Statuses</option>
           {Object.entries(STATUS_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
@@ -105,28 +105,28 @@ export default function TripsPage() {
           <p className="text-gray-500">No trips yet</p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-white/[0.07] overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
+        <div className="rounded-2xl border border-gray-200 overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/[0.06]">
+                <tr className="border-b border-gray-200">
                   {["Trip No", "Route", "Departure", "Arrival", "Distance", "Fuel", "Status", ""].map(h => (
                     <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody className="divide-y divide-gray-200">
                 {trips.map(t => {
                   const st = STATUS_CONFIG[t.status] ?? STATUS_CONFIG.planned;
                   const StIcon = st.icon;
                   return (
-                    <tr key={t.id} className="hover:bg-white/[0.03] transition-colors">
+                    <tr key={t.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-4 py-3.5">
-                        <p className="text-sm font-semibold text-white">{t.trip_no}</p>
+                        <p className="text-sm font-semibold text-[#101828]">{t.trip_no}</p>
                         {t.shipment_ref && <p className="text-xs text-gray-600">SHP: {t.shipment_ref}</p>}
                       </td>
                       <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-1 text-xs text-gray-300">
+                        <div className="flex items-center gap-1 text-xs text-gray-700">
                           <span className="truncate max-w-[80px]">{t.origin || "—"}</span>
                           <ArrowRight className="w-3 h-3 text-gray-600 shrink-0" />
                           <span className="truncate max-w-[80px]">{t.destination || "—"}</span>
@@ -142,12 +142,12 @@ export default function TripsPage() {
                         {t.arrival_at ? <p className="text-xs text-gray-400">{new Date(t.arrival_at).toLocaleString()}</p> : <span className="text-gray-600 text-xs">—</span>}
                       </td>
                       <td className="px-4 py-3.5">
-                        {t.distance_km ? <p className="text-sm text-gray-300">{t.distance_km} km</p> : <span className="text-gray-600 text-xs">—</span>}
+                        {t.distance_km ? <p className="text-sm text-gray-700">{t.distance_km} km</p> : <span className="text-gray-600 text-xs">—</span>}
                       </td>
                       <td className="px-4 py-3.5">
                         {t.fuel_used_liters ? (
                           <div>
-                            <p className="text-xs text-gray-300 flex items-center gap-1"><Fuel className="w-3 h-3" />{t.fuel_used_liters}L</p>
+                            <p className="text-xs text-gray-700 flex items-center gap-1"><Fuel className="w-3 h-3" />{t.fuel_used_liters}L</p>
                             {t.fuel_cost && <p className="text-xs text-gray-600">${t.fuel_cost.toLocaleString()}</p>}
                           </div>
                         ) : <span className="text-gray-600 text-xs">—</span>}
@@ -238,18 +238,18 @@ function TripModal({ initial, vehicles, drivers, onClose, onSaved }: {
     } finally { setLoading(false); }
   };
 
-  const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-green-500/60 transition-all";
-  const SEL = "w-full bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
+  const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-green-500/60 transition-all";
+  const SEL = "w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
   const LBL = "block text-xs text-gray-500 uppercase tracking-wider mb-1.5";
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-2xl rounded-2xl border border-white/[0.08] p-6 overflow-y-auto max-h-[90vh]"
+        className="w-full max-w-2xl rounded-2xl border border-gray-200 p-6 overflow-y-auto max-h-[90vh]"
         style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">{initial ? "Edit Trip" : "New Trip"}</h2>
-          <button onClick={onClose} className="text-gray-600 hover:text-white text-xl leading-none">×</button>
+          <h2 className="text-lg font-bold text-[#101828]">{initial ? "Edit Trip" : "New Trip"}</h2>
+          <button onClick={onClose} className="text-gray-600 hover:text-[#101828] text-xl leading-none">×</button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
@@ -326,9 +326,9 @@ function TripModal({ initial, vehicles, drivers, onClose, onSaved }: {
             <textarea value={form.cargo_description} onChange={e => set("cargo_description", e.target.value)} rows={2} className={`${INP} resize-none`} />
           </div>
           <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm">Cancel</button>
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm">Cancel</button>
             <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
               style={{ background: "#101828" }}>
               {loading ? "Saving…" : initial ? "Update" : "Create Trip"}
             </button>

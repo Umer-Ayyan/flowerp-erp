@@ -102,18 +102,18 @@ export default function JobCardsPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <Briefcase className="w-6 h-6 text-violet-400" /> Job Cards
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">{total} job cards</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={load} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white transition-colors">
+          <button onClick={load} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] transition-colors">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button
             onClick={() => { setEditing(null); setShowModal(true); }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
             style={{ background: "#101828" }}
           >
             <Plus className="w-4 h-4" /> New Job Card
@@ -129,14 +129,14 @@ export default function JobCardsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search jobs…"
-            className="w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-violet-500/50"
+            className="w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-violet-500/50"
           />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
           <option value="">All Statuses</option>
           {Object.entries(STATUS_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
-        <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+        <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
           <option value="">All Priorities</option>
           {Object.entries(PRIORITY_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
@@ -153,29 +153,29 @@ export default function JobCardsPage() {
           <p className="text-gray-500">No job cards found</p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-white/[0.07] overflow-hidden">
+        <div className="rounded-2xl border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/[0.06] bg-white/[0.02]">
+                <tr className="border-b border-gray-200 bg-gray-50">
                   {["Job No", "Customer", "Title", "Equipment", "Status", "Priority", "Assigned To", "Date", "Amount", ""].map((h) => (
                     <th key={h} className="text-left text-xs text-gray-500 uppercase tracking-wider px-4 py-3 whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody className="divide-y divide-gray-200">
                 {jobs.map((job) => {
                   const st = STATUS_CONFIG[job.status] ?? STATUS_CONFIG.open;
                   const pr = PRIORITY_CONFIG[job.priority] ?? PRIORITY_CONFIG.medium;
                   return (
-                    <tr key={job.id} className="hover:bg-white/[0.02] transition-colors group">
+                    <tr key={job.id} className="hover:bg-gray-50 transition-colors group">
                       <td className="px-4 py-3 text-xs font-mono text-violet-400 whitespace-nowrap">{job.job_no}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <p className="text-sm font-medium text-white">{job.customer_name}</p>
+                        <p className="text-sm font-medium text-[#101828]">{job.customer_name}</p>
                         {job.customer_phone && <p className="text-xs text-gray-500">{job.customer_phone}</p>}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="text-sm text-gray-200 max-w-[200px] truncate">{job.title}</p>
+                        <p className="text-sm text-gray-700 max-w-[200px] truncate">{job.title}</p>
                       </td>
                       <td className="px-4 py-3">
                         <p className="text-sm text-gray-400">{job.equipment_name ?? "—"}</p>
@@ -195,7 +195,7 @@ export default function JobCardsPage() {
                       <td className="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">
                         {job.reported_date ? new Date(job.reported_date).toLocaleDateString() : "—"}
                       </td>
-                      <td className="px-4 py-3 text-sm font-medium text-white whitespace-nowrap">{fmt(job.total_amount)}</td>
+                      <td className="px-4 py-3 text-sm font-medium text-[#101828] whitespace-nowrap">{fmt(job.total_amount)}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button onClick={() => { setEditing(job); setShowModal(true); }} className="p-1.5 rounded-lg text-gray-500 hover:text-blue-400 hover:bg-blue-400/10 transition-colors">
@@ -307,24 +307,24 @@ function JobCardModal({
     }
   };
 
-  const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500/60 transition-all";
-  const SEL = "w-full bg-[#0f1117] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500/60";
+  const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500/60 transition-all";
+  const SEL = "w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500/60";
   const LBL = "block text-xs text-gray-500 uppercase tracking-wider mb-1.5";
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div
-        className="w-full max-w-2xl rounded-2xl border border-white/[0.08] p-6 overflow-y-auto"
+        className="w-full max-w-2xl rounded-2xl border border-gray-200 p-6 overflow-y-auto"
         style={{ background: "#13141f", maxHeight: "92vh" }}
       >
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">{isEdit ? "Edit Job Card" : "New Job Card"}</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-white text-xl leading-none">×</button>
+          <h2 className="text-lg font-bold text-[#101828]">{isEdit ? "Edit Job Card" : "New Job Card"}</h2>
+          <button onClick={onClose} className="text-gray-500 hover:text-[#101828] text-xl leading-none">×</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Customer */}
-          <div className="p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] space-y-3">
+          <div className="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-3">
             <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Customer</p>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -339,7 +339,7 @@ function JobCardModal({
           </div>
 
           {/* Job Info */}
-          <div className="p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] space-y-3">
+          <div className="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-3">
             <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Job Details</p>
             <div>
               <label className={LBL}>Title *</label>
@@ -381,12 +381,12 @@ function JobCardModal({
                 onChange={(e) => set("is_billable", e.target.checked)}
                 className="w-4 h-4 rounded accent-violet-500"
               />
-              <label htmlFor="billable" className="text-sm text-gray-300 cursor-pointer">Billable Job</label>
+              <label htmlFor="billable" className="text-sm text-gray-700 cursor-pointer">Billable Job</label>
             </div>
           </div>
 
           {/* Equipment */}
-          <div className="p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] space-y-3">
+          <div className="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-3">
             <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Equipment</p>
             <div className="grid grid-cols-3 gap-3">
               <div>
@@ -407,7 +407,7 @@ function JobCardModal({
           {/* Edit-only fields */}
           {isEdit && (
             <>
-              <div className="p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] space-y-3">
+              <div className="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-3">
                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Technical</p>
                 <div>
                   <label className={LBL}>Diagnosis</label>
@@ -420,7 +420,7 @@ function JobCardModal({
               </div>
 
               {/* Items */}
-              <div className="p-4 rounded-xl border border-white/[0.06] bg-white/[0.02] space-y-3">
+              <div className="p-4 rounded-xl border border-gray-200 bg-gray-50 space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Parts & Labour</p>
                   <button type="button" onClick={addItem} className="flex items-center gap-1.5 text-xs text-violet-400 hover:text-violet-300 transition-colors">
@@ -433,7 +433,7 @@ function JobCardModal({
                       <select
                         value={item.item_type}
                         onChange={(e) => updateItem(i, "item_type", e.target.value)}
-                        className="bg-[#0f1117] border border-white/[0.08] text-gray-300 rounded-lg px-2 py-2 text-xs focus:outline-none w-24"
+                        className="bg-white border border-gray-200 text-gray-700 rounded-lg px-2 py-2 text-xs focus:outline-none w-24"
                       >
                         <option value="part">Part</option>
                         <option value="labour">Labour</option>
@@ -443,7 +443,7 @@ function JobCardModal({
                         value={item.name}
                         onChange={(e) => updateItem(i, "name", e.target.value)}
                         placeholder="Description"
-                        className="flex-1 bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-lg px-3 py-2 text-xs focus:outline-none"
+                        className="flex-1 bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-lg px-3 py-2 text-xs focus:outline-none"
                       />
                       <input
                         type="number"
@@ -451,7 +451,7 @@ function JobCardModal({
                         step="0.01"
                         value={item.qty}
                         onChange={(e) => updateItem(i, "qty", parseFloat(e.target.value) || 0)}
-                        className="w-16 bg-white/[0.04] border border-white/[0.08] text-white rounded-lg px-2 py-2 text-xs focus:outline-none text-center"
+                        className="w-16 bg-white border border-gray-200 text-[#101828] rounded-lg px-2 py-2 text-xs focus:outline-none text-center"
                         placeholder="Qty"
                       />
                       <input
@@ -460,7 +460,7 @@ function JobCardModal({
                         step="0.01"
                         value={item.unit_price}
                         onChange={(e) => updateItem(i, "unit_price", parseFloat(e.target.value) || 0)}
-                        className="w-24 bg-white/[0.04] border border-white/[0.08] text-white rounded-lg px-2 py-2 text-xs focus:outline-none text-right"
+                        className="w-24 bg-white border border-gray-200 text-[#101828] rounded-lg px-2 py-2 text-xs focus:outline-none text-right"
                         placeholder="Unit Price"
                       />
                       <span className="text-xs text-gray-400 w-20 text-right">
@@ -473,8 +473,8 @@ function JobCardModal({
                   ))}
                 </div>
                 {items.length > 0 && (
-                  <div className="flex justify-end pt-2 border-t border-white/[0.05]">
-                    <span className="text-sm font-semibold text-white">Total: ${totalAmount.toFixed(2)}</span>
+                  <div className="flex justify-end pt-2 border-t border-gray-200">
+                    <span className="text-sm font-semibold text-[#101828]">Total: ${totalAmount.toFixed(2)}</span>
                   </div>
                 )}
               </div>
@@ -506,13 +506,13 @@ function JobCardModal({
           )}
 
           <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm transition-colors">
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm transition-colors">
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
               style={{ background: "#101828" }}
             >
               {loading ? "Saving…" : isEdit ? "Update Job Card" : "Create Job Card"}

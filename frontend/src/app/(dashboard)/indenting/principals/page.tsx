@@ -87,14 +87,14 @@ export default function PrincipalsPage() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
         <input value={search} onChange={e => setSearch(e.target.value)}
           placeholder="Search principals..."
-          className="w-full pl-9 pr-4 py-2.5 bg-white/[0.03] border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          className="w-full pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-[#101828] placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500" />
       </div>
 
       {/* Table */}
-      <div className="bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
+      <div className="bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10">
+            <tr className="border-b border-gray-200">
               {["Name", "Country", "Contact", "Commission %", "Currency", "Actions"].map(h => (
                 <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">{h}</th>
               ))}
@@ -102,18 +102,18 @@ export default function PrincipalsPage() {
           </thead>
           <tbody>
             {items.map(p => (
-              <tr key={p.id} className="border-b border-white/5 hover:bg-white/[0.02]">
+              <tr key={p.id} className="border-b border-gray-200 hover:bg-gray-50">
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-lg bg-violet-500/15 flex items-center justify-center">
                       <Building2 className="w-4 h-4 text-violet-400" />
                     </div>
-                    <span className="font-medium text-white">{p.name}</span>
+                    <span className="font-medium text-[#101828]">{p.name}</span>
                   </div>
                 </td>
                 <td className="px-4 py-3 text-gray-400">{p.country || "—"}</td>
                 <td className="px-4 py-3">
-                  <div className="text-gray-300">{p.contact_person || "—"}</div>
+                  <div className="text-gray-700">{p.contact_person || "—"}</div>
                   {p.email && <div className="text-xs text-gray-500">{p.email}</div>}
                 </td>
                 <td className="px-4 py-3">
@@ -124,7 +124,7 @@ export default function PrincipalsPage() {
                 <td className="px-4 py-3 text-gray-400">{p.currency}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <button onClick={() => openEdit(p)} className="p-1.5 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-colors">
+                    <button onClick={() => openEdit(p)} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-[#101828] transition-colors">
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button onClick={() => del(p.id)} className="p-1.5 hover:bg-red-500/10 rounded-lg text-gray-400 hover:text-red-400 transition-colors">

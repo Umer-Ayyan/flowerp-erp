@@ -40,7 +40,7 @@ const CANCEL_ALLOWED = ['draft', 'confirmed', 'approved'];
 const VARIANT_CLASSES: Record<string, string> = {
   violet: 'bg-violet-600 hover:bg-violet-700 text-white',
   green:  'bg-emerald-600 hover:bg-emerald-700 text-white',
-  purple: 'bg-purple-600 hover:bg-purple-700 text-white',
+  purple: 'bg-purple-600 hover:bg-purple-700 text-[#101828]',
   red:    'bg-red-500 hover:bg-red-600 text-white',
 };
 
@@ -151,7 +151,7 @@ export default function SalesOrderDetailPage() {
                       {done ? <CheckCircle className="w-4 h-4" /> : i + 1}
                     </div>
                     <span className={`text-[10px] mt-1.5 font-medium whitespace-nowrap ${
-                      active ? 'text-violet-600' : done ? 'text-gray-500' : 'text-gray-300'
+                      active ? 'text-violet-600' : done ? 'text-gray-500' : 'text-gray-700'
                     }`}>{labels[step]}</span>
                   </div>
                   {i < WORKFLOW_STEPS.length - 1 && (

@@ -187,7 +187,7 @@ export default function LeadsPage() {
           </div>
         ) : items.length === 0 ? (
           <div className="py-16 text-center">
-            <TrendingUp className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+            <TrendingUp className="h-12 w-12 text-gray-700 mx-auto mb-3" />
             <p className="text-gray-500 font-medium">No leads found</p>
             <p className="text-gray-400 text-sm mt-1">Create your first lead to get started</p>
             <button onClick={openCreate} className="mt-4 px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-medium hover:bg-violet-700 transition-colors">
@@ -231,7 +231,7 @@ export default function LeadsPage() {
                         <Building2 className="h-3.5 w-3.5 text-gray-400 shrink-0" />
                         <span className="text-gray-700">{lead.company_name}</span>
                       </div>
-                    ) : <span className="text-gray-300">—</span>}
+                    ) : <span className="text-gray-700">—</span>}
                   </td>
                   <td className="px-4 py-3.5">
                     <span className="text-gray-500 capitalize text-xs">{lead.source?.replace(/_/g, ' ') || '—'}</span>

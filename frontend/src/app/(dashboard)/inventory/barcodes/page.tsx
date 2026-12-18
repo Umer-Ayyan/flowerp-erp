@@ -82,29 +82,29 @@ export default function BarcodesPage() {
         {/* Left: Config */}
         <div className="space-y-5">
           {/* Search products */}
-          <div className="bg-gray-900/50 border border-white/10 rounded-2xl p-5">
-            <h2 className="text-white font-semibold mb-4">Select Products</h2>
+          <div className="bg-white border border-gray-200 rounded-2xl p-5">
+            <h2 className="text-[#101828] font-semibold mb-4">Select Products</h2>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search products by name or SKU..."
-                className="w-full pl-9 pr-4 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             {searching && <p className="text-gray-400 text-xs mt-2">Searching...</p>}
             {products.length > 0 && (
-              <div className="mt-2 border border-white/10 rounded-lg overflow-hidden">
+              <div className="mt-2 border border-gray-200 rounded-lg overflow-hidden">
                 {products.map(p => (
                   <button
                     key={p.id}
                     onClick={() => addProduct(p)}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/5 transition-colors text-left border-b border-white/5 last:border-0"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-gray-50 transition-colors text-left border-b border-gray-200 last:border-0"
                   >
                     <Package className="w-4 h-4 text-gray-400 shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-white text-sm truncate">{p.name}</p>
+                      <p className="text-[#101828] text-sm truncate">{p.name}</p>
                       <p className="text-gray-400 text-xs">{p.sku}</p>
                     </div>
                   </button>
@@ -115,21 +115,21 @@ export default function BarcodesPage() {
 
           {/* Selected products */}
           {selected.length > 0 && (
-            <div className="bg-gray-900/50 border border-white/10 rounded-2xl p-5">
-              <h2 className="text-white font-semibold mb-4">Selected Products</h2>
+            <div className="bg-white border border-gray-200 rounded-2xl p-5">
+              <h2 className="text-[#101828] font-semibold mb-4">Selected Products</h2>
               <div className="space-y-2">
                 {selected.map(p => (
-                  <div key={p.id} className="flex items-center gap-3 bg-gray-800 rounded-lg px-3 py-2.5">
+                  <div key={p.id} className="flex items-center gap-3 bg-white rounded-lg px-3 py-2.5">
                     <div className="flex-1 min-w-0">
-                      <p className="text-white text-sm truncate">{p.name}</p>
+                      <p className="text-[#101828] text-sm truncate">{p.name}</p>
                       <p className="text-gray-400 text-xs">{p.sku}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button onClick={() => updateQty(p.id, -1)} className="w-6 h-6 rounded flex items-center justify-center hover:bg-white/10 text-gray-400">
+                      <button onClick={() => updateQty(p.id, -1)} className="w-6 h-6 rounded flex items-center justify-center hover:bg-gray-100 text-gray-400">
                         <Minus className="w-3 h-3" />
                       </button>
-                      <span className="text-white text-sm w-6 text-center">{p.qty}</span>
-                      <button onClick={() => updateQty(p.id, 1)} className="w-6 h-6 rounded flex items-center justify-center hover:bg-white/10 text-gray-400">
+                      <span className="text-[#101828] text-sm w-6 text-center">{p.qty}</span>
+                      <button onClick={() => updateQty(p.id, 1)} className="w-6 h-6 rounded flex items-center justify-center hover:bg-gray-100 text-gray-400">
                         <Plus className="w-3 h-3" />
                       </button>
                       <button onClick={() => removeProduct(p.id)} className="ml-1 text-gray-500 hover:text-red-400 text-xs">✕</button>
@@ -141,8 +141,8 @@ export default function BarcodesPage() {
           )}
 
           {/* Settings */}
-          <div className="bg-gray-900/50 border border-white/10 rounded-2xl p-5">
-            <h2 className="text-white font-semibold mb-4">Label Settings</h2>
+          <div className="bg-white border border-gray-200 rounded-2xl p-5">
+            <h2 className="text-[#101828] font-semibold mb-4">Label Settings</h2>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm text-gray-400 mb-2">Barcode Type</label>
@@ -151,7 +151,7 @@ export default function BarcodesPage() {
                     <button
                       key={t}
                       onClick={() => setBarcodeType(t)}
-                      className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${barcodeType === t ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-800 text-gray-300 border-white/10 hover:border-white/20'}`}
+                      className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${barcodeType === t ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-300 border-gray-200 hover:border-gray-200'}`}
                     >
                       {t}
                     </button>
@@ -165,7 +165,7 @@ export default function BarcodesPage() {
                     <button
                       key={s}
                       onClick={() => setLabelSize(s)}
-                      className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${labelSize === s ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-800 text-gray-300 border-white/10 hover:border-white/20'}`}
+                      className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${labelSize === s ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-300 border-gray-200 hover:border-gray-200'}`}
                     >
                       {s}
                     </button>
@@ -177,8 +177,8 @@ export default function BarcodesPage() {
         </div>
 
         {/* Right: Preview */}
-        <div className="bg-gray-900/50 border border-white/10 rounded-2xl p-5">
-          <h2 className="text-white font-semibold mb-4">Label Preview</h2>
+        <div className="bg-white border border-gray-200 rounded-2xl p-5">
+          <h2 className="text-[#101828] font-semibold mb-4">Label Preview</h2>
           {selected.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <Package className="w-10 h-10 text-gray-600 mb-3" />
@@ -187,13 +187,13 @@ export default function BarcodesPage() {
           ) : (
             <div className="grid grid-cols-2 gap-3 preview-grid">
               {selected.slice(0, 4).map(p => (
-                <div key={p.id} className="border-2 border-dashed border-gray-600 rounded-lg p-3 text-center bg-white/5">
-                  <p className="text-white text-xs font-semibold truncate mb-2">{p.name}</p>
-                  <div className="bg-gray-700 rounded px-2 py-3 mb-2 flex items-center justify-center">
+                <div key={p.id} className="border-2 border-dashed border-gray-600 rounded-lg p-3 text-center bg-white">
+                  <p className="text-[#101828] text-xs font-semibold truncate mb-2">{p.name}</p>
+                  <div className="bg-gray-100 rounded px-2 py-3 mb-2 flex items-center justify-center">
                     {barcodeType === 'QR Code' ? (
                       <div className="w-14 h-14 bg-gray-600 rounded grid grid-cols-3 gap-0.5 p-1">
                         {Array.from({ length: 9 }).map((_, i) => (
-                          <div key={i} className={`rounded-sm ${Math.random() > 0.5 ? 'bg-white' : 'bg-gray-800'}`} />
+                          <div key={i} className={`rounded-sm ${Math.random() > 0.5 ? 'bg-white' : 'bg-white'}`} />
                         ))}
                       </div>
                     ) : (
@@ -205,7 +205,7 @@ export default function BarcodesPage() {
                     )}
                   </div>
                   <p className="text-gray-400 text-xs font-mono">{p.sku}</p>
-                  {p.sale_price && <p className="text-gray-300 text-xs mt-0.5">PKR {p.sale_price}</p>}
+                  {p.sale_price && <p className="text-gray-700 text-xs mt-0.5">PKR {p.sale_price}</p>}
                   <p className="text-gray-600 text-xs mt-1">{barcodeType} · {labelSize}</p>
                 </div>
               ))}

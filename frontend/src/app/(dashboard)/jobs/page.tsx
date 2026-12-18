@@ -78,14 +78,14 @@ export default function JobsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <Briefcase className="w-6 h-6 text-violet-400" /> Job Orders
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Central dossier for every freight job</p>
         </div>
         <Link href="/jobs/new">
           <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
             style={{ background: "#101828" }}>
             <Plus className="w-4 h-4" /> New Job
           </motion.button>
@@ -111,11 +111,11 @@ export default function JobsPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 flex-1 min-w-[200px]">
+        <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-gray-600 shrink-0" />
           <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search job no, customer, consignee…"
-            className="bg-transparent text-white placeholder-gray-600 text-sm focus:outline-none w-full" />
+            className="bg-transparent text-[#101828] placeholder-gray-400 text-sm focus:outline-none w-full" />
         </div>
         <select value={typeF} onChange={e => { setTypeF(e.target.value); setPage(1); }} className={SEL}>
           <option value="">All Types</option>
@@ -125,13 +125,13 @@ export default function JobsPage() {
           <option value="">All Statuses</option>
           {Object.entries(STATUS_CFG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
-        <button onClick={fetch} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white">
+        <button onClick={fetch} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828]">
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-white/[0.07] overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
+      <div className="rounded-2xl border border-gray-200 overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
         {loading ? (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
@@ -146,19 +146,19 @@ export default function JobsPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/[0.06]">
+                <tr className="border-b border-gray-200">
                   {["Job No", "Type", "Customer", "Route", "ETA", "Sell / Buy / Profit", "Status", ""].map(h => (
                     <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody className="divide-y divide-gray-200">
                 {jobs.map(j => {
                   const st = STATUS_CFG[j.status] ?? STATUS_CFG.draft;
                   const tp = TYPE_CFG[j.job_type] ?? TYPE_CFG.import;
                   const profitPositive = (j.profit ?? 0) >= 0;
                   return (
-                    <tr key={j.id} className="hover:bg-white/[0.03] transition-colors cursor-pointer">
+                    <tr key={j.id} className="hover:bg-gray-50 transition-colors cursor-pointer">
                       <td className="px-4 py-3.5">
                         <Link href={`/jobs/${j.id}`} className="text-sm font-bold text-violet-400 hover:text-violet-300">
                           {j.job_no}
@@ -173,7 +173,7 @@ export default function JobsPage() {
                         {j.mode && <p className="text-xs text-gray-600 mt-0.5 capitalize">{j.mode}</p>}
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="text-sm text-gray-300">{j.customer_name || j.shipper_name || "—"}</p>
+                        <p className="text-sm text-gray-700">{j.customer_name || j.shipper_name || "—"}</p>
                         {j.consignee_name && <p className="text-xs text-gray-600">→ {j.consignee_name}</p>}
                       </td>
                       <td className="px-4 py-3.5">
@@ -189,7 +189,7 @@ export default function JobsPage() {
                       <td className="px-4 py-3.5">
                         {j.selling_total ? (
                           <div className="text-xs space-y-0.5">
-                            <p className="text-white font-semibold">${j.selling_total.toLocaleString()}</p>
+                            <p className="text-[#101828] font-semibold">${j.selling_total.toLocaleString()}</p>
                             {j.buying_total && <p className="text-gray-600">Cost: ${j.buying_total.toLocaleString()}</p>}
                             {j.profit !== undefined && j.profit !== null && (
                               <p className={`font-semibold flex items-center gap-0.5 ${profitPositive ? "text-emerald-400" : "text-red-400"}`}>
@@ -230,5 +230,5 @@ export default function JobsPage() {
   );
 }
 
-const SEL = "bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
-const PGBTN = "px-3 py-1.5 rounded-lg border border-white/[0.08] text-xs text-gray-400 disabled:opacity-40 hover:bg-white/5 transition-colors";
+const SEL = "bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
+const PGBTN = "px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-400 disabled:opacity-40 hover:bg-gray-50 transition-colors";

@@ -86,7 +86,7 @@ export default function DemoPage() {
         <motion.div
           initial={{ scale: 0 }} animate={{ scale: 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-          className="bg-[#101828] w-16 h-16 rounded-2xl r flex items-center justify-center mx-auto mb-6 shadow-2xl"
+          className="bg-[#101828] w-16 h-16 rounded-2xl r flex items-center justify-center mx-auto mb-6 shadow-2xl text-white"
         >
           <Layers className="w-8 h-8 text-[#101828]" />
         </motion.div>

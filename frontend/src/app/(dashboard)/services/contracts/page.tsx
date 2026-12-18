@@ -112,7 +112,7 @@ export default function ContractsPage() {
       {/* Header */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-extrabold text-white flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold text-[#101828] flex items-center gap-2">
             <FileText className="w-6 h-6 text-emerald-400" /> Service Contracts
           </h1>
           <p className="text-gray-500 text-sm mt-1">{contracts.length} contracts</p>
@@ -128,17 +128,17 @@ export default function ContractsPage() {
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search contracts..."
-            className="w-full pl-9 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500/50" />
+            className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] placeholder-gray-500 focus:outline-none focus:border-emerald-500/50" />
         </div>
         <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-          className="px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none">
+          className="px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none">
           <option value="">All Status</option>
-          {["active","draft","expired","cancelled","suspended"].map(s => <option key={s} value={s} className="bg-[#1a1d2e]">{s}</option>)}
+          {["active","draft","expired","cancelled","suspended"].map(s => <option key={s} value={s} className="bg-white">{s}</option>)}
         </select>
         <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}
-          className="px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none">
+          className="px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none">
           <option value="">All Types</option>
-          {["amc","warranty","rental","support","one_time"].map(t => <option key={t} value={t} className="bg-[#1a1d2e]">{t}</option>)}
+          {["amc","warranty","rental","support","one_time"].map(t => <option key={t} value={t} className="bg-white">{t}</option>)}
         </select>
       </div>
 
@@ -151,11 +151,11 @@ export default function ContractsPage() {
           <p>No contracts found</p>
         </div>
       ) : (
-        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+        <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+                <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
                   <th className="px-4 py-3 text-left">Contract</th>
                   <th className="px-4 py-3 text-left">Customer</th>
                   <th className="px-4 py-3 text-left">Type</th>
@@ -166,15 +166,15 @@ export default function ContractsPage() {
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-gray-200">
                 {contracts.map(c => (
                   <tr key={c.id} className="hover:bg-white/3 transition-colors">
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-white">{c.title}</p>
+                      <p className="font-semibold text-[#101828]">{c.title}</p>
                       <p className="text-gray-500 text-xs">{c.contract_no}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-white">{c.customer_name}</p>
+                      <p className="text-[#101828]">{c.customer_name}</p>
                       {c.customer_phone && <p className="text-gray-500 text-xs">{c.customer_phone}</p>}
                     </td>
                     <td className="px-4 py-3">
@@ -190,7 +190,7 @@ export default function ContractsPage() {
                     <td className="px-4 py-3 text-gray-400 text-xs">
                       {c.start_date} → {c.end_date}
                     </td>
-                    <td className="px-4 py-3 text-right text-white font-semibold">
+                    <td className="px-4 py-3 text-right text-[#101828] font-semibold">
                       PKR {fmt(c.value)}
                     </td>
                     <td className="px-4 py-3">
@@ -204,7 +204,7 @@ export default function ContractsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1 justify-end">
-                        <button onClick={() => openEdit(c)} className="p-1.5 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-all">
+                        <button onClick={() => openEdit(c)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#101828] transition-all">
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button onClick={() => remove(c.id)} className="p-1.5 rounded-lg hover:bg-red-500/10 text-gray-400 hover:text-red-400 transition-all">
@@ -223,10 +223,10 @@ export default function ContractsPage() {
       {/* Modal */}
       {modal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#1a1d2e] border border-white/10 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 border-b border-white/10">
-              <h2 className="text-lg font-bold text-white">{editing.id ? "Edit" : "New"} Contract</h2>
-              <button onClick={() => setModal(false)} className="text-gray-400 hover:text-white"><X className="w-5 h-5" /></button>
+          <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-6 border-b border-gray-200">
+              <h2 className="text-lg font-bold text-[#101828]">{editing.id ? "Edit" : "New"} Contract</h2>
+              <button onClick={() => setModal(false)} className="text-gray-400 hover:text-[#101828]"><X className="w-5 h-5" /></button>
             </div>
             <div className="p-6 grid grid-cols-2 gap-4">
               {/* Customer Info */}
@@ -240,7 +240,7 @@ export default function ContractsPage() {
                 <div key={f.key} className={f.span === 2 ? "col-span-2" : ""}>
                   <label className="block text-xs text-gray-400 mb-1">{f.label}</label>
                   <input value={(editing as any)[f.key] || ""} onChange={e => setEditing(p => ({ ...p, [f.key]: e.target.value }))}
-                    className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500/50" />
+                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none focus:border-emerald-500/50" />
                 </div>
               ))}
 
@@ -249,70 +249,70 @@ export default function ContractsPage() {
               <div className="col-span-2">
                 <label className="block text-xs text-gray-400 mb-1">Title *</label>
                 <input value={editing.title || ""} onChange={e => setEditing(p => ({ ...p, title: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-emerald-500/50" />
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none focus:border-emerald-500/50" />
               </div>
               <div>
                 <label className="block text-xs text-gray-400 mb-1">Type</label>
                 <select value={editing.contract_type || "amc"} onChange={e => setEditing(p => ({ ...p, contract_type: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none">
-                  {["amc","warranty","rental","support","one_time"].map(t => <option key={t} value={t} className="bg-[#1a1d2e]">{t.toUpperCase()}</option>)}
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none">
+                  {["amc","warranty","rental","support","one_time"].map(t => <option key={t} value={t} className="bg-white">{t.toUpperCase()}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-xs text-gray-400 mb-1">Status</label>
                 <select value={editing.status || "draft"} onChange={e => setEditing(p => ({ ...p, status: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none">
-                  {["draft","active","suspended","expired","cancelled"].map(s => <option key={s} value={s} className="bg-[#1a1d2e]">{s}</option>)}
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none">
+                  {["draft","active","suspended","expired","cancelled"].map(s => <option key={s} value={s} className="bg-white">{s}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-xs text-gray-400 mb-1">Start Date *</label>
                 <input type="date" value={editing.start_date || ""} onChange={e => setEditing(p => ({ ...p, start_date: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none" />
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none" />
               </div>
               <div>
                 <label className="block text-xs text-gray-400 mb-1">End Date *</label>
                 <input type="date" value={editing.end_date || ""} onChange={e => setEditing(p => ({ ...p, end_date: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none" />
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none" />
               </div>
               <div>
                 <label className="block text-xs text-gray-400 mb-1">Contract Value</label>
                 <input type="number" value={editing.value || ""} onChange={e => setEditing(p => ({ ...p, value: parseFloat(e.target.value) || 0 }))}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none" />
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none" />
               </div>
               <div>
                 <label className="block text-xs text-gray-400 mb-1">Billing Cycle</label>
                 <select value={editing.billing_cycle || "monthly"} onChange={e => setEditing(p => ({ ...p, billing_cycle: e.target.value }))}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none">
-                  {["monthly","quarterly","yearly","one_time"].map(b => <option key={b} value={b} className="bg-[#1a1d2e]">{b}</option>)}
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none">
+                  {["monthly","quarterly","yearly","one_time"].map(b => <option key={b} value={b} className="bg-white">{b}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-xs text-gray-400 mb-1">Visits/Year</label>
                 <input type="number" value={editing.visits_per_year || ""} onChange={e => setEditing(p => ({ ...p, visits_per_year: parseInt(e.target.value) || undefined }))}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none" />
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none" />
               </div>
               <div>
                 <label className="block text-xs text-gray-400 mb-1">Response Time (hrs)</label>
                 <input type="number" value={editing.response_time_hours || ""} onChange={e => setEditing(p => ({ ...p, response_time_hours: parseInt(e.target.value) || undefined }))}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none" />
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none" />
               </div>
 
               {/* Scope */}
               <div className="col-span-2">
                 <label className="block text-xs text-gray-400 mb-1">Scope of Work</label>
                 <textarea value={editing.scope_of_work || ""} onChange={e => setEditing(p => ({ ...p, scope_of_work: e.target.value }))} rows={3}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none resize-none" />
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none resize-none" />
               </div>
               <div>
                 <label className="block text-xs text-gray-400 mb-1">Inclusions</label>
                 <textarea value={editing.inclusions || ""} onChange={e => setEditing(p => ({ ...p, inclusions: e.target.value }))} rows={2}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none resize-none" />
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none resize-none" />
               </div>
               <div>
                 <label className="block text-xs text-gray-400 mb-1">Exclusions</label>
                 <textarea value={editing.exclusions || ""} onChange={e => setEditing(p => ({ ...p, exclusions: e.target.value }))} rows={2}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none resize-none" />
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none resize-none" />
               </div>
 
               {/* Covered Items */}
@@ -320,8 +320,8 @@ export default function ContractsPage() {
                 <label className="block text-xs text-gray-400 mb-2">Covered Items / Equipment</label>
                 <div className="space-y-2 mb-2">
                   {(editing.covered_items || []).map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-2 bg-white/5 rounded-xl px-3 py-2">
-                      <span className="text-white text-sm flex-1">{item.name} {item.serial && `(S/N: ${item.serial})`} {item.model && `- ${item.model}`}</span>
+                    <div key={idx} className="flex items-center gap-2 bg-white rounded-xl px-3 py-2">
+                      <span className="text-[#101828] text-sm flex-1">{item.name} {item.serial && `(S/N: ${item.serial})`} {item.model && `- ${item.model}`}</span>
                       <button onClick={() => removeCoveredItem(idx)} className="text-red-400 hover:text-red-300"><X className="w-3 h-3" /></button>
                     </div>
                   ))}
@@ -334,10 +334,10 @@ export default function ContractsPage() {
                   ].map(f => (
                     <input key={f.key} placeholder={f.ph} value={(newItem as any)[f.key]}
                       onChange={e => setNewItem(p => ({ ...p, [f.key]: e.target.value }))}
-                      className="px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none" />
+                      className="px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none" />
                   ))}
                 </div>
-                <button onClick={addCoveredItem} className="mt-2 px-3 py-1.5 text-xs bg-white/5 border border-white/10 rounded-xl text-gray-400 hover:text-white transition-all">
+                <button onClick={addCoveredItem} className="mt-2 px-3 py-1.5 text-xs bg-white border border-gray-200 rounded-xl text-gray-400 hover:text-[#101828] transition-all">
                   + Add Item
                 </button>
               </div>
@@ -345,11 +345,11 @@ export default function ContractsPage() {
               <div className="col-span-2">
                 <label className="block text-xs text-gray-400 mb-1">Notes</label>
                 <textarea value={editing.notes || ""} onChange={e => setEditing(p => ({ ...p, notes: e.target.value }))} rows={2}
-                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none resize-none" />
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm text-[#101828] focus:outline-none resize-none" />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 p-6 border-t border-white/10">
-              <button onClick={() => setModal(false)} className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-300 text-sm hover:bg-white/10 transition-all">Cancel</button>
+            <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200">
+              <button onClick={() => setModal(false)} className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 text-sm hover:bg-gray-100 transition-all">Cancel</button>
               <button onClick={save} disabled={saving}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition-all disabled:opacity-50">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}

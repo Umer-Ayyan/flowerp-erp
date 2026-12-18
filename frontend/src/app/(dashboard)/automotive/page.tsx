@@ -67,27 +67,27 @@ export default function AutomotiveDashboard() {
     <div className="p-6 space-y-6">
       <div className="flex items-center gap-3">
         <Car className="h-7 w-7 text-violet-400" />
-        <h1 className="text-2xl font-bold text-white">Automotive Workshop</h1>
+        <h1 className="text-2xl font-bold text-[#101828]">Automotive Workshop</h1>
       </div>
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((card) => (
-          <div key={card.label} className="bg-slate-800 rounded-xl p-5 border border-slate-700">
+          <div key={card.label} className="bg-white rounded-xl p-5 border border-slate-700">
             <div className="flex items-center justify-between mb-3">
               <span className="text-slate-400 text-sm">{card.label}</span>
               <card.icon className={`h-5 w-5 ${card.color}`} />
             </div>
-            <div className="text-2xl font-bold text-white">{card.value}</div>
+            <div className="text-2xl font-bold text-[#101828]">{card.value}</div>
           </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Job Cards */}
-        <div className="lg:col-span-2 bg-slate-800 rounded-xl border border-slate-700">
+        <div className="lg:col-span-2 bg-white rounded-xl border border-slate-700">
           <div className="p-4 border-b border-slate-700">
-            <h2 className="text-white font-semibold">Recent Job Cards</h2>
+            <h2 className="text-[#101828] font-semibold">Recent Job Cards</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -104,7 +104,7 @@ export default function AutomotiveDashboard() {
                 {recent.map((jc) => (
                   <tr key={jc.id} className="border-b border-slate-700/50 hover:bg-slate-700/30">
                     <td className="p-3 text-violet-400 font-mono">{jc.job_number}</td>
-                    <td className="p-3 text-white">
+                    <td className="p-3 text-[#101828]">
                       <div className="font-medium">{jc.vehicle_reg}</div>
                       <div className="text-slate-400 text-xs">{jc.vehicle_display}</div>
                     </td>
@@ -114,7 +114,7 @@ export default function AutomotiveDashboard() {
                         {jc.status.replace("_", " ")}
                       </span>
                     </td>
-                    <td className="p-3 text-right text-white">PKR {jc.total_amount.toLocaleString()}</td>
+                    <td className="p-3 text-right text-[#101828]">PKR {jc.total_amount.toLocaleString()}</td>
                   </tr>
                 ))}
                 {recent.length === 0 && (
@@ -126,9 +126,9 @@ export default function AutomotiveDashboard() {
         </div>
 
         {/* Low Stock Parts */}
-        <div className="bg-slate-800 rounded-xl border border-slate-700">
+        <div className="bg-white rounded-xl border border-slate-700">
           <div className="p-4 border-b border-slate-700">
-            <h2 className="text-white font-semibold flex items-center gap-2">
+            <h2 className="text-[#101828] font-semibold flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-red-400" />
               Low Stock Alert
             </h2>
@@ -136,7 +136,7 @@ export default function AutomotiveDashboard() {
           <div className="divide-y divide-slate-700">
             {(lowStock || []).map((part) => (
               <div key={part.id} className="p-3">
-                <div className="text-white text-sm font-medium">{part.name}</div>
+                <div className="text-[#101828] text-sm font-medium">{part.name}</div>
                 <div className="text-slate-400 text-xs">{part.part_number}</div>
                 <div className="text-red-400 text-xs mt-1">Qty: {part.quantity} / Min: {part.min_stock}</div>
               </div>

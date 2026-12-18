@@ -61,7 +61,7 @@ export default function TextileDashboard() {
   ];
 
   const statusColors: Record<string, string> = {
-    planned: 'bg-gray-500/20 text-gray-300',
+    planned: 'bg-gray-500/20 text-gray-700',
     in_progress: 'bg-blue-500/20 text-blue-300',
     completed: 'bg-green-500/20 text-green-300',
     cancelled: 'bg-red-500/20 text-red-300',
@@ -78,11 +78,11 @@ export default function TextileDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map(k => (
           <Link key={k.label} href={k.href}>
-            <div className={`${k.bg} border border-white/10 rounded-xl p-5 hover:border-white/20 transition-colors cursor-pointer`}>
+            <div className={`${k.bg} border border-gray-200 rounded-xl p-5 hover:border-gray-200 transition-colors cursor-pointer`}>
               <div className="flex items-center gap-2 mb-3">
                 <k.icon className={k.color} size={20} />
               </div>
-              <div className="text-2xl font-bold text-white">{loading ? '—' : k.value}</div>
+              <div className="text-2xl font-bold text-[#101828]">{loading ? '—' : k.value}</div>
               <div className="text-xs text-gray-400 mt-1">{k.label}</div>
             </div>
           </Link>
@@ -91,16 +91,16 @@ export default function TextileDashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Status Chart */}
-        <div className="bg-gray-900/50 border border-white/10 rounded-xl p-5">
-          <h3 className="font-semibold text-white mb-4">Production Status</h3>
+        <div className="bg-white border border-gray-200 rounded-xl p-5">
+          <h3 className="font-semibold text-[#101828] mb-4">Production Status</h3>
           <div className="space-y-3">
             {Object.entries(breakdown).map(([status, count]) => (
               <div key={status}>
                 <div className="flex justify-between text-sm mb-1">
-                  <span className="text-gray-300 capitalize">{status.replace('_', ' ')}</span>
-                  <span className="text-white font-medium">{count}</span>
+                  <span className="text-gray-700 capitalize">{status.replace('_', ' ')}</span>
+                  <span className="text-[#101828] font-medium">{count}</span>
                 </div>
-                <div className="w-full bg-gray-800 rounded-full h-2">
+                <div className="w-full bg-white rounded-full h-2">
                   <div
                     className={`h-2 rounded-full ${
                       status === 'in_progress' ? 'bg-blue-500' :
@@ -119,8 +119,8 @@ export default function TextileDashboard() {
         </div>
 
         {/* Quick Links */}
-        <div className="bg-gray-900/50 border border-white/10 rounded-xl p-5">
-          <h3 className="font-semibold text-white mb-4">Quick Actions</h3>
+        <div className="bg-white border border-gray-200 rounded-xl p-5">
+          <h3 className="font-semibold text-[#101828] mb-4">Quick Actions</h3>
           <div className="space-y-2">
             {[
               { label: 'New Fabric Order', href: '/textile/orders', icon: ClipboardList },
@@ -131,9 +131,9 @@ export default function TextileDashboard() {
               { label: 'Fabric Stock', href: '/textile/fabric-stock', icon: Archive },
             ].map(a => (
               <Link key={a.href} href={a.href}>
-                <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition-colors">
+                <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
                   <a.icon size={16} className="text-violet-400" />
-                  <span className="text-sm text-gray-300">{a.label}</span>
+                  <span className="text-sm text-gray-700">{a.label}</span>
                 </div>
               </Link>
             ))}
@@ -141,18 +141,18 @@ export default function TextileDashboard() {
         </div>
 
         {/* Recent Orders */}
-        <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-hidden">
-          <div className="p-5 border-b border-white/10">
-            <h3 className="font-semibold text-white">Recent Orders</h3>
+        <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          <div className="p-5 border-b border-gray-200">
+            <h3 className="font-semibold text-[#101828]">Recent Orders</h3>
           </div>
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-gray-200">
             {(data?.recent_orders ?? []).slice(0, 6).map((order: any) => (
               <div key={order.id} className="p-4 flex justify-between items-center">
                 <div>
-                  <p className="text-sm font-medium text-white">{order.order_number}</p>
+                  <p className="text-sm font-medium text-[#101828]">{order.order_number}</p>
                   <p className="text-xs text-gray-400">{order.fabric_type}</p>
                 </div>
-                <span className={`text-xs px-2 py-1 rounded-full ${statusColors[order.status] ?? 'bg-gray-700 text-gray-300'}`}>
+                <span className={`text-xs px-2 py-1 rounded-full ${statusColors[order.status] ?? 'bg-gray-100 text-gray-300'}`}>
                   {order.status.replace('_', ' ')}
                 </span>
               </div>

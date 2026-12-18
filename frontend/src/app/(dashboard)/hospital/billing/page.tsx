@@ -85,10 +85,10 @@ export default function BillingPage() {
     <div className="p-6 space-y-6">
       <PageHeader title="Billing" actions={<Button onClick={() => setShowModal(true)}><Plus size={15} className="mr-1" /> New Bill</Button>} />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Bill #</th>
               <th className="px-4 py-3 text-left">Patient</th>
               <th className="px-4 py-3 text-left">Date</th>
@@ -103,15 +103,15 @@ export default function BillingPage() {
             {bills.length === 0 ? (
               <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No bills yet</td></tr>
             ) : bills.map((b: any) => (
-              <tr key={b.id} className="border-b border-white/5 hover:bg-white/5">
-                <td className="px-4 py-3 font-mono text-gray-300">{b.bill_number}</td>
-                <td className="px-4 py-3 text-white">{b.patient_name}</td>
+              <tr key={b.id} className="border-b border-gray-200 hover:bg-gray-50">
+                <td className="px-4 py-3 font-mono text-gray-700">{b.bill_number}</td>
+                <td className="px-4 py-3 text-[#101828]">{b.patient_name}</td>
                 <td className="px-4 py-3 text-gray-400">{b.bill_date}</td>
-                <td className="px-4 py-3 text-right text-gray-300">PKR {b.total?.toLocaleString()}</td>
+                <td className="px-4 py-3 text-right text-gray-700">PKR {b.total?.toLocaleString()}</td>
                 <td className="px-4 py-3 text-right text-green-400">PKR {b.paid_amount?.toLocaleString()}</td>
                 <td className="px-4 py-3 text-right text-red-400">PKR {b.balance?.toLocaleString()}</td>
                 <td className="px-4 py-3">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[b.status] || 'bg-gray-700 text-gray-300'}`}>{b.status}</span>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[b.status] || 'bg-gray-100 text-gray-300'}`}>{b.status}</span>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex gap-3 text-xs">
@@ -132,7 +132,7 @@ export default function BillingPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm text-gray-400 mb-1">Patient *</label>
-            <select required value={form.patient_id} onChange={e => set('patient_id', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+            <select required value={form.patient_id} onChange={e => set('patient_id', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">Select patient...</option>
               {patients.map((p: any) => <option key={p.id} value={p.id}>{p.name} ({p.patient_number})</option>)}
             </select>
@@ -146,9 +146,9 @@ export default function BillingPage() {
               {lines.map((l, i) => (
                 <div key={i} className="grid grid-cols-6 gap-2 items-center">
                   <div className="col-span-2">
-                    <input placeholder="Description" value={l.description} onChange={e => updateLine(i, 'description', e.target.value)} className="w-full px-2 py-1.5 bg-gray-800 border border-white/10 rounded text-white text-xs focus:outline-none focus:border-blue-500" />
+                    <input placeholder="Description" value={l.description} onChange={e => updateLine(i, 'description', e.target.value)} className="w-full px-2 py-1.5 bg-white border border-gray-200 rounded text-[#101828] text-xs focus:outline-none focus:border-blue-500" />
                   </div>
-                  <select value={l.category} onChange={e => updateLine(i, 'category', e.target.value)} className="px-2 py-1.5 bg-gray-800 border border-white/10 rounded text-white text-xs focus:outline-none focus:border-blue-500">
+                  <select value={l.category} onChange={e => updateLine(i, 'category', e.target.value)} className="px-2 py-1.5 bg-white border border-gray-200 rounded text-[#101828] text-xs focus:outline-none focus:border-blue-500">
                     <option value="consultation">Consultation</option>
                     <option value="lab">Lab</option>
                     <option value="medicine">Medicine</option>
@@ -156,8 +156,8 @@ export default function BillingPage() {
                     <option value="procedure">Procedure</option>
                     <option value="other">Other</option>
                   </select>
-                  <input type="number" placeholder="Qty" value={l.qty} onChange={e => updateLine(i, 'qty', e.target.value)} className="px-2 py-1.5 bg-gray-800 border border-white/10 rounded text-white text-xs focus:outline-none focus:border-blue-500" />
-                  <input type="number" placeholder="Price" value={l.unit_price} onChange={e => updateLine(i, 'unit_price', e.target.value)} className="px-2 py-1.5 bg-gray-800 border border-white/10 rounded text-white text-xs focus:outline-none focus:border-blue-500" />
+                  <input type="number" placeholder="Qty" value={l.qty} onChange={e => updateLine(i, 'qty', e.target.value)} className="px-2 py-1.5 bg-white border border-gray-200 rounded text-[#101828] text-xs focus:outline-none focus:border-blue-500" />
+                  <input type="number" placeholder="Price" value={l.unit_price} onChange={e => updateLine(i, 'unit_price', e.target.value)} className="px-2 py-1.5 bg-white border border-gray-200 rounded text-[#101828] text-xs focus:outline-none focus:border-blue-500" />
                   <button type="button" onClick={() => removeLine(i)} className="text-red-400 flex justify-center"><Trash2 size={14} /></button>
                 </div>
               ))}
@@ -166,16 +166,16 @@ export default function BillingPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm text-gray-400 mb-1">Discount (PKR)</label>
-              <input type="number" value={form.discount} onChange={e => set('discount', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="number" value={form.discount} onChange={e => set('discount', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Tax (PKR)</label>
-              <input type="number" value={form.tax} onChange={e => set('tax', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="number" value={form.tax} onChange={e => set('tax', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
           </div>
-          <div className="bg-gray-800 rounded-lg p-3 text-sm">
+          <div className="bg-white rounded-lg p-3 text-sm">
             <div className="flex justify-between text-gray-400"><span>Subtotal</span><span>PKR {subtotal.toLocaleString()}</span></div>
-            <div className="flex justify-between text-white font-semibold mt-1"><span>Total</span><span>PKR {total.toLocaleString()}</span></div>
+            <div className="flex justify-between text-[#101828] font-semibold mt-1"><span>Total</span><span>PKR {total.toLocaleString()}</span></div>
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setShowModal(false)}>Cancel</Button>
@@ -187,17 +187,17 @@ export default function BillingPage() {
       {/* Pay Modal */}
       <Modal open={showPayModal} onClose={() => setShowPayModal(false)} title="Record Payment">
         <div className="space-y-4">
-          <div className="bg-gray-800 rounded-lg p-3 text-sm">
-            <div className="flex justify-between"><span className="text-gray-400">Bill</span><span className="text-white">{activeBill?.bill_number}</span></div>
+          <div className="bg-white rounded-lg p-3 text-sm">
+            <div className="flex justify-between"><span className="text-gray-400">Bill</span><span className="text-[#101828]">{activeBill?.bill_number}</span></div>
             <div className="flex justify-between"><span className="text-gray-400">Balance</span><span className="text-red-400">PKR {activeBill?.balance?.toLocaleString()}</span></div>
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Amount (PKR)</label>
-            <input type="number" value={payAmount} onChange={e => setPayAmount(e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+            <input type="number" value={payAmount} onChange={e => setPayAmount(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Payment Method</label>
-            <select value={payMethod} onChange={e => setPayMethod(e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+            <select value={payMethod} onChange={e => setPayMethod(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="cash">Cash</option>
               <option value="card">Card</option>
               <option value="bank_transfer">Bank Transfer</option>
@@ -215,27 +215,27 @@ export default function BillingPage() {
       <Modal open={showPrintModal} onClose={() => setShowPrintModal(false)} title="Bill Preview">
         {activeBill && (
           <div className="space-y-4">
-            <div className="text-center border-b border-white/10 pb-3">
-              <div className="text-lg font-bold text-white">HOSPITAL BILL</div>
+            <div className="text-center border-b border-gray-200 pb-3">
+              <div className="text-lg font-bold text-[#101828]">HOSPITAL BILL</div>
               <div className="text-gray-400 text-sm">{activeBill.bill_number}</div>
             </div>
             <div className="grid grid-cols-2 text-sm gap-2">
-              <div><span className="text-gray-400">Patient:</span> <span className="text-white">{activeBill.patient_name}</span></div>
-              <div><span className="text-gray-400">Date:</span> <span className="text-white">{activeBill.bill_date}</span></div>
+              <div><span className="text-gray-400">Patient:</span> <span className="text-[#101828]">{activeBill.patient_name}</span></div>
+              <div><span className="text-gray-400">Date:</span> <span className="text-[#101828]">{activeBill.bill_date}</span></div>
             </div>
             <table className="w-full text-xs">
-              <thead><tr className="border-b border-white/10 text-gray-400"><th className="py-1 text-left">Description</th><th className="py-1 text-right">Qty</th><th className="py-1 text-right">Price</th><th className="py-1 text-right">Total</th></tr></thead>
+              <thead><tr className="border-b border-gray-200 text-gray-400"><th className="py-1 text-left">Description</th><th className="py-1 text-right">Qty</th><th className="py-1 text-right">Price</th><th className="py-1 text-right">Total</th></tr></thead>
               <tbody>
                 {activeBill.items?.map((i: any, idx: number) => (
-                  <tr key={idx} className="border-b border-white/5"><td className="py-1 text-gray-300">{i.description}</td><td className="py-1 text-right text-gray-400">{i.qty}</td><td className="py-1 text-right text-gray-400">{i.unit_price?.toLocaleString()}</td><td className="py-1 text-right text-white">{i.total?.toLocaleString()}</td></tr>
+                  <tr key={idx} className="border-b border-gray-200"><td className="py-1 text-gray-700">{i.description}</td><td className="py-1 text-right text-gray-400">{i.qty}</td><td className="py-1 text-right text-gray-400">{i.unit_price?.toLocaleString()}</td><td className="py-1 text-right text-[#101828]">{i.total?.toLocaleString()}</td></tr>
                 ))}
               </tbody>
             </table>
-            <div className="text-sm space-y-1 border-t border-white/10 pt-2">
-              <div className="flex justify-between"><span className="text-gray-400">Subtotal</span><span className="text-gray-300">PKR {activeBill.subtotal?.toLocaleString()}</span></div>
+            <div className="text-sm space-y-1 border-t border-gray-200 pt-2">
+              <div className="flex justify-between"><span className="text-gray-400">Subtotal</span><span className="text-gray-700">PKR {activeBill.subtotal?.toLocaleString()}</span></div>
               {activeBill.discount > 0 && <div className="flex justify-between"><span className="text-gray-400">Discount</span><span className="text-red-400">- PKR {activeBill.discount?.toLocaleString()}</span></div>}
-              {activeBill.tax > 0 && <div className="flex justify-between"><span className="text-gray-400">Tax</span><span className="text-gray-300">PKR {activeBill.tax?.toLocaleString()}</span></div>}
-              <div className="flex justify-between font-bold"><span className="text-white">TOTAL</span><span className="text-white">PKR {activeBill.total?.toLocaleString()}</span></div>
+              {activeBill.tax > 0 && <div className="flex justify-between"><span className="text-gray-400">Tax</span><span className="text-gray-700">PKR {activeBill.tax?.toLocaleString()}</span></div>}
+              <div className="flex justify-between font-bold"><span className="text-[#101828]">TOTAL</span><span className="text-[#101828]">PKR {activeBill.total?.toLocaleString()}</span></div>
               <div className="flex justify-between"><span className="text-gray-400">Paid</span><span className="text-green-400">PKR {activeBill.paid_amount?.toLocaleString()}</span></div>
               <div className="flex justify-between font-semibold"><span className="text-gray-400">Balance</span><span className="text-red-400">PKR {activeBill.balance?.toLocaleString()}</span></div>
             </div>

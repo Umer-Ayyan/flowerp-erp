@@ -81,31 +81,31 @@ export default function TrackingPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <MapPin className="w-6 h-6 text-blue-400" /> Shipment Tracking
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Real-time status of active shipments</p>
         </div>
-        <button onClick={fetchActive} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white transition-colors">
+        <button onClick={fetchActive} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] transition-colors">
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
 
       {/* Search bar */}
       <div className="flex gap-3">
-        <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 flex-1">
+        <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-3 flex-1">
           <Search className="w-4 h-4 text-gray-600 shrink-0" />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
             onKeyDown={e => e.key === "Enter" && handleSearch()}
             placeholder="Search by reference no, BL, AWB, shipper, consignee…"
-            className="bg-transparent text-white placeholder-gray-600 text-sm focus:outline-none w-full"
+            className="bg-transparent text-[#101828] placeholder-gray-400 text-sm focus:outline-none w-full"
           />
         </div>
         <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
           onClick={handleSearch}
-          className="px-5 py-3 rounded-xl text-sm font-semibold text-white"
+          className="px-5 py-3 rounded-xl text-sm font-semibold text-[#101828]"
           style={{ background: "#101828" }}>
           Track
         </motion.button>
@@ -145,7 +145,7 @@ export default function TrackingPage() {
                       <ModeIcon className="w-4 h-4" style={{ color: modeColor }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-white">{s.reference_no}</p>
+                      <p className="text-sm font-semibold text-[#101828]">{s.reference_no}</p>
                       <p className="text-xs text-gray-500">{s.bl_number || s.awb_number || s.carrier || "—"}</p>
                       <div className="flex items-center gap-1 text-xs text-gray-600 mt-1">
                         <span>{s.origin_port || s.origin_country || "—"}</span>
@@ -166,7 +166,7 @@ export default function TrackingPage() {
           {selected ? (
             <TrackingDetail shipment={selected} />
           ) : (
-            <div className="rounded-2xl border border-white/[0.07] h-full flex items-center justify-center py-20"
+            <div className="rounded-2xl border border-gray-200 h-full flex items-center justify-center py-20"
               style={{ background: "rgba(255,255,255,0.01)" }}>
               <div className="text-center">
                 <MapPin className="w-10 h-10 mx-auto mb-3 opacity-20 text-gray-500" />
@@ -201,17 +201,17 @@ function TrackingDetail({ shipment: s }: { shipment: Shipment }) {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-white/[0.07] overflow-hidden"
+      className="rounded-2xl border border-gray-200 overflow-hidden"
       style={{ background: "rgba(255,255,255,0.02)" }}>
       {/* Header */}
-      <div className="p-5 border-b border-white/[0.06]" style={{ background: `${modeColor}10` }}>
+      <div className="p-5 border-b border-gray-200" style={{ background: `${modeColor}10` }}>
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
             style={{ background: `${modeColor}25` }}>
             <ModeIcon className="w-6 h-6" style={{ color: modeColor }} />
           </div>
           <div className="flex-1">
-            <h2 className="text-lg font-bold text-white">{s.reference_no}</h2>
+            <h2 className="text-lg font-bold text-[#101828]">{s.reference_no}</h2>
             <p className="text-sm text-gray-400">{s.bl_number ? `BL: ${s.bl_number}` : s.awb_number ? `AWB: ${s.awb_number}` : `Mode: ${s.mode.toUpperCase()}`}</p>
             {s.carrier && <p className="text-xs text-gray-600 mt-0.5">Carrier: {s.carrier} {s.vessel_flight ? `· ${s.vessel_flight}` : ""}</p>}
           </div>
@@ -221,10 +221,10 @@ function TrackingDetail({ shipment: s }: { shipment: Shipment }) {
 
       {/* Timeline */}
       {s.status !== "cancelled" && (
-        <div className="p-5 border-b border-white/[0.06]">
+        <div className="p-5 border-b border-gray-200">
           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Journey Progress</p>
           <div className="relative">
-            <div className="absolute top-4 left-4 right-4 h-0.5 bg-white/[0.06]" />
+            <div className="absolute top-4 left-4 right-4 h-0.5 bg-white" />
             <div className="bg-[#175CD3] absolute top-4 left-4 h-0.5 to-transparent transition-all duration-700"
               style={{ width: `${Math.max(0, (step - 1) / 3 * 100)}%` }} />
             <div className="flex justify-between relative">
@@ -240,7 +240,7 @@ function TrackingDetail({ shipment: s }: { shipment: Shipment }) {
                         borderColor: done ? "#3b82f6" : "rgba(255,255,255,0.1)",
                         boxShadow: active ? "0 0 12px #3b82f666" : "none",
                       }}>
-                      {done ? <span className="text-white text-xs">✓</span> : <span className="text-gray-600 text-xs">{stepNum}</span>}
+                      {done ? <span className="text-[#101828] text-xs">✓</span> : <span className="text-gray-600 text-xs">{stepNum}</span>}
                     </div>
                     <span className="text-[10px] text-gray-500 text-center whitespace-nowrap">{STATUS_LABELS[st]}</span>
                   </div>

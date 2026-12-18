@@ -108,7 +108,7 @@ export default function QuotationsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <FileCheck className="w-6 h-6 text-violet-400" /> Quotations
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Customer freight quotes and rate management</p>
@@ -120,7 +120,7 @@ export default function QuotationsPage() {
             </button>
           </Link>
           <motion.button onClick={() => setShowNew(true)} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
             style={{ background: "#101828" }}>
             <Plus className="w-4 h-4" /> New Quote
           </motion.button>
@@ -139,23 +139,23 @@ export default function QuotationsPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3">
-        <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 flex-1 min-w-[200px]">
+        <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 flex-1 min-w-[200px]">
           <Search className="w-4 h-4 text-gray-600 shrink-0" />
           <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search quote no, customer…"
-            className="bg-transparent text-white placeholder-gray-600 text-sm focus:outline-none w-full" />
+            className="bg-transparent text-[#101828] placeholder-gray-400 text-sm focus:outline-none w-full" />
         </div>
         <select value={statusF} onChange={e => { setStatusF(e.target.value); setPage(1); }} className={SEL}>
           <option value="">All Statuses</option>
           {Object.entries(STATUS_CFG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
-        <button onClick={load} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white">
+        <button onClick={load} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828]">
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-white/[0.07] overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
+      <div className="rounded-2xl border border-gray-200 overflow-hidden" style={{ background: "rgba(255,255,255,0.02)" }}>
         {loading ? (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
@@ -169,24 +169,24 @@ export default function QuotationsPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/[0.06]">
+                <tr className="border-b border-gray-200">
                   {["Quote No","Customer","Route","Mode","Rate Lines","Total","Valid Until","Status"].map(h => (
                     <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody className="divide-y divide-gray-200">
                 {quotes.map(q => {
                   const st = STATUS_CFG[q.status] ?? STATUS_CFG.draft;
                   const expired = q.valid_until && new Date(q.valid_until) < new Date() && q.status !== "accepted";
                   return (
-                    <tr key={q.id} className="hover:bg-white/[0.03] transition-colors">
+                    <tr key={q.id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-4 py-3.5">
                         <p className="text-sm font-bold text-violet-400 font-mono">{q.quote_no}</p>
                         <p className="text-xs text-gray-600">{q.carrier || "—"}</p>
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="text-sm text-gray-200">{q.customer_name}</p>
+                        <p className="text-sm text-gray-700">{q.customer_name}</p>
                         {q.incoterms && <p className="text-xs text-gray-600">{q.incoterms}</p>}
                       </td>
                       <td className="px-4 py-3.5">
@@ -199,7 +199,7 @@ export default function QuotationsPage() {
                         <span className="text-xs text-gray-400">{(q.rate_lines ?? []).length} line{(q.rate_lines ?? []).length !== 1 ? "s" : ""}</span>
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="text-sm font-semibold text-white">${(q.total_selling ?? 0).toLocaleString()}</p>
+                        <p className="text-sm font-semibold text-[#101828]">${(q.total_selling ?? 0).toLocaleString()}</p>
                         <p className="text-xs text-gray-600">{q.currency ?? "USD"}</p>
                       </td>
                       <td className="px-4 py-3.5">
@@ -239,12 +239,12 @@ export default function QuotationsPage() {
           <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowNew(false)} />
-            <motion.div className="relative w-full max-w-2xl rounded-2xl border border-white/[0.1] p-6 space-y-5 overflow-y-auto max-h-[90vh]"
+            <motion.div className="relative w-full max-w-2xl rounded-2xl border border-gray-200 p-6 space-y-5 overflow-y-auto max-h-[90vh]"
               style={{ background: "#0f0f1a" }}
               initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}>
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-white">New Quotation</h2>
-                <button onClick={() => setShowNew(false)} className="text-gray-500 hover:text-white"><X className="w-5 h-5" /></button>
+                <h2 className="text-lg font-bold text-[#101828]">New Quotation</h2>
+                <button onClick={() => setShowNew(false)} className="text-gray-500 hover:text-[#101828]"><X className="w-5 h-5" /></button>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -301,7 +301,7 @@ export default function QuotationsPage() {
                 ))}
                 {rateLines.length > 0 && (
                   <div className="text-right text-xs text-gray-400 pt-1">
-                    Total: <span className="text-white font-semibold">${totalSelling.toLocaleString()}</span>
+                    Total: <span className="text-[#101828] font-semibold">${totalSelling.toLocaleString()}</span>
                   </div>
                 )}
               </div>
@@ -314,12 +314,12 @@ export default function QuotationsPage() {
 
               <div className="flex gap-3 pt-2">
                 <motion.button onClick={create} disabled={saving} whileHover={{ scale: 1.02 }}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-50"
                   style={{ background: "#101828" }}>
                   {saving ? "Creating…" : "Create Quotation"}
                 </motion.button>
                 <button onClick={() => setShowNew(false)}
-                  className="px-5 py-2.5 rounded-xl text-sm text-gray-400 border border-white/[0.08] hover:bg-white/5">
+                  className="px-5 py-2.5 rounded-xl text-sm text-gray-400 border border-gray-200 hover:bg-gray-50">
                   Cancel
                 </button>
               </div>
@@ -349,6 +349,6 @@ function MF({ label, value, onChange, placeholder, type = "text" }: { label: str
   );
 }
 
-const INP = "bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500/50";
-const SEL = "bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
-const PGBTN = "px-3 py-1.5 rounded-lg border border-white/[0.08] text-xs text-gray-400 disabled:opacity-40 hover:bg-white/5 transition-colors";
+const INP = "bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500/50";
+const SEL = "bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
+const PGBTN = "px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-400 disabled:opacity-40 hover:bg-gray-50 transition-colors";

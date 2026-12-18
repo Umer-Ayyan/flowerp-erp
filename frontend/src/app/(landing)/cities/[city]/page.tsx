@@ -37,7 +37,7 @@ export default function CityPage({ params }: Props) {
             </div>
             <span className="font-bold text-[#101828]">FlowERP</span>
           </Link>
-          <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors">
+          <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors text-white">
             Free Trial
           </Link>
         </div>
@@ -53,7 +53,7 @@ export default function CityPage({ params }: Props) {
             <h1 className="text-4xl sm:text-5xl font-extrabold text-[#101828] leading-tight mb-4">{city.headline}</h1>
             <p className="text-gray-400 text-lg max-w-2xl mx-auto mb-8">{city.desc}</p>
             <Link href="/register"
-              className="bg-[#101828] inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-semibold text-base shadow-xl transition-all hover:scale-105">
+              className="bg-[#101828] inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-semibold text-base shadow-xl transition-all hover:scale-105 text-white">
               Start Free Trial for Your {city.name} Business
               <ArrowRight className="w-4 h-4" />
             </Link>

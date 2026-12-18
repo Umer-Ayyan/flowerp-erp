@@ -64,16 +64,16 @@ export default function PharmacyPage() {
       <div className="flex gap-2">
         {(['all', 'low_stock', 'expiring'] as TabType[]).map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === t ? 'bg-blue-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'}`}>
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${tab === t ? 'bg-blue-600 text-white' : 'bg-white text-gray-400 hover:text-white'}`}>
             {t === 'all' ? 'All Medicines' : t === 'low_stock' ? '⚠ Low Stock' : ' Expiring Soon'}
           </button>
         ))}
       </div>
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Medicine</th>
               <th className="px-4 py-3 text-left">Generic</th>
               <th className="px-4 py-3 text-left">Category</th>
@@ -89,8 +89,8 @@ export default function PharmacyPage() {
             {medicines.length === 0 ? (
               <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-500">No medicines found</td></tr>
             ) : medicines.map((m: any) => (
-              <tr key={m.id} className={`border-b border-white/5 hover:bg-white/5 ${m.is_expired ? 'bg-red-900/10' : m.low_stock ? 'bg-orange-900/10' : ''}`}>
-                <td className="px-4 py-3 text-white font-medium">
+              <tr key={m.id} className={`border-b border-gray-200 hover:bg-gray-50 ${m.is_expired ? 'bg-red-900/10' : m.low_stock ? 'bg-orange-900/10' : ''}`}>
+                <td className="px-4 py-3 text-[#101828] font-medium">
                   {m.medicine_name}
                   {m.is_expired && <span className="ml-2 text-xs bg-red-500/20 text-red-300 px-1 py-0.5 rounded">Expired</span>}
                   {m.is_expiring_soon && <span className="ml-2 text-xs bg-orange-500/20 text-orange-300 px-1 py-0.5 rounded">Expiring</span>}
@@ -99,10 +99,10 @@ export default function PharmacyPage() {
                 <td className="px-4 py-3 text-gray-400">{m.category || '—'}</td>
                 <td className="px-4 py-3 text-gray-400">{m.unit}</td>
                 <td className="px-4 py-3">
-                  <span className={m.low_stock ? 'text-orange-400 font-medium' : 'text-gray-300'}>{m.stock_qty}</span>
+                  <span className={m.low_stock ? 'text-orange-400 font-medium' : 'text-gray-700'}>{m.stock_qty}</span>
                 </td>
                 <td className="px-4 py-3 text-gray-400">{m.reorder_level}</td>
-                <td className="px-4 py-3 text-gray-300">PKR {m.unit_price?.toLocaleString()}</td>
+                <td className="px-4 py-3 text-gray-700">PKR {m.unit_price?.toLocaleString()}</td>
                 <td className="px-4 py-3 text-gray-400">{m.expiry_date || '—'}</td>
                 <td className="px-4 py-3">
                   <button onClick={() => openEdit(m)} className="text-xs text-blue-400 hover:underline">Edit</button>
@@ -118,19 +118,19 @@ export default function PharmacyPage() {
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
               <label className="block text-sm text-gray-400 mb-1">Medicine Name *</label>
-              <input required value={form.medicine_name} onChange={e => set('medicine_name', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input required value={form.medicine_name} onChange={e => set('medicine_name', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Generic Name</label>
-              <input value={form.generic_name} onChange={e => set('generic_name', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input value={form.generic_name} onChange={e => set('generic_name', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Category</label>
-              <input value={form.category} onChange={e => set('category', e.target.value)} placeholder="Antibiotic, Painkiller..." className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input value={form.category} onChange={e => set('category', e.target.value)} placeholder="Antibiotic, Painkiller..." className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Unit</label>
-              <select value={form.unit} onChange={e => set('unit', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              <select value={form.unit} onChange={e => set('unit', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
                 <option value="tablet">Tablet</option>
                 <option value="capsule">Capsule</option>
                 <option value="syrup">Syrup</option>
@@ -141,27 +141,27 @@ export default function PharmacyPage() {
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Stock Qty</label>
-              <input type="number" value={form.stock_qty} onChange={e => set('stock_qty', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="number" value={form.stock_qty} onChange={e => set('stock_qty', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Reorder Level</label>
-              <input type="number" value={form.reorder_level} onChange={e => set('reorder_level', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="number" value={form.reorder_level} onChange={e => set('reorder_level', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Unit Price (PKR)</label>
-              <input type="number" value={form.unit_price} onChange={e => set('unit_price', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="number" value={form.unit_price} onChange={e => set('unit_price', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Expiry Date</label>
-              <input type="date" value={form.expiry_date} onChange={e => set('expiry_date', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input type="date" value={form.expiry_date} onChange={e => set('expiry_date', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Batch Number</label>
-              <input value={form.batch_number} onChange={e => set('batch_number', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input value={form.batch_number} onChange={e => set('batch_number', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Manufacturer</label>
-              <input value={form.manufacturer} onChange={e => set('manufacturer', e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              <input value={form.manufacturer} onChange={e => set('manufacturer', e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-2">

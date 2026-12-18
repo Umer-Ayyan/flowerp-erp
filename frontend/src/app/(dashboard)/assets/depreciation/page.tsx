@@ -94,7 +94,7 @@ export default function DepreciationPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <TrendingDown className="w-6 h-6 text-amber-400" /> Depreciation
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Run depreciation and view schedules</p>
@@ -102,8 +102,8 @@ export default function DepreciationPage() {
       </div>
 
       {/* Run Depreciation */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6">
-        <h2 className="text-base font-semibold text-white mb-4 flex items-center gap-2">
+      <div className="rounded-2xl border border-gray-200 bg-gray-50 p-6">
+        <h2 className="text-base font-semibold text-[#101828] mb-4 flex items-center gap-2">
           <Play className="w-4 h-4 text-amber-400" /> Run Depreciation
         </h2>
         <div className="flex items-end gap-4 flex-wrap">
@@ -112,7 +112,7 @@ export default function DepreciationPage() {
             <select
               value={year}
               onChange={(e) => setYear(parseInt(e.target.value))}
-              className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"
+              className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"
             >
               {[currentYear - 2, currentYear - 1, currentYear, currentYear + 1].map((y) => (
                 <option key={y} value={y}>{y}</option>
@@ -124,7 +124,7 @@ export default function DepreciationPage() {
             <select
               value={month}
               onChange={(e) => setMonth(parseInt(e.target.value))}
-              className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"
+              className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none"
             >
               {MONTHS.map((m, i) => (
                 <option key={i + 1} value={i + 1}>{m}</option>
@@ -134,7 +134,7 @@ export default function DepreciationPage() {
           <button
             onClick={handleRun}
             disabled={running}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60 transition-opacity"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60 transition-opacity"
             style={{ background: "#101828" }}
           >
             {running ? (
@@ -164,25 +164,25 @@ export default function DepreciationPage() {
             </div>
 
             {result.details.length > 0 && (
-              <div className="rounded-xl border border-white/[0.06] overflow-hidden">
+              <div className="rounded-xl border border-gray-200 overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="border-b border-white/[0.06] bg-white/[0.02]">
+                      <tr className="border-b border-gray-200 bg-gray-50">
                         {["Code", "Asset Name", "Method", "Book Value Before", "Depreciation", "Book Value After", "Status"].map((h) => (
                           <th key={h} className="text-left text-xs text-gray-500 uppercase tracking-wider px-4 py-3 whitespace-nowrap">{h}</th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.04]">
+                    <tbody className="divide-y divide-gray-200">
                       {result.details.map((d, i) => (
-                        <tr key={i} className="hover:bg-white/[0.02] transition-colors">
+                        <tr key={i} className="hover:bg-gray-50 transition-colors">
                           <td className="px-4 py-3 text-xs font-mono text-indigo-400">{d.asset_code}</td>
-                          <td className="px-4 py-3 text-sm text-gray-200">{d.asset_name}</td>
+                          <td className="px-4 py-3 text-sm text-gray-700">{d.asset_name}</td>
                           <td className="px-4 py-3 text-xs text-gray-500 capitalize">{d.method?.replace(/_/g, " ")}</td>
-                          <td className="px-4 py-3 text-sm text-gray-300">{fmt(d.book_value_before)}</td>
+                          <td className="px-4 py-3 text-sm text-gray-700">{fmt(d.book_value_before)}</td>
                           <td className="px-4 py-3 text-sm text-amber-400 font-medium">{fmt(d.depreciation_amount)}</td>
-                          <td className="px-4 py-3 text-sm text-white font-medium">{fmt(d.book_value_after)}</td>
+                          <td className="px-4 py-3 text-sm text-[#101828] font-medium">{fmt(d.book_value_after)}</td>
                           <td className="px-4 py-3">
                             <span
                               className="text-xs px-2 py-0.5 rounded-full font-medium"
@@ -207,8 +207,8 @@ export default function DepreciationPage() {
       </div>
 
       {/* Depreciation Schedule */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6">
-        <h2 className="text-base font-semibold text-white mb-4 flex items-center gap-2">
+      <div className="rounded-2xl border border-gray-200 bg-gray-50 p-6">
+        <h2 className="text-base font-semibold text-[#101828] mb-4 flex items-center gap-2">
           <TrendingDown className="w-4 h-4 text-indigo-400" /> Depreciation Schedule
         </h2>
         <div className="flex items-center gap-3 mb-5">
@@ -216,7 +216,7 @@ export default function DepreciationPage() {
             <select
               value={selectedAsset}
               onChange={(e) => { setSelectedAsset(e.target.value); loadSchedule(e.target.value); }}
-              className="w-full appearance-none bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 pr-8 text-sm focus:outline-none"
+              className="w-full appearance-none bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 pr-8 text-sm focus:outline-none"
             >
               <option value="">— Select an Asset —</option>
               {assets.map((a) => (
@@ -234,23 +234,23 @@ export default function DepreciationPage() {
         ) : selectedAsset && schedule.length === 0 ? (
           <p className="text-gray-500 text-sm text-center py-8">No depreciation schedule found for this asset</p>
         ) : schedule.length > 0 ? (
-          <div className="rounded-xl border border-white/[0.06] overflow-hidden">
+          <div className="rounded-xl border border-gray-200 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-white/[0.06] bg-white/[0.02]">
+                  <tr className="border-b border-gray-200 bg-gray-50">
                     {["Period", "Book Value Before", "Depreciation", "Book Value After", "Accumulated Dep."].map((h) => (
                       <th key={h} className="text-left text-xs text-gray-500 uppercase tracking-wider px-4 py-3 whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04]">
+                <tbody className="divide-y divide-gray-200">
                   {schedule.map((entry, i) => (
-                    <tr key={i} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-200">{entry.period}</td>
-                      <td className="px-4 py-3 text-sm text-gray-300">{fmt(entry.book_value_before)}</td>
+                    <tr key={i} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-4 py-3 text-sm font-medium text-gray-700">{entry.period}</td>
+                      <td className="px-4 py-3 text-sm text-gray-700">{fmt(entry.book_value_before)}</td>
                       <td className="px-4 py-3 text-sm text-amber-400 font-medium">{fmt(entry.depreciation_amount)}</td>
-                      <td className="px-4 py-3 text-sm text-white font-medium">{fmt(entry.book_value_after)}</td>
+                      <td className="px-4 py-3 text-sm text-[#101828] font-medium">{fmt(entry.book_value_after)}</td>
                       <td className="px-4 py-3 text-sm text-gray-400">{fmt(entry.accumulated_depreciation)}</td>
                     </tr>
                   ))}

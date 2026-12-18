@@ -177,22 +177,22 @@ export default function VoucherTemplatePage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Fee Voucher Templates</h1>
+          <h1 className="text-2xl font-bold text-[#101828]">Fee Voucher Templates</h1>
           <p className="text-gray-400 text-sm mt-1">Upload your school's challan design and map the data fields</p>
         </div>
         <button onClick={() => { setEditingId(null); setImageData(null); setMappings({}); setTplName("Main Fee Voucher"); setActiveTab("editor"); }}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-[#101828]"
           style={{ background: "#101828" }}>
           <Plus className="w-4 h-4" /> New Template
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-white/[0.06] pb-0">
+      <div className="flex gap-2 border-b border-gray-200 pb-0">
         {(["list", "editor"] as const).map(t => (
           <button key={t} onClick={() => setActiveTab(t)}
             className={`px-4 py-2 text-sm font-semibold border-b-2 transition-colors ${
-              activeTab === t ? "border-violet-500 text-violet-400" : "border-transparent text-gray-500 hover:text-gray-300"
+              activeTab === t ? "border-violet-500 text-violet-400" : "border-transparent text-gray-500 hover:text-gray-700"
             }`}>
             {t === "list" ? "All Templates" : editingId ? "Edit Template" : "New Template"}
           </button>
@@ -213,10 +213,10 @@ export default function VoucherTemplatePage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {templates.map((t: any) => (
-                <div key={t.id} className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-5 hover:border-violet-500/30 transition-all">
+                <div key={t.id} className="bg-white border border-gray-200 rounded-2xl p-5 hover:border-violet-500/30 transition-all">
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <p className="font-semibold text-white">{t.name}</p>
+                      <p className="font-semibold text-[#101828]">{t.name}</p>
                       <p className="text-xs text-gray-500 mt-0.5">{t.field_count} fields mapped</p>
                     </div>
                     <span className={`text-xs px-2 py-1 rounded-full ${t.is_active ? "bg-green-500/20 text-green-400" : "bg-gray-500/20 text-gray-400"}`}>
@@ -249,12 +249,12 @@ export default function VoucherTemplatePage() {
       {activeTab === "editor" && (
         <div className="space-y-5">
           {/* Template name + copy labels */}
-          <div className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-5">
+          <div className="bg-white border border-gray-200 rounded-2xl p-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Template Name</label>
                 <input value={tplName} onChange={e => setTplName(e.target.value)}
-                  className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
+                  className="w-full bg-white border border-gray-200 text-[#101828] rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-violet-500/60" />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Copy Labels (3)</label>
@@ -262,7 +262,7 @@ export default function VoucherTemplatePage() {
                   {copyLabels.map((l, i) => (
                     <input key={i} value={l} onChange={e => {
                       const n = [...copyLabels]; n[i] = e.target.value; setCopyLabels(n);
-                    }} className="flex-1 bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-2 py-2 text-xs focus:outline-none focus:border-violet-500/60" />
+                    }} className="flex-1 bg-white border border-gray-200 text-[#101828] rounded-xl px-2 py-2 text-xs focus:outline-none focus:border-violet-500/60" />
                   ))}
                 </div>
               </div>
@@ -273,7 +273,7 @@ export default function VoucherTemplatePage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
             {/* Left — field list */}
-            <div className="bg-[#0f172a] border border-white/[0.06] rounded-2xl p-4 space-y-2 lg:max-h-[700px] lg:overflow-y-auto">
+            <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-2 lg:max-h-[700px] lg:overflow-y-auto">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Available Fields</p>
               <p className="text-xs text-gray-500 mb-3">Click a field, then click on your voucher image to place it.</p>
 
@@ -286,7 +286,7 @@ export default function VoucherTemplatePage() {
                     className={`w-full text-left px-3 py-2.5 rounded-xl border text-sm transition-all ${
                       isPlacing ? "border-violet-500 bg-violet-500/10" :
                       placed ? "border-green-500/20 bg-green-500/5" :
-                      "border-white/[0.06] bg-white/[0.02] hover:border-white/10"
+                      "border-gray-200 bg-gray-50 hover:border-gray-200"
                     }`}>
                     <div className="flex items-center justify-between">
                       <span className="font-medium" style={{ color: fieldColor(f.key) }}>{f.label}</span>
@@ -300,15 +300,15 @@ export default function VoucherTemplatePage() {
 
               {/* Placed fields settings */}
               {placedKeys.length > 0 && (
-                <div className="pt-4 border-t border-white/[0.06]">
+                <div className="pt-4 border-t border-gray-200">
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Placed Fields</p>
                   {placedKeys.map(key => {
                     const f = AVAILABLE_FIELDS.find(ff => ff.key === key);
                     const m = mappings[key];
                     const open = selectedMarker === key;
                     return (
-                      <div key={key} className="mb-2 rounded-xl border border-white/[0.06] overflow-hidden">
-                        <button className="w-full flex items-center justify-between px-3 py-2 hover:bg-white/[0.03]"
+                      <div key={key} className="mb-2 rounded-xl border border-gray-200 overflow-hidden">
+                        <button className="w-full flex items-center justify-between px-3 py-2 hover:bg-gray-50"
                           onClick={() => setSelectedMarker(open ? null : key)}>
                           <span className="text-xs font-medium" style={{ color: fieldColor(key) }}>
                             {f?.label || key}
@@ -322,12 +322,12 @@ export default function VoucherTemplatePage() {
                           </div>
                         </button>
                         {open && (
-                          <div className="px-3 pb-3 space-y-2 bg-white/[0.02]">
+                          <div className="px-3 pb-3 space-y-2 bg-gray-50">
                             <div className="flex gap-2 items-center">
                               <label className="text-xs text-gray-500 w-16">Font size</label>
                               <input type="number" min={8} max={48} value={m.font_size}
                                 onChange={e => updateFieldProp(key, "font_size", parseInt(e.target.value))}
-                                className="w-16 bg-white/[0.04] border border-white/[0.08] text-white rounded px-2 py-1 text-xs" />
+                                className="w-16 bg-white border border-gray-200 text-[#101828] rounded px-2 py-1 text-xs" />
                             </div>
                             <div className="flex gap-2 items-center">
                               <label className="text-xs text-gray-500 w-16">Color</label>
@@ -351,11 +351,11 @@ export default function VoucherTemplatePage() {
             </div>
 
             {/* Right — image canvas */}
-            <div className="lg:col-span-2 bg-[#0f172a] border border-white/[0.06] rounded-2xl p-4">
+            <div className="lg:col-span-2 bg-white border border-gray-200 rounded-2xl p-4">
               {!imageData ? (
                 <div
                   onClick={() => fileRef.current?.click()}
-                  className="flex flex-col items-center justify-center border-2 border-dashed border-white/10 rounded-xl min-h-[400px] cursor-pointer hover:border-violet-500/40 transition-colors">
+                  className="flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl min-h-[400px] cursor-pointer hover:border-violet-500/40 transition-colors">
                   {uploading ? (
                     <Loader2 className="w-10 h-10 text-violet-500 animate-spin mb-3" />
                   ) : (
@@ -380,7 +380,7 @@ export default function VoucherTemplatePage() {
                       }
                     </p>
                     <button onClick={() => fileRef.current?.click()}
-                      className="text-xs text-gray-500 hover:text-gray-300 flex items-center gap-1">
+                      className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1">
                       <Upload className="w-3 h-3" /> Replace image
                     </button>
                     <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} />
@@ -393,7 +393,7 @@ export default function VoucherTemplatePage() {
                       src={imageData}
                       alt="Voucher template"
                       onClick={handleImageClick}
-                      className={`w-full rounded-xl border border-white/[0.08] select-none ${
+                      className={`w-full rounded-xl border border-gray-200 select-none ${
                         placingField ? "cursor-crosshair ring-2 ring-violet-500/50" : "cursor-default"
                       }`}
                       draggable={false}
@@ -433,11 +433,11 @@ export default function VoucherTemplatePage() {
           {/* Save button */}
           <div className="flex justify-end gap-3">
             <button onClick={() => setActiveTab("list")}
-              className="px-5 py-2.5 rounded-xl border border-white/10 text-gray-400 text-sm">
+              className="px-5 py-2.5 rounded-xl border border-gray-200 text-gray-400 text-sm">
               Cancel
             </button>
             <button onClick={handleSave} disabled={saving || !editingId}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-[#101828] disabled:opacity-50"
               style={{ background: "#101828" }}>
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save Template

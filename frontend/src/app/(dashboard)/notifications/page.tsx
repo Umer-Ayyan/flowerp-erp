@@ -70,7 +70,7 @@ export default function NotificationsPage() {
       />
 
       {/* Filter tabs */}
-      <div className="flex gap-1 mb-6 border-b border-white/10">
+      <div className="flex gap-1 mb-6 border-b border-gray-200">
         {(['all', 'unread'] as const).map(tab => (
           <button
             key={tab}
@@ -78,7 +78,7 @@ export default function NotificationsPage() {
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px capitalize transition-colors ${
               filter === tab
                 ? 'border-blue-500 text-blue-400'
-                : 'border-transparent text-gray-400 hover:text-white'
+                : 'border-transparent text-gray-400 hover:text-[#101828]'
             }`}
           >
             {tab}
@@ -93,10 +93,10 @@ export default function NotificationsPage() {
 
       {displayed.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center mb-4">
+          <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4">
             <Bell className="w-8 h-8 text-gray-500" />
           </div>
-          <p className="text-white font-medium text-lg">No notifications yet</p>
+          <p className="text-[#101828] font-medium text-lg">No notifications yet</p>
           <p className="text-gray-400 text-sm mt-1">
             {filter === 'unread' ? 'No unread notifications' : "You're all caught up!"}
           </p>
@@ -116,7 +116,7 @@ export default function NotificationsPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-white font-medium text-sm">{n.title}</p>
+                    <p className="text-[#101828] font-medium text-sm">{n.title}</p>
                     {!n.read && (
                       <span className="shrink-0 w-2 h-2 rounded-full bg-blue-500 mt-1.5" />
                     )}

@@ -52,7 +52,7 @@ export default function DoctorPayrollPage() {
         title="Doctor Payroll"
         actions={
           <div className="flex gap-2">
-            <input type="month" value={month} onChange={e => setMonth(e.target.value)} className="px-3 py-2 bg-gray-900/50 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+            <input type="month" value={month} onChange={e => setMonth(e.target.value)} className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             <Button onClick={() => setShowGenModal(true)}><Zap size={15} className="mr-1" /> Generate</Button>
           </div>
         }
@@ -62,7 +62,7 @@ export default function DoctorPayrollPage() {
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-blue-900/30 border border-blue-500/20 rounded-xl p-4">
           <div className="text-sm text-gray-400">Total Doctors</div>
-          <div className="text-2xl font-bold text-white mt-1">{payrolls.length}</div>
+          <div className="text-2xl font-bold text-[#101828] mt-1">{payrolls.length}</div>
         </div>
         <div className="bg-green-900/30 border border-green-500/20 rounded-xl p-4">
           <div className="text-sm text-gray-400">Total Revenue</div>
@@ -74,10 +74,10 @@ export default function DoctorPayrollPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Doctor</th>
               <th className="px-4 py-3 text-left">Specialization</th>
               <th className="px-4 py-3 text-right">Consultations</th>
@@ -92,13 +92,13 @@ export default function DoctorPayrollPage() {
             {payrolls.length === 0 ? (
               <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No payroll data — generate first</td></tr>
             ) : payrolls.map((p: any) => (
-              <tr key={p.id} className="border-b border-white/5 hover:bg-white/5">
-                <td className="px-4 py-3 text-white font-medium">{p.doctor_name}</td>
+              <tr key={p.id} className="border-b border-gray-200 hover:bg-gray-50">
+                <td className="px-4 py-3 text-[#101828] font-medium">{p.doctor_name}</td>
                 <td className="px-4 py-3 text-blue-300">{p.specialization || '—'}</td>
-                <td className="px-4 py-3 text-right text-gray-300">{p.consultations_count}</td>
-                <td className="px-4 py-3 text-right text-gray-300">PKR {p.consultation_revenue?.toLocaleString()}</td>
-                <td className="px-4 py-3 text-right text-gray-300">PKR {p.fixed_salary?.toLocaleString()}</td>
-                <td className="px-4 py-3 text-right text-white font-semibold">PKR {p.total_amount?.toLocaleString()}</td>
+                <td className="px-4 py-3 text-right text-gray-700">{p.consultations_count}</td>
+                <td className="px-4 py-3 text-right text-gray-700">PKR {p.consultation_revenue?.toLocaleString()}</td>
+                <td className="px-4 py-3 text-right text-gray-700">PKR {p.fixed_salary?.toLocaleString()}</td>
+                <td className="px-4 py-3 text-right text-[#101828] font-semibold">PKR {p.total_amount?.toLocaleString()}</td>
                 <td className="px-4 py-3">
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${p.status === 'paid' ? 'bg-green-500/20 text-green-300' : 'bg-yellow-500/20 text-yellow-300'}`}>
                     {p.status}
@@ -123,7 +123,7 @@ export default function DoctorPayrollPage() {
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Fixed Salary per Doctor (PKR)</label>
-            <input type="number" value={fixedSalary} onChange={e => setFixedSalary(e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+            <input type="number" value={fixedSalary} onChange={e => setFixedSalary(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div className="flex justify-end gap-3">
             <Button variant="ghost" onClick={() => setShowGenModal(false)}>Cancel</Button>

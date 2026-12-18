@@ -75,10 +75,10 @@ export default function OPDPage() {
         }
       />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Visit #</th>
               <th className="px-4 py-3 text-left">Patient</th>
               <th className="px-4 py-3 text-left">Complaint</th>
@@ -94,15 +94,15 @@ export default function OPDPage() {
               <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No visits yet</td></tr>
             ) : (
               visits.map((v: any) => (
-                <tr key={v.id} className="border-b border-white/5 hover:bg-white/5">
-                  <td className="px-4 py-3 font-mono text-gray-300">{v.visit_number}</td>
-                  <td className="px-4 py-3 text-white">{v.patient_name}</td>
+                <tr key={v.id} className="border-b border-gray-200 hover:bg-gray-50">
+                  <td className="px-4 py-3 font-mono text-gray-700">{v.visit_number}</td>
+                  <td className="px-4 py-3 text-[#101828]">{v.patient_name}</td>
                   <td className="px-4 py-3 text-gray-400">{v.chief_complaint || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{v.diagnosis || '—'}</td>
                   <td className="px-4 py-3 text-blue-300">{v.doctor_name || v.referring_doctor || '—'}</td>
-                  <td className="px-4 py-3 text-gray-300">{v.fee_amount ? `PKR ${v.fee_amount}` : '—'}</td>
+                  <td className="px-4 py-3 text-gray-700">{v.fee_amount ? `PKR ${v.fee_amount}` : '—'}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[v.status] || 'bg-gray-700 text-gray-300'}`}>
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[v.status] || 'bg-gray-100 text-gray-300'}`}>
                       {v.status?.replace('_', ' ')}
                     </span>
                   </td>
@@ -129,7 +129,7 @@ export default function OPDPage() {
           <div>
             <label className="block text-sm text-gray-400 mb-1">Patient *</label>
             <select required value={form.patient_id} onChange={e => set('patient_id', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">Select patient...</option>
               {patients.map((p: any) => <option key={p.id} value={p.id}>{p.name} ({p.patient_number})</option>)}
             </select>
@@ -137,7 +137,7 @@ export default function OPDPage() {
           <div>
             <label className="block text-sm text-gray-400 mb-1">Doctor</label>
             <select value={form.doctor_id} onChange={e => set('doctor_id', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">Select doctor...</option>
               {doctors.filter((d: any) => d.status === 'active').map((d: any) => <option key={d.id} value={d.id}>{d.name} — {d.specialization}</option>)}
             </select>
@@ -145,22 +145,22 @@ export default function OPDPage() {
           <div>
             <label className="block text-sm text-gray-400 mb-1">Chief Complaint</label>
             <textarea value={form.chief_complaint} onChange={e => set('chief_complaint', e.target.value)} rows={2}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Diagnosis</label>
             <textarea value={form.diagnosis} onChange={e => set('diagnosis', e.target.value)} rows={2}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Prescription Notes</label>
             <textarea value={form.prescription} onChange={e => set('prescription', e.target.value)} rows={3}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Fee Amount</label>
             <input type="number" value={form.fee_amount} onChange={e => set('fee_amount', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setShowModal(false)}>Cancel</Button>

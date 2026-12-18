@@ -175,10 +175,10 @@ export default function ExamsPage() {
         }
       />
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Exam Name</th>
               <th className="px-4 py-3 text-left">Class</th>
               <th className="px-4 py-3 text-left">Start Date</th>
@@ -193,13 +193,13 @@ export default function ExamsPage() {
             ) : exams.map((exam: any) => {
               const cls = classes.find(c => c.id === exam.class_id);
               return (
-                <tr key={exam.id} className="border-b border-white/5 hover:bg-white/5">
-                  <td className="px-4 py-3 text-white font-medium">{exam.name}</td>
-                  <td className="px-4 py-3 text-gray-300">{cls ? `${cls.name} ${cls.section || ''}` : '—'}</td>
+                <tr key={exam.id} className="border-b border-gray-200 hover:bg-gray-50">
+                  <td className="px-4 py-3 text-[#101828] font-medium">{exam.name}</td>
+                  <td className="px-4 py-3 text-gray-700">{cls ? `${cls.name} ${cls.section || ''}` : '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{exam.start_date || '—'}</td>
                   <td className="px-4 py-3 text-gray-400">{exam.end_date || '—'}</td>
                   <td className="px-4 py-3">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[exam.status] || 'bg-gray-700 text-gray-300'}`}>
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[exam.status] || 'bg-gray-100 text-gray-300'}`}>
                       {exam.status}
                     </span>
                   </td>
@@ -223,12 +223,12 @@ export default function ExamsPage() {
             <label className="block text-sm text-gray-400 mb-1">Exam Name *</label>
             <input required value={examForm.name} onChange={e => setEf('name', e.target.value)}
               placeholder="e.g. Annual Exam 2025"
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Class</label>
             <select value={examForm.class_id} onChange={e => setEf('class_id', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">All Classes</option>
               {classes.map((c: any) => <option key={c.id} value={c.id}>{c.name} {c.section || ''}</option>)}
             </select>
@@ -237,18 +237,18 @@ export default function ExamsPage() {
             <div>
               <label className="block text-sm text-gray-400 mb-1">Start Date</label>
               <input type="date" value={examForm.start_date} onChange={e => setEf('start_date', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">End Date</label>
               <input type="date" value={examForm.end_date} onChange={e => setEf('end_date', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Status</label>
             <select value={examForm.status} onChange={e => setEf('status', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="upcoming">Upcoming</option>
               <option value="ongoing">Ongoing</option>
               <option value="completed">Completed</option>
@@ -273,14 +273,14 @@ export default function ExamsPage() {
             <div className="overflow-x-auto max-h-[60vh] overflow-y-auto">
               <table className="w-full text-xs border-collapse">
                 <thead className="sticky top-0">
-                  <tr className="text-gray-400 text-xs uppercase bg-gray-900">
-                    <th className="px-3 py-2 text-left border border-white/10 min-w-[150px]">Student</th>
+                  <tr className="text-gray-400 text-xs uppercase bg-white">
+                    <th className="px-3 py-2 text-left border border-gray-200 min-w-[150px]">Student</th>
                     {subjects.map((s: any) => (
-                      <th key={s.id} className="px-3 py-2 text-center border border-white/10 min-w-[80px]">
+                      <th key={s.id} className="px-3 py-2 text-center border border-gray-200 min-w-[80px]">
                         {s.name}<br /><span className="text-gray-500 normal-case font-normal">/{s.marks_total}</span>
                       </th>
                     ))}
-                    <th className="px-3 py-2 text-center border border-white/10">Result Card</th>
+                    <th className="px-3 py-2 text-center border border-gray-200">Result Card</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -290,8 +290,8 @@ export default function ExamsPage() {
                     const totalMax = subjects.reduce((a, subj) => a + subj.marks_total, 0);
                     const overallGrade = totalMax > 0 ? calcGrade(totalObtained, totalMax) : '—';
                     return (
-                      <tr key={student.id} className="border-b border-white/5 hover:bg-white/5">
-                        <td className="px-3 py-2 text-white border border-white/10">
+                      <tr key={student.id} className="border-b border-gray-200 hover:bg-gray-50">
+                        <td className="px-3 py-2 text-[#101828] border border-gray-200">
                           {student.name}
                           {student.roll_number && <span className="text-gray-500 ml-1">#{student.roll_number}</span>}
                         </td>
@@ -299,7 +299,7 @@ export default function ExamsPage() {
                           const marks = sMarks[subj.id] || '';
                           const grade = marks !== '' ? calcGrade(parseFloat(marks) || 0, subj.marks_total) : '';
                           return (
-                            <td key={subj.id} className="px-2 py-1 border border-white/10 text-center">
+                            <td key={subj.id} className="px-2 py-1 border border-gray-200 text-center">
                               <input
                                 type="number" min="0" max={subj.marks_total}
                                 value={marks}
@@ -309,7 +309,7 @@ export default function ExamsPage() {
                                     [student.id]: { ...(prev[student.id] || {}), [subj.id]: e.target.value },
                                   }));
                                 }}
-                                className="w-16 px-1 py-1 bg-gray-800 border border-white/10 rounded text-white text-center text-xs focus:outline-none focus:border-blue-500"
+                                className="w-16 px-1 py-1 bg-white border border-gray-200 rounded text-[#101828] text-center text-xs focus:outline-none focus:border-blue-500"
                               />
                               {grade && (
                                 <div className={`text-xs font-medium mt-0.5 ${gradeColor[grade] || ''}`}>{grade}</div>
@@ -317,9 +317,9 @@ export default function ExamsPage() {
                             </td>
                           );
                         })}
-                        <td className="px-3 py-2 border border-white/10 text-center">
+                        <td className="px-3 py-2 border border-gray-200 text-center">
                           <button onClick={() => printResultCard(student.id, student.name)}
-                            className="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-white">
+                            className="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-[#101828]">
                             <Printer size={13} />
                           </button>
                           {totalMax > 0 && (

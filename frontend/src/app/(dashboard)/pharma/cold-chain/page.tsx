@@ -24,7 +24,7 @@ function statusBadge(status: string) {
     warning: { cls: 'bg-yellow-900/30 text-yellow-300', label: 'Warning' },
     critical: { cls: 'bg-red-900/30 text-red-300', label: 'Critical' },
   };
-  const s = map[status] || { cls: 'bg-slate-700 text-slate-300', label: status };
+  const s = map[status] || { cls: 'bg-gray-100 text-slate-300', label: status };
   return <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.cls}`}>{s.label}</span>;
 }
 
@@ -33,7 +33,7 @@ function tempColor(temp: number, tempReq?: string | null) {
   if (temp > 30) return 'text-red-400';
   if (temp > 25) return 'text-orange-400';
   if (temp < 0) return 'text-blue-400';
-  return 'text-white';
+  return 'text-[#101828]';
 }
 
 const EMPTY_FORM = {
@@ -87,7 +87,7 @@ export default function ColdChainPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2">
             <Thermometer size={22} className="text-cyan-400" /> Cold Chain Monitoring
           </h1>
           <p className="text-slate-400 text-sm mt-1">Temperature &amp; humidity logs for cold storage compliance</p>
@@ -122,12 +122,12 @@ export default function ColdChainPage() {
       {/* Stats */}
       <div className="flex gap-4">
         {[
-          { label: 'Total Readings', value: logs.length, color: 'text-white' },
+          { label: 'Total Readings', value: logs.length, color: 'text-[#101828]' },
           { label: 'Normal', value: logs.filter(l => l.status === 'normal').length, color: 'text-green-400' },
           { label: 'Warning', value: logs.filter(l => l.status === 'warning').length, color: 'text-yellow-400' },
           { label: 'Critical', value: logs.filter(l => l.status === 'critical').length, color: 'text-red-400' },
         ].map(s => (
-          <div key={s.label} className="bg-slate-800/50 border border-white/10 rounded-lg px-4 py-2 text-center">
+          <div key={s.label} className="bg-white border border-gray-200 rounded-lg px-4 py-2 text-center">
             <div className={`text-xl font-bold ${s.color}`}>{s.value}</div>
             <div className="text-slate-400 text-xs">{s.label}</div>
           </div>
@@ -135,9 +135,9 @@ export default function ColdChainPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-slate-800/50 border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-slate-900/50">
+          <thead className="bg-white">
             <tr className="text-slate-400 text-xs">
               <th className="text-left px-4 py-3">Batch / Product</th>
               <th className="text-left px-4 py-3">Location</th>
@@ -155,9 +155,9 @@ export default function ColdChainPage() {
               <tr><td colSpan={7} className="text-center py-8 text-slate-500">No temperature logs recorded</td></tr>
             ) : (
               logs.map(l => (
-                <tr key={l.id} className={`border-t border-white/5 hover:bg-white/5 transition-colors ${l.status === 'critical' ? 'bg-red-900/10' : ''}`}>
+                <tr key={l.id} className={`border-t border-gray-200 hover:bg-gray-50 transition-colors ${l.status === 'critical' ? 'bg-red-900/10' : ''}`}>
                   <td className="px-4 py-3">
-                    <div className="text-white text-sm">{l.product_name || '—'}</div>
+                    <div className="text-[#101828] text-sm">{l.product_name || '—'}</div>
                     {l.batch_number && <div className="text-violet-300 font-mono text-xs">{l.batch_number}</div>}
                   </td>
                   <td className="px-4 py-3 text-slate-300 text-xs">{l.location}</td>
@@ -182,51 +182,51 @@ export default function ColdChainPage() {
       {/* Modal */}
       {showAdd && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div className="bg-slate-900 border border-white/15 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-5 border-b border-white/10">
-              <h2 className="text-white font-semibold text-lg">Log Temperature Reading</h2>
-              <button onClick={() => setShowAdd(false)} className="text-slate-400 hover:text-white"><X size={18} /></button>
+          <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-5 border-b border-gray-200">
+              <h2 className="text-[#101828] font-semibold text-lg">Log Temperature Reading</h2>
+              <button onClick={() => setShowAdd(false)} className="text-slate-400 hover:text-[#101828]"><X size={18} /></button>
             </div>
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Batch # (display)</label>
                   <input value={form.batch_number} onChange={e => setForm(f => ({ ...f, batch_number: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Product Name</label>
                   <input value={form.product_name} onChange={e => setForm(f => ({ ...f, product_name: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div className="col-span-2">
                   <label className="text-slate-400 text-xs mb-1 block">Batch Lot ID (UUID) *</label>
                   <input required value={form.batch_lot_id} onChange={e => setForm(f => ({ ...f, batch_lot_id: e.target.value }))}
                     placeholder="UUID of batch lot"
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Temperature (°C) *</label>
                   <input required type="number" step="0.1" value={form.temperature_celsius}
                     onChange={e => setForm(f => ({ ...f, temperature_celsius: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Humidity (%)</label>
                   <input type="number" step="0.1" value={form.humidity_percent}
                     onChange={e => setForm(f => ({ ...f, humidity_percent: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Location *</label>
                   <input required value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
                     placeholder="e.g. Cold Room A, Fridge 2"
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Status</label>
                   <select value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500">
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500">
                     <option value="normal">Normal</option>
                     <option value="warning">Warning</option>
                     <option value="critical">Critical</option>
@@ -236,16 +236,16 @@ export default function ColdChainPage() {
                   <label className="text-slate-400 text-xs mb-1 block">Recorded At</label>
                   <input type="datetime-local" value={form.recorded_at}
                     onChange={e => setForm(f => ({ ...f, recorded_at: e.target.value }))}
-                    className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
                 <div className="col-span-2">
                   <label className="text-slate-400 text-xs mb-1 block">Notes</label>
                   <textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
-                    rows={2} className="w-full bg-slate-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-violet-500" />
+                    rows={2} className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:border-violet-500" />
                 </div>
               </div>
               <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2 text-slate-400 hover:text-white text-sm">Cancel</button>
+                <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2 text-slate-400 hover:text-[#101828] text-sm">Cancel</button>
                 <button type="submit" disabled={createMut.isPending}
                   className="px-5 py-2 bg-violet-600 hover:bg-violet-500 text-white text-sm rounded-lg transition-colors disabled:opacity-50">
                   {createMut.isPending ? 'Saving...' : 'Log Reading'}

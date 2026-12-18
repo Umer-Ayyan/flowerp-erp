@@ -118,15 +118,15 @@ function PayrollContent() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="bg-gray-900/50 border border-white/10 rounded-xl p-4">
+        <div className="bg-white border border-gray-200 rounded-xl p-4">
           <div className="text-xs text-gray-400 uppercase mb-1">Total Teachers</div>
-          <div className="text-2xl font-bold text-white">{teachers.filter(t => t.status === 'active').length}</div>
+          <div className="text-2xl font-bold text-[#101828]">{teachers.filter(t => t.status === 'active').length}</div>
         </div>
-        <div className="bg-gray-900/50 border border-white/10 rounded-xl p-4">
+        <div className="bg-white border border-gray-200 rounded-xl p-4">
           <div className="text-xs text-green-400 uppercase mb-1">Paid This Month</div>
           <div className="text-2xl font-bold text-green-400">PKR {totalPaid.toLocaleString()}</div>
         </div>
-        <div className="bg-gray-900/50 border border-white/10 rounded-xl p-4">
+        <div className="bg-white border border-gray-200 rounded-xl p-4">
           <div className="text-xs text-yellow-400 uppercase mb-1">Pending</div>
           <div className="text-2xl font-bold text-yellow-400">PKR {totalPending.toLocaleString()}</div>
         </div>
@@ -136,16 +136,16 @@ function PayrollContent() {
       <div className="flex items-center gap-3">
         <label className="text-sm text-gray-400">Filter by Month:</label>
         <select value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)}
-          className="px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none">
+          className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none">
           <option value="">All Months</option>
           {MONTH_OPTIONS.map(m => <option key={m} value={m}>{m}</option>)}
         </select>
       </div>
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-xl overflow-x-auto">
+      <div className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-white/10 text-gray-400 text-xs uppercase">
+            <tr className="border-b border-gray-200 text-gray-400 text-xs uppercase">
               <th className="px-4 py-3 text-left">Teacher</th>
               <th className="px-4 py-3 text-left">Month</th>
               <th className="px-4 py-3 text-left">Basic Salary</th>
@@ -160,15 +160,15 @@ function PayrollContent() {
             {records.length === 0 ? (
               <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500">No payroll records</td></tr>
             ) : records.map((r: any) => (
-              <tr key={r.id} className="border-b border-white/5 hover:bg-white/5">
-                <td className="px-4 py-3 text-white font-medium">{r.teacher_name}</td>
-                <td className="px-4 py-3 text-gray-300">{r.month}</td>
-                <td className="px-4 py-3 text-gray-300">PKR {r.basic_salary?.toLocaleString()}</td>
+              <tr key={r.id} className="border-b border-gray-200 hover:bg-gray-50">
+                <td className="px-4 py-3 text-[#101828] font-medium">{r.teacher_name}</td>
+                <td className="px-4 py-3 text-gray-700">{r.month}</td>
+                <td className="px-4 py-3 text-gray-700">PKR {r.basic_salary?.toLocaleString()}</td>
                 <td className="px-4 py-3 text-green-400">+PKR {r.allowances?.toLocaleString()}</td>
                 <td className="px-4 py-3 text-red-400">-PKR {r.deductions?.toLocaleString()}</td>
-                <td className="px-4 py-3 text-white font-semibold">PKR {r.net_salary?.toLocaleString()}</td>
+                <td className="px-4 py-3 text-[#101828] font-semibold">PKR {r.net_salary?.toLocaleString()}</td>
                 <td className="px-4 py-3">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[r.status] || 'bg-gray-700 text-gray-300'}`}>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[r.status] || 'bg-gray-100 text-gray-300'}`}>
                     {r.status}
                   </span>
                 </td>
@@ -192,7 +192,7 @@ function PayrollContent() {
           <div>
             <label className="block text-sm text-gray-400 mb-1">Teacher *</label>
             <select required value={form.teacher_id} onChange={e => set('teacher_id', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">Select teacher...</option>
               {teachers.map((t: any) => <option key={t.id} value={t.id}>{t.name} ({t.teacher_number})</option>)}
             </select>
@@ -200,7 +200,7 @@ function PayrollContent() {
           <div>
             <label className="block text-sm text-gray-400 mb-1">Month *</label>
             <select required value={form.month} onChange={e => set('month', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">Select month...</option>
               {MONTH_OPTIONS.map(m => <option key={m} value={m}>{m}</option>)}
             </select>
@@ -210,23 +210,23 @@ function PayrollContent() {
               <label className="block text-sm text-gray-400 mb-1">Basic Salary</label>
               <input type="number" value={form.basic_salary} onChange={e => set('basic_salary', e.target.value)}
                 placeholder="Auto from teacher"
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Allowances</label>
               <input type="number" value={form.allowances} onChange={e => set('allowances', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Deductions</label>
               <input type="number" value={form.deductions} onChange={e => set('deductions', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
             </div>
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Notes</label>
             <input value={form.notes} onChange={e => set('notes', e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500" />
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500" />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="ghost" onClick={() => setShowModal(false)}>Cancel</Button>
@@ -242,7 +242,7 @@ function PayrollContent() {
           <div>
             <label className="block text-sm text-gray-400 mb-1">Month *</label>
             <select required value={genMonth} onChange={e => setGenMonth(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-white/10 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500">
+              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-[#101828] text-sm focus:outline-none focus:border-blue-500">
               <option value="">Select month...</option>
               {MONTH_OPTIONS.map(m => <option key={m} value={m}>{m}</option>)}
             </select>

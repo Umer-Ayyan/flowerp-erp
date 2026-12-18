@@ -25,11 +25,11 @@ function KpiCard({
   color: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-700/60 bg-slate-800/50 p-5">
+    <div className="rounded-2xl border border-slate-700/60 bg-white p-5">
       <div className="flex items-start justify-between">
         <div className="space-y-1">
           <p className="text-sm text-slate-400">{title}</p>
-          <p className="text-2xl font-bold text-white">{value}</p>
+          <p className="text-2xl font-bold text-[#101828]">{value}</p>
           {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
         </div>
         <div className={`p-2.5 rounded-xl ${color}`}>
@@ -54,16 +54,16 @@ export default function RiceDashboardPage() {
     new Intl.NumberFormat("en-PK", { style: "currency", currency: "PKR", maximumFractionDigits: 0 }).format(n);
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50 text-[#101828] p-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Rice Mill Dashboard</h1>
+        <h1 className="text-2xl font-bold text-[#101828]">Rice Mill Dashboard</h1>
         <p className="text-slate-400 text-sm mt-1">Overview of paddy, milling, stock & orders</p>
       </div>
 
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="rounded-2xl border border-slate-700/60 bg-slate-800/50 p-5 h-28 animate-pulse" />
+            <div key={i} className="rounded-2xl border border-slate-700/60 bg-white p-5 h-28 animate-pulse" />
           ))}
         </div>
       ) : (
@@ -112,7 +112,7 @@ export default function RiceDashboardPage() {
             href={card.href}
             className={`rounded-2xl border p-5 hover:opacity-90 transition-opacity ${card.color}`}
           >
-            <p className="font-semibold text-white">{card.label}</p>
+            <p className="font-semibold text-[#101828]">{card.label}</p>
             <p className="text-sm text-slate-400 mt-1">{card.desc}</p>
           </a>
         ))}

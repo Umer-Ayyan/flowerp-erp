@@ -62,12 +62,12 @@ export default function AssetReportsPage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <BarChart3 className="w-6 h-6 text-indigo-400" /> Asset Reports
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">Comprehensive asset analysis</p>
         </div>
-        <button onClick={load} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white transition-colors">
+        <button onClick={load} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] transition-colors">
           <RefreshCw className="w-4 h-4" />
         </button>
       </div>
@@ -91,18 +91,18 @@ export default function AssetReportsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         {/* By Status */}
-        <div className="rounded-2xl border border-white/[0.07] p-5 bg-white/[0.02]">
-          <h3 className="text-sm font-semibold text-white mb-5">Assets by Status</h3>
+        <div className="rounded-2xl border border-gray-200 p-5 bg-gray-50">
+          <h3 className="text-sm font-semibold text-[#101828] mb-5">Assets by Status</h3>
           <div className="space-y-3.5">
             {(summary?.by_status ?? []).map((s) => {
               const color = STATUS_COLORS[s.status] ?? "#6b7280";
               return (
                 <div key={s.status}>
                   <div className="flex justify-between text-xs mb-1.5">
-                    <span className="text-gray-300 capitalize">{s.status.replace(/_/g, " ")}</span>
+                    <span className="text-gray-700 capitalize">{s.status.replace(/_/g, " ")}</span>
                     <span style={{ color }}>{s.count}</span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-white/5">
+                  <div className="h-2.5 rounded-full bg-white">
                     <div
                       className="h-2.5 rounded-full"
                       style={{ width: `${(s.count / maxSt) * 100}%`, background: color }}
@@ -115,16 +115,16 @@ export default function AssetReportsPage() {
         </div>
 
         {/* By Category */}
-        <div className="rounded-2xl border border-white/[0.07] p-5 bg-white/[0.02]">
-          <h3 className="text-sm font-semibold text-white mb-5">Assets by Category</h3>
+        <div className="rounded-2xl border border-gray-200 p-5 bg-gray-50">
+          <h3 className="text-sm font-semibold text-[#101828] mb-5">Assets by Category</h3>
           <div className="space-y-3.5">
             {(summary?.by_category ?? []).map((cat) => (
               <div key={cat.name}>
                 <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-gray-300">{cat.name}</span>
+                  <span className="text-gray-700">{cat.name}</span>
                   <span className="text-indigo-400">{cat.count} assets</span>
                 </div>
-                <div className="h-2.5 rounded-full bg-white/5">
+                <div className="h-2.5 rounded-full bg-white">
                   <div
                     className="h-2.5 rounded-full"
                     style={{
@@ -140,8 +140,8 @@ export default function AssetReportsPage() {
       </div>
 
       {/* Monthly Depreciation */}
-      <div className="rounded-2xl border border-white/[0.07] p-5 bg-white/[0.02]">
-        <h3 className="text-sm font-semibold text-white mb-5">Monthly Depreciation Trend</h3>
+      <div className="rounded-2xl border border-gray-200 p-5 bg-gray-50">
+        <h3 className="text-sm font-semibold text-[#101828] mb-5">Monthly Depreciation Trend</h3>
         <div className="flex items-end gap-2 h-40">
           {(summary?.monthly_depreciation ?? []).slice(-12).map((d) => (
             <div key={d.month} className="flex-1 flex flex-col items-center gap-1.5 group">
@@ -164,8 +164,8 @@ export default function AssetReportsPage() {
       </div>
 
       {/* Warranty Expiring */}
-      <div className="rounded-2xl border border-white/[0.07] p-5 bg-white/[0.02]">
-        <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+      <div className="rounded-2xl border border-gray-200 p-5 bg-gray-50">
+        <h3 className="text-sm font-semibold text-[#101828] mb-4 flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 text-orange-400" />
           Warranty Expiring Soon (Next 30 Days)
           <span className="ml-1 text-xs text-orange-400 bg-orange-400/15 px-2 py-0.5 rounded-full">
@@ -179,7 +179,7 @@ export default function AssetReportsPage() {
                 <div className="flex items-center gap-3">
                   <Package className="w-4 h-4 text-orange-400" />
                   <div>
-                    <p className="text-sm font-medium text-white">{item.name}</p>
+                    <p className="text-sm font-medium text-[#101828]">{item.name}</p>
                     <p className="text-xs text-gray-500">{item.asset_code}</p>
                   </div>
                 </div>

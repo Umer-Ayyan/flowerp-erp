@@ -44,7 +44,7 @@ export default function PurchaseOrderDetailPage() {
           {po.status === 'DRAFT' && (
             <button
               onClick={() => actionMutation.mutate('submit')}
-              className="flex items-center gap-2 bg-yellow-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-yellow-600"
+              className="flex items-center gap-2 bg-yellow-500 text-[#101828] px-4 py-2 rounded-lg text-sm font-medium hover:bg-yellow-600"
             >
               <Send className="w-4 h-4" /> Submit
             </button>

@@ -21,7 +21,7 @@ export default function BlogPage() {
             </div>
             <span className="font-bold text-[#101828]">FlowERP</span>
           </Link>
-          <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors">
+          <Link href="/register" className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold transition-colors text-white">
             Free Trial
           </Link>
         </div>

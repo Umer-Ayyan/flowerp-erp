@@ -86,59 +86,59 @@ export default function AuditLogPage() {
       />
 
       {/* Filters */}
-      <div className="bg-gray-900/50 border border-white/10 rounded-2xl p-4 mb-6">
+      <div className="bg-white border border-gray-200 rounded-2xl p-4 mb-6">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           <input
             type="date"
             value={filters.dateFrom}
             onChange={e => setFilter('dateFrom', e.target.value)}
-            className="bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="From date"
           />
           <input
             type="date"
             value={filters.dateTo}
             onChange={e => setFilter('dateTo', e.target.value)}
-            className="bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           <input
             value={filters.user}
             onChange={e => setFilter('user', e.target.value)}
             placeholder="Filter by user..."
-            className="bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
           <select
             value={filters.module}
             onChange={e => setFilter('module', e.target.value)}
-            className="bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {MODULES.map(m => <option key={m} value={m}>{m || 'All Modules'}</option>)}
           </select>
           <select
             value={filters.action}
             onChange={e => setFilter('action', e.target.value)}
-            className="bg-gray-800 border border-white/10 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-[#101828] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {ACTIONS.map(a => <option key={a} value={a}>{a || 'All Actions'}</option>)}
           </select>
         </div>
       </div>
 
-      <div className="bg-gray-900/50 border border-white/10 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden">
         {loading ? (
           <div className="py-16 text-center text-gray-400">Loading audit log...</div>
         ) : entries.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center mb-4">
+            <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4">
               <Shield className="w-8 h-8 text-gray-500" />
             </div>
-            <p className="text-white font-medium text-lg">No audit entries found</p>
+            <p className="text-[#101828] font-medium text-lg">No audit entries found</p>
             <p className="text-gray-400 text-sm mt-1">System changes will appear here</p>
           </div>
         ) : (
           <table className="w-full">
             <thead>
-              <tr className="text-left text-xs text-gray-400 border-b border-white/10">
+              <tr className="text-left text-xs text-gray-400 border-b border-gray-200">
                 <th className="px-4 py-3 w-6"></th>
                 <th className="px-4 py-3 font-medium">Timestamp</th>
                 <th className="px-4 py-3 font-medium">User</th>
@@ -148,13 +148,13 @@ export default function AuditLogPage() {
                 <th className="px-4 py-3 font-medium">Details</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-gray-200">
               {entries.map(entry => (
                 <>
                   <tr
                     key={entry.id}
                     onClick={() => (entry.old_value || entry.new_value) && toggleExpand(entry.id)}
-                    className={`hover:bg-white/5 transition-colors ${(entry.old_value || entry.new_value) ? 'cursor-pointer' : ''}`}
+                    className={`hover:bg-gray-50 transition-colors ${(entry.old_value || entry.new_value) ? 'cursor-pointer' : ''}`}
                   >
                     <td className="px-4 py-3 text-gray-500">
                       {(entry.old_value || entry.new_value) && (
@@ -164,24 +164,24 @@ export default function AuditLogPage() {
                     <td className="px-4 py-3 text-gray-400 text-xs font-mono whitespace-nowrap">
                       {new Date(entry.timestamp).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3 text-white text-sm">{entry.user}</td>
+                    <td className="px-4 py-3 text-[#101828] text-sm">{entry.user}</td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${ACTION_COLORS[entry.action] || ''}`}>
                         {entry.action}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-300 text-sm">{entry.module}</td>
+                    <td className="px-4 py-3 text-gray-700 text-sm">{entry.module}</td>
                     <td className="px-4 py-3 text-gray-400 text-xs font-mono">{entry.record_id}</td>
                     <td className="px-4 py-3 text-gray-400 text-sm max-w-xs truncate">{entry.details}</td>
                   </tr>
                   {expanded.has(entry.id) && (entry.old_value || entry.new_value) && (
-                    <tr key={`${entry.id}-expand`} className="bg-gray-800/50">
+                    <tr key={`${entry.id}-expand`} className="bg-white">
                       <td colSpan={7} className="px-8 py-4">
                         <div className="grid grid-cols-2 gap-4">
                           {entry.old_value && (
                             <div>
                               <p className="text-xs font-semibold text-red-400 mb-2">Old Value</p>
-                              <pre className="text-xs text-gray-300 bg-gray-900 rounded-lg p-3 overflow-auto max-h-48">
+                              <pre className="text-xs text-gray-300 bg-white rounded-lg p-3 overflow-auto max-h-48">
                                 {JSON.stringify(entry.old_value, null, 2)}
                               </pre>
                             </div>
@@ -189,7 +189,7 @@ export default function AuditLogPage() {
                           {entry.new_value && (
                             <div>
                               <p className="text-xs font-semibold text-green-400 mb-2">New Value</p>
-                              <pre className="text-xs text-gray-300 bg-gray-900 rounded-lg p-3 overflow-auto max-h-48">
+                              <pre className="text-xs text-gray-300 bg-white rounded-lg p-3 overflow-auto max-h-48">
                                 {JSON.stringify(entry.new_value, null, 2)}
                               </pre>
                             </div>

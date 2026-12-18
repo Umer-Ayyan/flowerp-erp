@@ -112,7 +112,7 @@ function ActivityCard({ activity, onComplete }: { activity: any; onComplete: (id
       {!isDone && (
         <button
           onClick={() => onComplete(activity.id)}
-          className="shrink-0 p-1.5 rounded-lg text-gray-300 hover:text-emerald-500 hover:bg-emerald-50 transition-colors"
+          className="shrink-0 p-1.5 rounded-lg text-gray-700 hover:text-emerald-500 hover:bg-emerald-50 transition-colors"
           title="Mark as done"
         >
           <CheckCircle2 className="h-5 w-5" />
@@ -243,7 +243,7 @@ export default function ActivitiesPage() {
         </div>
       ) : items.length === 0 ? (
         <div className="py-16 text-center bg-white rounded-2xl border border-gray-100">
-          <Activity className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+          <Activity className="h-12 w-12 text-gray-700 mx-auto mb-3" />
           <p className="text-gray-500 font-medium">No activities found</p>
           <p className="text-gray-400 text-sm mt-1">Log your first activity to stay on track</p>
           <button onClick={() => setModal('create')} className="mt-4 px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-medium hover:bg-violet-700 transition-colors">

@@ -72,18 +72,18 @@ export default function MaintenancePage() {
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold text-[#101828] flex items-center gap-2.5">
             <Wrench className="w-6 h-6 text-amber-400" /> Maintenance
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">{total} maintenance records</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={fetch} className="p-2.5 rounded-xl border border-white/[0.08] text-gray-400 hover:text-white">
+          <button onClick={fetch} className="p-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828]">
             <RefreshCw className="w-4 h-4" />
           </button>
           <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             onClick={() => setShowNew(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#101828]"
             style={{ background: "#101828" }}>
             <Plus className="w-4 h-4" /> Schedule Maintenance
           </motion.button>
@@ -97,7 +97,7 @@ export default function MaintenancePage() {
           { label: "In Progress", value: inProgress, color: "#FF5A00" },
           { label: "Total Cost", value: `$${totalCost.toLocaleString()}`, color: "#10b981" },
         ].map(s => (
-          <div key={s.label} className="rounded-2xl border border-white/[0.07] p-4" style={{ background: `${s.color}08`, borderColor: `${s.color}20` }}>
+          <div key={s.label} className="rounded-2xl border border-gray-200 p-4" style={{ background: `${s.color}08`, borderColor: `${s.color}20` }}>
             <p className="text-xs text-gray-500 uppercase tracking-wider">{s.label}</p>
             <p className="text-2xl font-bold mt-1" style={{ color: s.color }}>{s.value}</p>
           </div>
@@ -107,7 +107,7 @@ export default function MaintenancePage() {
       {/* Vehicle filter */}
       <div className="flex gap-3">
         <select value={vehicleFilter} onChange={e => setVehicleFilter(e.target.value)}
-          className="bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+          className="bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
           <option value="">All Vehicles</option>
           {vehicles.map(v => <option key={v.id} value={v.id}>{v.registration_no}</option>)}
         </select>
@@ -130,7 +130,7 @@ export default function MaintenancePage() {
             const typeColor = TYPE_COLORS[m.maintenance_type] ?? "#6b7280";
             return (
               <motion.div key={m.id} whileHover={{ x: 2 }}
-                className="flex items-center gap-4 p-4 rounded-2xl border border-white/[0.06]"
+                className="flex items-center gap-4 p-4 rounded-2xl border border-gray-200"
                 style={{ background: "rgba(255,255,255,0.02)" }}>
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
                   style={{ background: `${typeColor}20` }}>
@@ -138,7 +138,7 @@ export default function MaintenancePage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-semibold text-white">{vehicleName(m.vehicle_id)}</span>
+                    <span className="text-sm font-semibold text-[#101828]">{vehicleName(m.vehicle_id)}</span>
                     <span className="px-2 py-0.5 rounded-full text-xs font-medium" style={{ color: typeColor, background: `${typeColor}15` }}>
                       {TYPE_LABELS[m.maintenance_type] ?? m.maintenance_type}
                     </span>
@@ -152,7 +152,7 @@ export default function MaintenancePage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-4 shrink-0">
-                  {m.cost && <p className="text-sm font-semibold text-white">${m.cost.toLocaleString()}</p>}
+                  {m.cost && <p className="text-sm font-semibold text-[#101828]">${m.cost.toLocaleString()}</p>}
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold"
                     style={{ color: st.color, background: `${st.color}15` }}>
                     <StIcon className="w-3 h-3" /> {st.label}
@@ -224,18 +224,18 @@ function MaintenanceModal({ initial, vehicles, onClose, onSaved }: {
     } finally { setLoading(false); }
   };
 
-  const INP = "w-full bg-white/[0.04] border border-white/[0.08] text-white placeholder-gray-600 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500/60 transition-all";
-  const SEL = "w-full bg-white/[0.04] border border-white/[0.08] text-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
+  const INP = "w-full bg-white border border-gray-200 text-[#101828] placeholder-gray-400 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500/60 transition-all";
+  const SEL = "w-full bg-white border border-gray-200 text-gray-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none";
   const LBL = "block text-xs text-gray-500 uppercase tracking-wider mb-1.5";
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-lg rounded-2xl border border-white/[0.08] p-6"
+        className="w-full max-w-lg rounded-2xl border border-gray-200 p-6"
         style={{ background: "#101828" }}>
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">{initial ? "Edit Maintenance" : "Schedule Maintenance"}</h2>
-          <button onClick={onClose} className="text-gray-600 hover:text-white text-xl leading-none">×</button>
+          <h2 className="text-lg font-bold text-[#101828]">{initial ? "Edit Maintenance" : "Schedule Maintenance"}</h2>
+          <button onClick={onClose} className="text-gray-600 hover:text-[#101828] text-xl leading-none">×</button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -291,9 +291,9 @@ function MaintenanceModal({ initial, vehicles, onClose, onSaved }: {
             <input type="number" value={form.cost} onChange={e => set("cost", e.target.value)} placeholder="0.00" className={INP} />
           </div>
           <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-gray-400 hover:text-white text-sm">Cancel</button>
+            <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-400 hover:text-[#101828] text-sm">Cancel</button>
             <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-60"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-[#101828] disabled:opacity-60"
               style={{ background: "#101828" }}>
               {loading ? "Saving…" : initial ? "Update" : "Schedule"}
             </button>
