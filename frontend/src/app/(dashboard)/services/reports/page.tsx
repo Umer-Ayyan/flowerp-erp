@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { BarChart3, Briefcase, DollarSign, CheckCircle, Clock, Star, FileText, AlertTriangle, Loader2 } from "lucide-react";
+import { BarChart3, Briefcase, Banknote, CheckCircle, Clock, Star, FileText, AlertTriangle, Loader2 } from "lucide-react";
 
 interface Summary {
   total_jobs: number; total_revenue: number; completed_jobs: number;
@@ -84,7 +84,7 @@ export default function ServicesReportsPage() {
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KPI label="Total Jobs" value={data.total_jobs} icon={Briefcase} color="bg-blue-500/20" />
-        <KPI label="Revenue" value={`PKR ${fmt(data.total_revenue)}`} icon={DollarSign} color="bg-emerald-500/20" />
+        <KPI label="Revenue" value={`PKR ${fmt(data.total_revenue)}`} icon={Banknote} color="bg-emerald-500/20" />
         <KPI label="Completed" value={data.completed_jobs} sub={`${Math.round(data.completed_jobs / Math.max(data.total_jobs,1) * 100)}% completion rate`} icon={CheckCircle} color="bg-violet-500/20" />
         <KPI label="Open Jobs" value={data.open_jobs} icon={Clock} color="bg-amber-500/20" />
       </div>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { DollarSign, ShoppingBag, TrendingUp, UtensilsCrossed } from 'lucide-react';
+import { Banknote, ShoppingBag, TrendingUp, UtensilsCrossed } from 'lucide-react';
 
 export default function RestaurantReportsPage() {
   const [days, setDays] = useState(30);
@@ -41,7 +41,7 @@ export default function RestaurantReportsPage() {
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Total Revenue', value: `PKR ${(summary?.revenue || 0).toLocaleString()}`, icon: DollarSign, color: 'text-green-600', bg: 'bg-green-50' },
+          { label: 'Total Revenue', value: `PKR ${(summary?.revenue || 0).toLocaleString()}`, icon: Banknote, color: 'text-green-600', bg: 'bg-green-50' },
           { label: 'Orders', value: summary?.total_orders || 0, icon: ShoppingBag, color: 'text-blue-600', bg: 'bg-blue-50' },
           { label: 'Avg Order Value', value: `PKR ${(summary?.avg_order_value || 0).toLocaleString()}`, icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
           { label: 'Menu Items Sold', value: topItems.reduce((s: any, i: any) => s + i.qty_sold, 0), icon: UtensilsCrossed, color: 'text-orange-600', bg: 'bg-orange-50' },

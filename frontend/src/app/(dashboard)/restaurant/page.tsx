@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { UtensilsCrossed, TableProperties, ClipboardList, ChefHat, TrendingUp, DollarSign } from 'lucide-react';
+import { UtensilsCrossed, TableProperties, ClipboardList, ChefHat, TrendingUp, Banknote } from 'lucide-react';
 import Link from 'next/link';
 
 export default function RestaurantDashboard() {
@@ -30,7 +30,7 @@ export default function RestaurantDashboard() {
   const todayOrders = summary?.total_orders || 0;
 
   const stats = [
-    { label: "Today's Revenue", value: `PKR ${todayRevenue.toLocaleString()}`, icon: DollarSign, color: 'bg-green-50 text-green-600', href: '/restaurant/reports' },
+    { label: "Today's Revenue", value: `PKR ${todayRevenue.toLocaleString()}`, icon: Banknote, color: 'bg-green-50 text-green-600', href: '/restaurant/reports' },
     { label: "Today's Orders", value: todayOrders, icon: ClipboardList, color: 'bg-blue-50 text-blue-600', href: '/restaurant/orders' },
     { label: 'Active Orders', value: active, icon: ChefHat, color: 'bg-yellow-50 text-yellow-600', href: '/restaurant/kitchen' },
     { label: 'Tables Occupied', value: `${occupied}/${tableList.length}`, icon: TableProperties, color: 'bg-purple-50 text-purple-600', href: '/restaurant/tables' },

@@ -7,7 +7,7 @@ import { formatCurrency } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import {
   BarChart3, TrendingUp, Trophy, Target, Users,
-  DollarSign, ArrowUpRight, ArrowDownRight, RefreshCw,
+  Banknote, ArrowUpRight, ArrowDownRight, RefreshCw,
 } from 'lucide-react';
 
 const STAGE_COLORS = [

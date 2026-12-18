@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { Car, ClipboardList, CheckCircle, DollarSign, AlertTriangle } from "lucide-react";
+import { Car, ClipboardList, CheckCircle, Banknote, AlertTriangle } from "lucide-react";
 
 interface DashboardData {
   active_jobs: number;
@@ -57,7 +57,7 @@ export default function AutomotiveDashboard() {
   const statCards = [
     { label: "Active Jobs", value: stats?.active_jobs ?? 0, icon: ClipboardList, color: "text-blue-400" },
     { label: "Ready for Delivery", value: stats?.ready_for_delivery ?? 0, icon: CheckCircle, color: "text-green-400" },
-    { label: "Revenue Today", value: `PKR ${(stats?.revenue_today ?? 0).toLocaleString()}`, icon: DollarSign, color: "text-violet-400" },
+    { label: "Revenue Today", value: `PKR ${(stats?.revenue_today ?? 0).toLocaleString()}`, icon: Banknote, color: "text-violet-400" },
     { label: "Low Stock Parts", value: stats?.low_stock_count ?? 0, icon: AlertTriangle, color: "text-red-400" },
   ];
 

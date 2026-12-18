@@ -12,7 +12,7 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
   Plus, Search, Edit2, Trash2, Building2, Globe, Phone,
-  Mail, MapPin, Users, DollarSign, LayoutGrid, List,
+  Mail, MapPin, Users, Banknote, LayoutGrid, List,
 } from 'lucide-react';
 
 const INDUSTRIES = [
@@ -236,7 +236,7 @@ export default function CompaniesPage() {
                 <div className="flex items-center gap-4 mt-4 pt-4 border-t border-gray-50">
                   {company.annual_revenue && (
                     <div className="flex items-center gap-1">
-                      <DollarSign className="h-3.5 w-3.5 text-emerald-500" />
+                      <Banknote className="h-3.5 w-3.5 text-emerald-500" />
                       <span className="text-xs font-semibold text-gray-700">{formatCurrency(company.annual_revenue)}</span>
                     </div>
                   )}
@@ -359,7 +359,7 @@ export default function CompaniesPage() {
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Annual Revenue">
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input className="pl-9" type="number" min="0" placeholder="0" value={form.annual_revenue} onChange={f('annual_revenue')} />
               </div>
             </FormField>

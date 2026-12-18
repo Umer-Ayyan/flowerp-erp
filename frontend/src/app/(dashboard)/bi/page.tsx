@@ -7,7 +7,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from "recharts";
 import {
-  TrendingUp, DollarSign, Package, Users,
+  TrendingUp, Banknote, Package, Users,
   ShoppingCart, AlertTriangle, BarChart3, ArrowUpRight,
   ArrowDownRight, Landmark, Target, RefreshCw, Loader2,
 } from "lucide-react";
@@ -145,7 +145,7 @@ export default function BIDashboard() {
           icon={Package} color="bg-amber-500"
           trend={data.inventory.low_stock_count > 0 ? "down" : "neutral"} />
         <KPICard label="Receivables" value={`PKR ${fmt(data.open_receivables.value, true)}`}
-          sub={`${data.open_receivables.count} open invoices`} icon={DollarSign} color="bg-cyan-500" />
+          sub={`${data.open_receivables.count} open invoices`} icon={Banknote} color="bg-cyan-500" />
         <KPICard label="Headcount" value={String(data.hr.headcount)}
           sub={`${data.assets.count} active assets`} icon={Users} color="bg-pink-500" />
       </div>

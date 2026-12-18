@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import Link from 'next/link';
-import { Users, DollarSign, CalendarCheck } from 'lucide-react';
+import { Users, Banknote, CalendarCheck } from 'lucide-react';
 
 export default function SchoolDashboard() {
   const [summary, setSummary] = useState<any>(null);
@@ -25,7 +25,7 @@ export default function SchoolDashboard() {
     {
       label: 'Fees This Month',
       value: summary ? `PKR ${(summary.fees_this_month || 0).toLocaleString()}` : '—',
-      icon: DollarSign,
+      icon: Banknote,
       color: 'text-green-400',
       bg: 'bg-green-900/30',
       href: '/school/fees',

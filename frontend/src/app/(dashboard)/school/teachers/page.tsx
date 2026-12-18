@@ -6,7 +6,7 @@ import { api } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
-import { Plus, Pencil, DollarSign } from 'lucide-react';
+import { Plus, Pencil, Banknote } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const emptyForm = {
@@ -114,7 +114,7 @@ export default function TeachersPage() {
                   </button>
                   <button onClick={() => router.push(`/school/payroll?teacher_id=${t.id}`)}
                     className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-yellow-400" title="View Payroll">
-                    <DollarSign size={14} />
+                    <Banknote size={14} />
                   </button>
                 </td>
               </tr>

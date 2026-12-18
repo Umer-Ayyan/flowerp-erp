@@ -8,7 +8,7 @@ import { motion, type Variants } from 'framer-motion';
 import { StatCard } from '@/components/ui/StatCard';
 import {
   ShoppingCart, Package, Users, TrendingUp,
-  DollarSign, AlertTriangle, Truck, Clock,
+  Banknote, AlertTriangle, Truck, Clock,
   Sparkles, X, ChevronRight,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -97,6 +97,12 @@ export default function DashboardPage() {
     refetchInterval: 60000,
   });
 
+  const { data: orgSettings } = useQuery({
+    queryKey: ['org-settings'],
+    queryFn: () => api.get('/auth/organization/settings').then(r => r.data),
+  });
+  const currency = orgSettings?.currency || 'PKR';
+
   const { data: recentOrders } = useQuery({
     queryKey: ['recent-orders'],
     queryFn: () => api.get('/sales/orders?page_size=5&page=1').then(r => r.data),
@@ -136,7 +142,7 @@ export default function DashboardPage() {
           <StatCard
             title="Today's Sales"
             value={s.today_sales || 0}
-            prefix="PKR "
+            prefix={currency + ' '}
             decimals={0}
             sub={`${s.today_orders || 0} orders today`}
             icon={<TrendingUp className="h-5 w-5 text-white" />}
@@ -149,10 +155,10 @@ export default function DashboardPage() {
           <StatCard
             title="Monthly Revenue"
             value={s.monthly_revenue || 0}
-            prefix="PKR "
+            prefix={currency + ' '}
             decimals={0}
             sub="This month"
-            icon={<DollarSign className="h-5 w-5 text-white" />}
+            icon={<span className="text-[10px] font-bold text-white leading-none">{currency}</span>}
             color="bg-[#027A48]"
             href="/reports"
             trend={s.revenue_growth}
@@ -211,7 +217,7 @@ export default function DashboardPage() {
           <StatCard
             title="Overdue Payments"
             value={s.overdue_payments || 0}
-            prefix="PKR "
+            prefix={currency + ' '}
             decimals={0}
             sub="Receivables"
             icon={<AlertTriangle className="h-5 w-5 text-white" />}
@@ -268,7 +274,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="text-right">
                       <p className="text-sm font-semibold text-gray-900">
-                        PKR {Number(o.total_amount || 0).toLocaleString()}
+                        {currency} {Number(o.total_amount || 0).toLocaleString()}
                       </p>
                       <span className={`text-xs capitalize px-2 py-0.5 rounded-full font-medium ${
                         o.status === 'delivered' ? 'bg-emerald-100 text-emerald-700' :

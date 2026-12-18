@@ -12,7 +12,7 @@ import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
   Plus, Search, Edit2, Trash2, Building2, User, Mail,
-  Phone, DollarSign, Calendar, Filter, TrendingUp,
+  Phone, Banknote, Calendar, Filter, TrendingUp,
 } from 'lucide-react';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -359,7 +359,7 @@ export default function LeadsPage() {
           <div className="grid grid-cols-3 gap-4">
             <FormField label="Value">
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <Input className="pl-9" type="number" min="0" step="0.01" placeholder="0.00" value={form.value} onChange={f('value')} />
               </div>
             </FormField>

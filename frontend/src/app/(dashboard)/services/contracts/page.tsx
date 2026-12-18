@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import toast from "react-hot-toast";
 import {
   FileText, Plus, Search, X, Edit2, Trash2, Loader2,
-  CalendarDays, User, Phone, Mail, DollarSign, Clock, AlertTriangle,
+  CalendarDays, User, Phone, Mail, Banknote, Clock, AlertTriangle,
 } from "lucide-react";
 
 interface CoveredItem { name: string; serial?: string; model?: string; }

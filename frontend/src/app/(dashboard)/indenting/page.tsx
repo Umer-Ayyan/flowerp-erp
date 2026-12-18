@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { FileCheck, Building2, DollarSign, TrendingUp, Clock, CheckCircle, Package, AlertCircle } from "lucide-react";
+import { FileCheck, Building2, Banknote, TrendingUp, Clock, CheckCircle, Package, AlertCircle } from "lucide-react";
 import Link from "next/link";
 
 interface Summary {
@@ -40,7 +40,7 @@ export default function IndentingDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: "Total Indents", value: totalOrders, icon: FileCheck, color: "violet" },
-          { label: "Total Commission", value: `$${(summary?.total_commission || 0).toLocaleString()}`, icon: DollarSign, color: "blue" },
+          { label: "Total Commission", value: `$${(summary?.total_commission || 0).toLocaleString()}`, icon: Banknote, color: "blue" },
           { label: "Received", value: `$${(summary?.commission_received || 0).toLocaleString()}`, icon: CheckCircle, color: "green" },
           { label: "Pending", value: `$${(summary?.commission_pending || 0).toLocaleString()}`, icon: Clock, color: "yellow" },
         ].map(({ label, value, icon: Icon, color }) => (

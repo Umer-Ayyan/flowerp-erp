@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { formatCurrency } from '@/lib/utils';
-import { FileDown, TrendingUp, TrendingDown, DollarSign, AlertCircle } from 'lucide-react';
+import { FileDown, TrendingUp, TrendingDown, Banknote, AlertCircle } from 'lucide-react';
 
 function StatCard({ label, value, sub, icon: Icon, color }: any) {
   return (
@@ -80,14 +80,14 @@ export default function ReportsPage() {
                 label="Gross Profit"
                 value={formatCurrency(pl.gross_profit)}
                 sub={`Margin: ${pl.gross_margin_percent}%`}
-                icon={DollarSign}
+                icon={Banknote}
                 color={pl.gross_profit >= 0 ? 'bg-green-600' : 'bg-red-600'}
               />
               <StatCard
                 label="Net Profit"
                 value={formatCurrency(pl.net_profit)}
                 sub={`Margin: ${pl.net_margin_percent}%`}
-                icon={DollarSign}
+                icon={Banknote}
                 color={pl.net_profit >= 0 ? 'bg-green-700' : 'bg-red-700'}
               />
             </div>

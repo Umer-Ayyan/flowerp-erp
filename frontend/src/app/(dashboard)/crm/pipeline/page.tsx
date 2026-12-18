@@ -6,7 +6,7 @@ import { api } from '@/lib/api';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import {
-  Building2, DollarSign, Calendar, Clock,
+  Building2, Banknote, Calendar, Clock,
   TrendingUp, AlertCircle, Search,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -52,7 +52,7 @@ function LeadCard({ lead, stage }: { lead: any; stage: typeof STAGES[0] }) {
 
       <div className="flex items-center justify-between mt-2.5 pt-2.5 border-t border-gray-50">
         <div className="flex items-center gap-1">
-          <DollarSign className="h-3 w-3 text-gray-400" />
+          <Banknote className="h-3 w-3 text-gray-400" />
           <span className="text-xs font-semibold text-gray-700">{formatCurrency(lead.value || 0)}</span>
         </div>
         <div className={`flex items-center gap-1 text-xs ${isStale ? 'text-red-500' : 'text-gray-400'}`}>

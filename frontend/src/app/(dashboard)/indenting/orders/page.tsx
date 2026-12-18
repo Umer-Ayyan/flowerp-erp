@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Modal } from "@/components/ui/Modal";
-import { Plus, Search, FileCheck, Ship, DollarSign, X, ChevronDown } from "lucide-react";
+import { Plus, Search, FileCheck, Ship, Banknote, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { FormField, Input, Select, Textarea } from "@/components/ui/FormField";
 

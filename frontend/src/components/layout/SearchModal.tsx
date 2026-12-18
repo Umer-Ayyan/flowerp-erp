@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, X, LayoutDashboard, Package, ShoppingCart, Truck, DollarSign, Users, BarChart3, Settings, Boxes, ClipboardList, ArrowLeftRight, Receipt, Building2, MapPin, UserCheck, Wallet } from "lucide-react";
+import { Search, X, LayoutDashboard, Package, ShoppingCart, Truck, Banknote, Users, BarChart3, Settings, Boxes, ClipboardList, ArrowLeftRight, Receipt, Building2, MapPin, UserCheck, Wallet } from "lucide-react";
 
 const ALL_PAGES = [
   { label: "Dashboard",          href: "/dashboard",                        icon: LayoutDashboard, group: "Main" },
@@ -23,7 +23,7 @@ const ALL_PAGES = [
   { label: "Deliveries",         href: "/distribution/deliveries",          icon: Truck,           group: "Distribution" },
   { label: "Chart of Accounts",  href: "/finance/accounts",                 icon: Wallet,          group: "Finance" },
   { label: "Journal Entries",    href: "/finance/journal",                  icon: ClipboardList,   group: "Finance" },
-  { label: "Payments",           href: "/finance/payments",                 icon: DollarSign,      group: "Finance" },
+  { label: "Payments",           href: "/finance/payments",                 icon: Banknote,      group: "Finance" },
   { label: "Expenses",           href: "/finance/expenses",                 icon: Receipt,         group: "Finance" },
   { label: "Employees",          href: "/hr/employees",                     icon: Users,           group: "HR" },
   { label: "Attendance",         href: "/hr/attendance",                    icon: UserCheck,       group: "HR" },

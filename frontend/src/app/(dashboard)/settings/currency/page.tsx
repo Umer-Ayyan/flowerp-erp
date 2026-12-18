@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { DollarSign, Plus, RefreshCw, Save } from 'lucide-react';
+import { Banknote, Plus, RefreshCw, Save } from 'lucide-react';
 import { api } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
@@ -98,7 +98,7 @@ export default function CurrencySettingsPage() {
       {/* Base currency */}
       <div className="bg-white border border-gray-200 rounded-2xl p-6 mb-6">
         <h2 className="text-[#101828] font-semibold mb-4 flex items-center gap-2">
-          <DollarSign className="w-4 h-4 text-blue-400" />
+          <Banknote className="w-4 h-4 text-blue-400" />
           Base Currency
         </h2>
         <div className="flex items-center gap-4">

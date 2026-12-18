@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import { DollarSign, CheckCircle, Clock, TrendingUp } from "lucide-react";
+import { Banknote, CheckCircle, Clock, TrendingUp } from "lucide-react";
 
 interface Order {
   id: string;

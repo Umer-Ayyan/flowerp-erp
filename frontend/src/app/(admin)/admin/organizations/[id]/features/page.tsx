@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import toast from "react-hot-toast";
 import {
   ArrowLeft, Zap, Star, ToggleLeft, ToggleRight, Package,
-  UtensilsCrossed, ShoppingCart, Users, DollarSign, Wrench,
+  UtensilsCrossed, ShoppingCart, Users, Banknote, Wrench,
   Globe, Loader2,
 } from "lucide-react";
 
@@ -30,7 +30,7 @@ const MODULE_ICONS: Record<string, React.ReactNode> = {
   inventory: <Package className="w-4 h-4" />,
   sales: <ShoppingCart className="w-4 h-4" />,
   hr: <Users className="w-4 h-4" />,
-  finance: <DollarSign className="w-4 h-4" />,
+  finance: <Banknote className="w-4 h-4" />,
   manufacturing: <Wrench className="w-4 h-4" />,
   general: <Globe className="w-4 h-4" />,
 };

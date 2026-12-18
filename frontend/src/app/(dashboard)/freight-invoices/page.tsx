@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "@/lib/api";
 import toast from "react-hot-toast";
-import { Receipt, Plus, Search, RefreshCw, X, Trash2, DollarSign, AlertCircle } from "lucide-react";
+import { Receipt, Plus, Search, RefreshCw, X, Trash2, Banknote, AlertCircle } from "lucide-react";
 
 interface LineItem {
   description: string;
@@ -230,7 +230,7 @@ export default function FreightInvoicesPage() {
                       </td>
                       <td className="px-4 py-3.5">
                         <p className={`text-sm font-semibold flex items-center gap-1 ${(inv.balance_due ?? 0) > 0 ? "text-orange-400" : "text-gray-400"}`}>
-                          {(inv.balance_due ?? 0) > 0 && <DollarSign className="w-3 h-3" />}
+                          {(inv.balance_due ?? 0) > 0 && <Banknote className="w-3 h-3" />}
                           ${(inv.balance_due ?? 0).toLocaleString()}
                         </p>
                       </td>

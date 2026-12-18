@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { api } from "@/lib/api";
 import toast from "react-hot-toast";
 import Link from "next/link";
-import { Briefcase, Plus, Search, RefreshCw, ArrowRight, TrendingUp, DollarSign } from "lucide-react";
+import { Briefcase, Plus, Search, RefreshCw, ArrowRight, TrendingUp, Banknote } from "lucide-react";
 
 interface Job {
   id: string;
@@ -193,7 +193,7 @@ export default function JobsPage() {
                             {j.buying_total && <p className="text-gray-600">Cost: ${j.buying_total.toLocaleString()}</p>}
                             {j.profit !== undefined && j.profit !== null && (
                               <p className={`font-semibold flex items-center gap-0.5 ${profitPositive ? "text-emerald-400" : "text-red-400"}`}>
-                                <DollarSign className="w-3 h-3" />{j.profit.toLocaleString()}
+                                <Banknote className="w-3 h-3" />{j.profit.toLocaleString()}
                               </p>
                             )}
                           </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FileText, ShoppingCart, DollarSign, AlertCircle, ArrowRight, TrendingUp } from "lucide-react";
+import { FileText, ShoppingCart, Banknote, AlertCircle, ArrowRight, TrendingUp } from "lucide-react";
 import { portalApi } from "@/lib/portal-api";
 
 interface DashboardData {
@@ -93,7 +93,7 @@ export default function PortalDashboardPage() {
     {
       label: "Amount Paid",
       value: `PKR ${fmt(data.total_paid)}`,
-      icon: DollarSign,
+      icon: Banknote,
       color: "text-green-600",
       bg: "bg-green-50",
     },

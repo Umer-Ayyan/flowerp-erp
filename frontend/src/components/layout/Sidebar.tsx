@@ -40,9 +40,6 @@ export function Sidebar() {
           </div>
           <div>
             <p className="font-bold text-white text-base leading-none tracking-tight">Flow <span className="text-[#FF5A00]">ERP</span></p>
-            <p className="text-[10px] text-gray-400 mt-0.5 tracking-wide uppercase">
-              {industryLabel}
-            </p>
           </div>
         </div>
       </div>
@@ -146,11 +143,6 @@ export function Sidebar() {
             <Shield className="w-3.5 h-3.5" /> Admin Console
           </Link>
         )}
-        <div className="flex items-center gap-2">
-          <p className="text-[10px] text-gray-500 tracking-wide">
-            FlowERP v1.0 · {industryLabel}
-          </p>
-        </div>
       </div>
     </aside>
   );

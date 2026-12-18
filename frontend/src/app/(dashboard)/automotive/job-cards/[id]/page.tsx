@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import toast from "react-hot-toast";
 import {
   ArrowLeft, Car, Wrench, Package, Plus, Trash2,
-  CheckCircle2, Clock, Loader2, Printer, Save, DollarSign, User
+  CheckCircle2, Clock, Loader2, Printer, Save, Banknote, User
 } from "lucide-react";
 
 const STATUSES = ["received","diagnosing","in_progress","waiting_parts","ready","delivered","cancelled"];
@@ -170,7 +170,7 @@ export default function JobCardDetailPage() {
         {/* Financials */}
         <div className="bg-white border border-gray-200 rounded-2xl p-5">
           <div className="flex items-center gap-2 mb-3">
-            <DollarSign className="w-4 h-4 text-violet-400" />
+            <Banknote className="w-4 h-4 text-violet-400" />
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Financials</p>
           </div>
           <div className="space-y-1.5 text-sm">

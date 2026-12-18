@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { BarChart3, TrendingUp, DollarSign, Package, CheckCircle, XCircle } from 'lucide-react';
+import { BarChart3, TrendingUp, Banknote, Package, CheckCircle, XCircle } from 'lucide-react';
 
 const STATUS_COLORS: Record<string, string> = {
   draft: 'bg-gray-400',
@@ -59,7 +59,7 @@ export default function ManufacturingReportsPage() {
         {[
           { label: 'Work Orders', value: wo.period_total || 0, icon: BarChart3, color: 'text-blue-600', bg: 'bg-blue-50' },
           { label: 'Units Produced', value: (wo.period_produced_qty || 0).toLocaleString(), icon: Package, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Total Cost', value: `PKR ${(wo.period_total_cost || 0).toLocaleString()}`, icon: DollarSign, color: 'text-purple-600', bg: 'bg-purple-50' },
+          { label: 'Total Cost', value: `PKR ${(wo.period_total_cost || 0).toLocaleString()}`, icon: Banknote, color: 'text-purple-600', bg: 'bg-purple-50' },
           { label: 'QC Pass Rate', value: `${qc.pass_rate || 0}%`, icon: CheckCircle, color: qc.pass_rate >= 80 ? 'text-green-600' : 'text-red-600', bg: qc.pass_rate >= 80 ? 'bg-green-50' : 'bg-red-50' },
         ].map(c => (
           <div key={c.label} className="bg-white rounded-xl border p-4">

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import toast from "react-hot-toast";
 import {
-  Briefcase, DollarSign, CheckCircle2, Circle, Star,
+  Briefcase, Banknote, CheckCircle2, Circle, Star,
   FileText, AlertTriangle, TrendingUp, Plus, RefreshCw, ChevronRight,
 } from "lucide-react";
 
@@ -128,7 +128,7 @@ export default function ServicesDashboard() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: "Total Jobs", value: summary?.total_jobs ?? 0, icon: Briefcase, color: "#1D2939", fmt: (v: number) => v.toString() },
-          { label: "Total Revenue", value: summary?.total_revenue ?? 0, icon: DollarSign, color: "#10b981", fmt },
+          { label: "Total Revenue", value: summary?.total_revenue ?? 0, icon: Banknote, color: "#10b981", fmt },
           { label: "Completed Jobs", value: summary?.completed_jobs ?? 0, icon: CheckCircle2, color: "#059669", fmt: (v: number) => v.toString() },
           { label: "Open Jobs", value: summary?.open_jobs ?? 0, icon: Circle, color: "#3b82f6", fmt: (v: number) => v.toString() },
           { label: "Avg Rating", value: summary?.avg_customer_rating ?? 0, icon: Star, color: "#f59e0b", fmt: (v: number) => `${v.toFixed(1)}/5` },

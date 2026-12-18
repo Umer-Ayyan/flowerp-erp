@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import toast from "react-hot-toast";
 import {
-  Package, DollarSign, TrendingDown, Wrench, AlertTriangle,
+  Package, Banknote, TrendingDown, Wrench, AlertTriangle,
   ShieldAlert, Plus, RefreshCw, ChevronRight, BarChart3, Calendar,
 } from "lucide-react";
 
@@ -78,7 +78,7 @@ export default function AssetsDashboard() {
     {
       label: "Purchase Value",
       value: summary?.total_purchase_value ?? 0,
-      icon: DollarSign,
+      icon: Banknote,
       color: "#10b981",
       fmt: fmt,
     },

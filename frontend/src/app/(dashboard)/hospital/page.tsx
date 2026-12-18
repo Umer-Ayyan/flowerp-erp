@@ -5,7 +5,7 @@ import { api } from '@/lib/api';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
-import { Users, Stethoscope, BedDouble, FlaskConical, Calendar, DollarSign, Scissors, AlertTriangle } from 'lucide-react';
+import { Users, Stethoscope, BedDouble, FlaskConical, Calendar, Banknote, Scissors, AlertTriangle } from 'lucide-react';
 
 export default function HospitalDashboard() {
   const [summary, setSummary] = useState<any>(null);
@@ -23,7 +23,7 @@ export default function HospitalDashboard() {
   const stats = [
     { label: 'Patients Today', value: summary?.opd_today ?? '—', icon: Users, color: 'text-blue-400', bg: 'bg-blue-900/30', href: '/hospital/patients' },
     { label: 'Beds Available', value: summary ? `${summary.beds_available}/${summary.beds_total}` : '—', icon: BedDouble, color: 'text-green-400', bg: 'bg-green-900/30', href: '/hospital/wards' },
-    { label: 'Revenue Today', value: summary ? `PKR ${(summary.revenue_today || 0).toLocaleString()}` : '—', icon: DollarSign, color: 'text-yellow-400', bg: 'bg-yellow-900/30', href: '/hospital/billing' },
+    { label: 'Revenue Today', value: summary ? `PKR ${(summary.revenue_today || 0).toLocaleString()}` : '—', icon: Banknote, color: 'text-yellow-400', bg: 'bg-yellow-900/30', href: '/hospital/billing' },
     { label: 'Appointments Today', value: summary?.appointments_today ?? '—', icon: Calendar, color: 'text-purple-400', bg: 'bg-purple-900/30', href: '/hospital/appointments' },
     { label: 'Lab Pending', value: summary?.lab_pending ?? '—', icon: FlaskConical, color: 'text-pink-400', bg: 'bg-pink-900/30', href: '/hospital/lab' },
     { label: 'OT Scheduled', value: summary?.ot_scheduled ?? '—', icon: Scissors, color: 'text-orange-400', bg: 'bg-orange-900/30', href: '/hospital/ot' },

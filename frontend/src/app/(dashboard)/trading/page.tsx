@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { Briefcase, DollarSign, TrendingUp, Package } from "lucide-react";
+import { Briefcase, Banknote, TrendingUp, Package } from "lucide-react";
 
 interface TradingDashboard {
   pipeline: {
@@ -55,7 +55,7 @@ export default function TradingDashboardPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <KpiCard title="Total Buy Value" value={fmtPKR(data?.total_buy_value ?? 0)} icon={Package} color="bg-blue-500/20 text-blue-400" />
-          <KpiCard title="Total Sell Value" value={fmtPKR(data?.total_sell_value ?? 0)} icon={DollarSign} color="bg-emerald-500/20 text-emerald-400" />
+          <KpiCard title="Total Sell Value" value={fmtPKR(data?.total_sell_value ?? 0)} icon={Banknote} color="bg-emerald-500/20 text-emerald-400" />
           <KpiCard title="Total Margin" value={fmtPKR(data?.total_margin ?? 0)} icon={TrendingUp} color="bg-violet-500/20 text-violet-400" />
         </div>
       )}

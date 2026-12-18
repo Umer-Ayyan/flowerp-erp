@@ -3,7 +3,7 @@
  * Must stay in sync with backend app/core/modules/registry.py
  */
 import {
-  LayoutDashboard, Package, ShoppingCart, Truck, DollarSign,
+  LayoutDashboard, Package, ShoppingCart, Truck, Banknote,
   Users, BarChart3, Settings, Boxes, ClipboardList, UserCheck,
   Wallet, Receipt, MapPin, Building2, ArrowLeftRight,
   Ship, FileText, Container, Briefcase, FileCheck, ScrollText,
@@ -237,11 +237,11 @@ export const MODULE_NAV: Record<string, NavItem> = {
     moduleKey: "finance",
     label: "Finance",
     href: "/finance",
-    icon: DollarSign,
+    icon: Banknote,
     children: [
       { label: "Chart of Accounts", href: "/finance/accounts",    icon: Wallet },
       { label: "Journal Entries",   href: "/finance/journal",     icon: ClipboardList },
-      { label: "Payments",          href: "/finance/payments",    icon: DollarSign },
+      { label: "Payments",          href: "/finance/payments",    icon: Banknote },
       { label: "Expenses",          href: "/finance/expenses",    icon: Receipt },
     ],
   },
@@ -340,7 +340,7 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Dashboard",    href: "/assets",                icon: LayoutDashboard },
       { label: "Asset Register", href: "/assets/register",    icon: Package },
       { label: "Categories",   href: "/assets/categories",    icon: Boxes },
-      { label: "Depreciation", href: "/assets/depreciation",  icon: DollarSign },
+      { label: "Depreciation", href: "/assets/depreciation",  icon: Banknote },
       { label: "Maintenance",  href: "/assets/maintenance",   icon: Wrench },
       { label: "Reports",      href: "/assets/reports",       icon: BarChart3 },
     ],
@@ -354,7 +354,7 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Dashboard",   href: "/indenting",              icon: LayoutDashboard },
       { label: "Indent Orders", href: "/indenting/orders",     icon: ClipboardList },
       { label: "Principals",  href: "/indenting/principals",   icon: Building2 },
-      { label: "Commission",  href: "/indenting/commission",   icon: DollarSign },
+      { label: "Commission",  href: "/indenting/commission",   icon: Banknote },
     ],
   },
   // ── POS ─────────────────────────────────────────────────
@@ -408,7 +408,7 @@ export const MODULE_NAV: Record<string, NavItem> = {
       { label: "Fee Collection",  href: "/school/fees",           icon: Wallet },
       { label: "Attendance",      href: "/school/attendance",     icon: UserCheck },
       { label: "Teachers",        href: "/school/teachers",       icon: UserCheck },
-      { label: "Payroll",         href: "/school/payroll",        icon: DollarSign },
+      { label: "Payroll",         href: "/school/payroll",        icon: Banknote },
       { label: "Timetable",       href: "/school/timetable",      icon: ClipboardList },
       { label: "Exams",           href: "/school/exams",          icon: CheckSquare },
       { label: "Fee Voucher",     href: "/school/voucher-template", icon: FileText },
@@ -528,7 +528,7 @@ export const MODULE_NAV: Record<string, NavItem> = {
     children: [
       { label: "Dashboard", href: "/trading",          icon: LayoutDashboard },
       { label: "Deals",     href: "/trading/deals",    icon: Briefcase },
-      { label: "Payments",  href: "/trading/payments", icon: DollarSign },
+      { label: "Payments",  href: "/trading/payments", icon: Banknote },
       { label: "Prices",    href: "/trading/prices",   icon: TrendingUp },
     ],
   },

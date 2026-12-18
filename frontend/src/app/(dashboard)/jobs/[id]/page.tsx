@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import {
-  Briefcase, ArrowLeft, Edit3, Save, X, TrendingUp, DollarSign,
+  Briefcase, ArrowLeft, Edit3, Save, X, TrendingUp, Banknote,
   Ship, FileText, MapPin, ArrowRight, User, Building2, Calendar,
   Anchor, Package, Trash2
 } from "lucide-react";
@@ -192,7 +192,7 @@ export default function JobDetailPage() {
           <p className="text-xs text-gray-600 mt-0.5">{job.currency ?? "USD"}</p>
         </div>
         <div className="rounded-2xl border border-gray-200 p-4" style={{ background: "rgba(255,255,255,0.02)" }}>
-          <p className="text-xs text-gray-500 flex items-center gap-1"><DollarSign className="w-3 h-3" /> Cost</p>
+          <p className="text-xs text-gray-500 flex items-center gap-1"><Banknote className="w-3 h-3" /> Cost</p>
           <p className="text-2xl font-bold text-[#101828] mt-1">${(job.buying_total ?? 0).toLocaleString()}</p>
           <p className="text-xs text-gray-600 mt-0.5">Total buying</p>
         </div>
@@ -324,7 +324,7 @@ export default function JobDetailPage() {
           </Card>
 
           {/* Charge Lines */}
-          <Card title="Charge Lines" icon={<DollarSign className="w-4 h-4" />}>
+          <Card title="Charge Lines" icon={<Banknote className="w-4 h-4" />}>
             {(job.charges && job.charges.length > 0) ? (
               <div className="space-y-1">
                 <div className="grid grid-cols-12 gap-2 text-xs text-gray-500 pb-1 border-b border-gray-200">
